@@ -308,7 +308,7 @@ class XaiTests(unittest.TestCase):
             tools = cad_tools(self.temp.name, lambda *args: True, lambda *_: None).tools
         for notes in (tools['cad_api_reference'].function('Model', 'hole')['notes'],
                       tools['cad_api_reference'].function('Model')['notes']):
-            for word in ("kind='countersink'", 'csk_diameter', 'csk_angle', 'cbore_diameter', 'CONE', '{id}.csk(i)', 'cskHole', 'cboreHole'):
+            for word in ("kind='countersink'", 'csk_diameter', 'csk_angle', 'cbore_diameter', 'CONE', '{id}.csk(i)', 'cskHole', 'cboreHole', "thread='M6'", 'tap-drill'):
                 self.assertIn(word, notes)
         reference = tools['cad_api_reference'].function
         for method, words in (('fillet', ("select(edges", "'#Z'", 'edge(plate.top|plate.front)', 'not Python')), ('chamfer', ('%LINE', 'DIRECTLY', 'wall(0)')),
@@ -347,6 +347,8 @@ class XaiTests(unittest.TestCase):
         self.assertIn('keep every existing feature', seen['xai'])
         self.assertNotIn('plain strings', seen['openai'])
         self.assertNotIn('CONE faces', seen['openai'])
+        self.assertNotIn('Seat the underside of the head', seen['openai'])
+        self.assertNotIn('makeCompound', seen['openai'])
 
     def test_edit_guard_warns_when_existing_holes_vanish_and_grok_knows_front_is_minus_y(self):
         from steve_desktop import runtime
@@ -386,7 +388,7 @@ class XaiTests(unittest.TestCase):
             if expect_warning:
                 self.assertIn('EDIT CHECK', built['edit_warning'])
                 self.assertIn('advisory', built['edit_warning'])
-        for word in ('front=-Y', 'y=-3', 'toward the back\" means y=+5', 'ONE new hole', 'keep ALL existing code lines', 'edit_warning', 'null topology_ref', 'cskHole(diameter, cskDiameter, cskAngle)', 'OVERRIDES the keep-everything rule', 'do not refuse', '.vertices("<Y")', 'pushPoints', 'buried', 'adds holes and removes nothing', 'nothing was removed'):
+        for word in ('front=-Y', 'y=-3', 'toward the back\" means y=+5', 'ONE new hole', 'keep ALL existing code lines', 'edit_warning', 'null topology_ref', 'cskHole(diameter, cskDiameter, cskAngle)', 'OVERRIDES the keep-everything rule', 'do not refuse', '.vertices("<Y")', 'pushPoints', 'buried', 'adds holes and removes nothing', 'nothing was removed', 'Seat the underside of the head', 'makeCompound', 'vertices(">X")', 'STEP File could not be loaded', 'shank UNDER the head'):
             self.assertIn(word, runtime.XAI_CAD_NOTE)
         with patch('steve_desktop.cad_live.project_for_tools', return_value=object()):
             notes = cad_tools(self.temp.name, lambda *args: True, lambda *_: None).tools['cad_api_reference'].function('Model')['notes']

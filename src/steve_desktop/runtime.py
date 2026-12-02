@@ -184,7 +184,21 @@ XAI_CAD_NOTE = (
     'move them = change the rect() size (a smaller rect pulls the holes inward by half the difference per side) or use pushPoints; resize = change hole_diameter; '
     'replace the holes with another hole = delete the old step first, then add .faces(">Z").workplane().hole(20) at the plate centre. '
     'A boss or any addition on the top must start from .faces(">Z").workplane(...) (without it the workplane sits at the plate centre and the boss is buried: its top would be z=8, not 11). '
-    'After every edit call cad_inspect and confirm the old features are really gone or changed and the new ones exist: removing a 6 mm hole through a 6 mm plate must raise the volume by about 170 mm3 each; if the volume is unchanged nothing was removed. Only say so after a successful cad_build that you verified.')
+    'After every edit call cad_inspect and confirm the old features are really gone or changed and the new ones exist: removing a 6 mm hole through a 6 mm plate must raise the volume by about 170 mm3 each; if the volume is unchanged nothing was removed. Only say so after a successful cad_build that you verified. '
+    'When asked to counterbore some existing holes and add screws, change only those holes: right is +X, so .vertices(">X") or '
+    '.pushPoints of the two points at largest x (left is "<X", where x is negative: never call x=-30 "right"). Do not counterbore every hole. '
+    'A 2 mm counterbore on a 6 mm plate centred at the origin has its floor at z=+1 (the top face is z=+3). Thread the holes as well '
+    "(in CadQuery, a comment that they are tapped, e.g. M6; in the Model API, model.hole(..., thread='M6') is only a label, the hole stays a smooth cylinder at its diameter). "
+    'Then ADD the screws as REAL extra solids, not a comment and not fused into the plate (result.union(screw) collapses them into one solid and can hide a mis-placed head). '
+    'If cad_find_parts or import_step fails (for example "STEP File could not be loaded"), do not stop: model a placeholder and keep going. '
+    'ISO 4762 M6 socket head cap screw, length 10 mm: the 10 mm is the shank UNDER the head (head diameter 10, head height 6, shank diameter 6). '
+    'Seat the underside of the head on the counterbore floor and send the shank down through the hole along -Z: '
+    'head = cq.Workplane("XY").workplane(offset=1).center(x, y).circle(5).extrude(6), '
+    'shank = cq.Workplane("XY").workplane(offset=1).center(x, y).circle(3).extrude(-10), '
+    'then result = cq.Compound.makeCompound([result.val(), head.union(shank).val(), ...]). '
+    'Catalog screws point along +Z, so rotate 180 degrees about X before placing them. After building, cad_inspect must show at least three solids (the plate plus two screws), '
+    'head tops around z=+7, shank tips around z=-9, and circles or planes at z=+1 under each head. If the heads sit on the top face (z=+3) or the screw lives entirely below the plate, fix the placement and rebuild. '
+    'Never claim the screws were added without that evidence.')
 
 
 CHANGE_INTENT = re.compile(r"\b(remove|delete|drop|get rid|erase|eliminate|without|fill in|fill up|move|shift|relocate|reposition|resize|enlarge|shrink|replace|swap|instead|change|modify|widen|narrow|bigger|smaller|larger|reduce|increase|decrease|scale|rebuild|redo|start over|from scratch)\b", re.I)

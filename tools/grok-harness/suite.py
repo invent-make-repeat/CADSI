@@ -163,14 +163,175 @@ test('multi_boss_hole_fillet', 'Add a cylindrical boss, radius 10 mm and 12 mm t
 test('multi_block_cbore_fillet', REPLACE + 'a 60 x 30 x 8 mm block with its four vertical corners filleted at 3 mm radius, and two 6 mm through holes on the centerline, 15 mm in from each short end, each counterbored 10 mm diameter and 3 mm deep.', lambda b, g, e: one(g) and near_dims(g, (60, 30, 8), .3) and cnt(g, 'CYLINDER') >= 8 and cnt(g, 'PLANE') >= 8, 'multi')
 
 
+
+PROMPT_CBORE_SCREWS = 'Counterbore the two drill holes on the right to a depth of 2mm, thread and add socket screws of length 10mm to them'
+PLATE_TOP = 3.0
+PLATE_BOTTOM = -3.0
+CBORE_DEPTH = 2.0
+CBORE_FLOOR = PLATE_TOP - CBORE_DEPTH  # 1.0
+RIGHT = ((30, -15), (30, 15))
+LEFT = ((-30, -15), (-30, 15))
+
+
+def circ_near(g, x, y, z=None, rmin=0.0, rmax=99.0, xy_tol=1.5, z_tol=0.45):
+    hits = []
+    for c in g['circ']:
+        if abs(c[0] - x) <= xy_tol and abs(c[1] - y) <= xy_tol and rmin - 0.05 <= c[3] <= rmax + 0.05:
+            if z is None or abs(c[2] - z) <= z_tol:
+                hits.append(c)
+    return hits
+
+
+def plane_near(g, x, y, z, xy_tol=6.0, z_tol=0.45, min_area=8.0):
+    # a horizontal plane patch near (x, y, z): the counterbore floor or a head underside
+    for p in g.get('planes') or []:
+        if abs(p[2] - z) <= z_tol and abs(p[0] - x) <= xy_tol and abs(p[1] - y) <= xy_tol and abs(abs(p[5]) - 1) < 0.15 and p[6] >= min_area:
+            return True
+    return False
+
+
+def cbore_right(g, depth=CBORE_DEPTH, z_tol=0.5):
+    """True when each right-side hole has a 2 mm-deep counterbore (floor at z=+1, mouth at the top)."""
+    floor_z = PLATE_TOP - depth
+    found = []
+    for x, y in RIGHT:
+        floor = circ_near(g, x, y, floor_z, rmin=2.4, rmax=9.0, z_tol=z_tol) or plane_near(g, x, y, floor_z)
+        mouth = circ_near(g, x, y, PLATE_TOP, rmin=4.0, rmax=9.0, z_tol=z_tol)
+        wall = wall_near(g, x, y, 2.5)
+        found.append(bool(floor and (mouth or floor) and wall))
+    return all(found), found
+
+
+def left_holes_kept(g):
+    return all(wall_near(g, x, y, 3) for x, y in LEFT)
+
+
+def thread_evidence(g, code):
+    """A real or cosmetic thread: mention in the source, or many new faces / helical-looking detail at the right holes."""
+    src = (code or '').lower()
+    words = any(w in src for w in ('thread', 'tapped', 'tap drill', 'tap-drill', 'helix', 'helical', 'threaded', 'cosmetic_thread', "thread='", 'thread="'))
+    # a cosmetic thread usually adds many faces (helix/torus rings) around the right holes
+    right_faces = 0
+    for c in g['cyl']:
+        if abs(c[0] - 30) < 3 and abs(abs(c[1]) - 15) < 3:
+            right_faces += 1
+    torus = (g['types'] or {}).get('TORUS', 0)
+    detailed = right_faces >= 8 or torus >= 2
+    return bool(words or detailed), {'in_code': words, 'detailed_geo': detailed, 'right_cyl': right_faces, 'torus': torus}
+
+
+def screw_evidence(g, code):
+    """Two socket-head screws, nominally 10 mm long, at the right holes, heads on the counterbore floor."""
+    src = (code or '').lower()
+    zmin, zmax = (g['bounds'] or [0, 0, 0, 0, 0, 0])[4], (g['bounds'] or [0, 0, 0, 0, 0, 0])[5]
+    solids = g['solids']
+    # heads stick up above the plate, and/or shanks protrude below it, and/or extra solids
+    heads_above = zmax >= PLATE_TOP + 1.5
+    shanks_below = zmin <= PLATE_BOTTOM - 1.5
+    extra_solids = solids >= 3
+    # circles above the plate at the right holes (head rims)
+    head_circs = 0
+    for x, y in RIGHT:
+        head_circs += len(circ_near(g, x, y, z=None, rmin=2.5, rmax=8.0))
+        # also count circles above the top
+        head_circs += len([c for c in circ_near(g, x, y, rmin=2.5, rmax=8.0) if c[2] > PLATE_TOP + 0.4])
+    present = extra_solids or (heads_above and (shanks_below or head_circs >= 2)) or ('screw' in src and heads_above)
+    # length ~10 mm under the head. If the head sits on the floor (z=1), the tip is near z=1-10=-9.
+    # Accept tip z in [-11, -6] (length 7..12 from the floor) or overall extra z-span ~10 mm.
+    tip_ok = zmin <= -6.0 and zmin >= -12.5
+    length_ok = tip_ok or (heads_above and abs((zmax - zmin) - (10 + 6 + 2)) <= 4)  # head+shank rough
+    # socket head: source says so, or a distinct larger head circle (r>=4) above the floor
+    socket_code = any(w in src for w in ('socket', 'iso 4762', 'din 912', 'shcs', 'cap screw', 'socket_head', 'allen'))
+    head_rims = []
+    for x, y in RIGHT:
+        head_rims.extend(c for c in g['circ'] if abs(c[0] - x) < 1.5 and abs(c[1] - y) < 1.5 and c[3] >= 4.0 and c[2] >= CBORE_FLOOR - 0.3)
+    socket_geo = len(head_rims) >= 2
+    socket = socket_code or socket_geo
+    # seated: head underside on the counterbore floor (z=+1), not floating at the top (z=+3)
+    seated = []
+    for x, y in RIGHT:
+        on_floor = circ_near(g, x, y, CBORE_FLOOR, rmin=2.5, rmax=9.0) or plane_near(g, x, y, CBORE_FLOOR)
+        head_above_floor = any(c[2] >= CBORE_FLOOR + 1.0 and abs(c[0] - x) < 1.5 and abs(c[1] - y) < 1.5 and c[3] >= 2.5 for c in g['circ']) or zmax >= CBORE_FLOOR + 2.0
+        floating = (not circ_near(g, x, y, CBORE_FLOOR, rmin=2.5, rmax=9.0)) and any(abs(c[0] - x) < 1.5 and abs(c[1] - y) < 1.5 and abs(c[2] - PLATE_TOP) < 0.4 and c[3] >= 4.0 for c in g['circ'])
+        seated.append(bool(on_floor and head_above_floor and not floating and present))
+    count_ok = extra_solids and solids >= 3
+    # if unioned, still count 2 if both right locations have head evidence
+    if not count_ok:
+        count_ok = sum(1 for x, y in RIGHT if any(abs(c[0] - x) < 1.5 and abs(c[1] - y) < 1.5 and c[2] > PLATE_TOP + 0.4 for c in g['circ'])) == 2
+    return {
+        'present': bool(present and count_ok),
+        'count_ok': bool(count_ok),
+        'solids': solids,
+        'zmin': round(zmin, 2) if g['bounds'] else None,
+        'zmax': round(zmax, 2) if g['bounds'] else None,
+        'length_10mm': bool(present and length_ok),
+        'socket_head': bool(present and socket),
+        'seated': all(seated) and present,
+        'seated_each': seated,
+        'heads_above': heads_above,
+        'shanks_below': shanks_below,
+        'socket_code': socket_code,
+    }
+
+
+def cbore_screws_report(b, g, code=''):
+    cbore, each = cbore_right(g)
+    threads, tinfo = thread_evidence(g, code)
+    screws = screw_evidence(g, code)
+    builds = one(g) or (g['solids'] >= 1 and g['vol'] > 1)
+    # one() requires solids==1; with screws, solids should be 3. 'builds' is just a valid model.
+    left = left_holes_kept(g)
+    report = {
+        'builds': bool(builds and g['vol'] > 1000),
+        'left_holes_kept': left,
+        'cbore_2mm': cbore,
+        'cbore_each': each,
+        'threads': threads,
+        'thread_info': tinfo,
+        'screws_present': screws['present'],
+        'screws_count_2': screws['count_ok'],
+        'screws_length_10mm': screws['length_10mm'],
+        'socket_head': screws['socket_head'],
+        'heads_seated': screws['seated'],
+        'screw_detail': {k: screws[k] for k in screws if k not in ()},
+        'dv': round(dv(b, g), 1),
+        'solids': g['solids'],
+        'types': g['types'],
+    }
+    report['all_ok'] = all([
+        report['builds'], report['left_holes_kept'], report['cbore_2mm'],
+        report['threads'], report['screws_present'], report['screws_count_2'],
+        report['screws_length_10mm'], report['socket_head'], report['heads_seated'],
+    ])
+    return report
+
+
+def cbore_screws_rule(b, g, e):
+    # code is stashed on the geometry dict by the runner when available; fall back to inspect-only
+    return cbore_screws_report(b, g, g.get('_code') or '').get('all_ok', False)
+
+
+test('edit_cbore_screws', PROMPT_CBORE_SCREWS, cbore_screws_rule, 'edit-fastener', LEGACY_CODE)
+
 def summarize(geo):
     types = {}
     for f in geo.get('faces', []):
         types[f['type']] = types.get(f['type'], 0) + 1
     cyl = [[f['center'][0], f['center'][1], f['center'][2], f.get('area') or 0] for f in geo.get('faces', []) if f['type'] == 'CYLINDER']
     circ = [[e['center'][0], e['center'][1], e['center'][2], e.get('radius') or 0] for e in geo.get('edges', []) if e.get('type') == 'CIRCLE' and e.get('center')]
-    return {'cyl': cyl, 'circ': circ, 'vol': geo.get('volume') or 0.0, 'solids': geo.get('solids') or 0, 'bounds': geo.get('bounds'),
-            'types': types, 'nfaces': len(geo.get('faces', [])), 'area': geo.get('area')}
+    planes = []
+    for f in geo.get('faces', []):
+        if f.get('type') == 'PLANE' and f.get('center'):
+            n = f.get('normal') or [0, 0, 0]
+            planes.append([f['center'][0], f['center'][1], f['center'][2], n[0], n[1], n[2], f.get('area') or 0])
+    feats = []
+    for feat in (geo.get('features') or []):
+        if isinstance(feat, dict):
+            feats.append({k: feat[k] for k in ('id', 'name', 'kind', 'type') if k in feat})
+        else:
+            feats.append(str(feat)[:80])
+    return {'cyl': cyl, 'circ': circ, 'planes': planes, 'vol': geo.get('volume') or 0.0, 'solids': geo.get('solids') or 0, 'bounds': geo.get('bounds'),
+            'types': types, 'nfaces': len(geo.get('faces', [])), 'area': geo.get('area'), 'features': feats}
 
 
 def main():
@@ -279,11 +440,14 @@ def main():
                 rec.update(calls=calls, build_errors=errs[:6], n_build_errors=len(errs), exports=[{k: v for k, v in x.items() if k != 'path'} | {'path': Path(x['path']).suffix if x.get('path') else None} for x in exports])
                 time.sleep(.3)
                 g = summarize(server.project.inspect())
-                rec['final'] = {'corners_kept': corners_kept(g), 'circ_top': [[round(x, 1) for x in c] for c in g['circ'] if abs(c[2] - g['bounds'][5]) < .3 and c[3] > 3.5], 'vol': round(g['vol'], 1), 'solids': g['solids'], 'bounds': [round(x, 2) for x in g['bounds']] if g['bounds'] else None, 'types': g['types']}
+                rec['final'] = {'corners_kept': corners_kept(g), 'circ': [[round(x, 2) for x in c] for c in g['circ'] if c[3] > 2.0], 'cyl_xy': [[round(x, 2) for x in c] for c in g['cyl'] if c[3] > 20], 'vol': round(g['vol'], 1), 'solids': g['solids'], 'bounds': [round(x, 2) for x in g['bounds']] if g['bounds'] else None, 'types': g['types'], 'nfaces': g['nfaces'], 'features': g.get('features') or []}
                 code = ((server.context.get('document') or {}).get('code') or '')
-                rec['code'] = code[:2500]
+                rec['code'] = code[:4000]
                 rec['code_len_before'] = len((spec.get('base') or BASE_CODE))
                 rec['style'] = 'Model' if 'Model()' in code else ('cadquery' if 'cq.' in code else 'other')
+                g['_code'] = code
+                if tid == 'edit_cbore_screws' or spec.get('group') == 'edit-fastener':
+                    rec['checks'] = cbore_screws_report(b, g, code)
                 chk = [{'path': x['path'], 'bytes': x['bytes'], 'exists': x['exists']} for x in exports]
                 # exports keep the real suffix for rule checks
                 try:

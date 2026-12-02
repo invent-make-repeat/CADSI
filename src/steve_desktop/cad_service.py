@@ -218,7 +218,7 @@ HOLE_NOTES = (
     "A countersink is a cone: its faces are named {id}.csk(i) and are of type CONE in cad_inspect; counterbore faces are {id}.cbore(i). "
     "Example: model.hole('h1', on='plate.top', points=[(-30, -15), (30, 15)], diameter=6, kind='countersink', csk_diameter=12, csk_angle=90). "
     "In plain CadQuery documents (import cadquery as cq) use .cskHole(diameter, cskDiameter, cskAngle) for a countersink "
-    "and .cboreHole(diameter, cboreDiameter, cboreDepth) for a counterbore, on the selected points.")
+    "and .cboreHole(diameter, cboreDiameter, cboreDepth) for a counterbore, on the selected points. Model.hole(..., thread='M6') is only a label for hole tables; the hole stays a smooth cylinder at diameter (use the tap-drill size if you are modelling a tapped hole).")
 
 
 REF_NOTES = (
