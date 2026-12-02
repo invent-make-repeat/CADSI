@@ -1,0 +1,24 @@
+id: loft
+title: Loft a 40 mm square to a 20 mm circle
+prompt: Replace the current model with a loft from a 40 mm square profile on the XY
+  plane up to a 20 mm diameter circle 30 mm above it.
+fixture: plate_model
+origin: suite
+tags:
+- sketch
+- suite
+- manual
+- vocab
+checks:
+- id: one_solid
+  kind: solids
+  equal: 1
+  min_volume: 1
+- id: height
+  kind: height
+  equal: 30
+  tol: 0.5
+- id: volume
+  kind: volume
+  min: 20000
+  max: 32000

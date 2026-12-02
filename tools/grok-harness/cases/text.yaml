@@ -1,0 +1,24 @@
+id: text
+title: Raised text "STEVE" on the top face
+prompt: Add the text "STEVE" raised 1 mm on the top face of the plate, centered, about
+  10 mm tall letters.
+fixture: plate_model
+origin: suite
+tags:
+- primitive
+- suite
+- manual
+- vocab
+checks:
+- id: one_solid
+  kind: solids
+  equal: 1
+  min_volume: 1
+- id: raised_1mm
+  kind: zmax_delta
+  equal: 1
+  tol: 0.3
+- id: volume_added
+  kind: volume_delta
+  min: 20
+  max: 20000

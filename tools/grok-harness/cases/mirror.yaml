@@ -1,0 +1,18 @@
+id: mirror
+title: Boss at x=20, mirrored across YZ
+prompt: Add a cylindrical boss, radius 5 mm and 10 mm tall, standing on the top face
+  at x=20, y=0, then mirror it across the YZ plane so there are two bosses.
+fixture: plate_model
+origin: suite
+tags:
+- pattern
+- suite
+- vocab
+checks:
+- id: one_solid
+  kind: solids
+  equal: 1
+  min_volume: 1
+- id: overall
+  kind: overall
+  note: See suite.py for the precise geometry rule used on a live run.

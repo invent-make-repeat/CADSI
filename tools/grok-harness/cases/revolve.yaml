@@ -1,0 +1,19 @@
+id: revolve
+title: Revolved trapezoid solid about Z
+prompt: 'Replace the current model with a solid made by revolving a sketched trapezoid
+  profile 360 degrees around the Z axis: bottom radius 15 mm, top radius 8 mm, height
+  40 mm.'
+fixture: plate_model
+origin: suite
+tags:
+- sketch
+- suite
+- vocab
+checks:
+- id: one_solid
+  kind: solids
+  equal: 1
+  min_volume: 1
+- id: overall
+  kind: overall
+  note: See suite.py for the precise geometry rule used on a live run.

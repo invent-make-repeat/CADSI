@@ -1,0 +1,19 @@
+id: point_pattern
+title: Four 4 mm holes at listed points
+prompt: 'Drill 4 mm through holes at exactly these (x, y) points on the top face:
+  (-10, -5), (0, 5), (10, -5), (20, 5), using a point pattern.'
+fixture: plate_model
+origin: suite
+tags:
+- pattern
+- suite
+- vocab
+checks:
+- id: one_solid
+  kind: solids
+  equal: 1
+  min_volume: 1
+- id: overall
+  kind: overall
+  note: See suite.py for the precise geometry rule used on a live run.
+flaky: Choppy early on (1/3 in vocab-r1) and 5/6 in the later retry.

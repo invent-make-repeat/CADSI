@@ -1,0 +1,18 @@
+id: chamfer
+title: 1 mm chamfer on the bottom outer edges
+prompt: Chamfer the outer edges around the bottom face of the plate by 1 mm (leave
+  the holes alone).
+fixture: plate_model
+origin: suite
+tags:
+- dress-up
+- suite
+- vocab
+checks:
+- id: one_solid
+  kind: solids
+  equal: 1
+  min_volume: 1
+- id: overall
+  kind: overall
+  note: See suite.py for the precise geometry rule used on a live run.

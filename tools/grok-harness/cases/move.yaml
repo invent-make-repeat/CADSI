@@ -1,0 +1,17 @@
+id: move
+title: Move the plate +25 mm X and +10 mm Z
+prompt: Move the plate 25 mm in +X and 10 mm in +Z (keep its shape).
+fixture: plate_model
+origin: suite
+tags:
+- transform
+- suite
+- vocab
+checks:
+- id: one_solid
+  kind: solids
+  equal: 1
+  min_volume: 1
+- id: overall
+  kind: overall
+  note: See suite.py for the precise geometry rule used on a live run.

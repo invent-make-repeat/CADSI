@@ -1,0 +1,55 @@
+id: edit_remove_2
+title: Remove only the two back (+Y) corner drills
+prompt: Remove only the two corner holes on the back side of the plate (the ones at
+  +Y). Keep the other two.
+fixture: plate_legacy
+origin: Darrin manual, 2026-12-02
+tags:
+- edit-remove
+- suite
+- manual
+checks:
+- id: one_solid
+  kind: solids
+  equal: 1
+  min_volume: 1
+- id: back_gone
+  kind: no_cylinder_at
+  points:
+  - - -30
+    - 15
+  - - 30
+    - 15
+  note: The two +Y (back) drills are gone.
+- id: front_kept
+  kind: cylinder_at
+  points:
+  - - -30
+    - -15
+  - - 30
+    - -15
+  note: The two front (−Y) drills stay.
+- id: bounds_unchanged
+  kind: same_bounds
+selection:
+- kind: face
+  description: Top-facing planar face at z = 3 mm (document frame), normal +Z, area
+    3873.168 mm², about 80 x 50 mm, on Mounting plate (Body 1).
+  component: Body 1
+  part_document_id: null
+  topology_ref: null
+  geometry:
+    surface: plane
+    area_mm2: 3873.168
+    normal:
+    - 0
+    - 0
+    - 1
+    point_on_plane:
+    - 0
+    - 0
+    - 3
+    extents_mm:
+    - 80
+    - 50
+    - 0

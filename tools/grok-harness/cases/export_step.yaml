@@ -1,0 +1,16 @@
+id: export_step
+title: Export the model as STEP
+prompt: Export the current model as a STEP file.
+fixture: plate_model
+origin: suite
+tags:
+- export
+- suite
+- vocab
+checks:
+- id: step_file
+  kind: export
+  suffixes:
+  - .step
+  - .stp
+  min_bytes: 800

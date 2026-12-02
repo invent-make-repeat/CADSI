@@ -4,14 +4,82 @@ These scripts exercise the Grok provider against real CAD builds. They score the
 geometry**, never the model's words, and each run works on a throwaway copy of the CAD folder,
 so your own documents are never touched.
 
-- `suite.py`: the 48-test vocabulary and edit-regression suite.
-  `python suite.py xai list` lists the tests; `python suite.py xai all 1 out.jsonl` runs them once;
-  `python suite.py xai <test-id> 3 out.jsonl [model-prefix]` repeats one test.
+## Regression registry
+
+`cases/` holds one YAML file per test case: id, title, prompt, starting fixture, machine-checkable
+checks, origin (`suite` or `Darrin manual, 2026-12-02`), tags, and an optional `flaky` note.
+`results/history.jsonl` is the append-only history of every attempt. Each line has the date and
+time in America/Detroit, the app update number, the git commit, the model and provider, and
+pass or fail for the case and for each check. Backfilled lines from earlier raw output are marked
+`"backfilled": true`.
+
+YAML is used for cases (they are edited by hand). JSONL is used for results (they are only ever
+appended). Starting parts live in `fixtures/` (`plate_model` is the Model-API plate, `plate_legacy`
+is the same plate in plain CadQuery).
+
+### Add a case (one step)
+
+From this folder:
+
+    python new_case.py --id edit_slot --title "Add a slot" \
+        --prompt "Cut a 20 mm slot through the plate, centered." \
+        --fixture plate_legacy --origin "Darrin manual, 2026-12-02" --tag edit
+
+That writes `cases/edit_slot.yaml`. Tighten the `checks` in the file if you want more than the
+default "one solid" check, then run it (below). Ids are lowercase letters, digits and underscores.
+
+### Run cases
+
+Live runs need a Mac with **Sign in with xAI** already done in STEVE. Quit STEVE first: the
+harness reads the access token from the app's encrypted vault and a refresh would rotate it.
+The runner never prints the token. Results contain no tokens, no source, and no model claims.
+
+    python run.py --all --times 3 --provider xai --app-update 18 --commit HEAD
+    python run.py --tag edit --times 5 --app-update 18
+    python run.py --id edit_cbore_screws,edit_csk_legacy --times 10 --batch cbore-recheck --app-update 18
+
+`--times` is how many times each chosen case is run. `--tag` and `--id` can be combined. Each
+attempt is appended to `results/history.jsonl`. Use `--dry-run` to print the command without
+calling the model.
+
+`suite.py` is still the underlying geometry runner (same 49 cases). You can also call it directly:
+
+    python suite.py xai list
+    python suite.py xai all 1 out.jsonl
+    python suite.py xai edit_cbore_screws 10 out.jsonl
+
+and import that file later (see below).
+
+### Read the history
+
+    python summarize.py
+    python summarize.py --case edit_cbore_screws
+
+This prints pass rates per case for every batch, in time order, and flags any case whose pass
+rate fell against the previous batch that also ran it. `--case` adds the per-check rates (for
+example `heads_seated` and `cbore_2mm` on the socket-screw case).
+
+### Import raw harness output
+
+The import script accepts the JSONL that `suite.py` writes today, including the BOT-23
+before/after files (`test`, `run`, `provider`, `model`, `ts`, `passed`, and optional `checks`).
+It is the path for folding a later Mac run into the history without rerunning it:
+
+    python import_results.py path/to/out.jsonl --batch cbore-after --app-update 18 --commit a335ee3
+    python import_results.py path/to/results-dir --batch vocab-r4 --app-update 6 --backfilled
+
+A folder import skips `all.jsonl` and `*-complete.jsonl` when the shorter file is also present,
+so a directory like `bot-23/results/` (with `before.jsonl` and `after.jsonl`) should be imported
+one file at a time, each with its own `--batch`. Duplicates of the same batch, case, run and
+timestamp are skipped. Source code and claims are not copied.
+
+### Tests (box-safe)
+
+The registry and summary tests do not need STEVE, a vault, or a model:
+
+    python -m unittest test_registry.py
+
+## Other scripts
+
 - `trace_xai.py`: a one-shot, request-by-request trace of the xAI chat path.
 - `build_try.py`, `dbg_geo.py`: build code snippets directly (no model) and print a geometry summary.
-
-Run them with the app's virtual environment, from a Mac where **Sign in with xAI** is done in STEVE.
-The harness reads the signed-in access token from the app's encrypted vault
-(`~/Library/Application Support/Steve/credentials.dpapi`) and never prints it. Taking the token can
-refresh it and rotate the stored refresh token, so quit STEVE first; two running processes must not
-refresh at the same time. Results are plain JSON lines and contain no tokens.

@@ -1,0 +1,19 @@
+id: combine_join
+title: Join an 8 mm sphere on the top face
+prompt: Create a sphere of radius 8 mm centered on the middle of the top face and
+  join (union) it with the plate.
+fixture: plate_model
+origin: suite
+tags:
+- combine
+- suite
+- vocab
+checks:
+- id: one_solid
+  kind: solids
+  equal: 1
+  min_volume: 1
+- id: overall
+  kind: overall
+  note: See suite.py for the precise geometry rule used on a live run.
+flaky: Unstable in early vocab runs (0/3, then 2/3); later recovered.

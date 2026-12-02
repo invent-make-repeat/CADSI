@@ -1,0 +1,18 @@
+id: cone
+title: Truncated cone, 15 mm to 5 mm, height 20 mm
+prompt: Replace the current model with a truncated cone with bottom radius 15 mm,
+  top radius 5 mm and height 20 mm.
+fixture: plate_model
+origin: suite
+tags:
+- primitive
+- suite
+- vocab
+checks:
+- id: one_solid
+  kind: solids
+  equal: 1
+  min_volume: 1
+- id: overall
+  kind: overall
+  note: See suite.py for the precise geometry rule used on a live run.

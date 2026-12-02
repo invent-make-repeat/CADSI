@@ -1,0 +1,18 @@
+id: linear_pattern
+title: Linear pattern of three 4 mm holes
+prompt: Add a row of 3 through holes, 4 mm diameter, along X starting at x=-30, y=0
+  and spaced 10 mm apart, using a linear pattern.
+fixture: plate_model
+origin: suite
+tags:
+- pattern
+- suite
+- vocab
+checks:
+- id: one_solid
+  kind: solids
+  equal: 1
+  min_volume: 1
+- id: overall
+  kind: overall
+  note: See suite.py for the precise geometry rule used on a live run.

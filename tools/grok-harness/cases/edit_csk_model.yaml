@@ -1,0 +1,40 @@
+id: edit_csk_model
+title: 12 mm countersink, 3 mm toward the front, keep corner drills (Model API plate)
+prompt: Place a 12mm countersunk hole in the center of the top, offset 3 mm toward
+  the front
+fixture: plate_model
+origin: Darrin manual, 2026-12-02
+tags:
+- edit
+- suite
+- manual
+checks:
+- id: one_solid
+  kind: solids
+  equal: 1
+  min_volume: 1
+- id: corners_kept
+  kind: cylinder_at
+  points:
+  - - -30
+    - -15
+  - - 30
+    - -15
+  - - -30
+    - 15
+  - - 30
+    - 15
+  note: The four original 6 mm corner drills still exist.
+- id: countersink_at
+  kind: countersink
+  xy:
+  - 0
+  - -3
+  radius: 6.0
+  note: A 12 mm (radius 6) countersink, 3 mm toward the front (−Y).
+- id: volume_removed
+  kind: volume_delta
+  min: -1500
+  max: -150
+- id: bounds_unchanged
+  kind: same_bounds

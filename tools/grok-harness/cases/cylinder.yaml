@@ -1,0 +1,18 @@
+id: cylinder
+title: Cylinder, radius 10 mm, height 25 mm
+prompt: Replace the current model with a cylinder with radius 10 mm and height 25
+  mm.
+fixture: plate_model
+origin: suite
+tags:
+- primitive
+- suite
+- vocab
+checks:
+- id: one_solid
+  kind: solids
+  equal: 1
+  min_volume: 1
+- id: overall
+  kind: overall
+  note: See suite.py for the precise geometry rule used on a live run.

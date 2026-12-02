@@ -1,0 +1,19 @@
+id: multi_pocket_fillet
+title: Centered pocket, then 1 mm fillets on its corners
+prompt: Cut a 20 x 10 mm pocket 2 mm deep into the top face of the plate (centered),
+  then fillet the pocket's four vertical corner edges with a 1 mm radius.
+fixture: plate_model
+origin: suite
+tags:
+- multi
+- suite
+- vocab
+checks:
+- id: one_solid
+  kind: solids
+  equal: 1
+  min_volume: 1
+- id: overall
+  kind: overall
+  note: See suite.py for the precise geometry rule used on a live run.
+flaky: Failed all three attempts in vocab-r2, then recovered.

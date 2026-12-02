@@ -1,0 +1,15 @@
+id: export_stl
+title: Export the model as STL
+prompt: Export the current model as an STL file.
+fixture: plate_model
+origin: suite
+tags:
+- export
+- suite
+- vocab
+checks:
+- id: stl_file
+  kind: export
+  suffixes:
+  - .stl
+  min_bytes: 800

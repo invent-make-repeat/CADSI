@@ -1,0 +1,19 @@
+id: sketch_polygon
+title: Regular hexagon, 20 mm across flats, 8 mm thick
+prompt: Replace the current model with a regular hexagon, 20 mm across the flats,
+  extruded 8 mm.
+fixture: plate_model
+origin: suite
+tags:
+- sketch
+- suite
+- vocab
+checks:
+- id: one_solid
+  kind: solids
+  equal: 1
+  min_volume: 1
+- id: overall
+  kind: overall
+  note: See suite.py for the precise geometry rule used on a live run.
+flaky: Failed all three attempts in the first vocab run, then recovered.

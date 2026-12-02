@@ -1,0 +1,43 @@
+id: edit_boss_legacy
+title: 10 mm boss, 8 mm tall, 5 mm toward the back, keep corner drills
+prompt: Add a 10 mm diameter, 8 mm tall round boss at the center of the top face,
+  5 mm toward the back.
+fixture: plate_legacy
+origin: Darrin manual, 2026-12-02
+tags:
+- edit
+- suite
+- manual
+checks:
+- id: one_solid
+  kind: solids
+  equal: 1
+  min_volume: 1
+- id: corners_kept
+  kind: cylinder_at
+  points:
+  - - -30
+    - -15
+  - - 30
+    - -15
+  - - -30
+    - 15
+  - - 30
+    - 15
+- id: boss_height
+  kind: zmax
+  equal: 11
+  tol: 0.4
+  note: Boss stands 8 mm above the 3 mm top, so zmax is 11 mm.
+- id: boss_at
+  kind: circle_at
+  xy:
+  - 0
+  - 5
+  z: 11
+  radius: 5
+  note: 10 mm diameter boss, 5 mm toward the back (+Y).
+- id: volume_added
+  kind: volume_delta
+  min: 400
+  max: 700

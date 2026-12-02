@@ -1,0 +1,55 @@
+id: edit_cbore_screws
+title: Counterbore the two right-side holes 2 mm, thread them, and seat 10 mm socket
+  screws on the counterbore floor
+prompt: Counterbore the two drill holes on the right to a depth of 2mm, thread and
+  add socket screws of length 10mm to them
+fixture: plate_legacy
+origin: Darrin manual, 2026-12-02
+tags:
+- edit-fastener
+- suite
+- manual
+checks:
+- id: builds
+  kind: overall
+  note: The document still builds.
+- id: left_holes_kept
+  kind: cylinder_at
+  points:
+  - - -30
+    - -15
+  - - -30
+    - 15
+  note: The two left corner drills stay.
+- id: cbore_2mm
+  kind: counterbore
+  points:
+  - - 30
+    - -15
+  - - 30
+    - 15
+  depth: 2
+  floor_z: 1.0
+  note: Each right hole has a 2 mm counterbore, floor at z=+1.
+- id: threads
+  kind: thread
+  note: The two right holes are threaded.
+- id: screws_present
+  kind: fastener
+  note: Socket screws are present.
+- id: screws_count_2
+  kind: fastener
+  count: 2
+- id: screws_length_10mm
+  kind: fastener
+  length: 10
+  note: Screws are 10 mm long.
+- id: socket_head
+  kind: fastener
+  note: Heads are socket heads.
+- id: heads_seated
+  kind: seated
+  floor_z: 1.0
+  note: Each head sits on the counterbore floor, not on the plate top.
+flaky: After the seating fix (update 18) still only 3/10 full pass. Threads, kept
+  left-side holes, and seated heads do not always land together.

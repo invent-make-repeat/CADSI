@@ -1,0 +1,19 @@
+id: multi_boss_hole_fillet
+title: Center boss, through hole, fillet at the base
+prompt: Add a cylindrical boss, radius 10 mm and 12 mm tall, at the center of the
+  top face, drill a 6 mm hole through the boss and the plate, then fillet the base
+  of the boss with a 1.5 mm radius.
+fixture: plate_model
+origin: suite
+tags:
+- multi
+- suite
+- vocab
+checks:
+- id: one_solid
+  kind: solids
+  equal: 1
+  min_volume: 1
+- id: overall
+  kind: overall
+  note: See suite.py for the precise geometry rule used on a live run.

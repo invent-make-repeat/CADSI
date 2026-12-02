@@ -1,0 +1,18 @@
+id: wedge
+title: Wedge (ramp) 40 × 20 × 15 mm
+prompt: 'Replace the current model with a wedge: a block 40 mm long, 20 mm wide and
+  15 mm tall whose height tapers linearly to zero at the far end (a ramp).'
+fixture: plate_model
+origin: suite
+tags:
+- primitive
+- suite
+- vocab
+checks:
+- id: one_solid
+  kind: solids
+  equal: 1
+  min_volume: 1
+- id: overall
+  kind: overall
+  note: See suite.py for the precise geometry rule used on a live run.

@@ -1,0 +1,18 @@
+id: sketch_slot
+title: Stadium slot plate 40 × 10 × 5 mm
+prompt: Replace the current model with a 5 mm thick plate shaped like a slot (stadium)
+  40 mm long overall and 10 mm wide with fully rounded ends.
+fixture: plate_model
+origin: suite
+tags:
+- sketch
+- suite
+- vocab
+checks:
+- id: one_solid
+  kind: solids
+  equal: 1
+  min_volume: 1
+- id: overall
+  kind: overall
+  note: See suite.py for the precise geometry rule used on a live run.

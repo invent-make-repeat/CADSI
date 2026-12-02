@@ -1,0 +1,18 @@
+id: circular_pattern
+title: Six 4 mm holes on a 16 mm circle
+prompt: Add 6 through holes of 4 mm diameter evenly spaced on a circle of radius 16
+  mm around the plate center, using a circular pattern.
+fixture: plate_model
+origin: suite
+tags:
+- pattern
+- suite
+- vocab
+checks:
+- id: one_solid
+  kind: solids
+  equal: 1
+  min_volume: 1
+- id: overall
+  kind: overall
+  note: See suite.py for the precise geometry rule used on a live run.

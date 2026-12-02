@@ -1,0 +1,17 @@
+id: shell
+title: Shell into a 1.5 mm hollow tray, open top
+prompt: Shell the plate into a hollow tray with 1.5 mm walls, opening the top face.
+fixture: plate_model
+origin: suite
+tags:
+- dress-up
+- suite
+- vocab
+checks:
+- id: one_solid
+  kind: solids
+  equal: 1
+  min_volume: 1
+- id: overall
+  kind: overall
+  note: See suite.py for the precise geometry rule used on a live run.

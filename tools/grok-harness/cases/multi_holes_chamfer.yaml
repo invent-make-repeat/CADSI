@@ -1,0 +1,19 @@
+id: multi_holes_chamfer
+title: Four new 4 mm holes, then 0.5 mm chamfers
+prompt: Add four 4 mm through holes near the plate corners, 6 mm in from each edge,
+  then chamfer the top edge of each of those new holes by 0.5 mm.
+fixture: plate_model
+origin: suite
+tags:
+- multi
+- suite
+- vocab
+checks:
+- id: one_solid
+  kind: solids
+  equal: 1
+  min_volume: 1
+- id: overall
+  kind: overall
+  note: See suite.py for the precise geometry rule used on a live run.
+flaky: Failed all three attempts in the first two vocab runs, then recovered.

@@ -1,0 +1,18 @@
+id: fastener_clearance
+title: M6 clearance hole with 11 mm counterbore
+prompt: 'Add a clearance hole for an M6 socket head cap screw at the center of the
+  plate: normal-fit 6.6 mm through hole with a 11 mm diameter counterbore, 3 mm deep.'
+fixture: plate_model
+origin: suite
+tags:
+- fastener
+- suite
+- vocab
+checks:
+- id: one_solid
+  kind: solids
+  equal: 1
+  min_volume: 1
+- id: overall
+  kind: overall
+  note: See suite.py for the precise geometry rule used on a live run.

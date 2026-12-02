@@ -1,0 +1,20 @@
+id: split
+title: Split the plate on the YZ plane
+prompt: Split the plate into two separate solids with the YZ plane (x = 0).
+fixture: plate_model
+origin: suite
+tags:
+- combine
+- suite
+- manual
+- vocab
+checks:
+- id: two_solids
+  kind: solids
+  equal: 2
+- id: volume_kept
+  kind: volume_delta
+  min: -250
+  max: 250
+  note: Total volume stays within 1% of the plate.
+flaky: Failed all three attempts in the first vocab run, then recovered.
