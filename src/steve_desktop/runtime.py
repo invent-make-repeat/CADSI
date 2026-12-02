@@ -3,6 +3,7 @@ import ast
 import math
 import operator
 import os
+import re
 os.environ.setdefault('PYDANTIC_AI_NO_BANNER', '1')
 from datetime import datetime
 from dataclasses import dataclass
@@ -147,13 +148,59 @@ def toolsets_for(settings, approve, activity):
     result = [ApprovedToolset(FunctionToolset(functions, sequential=True), approve, activity)]
     if settings.get('_cad_project'):
         from steve_desktop.cad_service import cad_tools
-        result.append(cad_tools(settings['_cad_project'], approve, activity))
+        result.append(cad_tools(settings['_cad_project'], approve, activity, guard=bool(settings.get('_edit_guard'))))
     for raw in settings.get('servers', []):
         config = ServerConfig.model_validate(raw)
         if config.enabled:
             result.append(ApprovedToolset(make_mcp(config, settings.get('_oauth_dir'), activity).prefixed(config.name), approve,
                                           activity, config.name, True))
     return result
+
+
+XAI_CAD_NOTE = (
+    '\nCAD editing rules: keep the document in its existing style and change only what was asked; do not rewrite '
+    'plain CadQuery (import cadquery as cq) into the steve Model API. To countersink or counterbore existing holes, '
+    'replace the hole step with a real countersink or counterbore (CadQuery cskHole/cboreHole, or Model.hole with '
+    "kind='countersink'/'counterbore') and never just enlarge the diameter. A countersink is a cone: after building, "
+    'call cad_inspect and confirm CONE faces exist (counterbore: extra CYLINDER and PLANE faces) before saying it is done. '
+    'If they are missing, fix and rebuild, or say plainly that it did not work. Never claim a feature without that evidence. '
+    'Model references are plain strings (edge(...) and ids like pocket.lateral_edges are passed as they are; select(...) is only for '
+    'CadQuery selectors, inside a string, never a Python call); primitives are centred (a 6 mm plate spans z -3..+3, read real face heights from cad_inspect). Before using a Model or Sketch method, call cad_api_reference for it and follow its notes; '
+    'give every new feature a new unique id and keep every existing feature (add new ones before result =; do not delete or rewrite '
+    'earlier features unless asked); do not add materials, appearance or decals unless asked; after building, verify face types, '
+    'volume and bounds with cad_inspect. '
+    'Adding is not rewriting: for "add a hole/boss/feature" keep ALL existing code lines and append the new feature; a "12mm countersunk hole" is '
+    'ONE new hole (12 mm countersink diameter, same shank diameter as the existing holes unless told otherwise; state that assumption) and every existing hole, '
+    'boss and fillet must still exist afterwards, so compare cad_inspect face counts before and after (hole count only goes up by what was asked). '
+    'A viewport selection, even with a null topology_ref, only says where the user is looking; it is never a reason to convert the document to the Model API. '
+    'Verify the position and size of the new feature in cad_inspect (CIRCLE edges give x, y, z and radius) before saying it is done. In a plain CadQuery chain append e.g. .faces(">Z").workplane(centerOption="CenterOfMass").center(0, -3).cskHole(6, 12, 90) '
+    '(cskHole(diameter, cskDiameter, cskAngle): shank first, then countersink diameter). '
+    'Directions: top=+Z, front=-Y (toward a viewer looking along +Y), back=+Y, right=+X, left=-X, so "offset 3 mm toward the front" means y=-3 and "5 mm toward the back" means y=+5 (never -Y). '
+    'An explicit user request to remove, move, resize or replace features OVERRIDES the keep-everything rule: do exactly that (and only that), do not refuse '
+    'and do not restore them, then say in your reply what was removed or changed. If a build result contains edit_warning it is advisory: when the user asked for '
+    'the removal/move/resize it is expected, otherwise features vanished and you must restore the original source and append only the addition. '
+    'Recipes for a plain CadQuery chain: remove the corner holes = delete the whole .faces(">Z").workplane().rect(...).vertices().hole(...) step; keep only some of them = '
+    'select vertices, .vertices("<Y") keeps the two at the front (smallest y), ">Y" the back, "<X" left, ">X" right (or REPLACE the whole old .rect().vertices() step by .pushPoints([(x, y), ...]).hole(d) for exact points: pushPoints added after the old hole step adds holes and removes nothing); '
+    'move them = change the rect() size (a smaller rect pulls the holes inward by half the difference per side) or use pushPoints; resize = change hole_diameter; '
+    'replace the holes with another hole = delete the old step first, then add .faces(">Z").workplane().hole(20) at the plate centre. '
+    'A boss or any addition on the top must start from .faces(">Z").workplane(...) (without it the workplane sits at the plate centre and the boss is buried: its top would be z=8, not 11). '
+    'After every edit call cad_inspect and confirm the old features are really gone or changed and the new ones exist: removing a 6 mm hole through a 6 mm plate must raise the volume by about 170 mm3 each; if the volume is unchanged nothing was removed. Only say so after a successful cad_build that you verified.')
+
+
+CHANGE_INTENT = re.compile(r"\b(remove|delete|drop|get rid|erase|eliminate|without|fill in|fill up|move|shift|relocate|reposition|resize|enlarge|shrink|replace|swap|instead|change|modify|widen|narrow|bigger|smaller|larger|reduce|increase|decrease|scale|rebuild|redo|start over|from scratch)\b", re.I)
+
+
+def wants_change(prompt):
+    """True when the user's request itself removes, moves, resizes or replaces something, so the vanished-feature guard stays quiet."""
+    return bool(CHANGE_INTENT.search(prompt or ''))
+
+
+def usage_limits(provider):
+    # Grok chat models take many small steps (several cad_api_reference lookups plus
+    # build retries), so a CAD edit can legitimately need more than ChatGPT's 16.
+    if provider == 'xai':
+        return UsageLimits(request_limit=32, tool_calls_limit=40)
+    return UsageLimits(request_limit=16, tool_calls_limit=20)
 
 
 async def chat(source, model_id, prompt, history, settings, approve, activity, delta=None, model_override=None, provider='openai'):
@@ -179,9 +226,11 @@ async def chat(source, model_id, prompt, history, settings, approve, activity, d
             instructions += '\nConfigured skill library host paths: ' + ', '.join(settings['skill_libraries'])
         if settings.get('_cad_project'):
             instructions += '\nYou are Steve, the local CAD assistant. The active project is available via CAD tools. Read cad_read and cad_api_reference before modeling; use the upstream steve API, inspect actual geometry after every build, and export with cad_export. Never claim a model built or exported without tool evidence. Source files use Studio-compatible Python. All CAD and Blender execution is local. For Blender scenes load the bundled steve-blender skill, use cad_build with kind blender and bpy source, cad_inspect for scene/object details, blender_render for images/video, and cad_export with BLEND/GLB/MP4. Blender is for meshes/rendering; do not claim its meshes are exact CAD solids. A viewport selection refers to its recorded revision. Do not run CAD on remote MCP services. Use configured Studio MCP for document read/save exchange: retrieve its complete source package, cad_import_package it, then cad_build locally. cad_source_package returns local source for an explicitly requested publish through MCP. Preserve main.py, params.py, components/*.py and revision-pinned links. Human viewport selection includes persistent topology references and exact geometry.'
+        if settings.get('_cad_project') and provider == 'xai':
+            instructions += XAI_CAD_NOTE
         effort = settings.get('reasoning_effort')
         model_settings = {'openai_reasoning_effort': effort} if effort else None
-        agent = Agent(model, toolsets=toolsets_for(settings, approve, activity),
+        agent = Agent(model, toolsets=toolsets_for(settings if provider != 'xai' else {**settings, '_edit_guard': not wants_change(prompt)}, approve, activity),
                       capabilities=capabilities_for(settings, approve, activity),
                       instructions=instructions, model_settings=model_settings)
         async def events(ctx, stream):
@@ -196,6 +245,6 @@ async def chat(source, model_id, prompt, history, settings, approve, activity, d
             from steve_desktop.xai import hide_secret
             with hide_secret(key if provider == 'xai' else ''):
                 result = await agent.run(prompt, message_history=history, event_stream_handler=events if delta else None,
-                                         usage_limits=UsageLimits(request_limit=16, tool_calls_limit=20),
+                                         usage_limits=usage_limits(provider),
                                          timeout=600)
         return result.output, result.all_messages()

@@ -208,10 +208,125 @@ class CadProject:
             return {'revision': current['id'], 'format': kind, 'path': str(path), 'bytes': path.stat().st_size}
 
 
-def cad_tools(folder, approve, activity):
+BUILD_ERROR_HINT = ('Do not guess. If the error names an API call or argument, look up its exact signature with '
+                    'cad_api_reference (class_name and method) before the next cad_build.')
+
+
+HOLE_NOTES = (
+    "Model.hole kind is 'simple' (default), 'counterbore' or 'countersink'; any other value is silently a plain hole. "
+    "csk_diameter/csk_angle only take effect with kind='countersink' and cbore_diameter/cbore_depth only with kind='counterbore'. "
+    "A countersink is a cone: its faces are named {id}.csk(i) and are of type CONE in cad_inspect; counterbore faces are {id}.cbore(i). "
+    "Example: model.hole('h1', on='plate.top', points=[(-30, -15), (30, 15)], diameter=6, kind='countersink', csk_diameter=12, csk_angle=90). "
+    "In plain CadQuery documents (import cadquery as cq) use .cskHole(diameter, cskDiameter, cskAngle) for a countersink "
+    "and .cboreHole(diameter, cboreDiameter, cboreDepth) for a counterbore, on the selected points.")
+
+
+REF_NOTES = (
+    "References are plain STRINGS, never Python calls. Box faces: '<id>.top' (+Z), '.bottom', '.front' (+X), '.back' (-X), "
+    "'.left' (-Y), '.right' (+Y); cylinder '<id>.side/.top/.bottom'; extrude '<id>.end', '<id>.side_faces', '<id>.lateral_edges' "
+    "(the edges along its sides: use them for pocket or boss corners); hole walls '<hole_id>.wall(i)'; the edge between two faces "
+    "'edge(plate.top|plate.front)' or 'edge(plate.top|h1.wall(0))'. A CadQuery selector goes inside a string as select(edges, '<sel>') "
+    "or select(faces, '<sel>'): '>Z' highest, '<Z' lowest, '|Z' parallel to Z, '#Z' perpendicular to Z (the vertical side faces), "
+    "'%LINE', '%CIRCLE', '%PLANE', '%CYLINDER', combined with and/or/not. select() is not a Python function. "
+    "References like 'edge(...)', 'pocket.lateral_edges' or 'plate.top' are passed DIRECTLY (or in a list), never wrapped in select(); "
+    "only CadQuery selectors use select(). A hole feature with several points has walls '<hole_id>.wall(0)', '.wall(1)', ... one per point. "
+    "Examples: model.fillet('f1', \"select(edges, '>Z and %LINE')\", 2); model.chamfer('c1', \"select(edges, '<Z and %LINE')\", 1); "
+    "pocket corners: model.fillet('pf', 'pocket.lateral_edges', 1); chamfer the top edge of each new hole 'ch': "
+    "model.chamfer('cc', [f'edge(plate.top|ch.wall({i}))' for i in range(4)], 0.5). An edge reference or selector that matches nothing may "
+    "silently change nothing, so always confirm with cad_inspect (new CONE or TORUS faces, volume change).")
+DIRECTION_NOTES = (
+    "Directions: top=+Z, bottom=-Z, front=-Y (the side facing a viewer who looks along +Y), back=+Y, right=+X, left=-X. 'Offset 3 mm toward the front' "
+    "from the centre is y=-3; toward the back is y=+3 (never -Y). Do not infer directions from a box's face names: box '.front' is +X and '.left' is -Y (OCCT names). ")
+PRIM_NOTES = (
+    "Primitives are centred: box(centered=True) is centred on `at`, so a 6 mm plate at the origin spans z=-3..+3 and its top face "
+    "is z=+3. cylinder/cone `at` is the BASE centre; sphere/torus `at` is the centre. To build on a part read the z of its top from cad_inspect "
+    "(bounds, or a face's center) and use it, e.g. at=(0, 0, 3) on a centred 6 mm plate; never assume the part starts at z=0. "
+    "Or take it from the face: c = model.faces('plate.top')[0].Center(); model.sphere('dome', 8, at=(c.x, c.y, c.z), op='join'). Primitives take op='join' or op='cut': model.sphere('dimple', 4, at=(0, 0, 3), op='cut') "
+    "cuts a dimple. To move a whole part together with its holes and other features use model.move('m', 'plate', translate=(25, 0, 10)); do not change the box at=, because hole points are in the world XY frame, not relative to the plate. wedge(id, dx, dy, dz, xmin, zmin, xmax, zmax): the block narrows along Y to a top face spanning xmin..xmax, zmin..zmax; "
+    "xmin=0,xmax=dx,zmin=0,zmax=dz is just a box. A ramp that tapers to a sharp edge is model.wedge('ramp', 40, 15, 20, xmin=0, zmin=0, xmax=40, zmax=0) (volume = half the block). "
+    "combine() removes its tool bodies unless keep_tools=True (a kept tool stays as a second solid).")
+FLOW_NOTES = (
+    "Sketches: with model.sketch('s', on='XY' | 'XZ' | 'YZ' | 'plate.top') as s: ... Coordinates are (x, y) on 'XY', (x, z) on 'XZ', "
+    "(y, z) on 'YZ'. model.extrude(id, 'sketch_id', distance, op='cut'): on a face sketch a NEGATIVE distance cuts into the part "
+    "(pocket). revolve needs the profile on one side of the axis: sketch on 'XZ' with x>=0, model.revolve('r', 's', axis='Z'). "
+    "sweep: a closed profile sketch at the start of the path, e.g. a path sketch on 'XZ' with s.polyline('p', [(0, 0), (50, 0), (50, 30)], "
+    "closed=False) (a path that must climb in Z has to be sketched on 'XZ'; on 'XY' the second number is Y, not Z) and a circle profile sketch on 'YZ': model.sweep('pipe', 'prof', 'path'). thicken: model.thicken('t', 'plate.top', 2) grows the face along its normal (side='out' default; 'both' grows both ways). "
+    "loft: every section sketch must sit at its own height: model.plane('p2', on='XY', offset=30) then model.sketch('s2', on='p2') (sketches left "
+    "on the same plane are coplanar and the loft is empty); model.loft('l', ['s1', 's2']). A solid revolve profile must touch the axis: "
+    "a frustum with bottom radius 15, top radius 8, height 40 is s.polyline('t', [(0, 0), (15, 0), (8, 40), (0, 40)], closed=True) on 'XZ' "
+    "(a profile that does not reach x=0 revolves into a hollow ring).")
+PATTERN_NOTES = (
+    "Patterns repeat the features you list: create ONE feature with a NEW unique id, then pattern only that id: "
+    "model.hole('ring_hole', on='plate.top', points=[(16, 0)], diameter=4); model.circular_pattern('ring', axis='Z', count=6, "
+    "features=['ring_hole']). The original counts as the first. point_pattern with absolute=True: the first point is where the "
+    "feature already is: hole 'p1' at (-10, -5), then points=[(-10, -5), (0, 5), (10, -5), (20, 5)], features=['p1'], absolute=True. "
+    "mirror: model.mirror('m', 'YZ', features=['boss']). Ids must be new, unique, lowercase letters/digits/underscores; never reuse an id "
+    "already in the document (cad_read shows them).")
+SPLIT_NOTES = (
+    "split leaves bodies '<id>_1' and '<id>_2', and a bare split fails to build ('No mesh of the model could be described'). "
+    "Follow it with a move of one piece (zero is fine): model.split('halves', 'plate', 'YZ'); "
+    "model.move('keep', ['halves_2'], translate=(0, 0, 0)).")
+SKETCH_NOTES = (
+    "Sketch methods: rect(id, corner1, corner2); center_rect(id, center, width, height); circle(id, center, radius); "
+    "slot(id, start, end, radius) where radius is HALF the width and the overall length is the distance between the centres plus "
+    "2*radius (a 40 x 10 slot: slot('o', (-15, 0), (15, 0), 5)); polygon(id, center, radius, sides, inscribed=True) where radius is "
+    "centre-to-corner, and with inscribed=False it is centre-to-FLAT (a hexagon 20 mm across flats: polygon('h', (0, 0), 10, 6, "
+    "inscribed=False)); polyline(id, points, closed=True|False). There is no close() or rectangle().")
+METHOD_NOTES = {
+    'hole': HOLE_NOTES,
+    'fillet': REF_NOTES, 'chamfer': REF_NOTES, 'shell': REF_NOTES + " Example: model.shell('s1', ['plate.top'], 1.5).",
+    'draft': REF_NOTES + " Example: model.draft('d1', \"select(faces, '#Z')\", 'plate.bottom', 5).",
+    'box': PRIM_NOTES, 'cylinder': PRIM_NOTES, 'sphere': PRIM_NOTES, 'cone': PRIM_NOTES, 'torus': PRIM_NOTES, 'wedge': PRIM_NOTES,
+    'combine': PRIM_NOTES, 'split': SPLIT_NOTES,
+    'linear_pattern': PATTERN_NOTES, 'circular_pattern': PATTERN_NOTES, 'point_pattern': PATTERN_NOTES, 'mirror': PATTERN_NOTES,
+    'extrude': FLOW_NOTES, 'revolve': FLOW_NOTES, 'sweep': FLOW_NOTES, 'loft': FLOW_NOTES, 'sketch': FLOW_NOTES, 'thicken': FLOW_NOTES,
+    'move': "move('m', 'plate', translate=(25, 0, 10)) moves a body (id or list of ids); rotate=(axis, degrees).",
+}
+MODEL_NOTES = ' '.join([HOLE_NOTES, REF_NOTES, DIRECTION_NOTES, PRIM_NOTES, FLOW_NOTES, PATTERN_NOTES, SPLIT_NOTES])
+
+
+def feature_faces(geometry):
+    """Round faces (holes, bosses, fillets, cones, spheres, tori) as (type, x, y) so two builds can be compared."""
+    faces = (geometry or {}).get('faces') or []
+    return [(f['type'], f['center'][0], f['center'][1]) for f in faces if f.get('type') in ('CYLINDER', 'CONE', 'SPHERE', 'TORUS') and f.get('center')]
+
+
+def vanished_features(before, after, tol=1.5):
+    """Round faces present in `before` with no same-type face within `tol` mm (in x, y) in `after`."""
+    left = list(feature_faces(after))
+    missing = []
+    for kind, x, y in feature_faces(before):
+        hit = next((i for i, (k, a, b) in enumerate(left) if k == kind and abs(a - x) <= tol and abs(b - y) <= tol), None)
+        if hit is None:
+            missing.append((kind, round(x, 1), round(y, 1)))
+        else:
+            left.pop(hit)
+    return missing
+
+
+def edit_warning(before, after):
+    missing = vanished_features(before, after)
+    if not missing:
+        return None
+    kept = len(feature_faces(before)) - len(missing)
+    if kept <= 0:
+        return None  # nothing survived: a wholesale replacement of the model, not an edit of it
+    old, new = (before or {}).get('bounds'), (after or {}).get('bounds')
+    if old and new and (abs((old[1] - old[0]) - (new[1] - new[0])) > 1 or abs((old[3] - old[2]) - (new[3] - new[2])) > 1):
+        return None  # the footprint changed: a different part, not an edit of this one
+    shown = ', '.join(f'{k.lower()} at x={x}, y={y}' for k, x, y in missing[:6]) + (' ...' if len(missing) > 6 else '')
+    return (f'EDIT CHECK: {len(missing)} round face(s) (holes, bosses or fillets) that existed before your edit are gone: {shown}. '
+            'This is advisory. If the user explicitly asked to remove, move, resize or replace exactly these features, it is expected: keep your change '
+            'and state in your reply what was removed or changed. If they did not ask for that, you broke the design: go back to the original source '
+            '(cad_read), keep every existing line, append only the new feature, rebuild and compare cad_inspect again. '
+            'Never rewrite the document into another style.')
+
+
+def cad_tools(folder, approve, activity, guard=False):
     from pydantic_ai.toolsets.function import FunctionToolset
     from steve_desktop.cad_live import project_for_tools
     project = project_for_tools(folder)
+    state = {'before': None, 'taken': False}
 
     async def run(name, arguments, function, *args):
         activity('Running · CAD / ' + name)
@@ -224,7 +339,13 @@ def cad_tools(folder, approve, activity):
             cancel.set()
             raise
         except ValueError as exc:
-            return {'error': str(exc), 'last_good_model_preserved': True}
+            result = {'error': str(exc), 'last_good_model_preserved': True}
+            if name == 'cad_build':
+                result['hint'] = BUILD_ERROR_HINT
+                if 'document changed' in str(exc) and hasattr(project, 'read'):
+                    result['current_revision'] = project.read().get('revision')
+                    result['hint'] = 'Use current_revision as expected_revision after reading the document again.'
+            return result
 
     def cad_read() -> dict:
         """Read the active CAD document, revision and supported modeling format before editing."""
@@ -239,7 +360,22 @@ def cad_tools(folder, approve, activity):
 
     async def cad_build(document: dict, expected_revision: str | None = None, message: str = 'Steve updated the model') -> dict:
         """Build Studio-compatible CAD or Blender Python source (kind part, design or blender; code/files/links). Preserves the last good scene on failure."""
-        return await run('cad_build', {'document': document, 'expected_revision': expected_revision}, project.build, document, expected_revision, message)
+        if guard and not state['taken']:
+            # Remember the model as it was before the first edit of this chat, to catch features that vanish.
+            state['taken'] = True
+            try:
+                state['before'] = await asyncio.to_thread(project.inspect)
+            except Exception:
+                state['before'] = None
+        result = await run('cad_build', {'document': document, 'expected_revision': expected_revision}, project.build, document, expected_revision, message)
+        if guard and state['before'] and isinstance(result, dict) and not result.get('error'):
+            try:
+                warning = edit_warning(state['before'], await asyncio.to_thread(project.inspect))
+            except Exception:
+                warning = None
+            if warning:
+                result['edit_warning'] = warning
+        return result
 
     async def cad_set_parameters(values: dict[str, float], expected_revision: str) -> dict:
         """Edit named dimensions and rebuild the model atomically. Read and inspect the resulting revision."""
@@ -293,8 +429,19 @@ def cad_tools(folder, approve, activity):
         cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == class_name)
         methods = [n for n in cls.body if isinstance(n, ast.FunctionDef) and not n.name.startswith('_')]
         if method:
+            available = [n.name for n in methods]
             methods = [n for n in methods if n.name == method]
-        return {'class': class_name, 'methods': [{'name': n.name, 'signature': ast.unparse(n.args), 'doc': ast.get_docstring(n)} for n in methods]}
+            if not methods:
+                return {'error': f'{class_name} has no method {method!r}. Available: ' + ', '.join(available) + '.'}
+        result = {'class': class_name, 'methods': [{'name': n.name, 'signature': ast.unparse(n.args), 'doc': ast.get_docstring(n)} for n in methods]}
+        notes = None
+        if class_name == 'Model':
+            notes = MODEL_NOTES if not method else METHOD_NOTES.get(method)
+        elif class_name == 'Sketch':
+            notes = SKETCH_NOTES
+        if notes:
+            result['notes'] = notes
+        return result
 
     def cad_source_package() -> dict:
         """Read open source plus every pinned linked document for transfer through Studio's configured MCP. Does not publish anything."""

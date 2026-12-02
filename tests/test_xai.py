@@ -222,6 +222,116 @@ class XaiTests(unittest.TestCase):
             self.assertIn(snippet, safe_error(caught.exception, 'xai'))
             self.assert_secret_hidden(safe_error(caught.exception, 'xai'))
 
+    def test_grok_gets_a_larger_step_budget_and_cad_errors_say_how_to_recover(self):
+        from steve_desktop import runtime
+        from steve_desktop.cad_service import cad_tools
+        self.assertEqual((runtime.usage_limits('xai').request_limit, runtime.usage_limits('xai').tool_calls_limit), (32, 40))
+        self.assertEqual((runtime.usage_limits('openai').request_limit, runtime.usage_limits('openai').tool_calls_limit), (16, 20))
+        project = type('Project', (), {})()
+        def build(document, expected_revision=None, message='', cancel=None):
+            raise ValueError("Sketch.rect() got an unexpected keyword argument 'centered'")
+        project.build = build
+        with patch('steve_desktop.cad_live.project_for_tools', return_value=project):
+            tools = cad_tools(self.temp.name, lambda *args: True, lambda *_: None).tools
+            failed = asyncio.run(tools['cad_build'].function(document=PLATE, expected_revision='rev-7'))
+            missing = tools['cad_api_reference'].function('Model', 'countersink')
+            found = tools['cad_api_reference'].function('Model', 'hole')
+        self.assertIn('unexpected keyword', failed['error'])
+        self.assertIn('cad_api_reference', failed['hint'])
+        self.assertIn("no method 'countersink'", missing['error'])
+        self.assertIn('hole', missing['error'])
+        self.assertEqual([item['name'] for item in found['methods']], ['hole'])
+
+    def test_hole_kinds_are_documented_and_grok_must_verify_the_cone(self):
+        from steve_desktop.cad_service import cad_tools
+        with patch('steve_desktop.cad_live.project_for_tools', return_value=object()):
+            tools = cad_tools(self.temp.name, lambda *args: True, lambda *_: None).tools
+        for notes in (tools['cad_api_reference'].function('Model', 'hole')['notes'],
+                      tools['cad_api_reference'].function('Model')['notes']):
+            for word in ("kind='countersink'", 'csk_diameter', 'csk_angle', 'cbore_diameter', 'CONE', '{id}.csk(i)', 'cskHole', 'cboreHole'):
+                self.assertIn(word, notes)
+        reference = tools['cad_api_reference'].function
+        for method, words in (('fillet', ("select(edges", "'#Z'", 'edge(plate.top|plate.front)', 'not Python')), ('chamfer', ('%LINE', 'DIRECTLY', 'wall(0)')),
+                              ('box', ('centred', 'z=+3', "op='cut'", 'keep_tools', 'never assume', 'Center()', 'tapers to a sharp edge')), ('circular_pattern', ('ONE feature', 'unique')),
+                              ('point_pattern', ('absolute=True',)), ('split', ('move',)), ('sweep', ("path sketch on 'XZ'", 'NEGATIVE'))):
+            notes = reference('Model', method)['notes']
+            for word in words:
+                self.assertIn(word.replace('not Python', 'not a Python'), notes)
+        for word in ('HALF the width', 'centre-to-FLAT', 'closed=True|False'):
+            self.assertIn(word, reference('Sketch')['notes'])
+        self.assertNotIn('notes', reference('Component'))
+        self.assertNotIn('notes', reference('Model', 'feature'))
+        stale = type('Project', (), {'read': lambda self: {'revision': 'rev-9'}})()
+        def build_stale(document, expected_revision=None, message='', cancel=None):
+            raise ValueError('The open document changed or is still updating. Read it again before editing.')
+        stale.build = build_stale
+        with patch('steve_desktop.cad_live.project_for_tools', return_value=stale):
+            changed = asyncio.run(cad_tools(self.temp.name, lambda *args: True, lambda *_: None).tools['cad_build'].function(
+                document=PLATE, expected_revision='rev-7'))
+        self.assertEqual(changed['current_revision'], 'rev-9')
+        seen = {}
+        def capture(provider):
+            def reply(messages, info):
+                seen[provider] = info.instructions
+                return ModelResponse(parts=[TextPart('ok')])
+            return FunctionModel(reply)
+        xai.save_key(self.vault, KEY)
+        for provider in ('xai', 'openai'):
+            with patch('steve_desktop.runtime.OpenAIChatGPTProvider'):
+                asyncio.run(chat(self.service.source, 'm', 'Countersink the holes', [], {'_cad_project': self.temp.name,
+                                 '_data_dir': self.temp.name}, lambda *args: True, lambda *_: None,
+                                 model_override=capture(provider), provider=provider))
+        self.assertIn('CONE faces', seen['xai'])
+        self.assertIn('never just enlarge the diameter', seen['xai'])
+        self.assertIn('plain strings', seen['xai'])
+        self.assertIn('keep every existing feature', seen['xai'])
+        self.assertNotIn('plain strings', seen['openai'])
+        self.assertNotIn('CONE faces', seen['openai'])
+
+    def test_edit_guard_warns_when_existing_holes_vanish_and_grok_knows_front_is_minus_y(self):
+        from steve_desktop import runtime
+        from steve_desktop.cad_service import cad_tools, edit_warning, vanished_features
+        wall = lambda x, y: {'type': 'CYLINDER', 'center': [x, y, 0.0]}
+        before = {'faces': [{'type': 'PLANE', 'center': [0, 0, 3]}] + [wall(x, y) for x in (-30, 30) for y in (-15, 15)] + [wall(38.5, 23.5)]}
+        kept = {'faces': before['faces'] + [{'type': 'CONE', 'center': [0, -3, 2]}, wall(0, -3)]}
+        lost = {'faces': [f for f in before['faces'] if f['center'][:2] not in ([-30, -15], [30, 15], [-30, 15], [30, -15])] + [{'type': 'CONE', 'center': [0, -3, 2]}, wall(0, -3)]}
+        self.assertEqual(vanished_features(before, kept), [])
+        self.assertIsNone(edit_warning(before, kept))
+        self.assertEqual(len(vanished_features(before, lost)), 4)
+        self.assertIn('EDIT CHECK: 4', edit_warning(before, lost))
+        self.assertIn('x=-30', edit_warning(before, lost))
+
+        self.assertTrue(all(runtime.wants_change(t) for t in ('Remove the four corner holes.', 'move the holes inward 2 mm', 'Replace the holes with X', 'Change the holes to 8 mm diameter',
+                                                              'resize them', 'delete the boss')))
+        self.assertFalse(any(runtime.wants_change(t) for t in ('Place a 12mm countersunk hole in the center of the top, offset 3 mm toward the front',
+                                                               'Add a boss on the top', 'Cut a pocket 20 x 10 x 2 mm')))
+        footprint = lambda w: {'bounds': [-w / 2, w / 2, -25, 25, -3, 3]}
+        old_part = {**before, **footprint(80)}
+        self.assertIsNotNone(edit_warning(old_part, {**lost, **footprint(80)}))
+        self.assertIsNone(edit_warning(old_part, {**lost, **footprint(60)}))  # different footprint: a replacement
+        self.assertIsNone(edit_warning(before, {'faces': [wall(0, 0)]}))  # nothing survived: a replacement
+        class Project:
+            def __init__(self, after):
+                self.geometry, self.after = before, after
+            def inspect(self, entity=None, expected_revision=None, cancel=None):
+                return self.geometry
+            def build(self, document, expected_revision=None, message='', cancel=None):
+                self.geometry = self.after
+                return {'revision': 'r2'}
+        for after, guard, expect_warning in ((kept, True, False), (lost, True, True), (lost, False, False)):
+            with patch('steve_desktop.cad_live.project_for_tools', return_value=Project(after)):
+                tools = cad_tools(self.temp.name, lambda *args: True, lambda *_: None, guard=guard).tools
+                built = asyncio.run(tools['cad_build'].function(document=PLATE))
+            self.assertEqual('edit_warning' in built, expect_warning, (guard, built))
+            if expect_warning:
+                self.assertIn('EDIT CHECK', built['edit_warning'])
+                self.assertIn('advisory', built['edit_warning'])
+        for word in ('front=-Y', 'y=-3', 'toward the back\" means y=+5', 'ONE new hole', 'keep ALL existing code lines', 'edit_warning', 'null topology_ref', 'cskHole(diameter, cskDiameter, cskAngle)', 'OVERRIDES the keep-everything rule', 'do not refuse', '.vertices("<Y")', 'pushPoints', 'buried', 'adds holes and removes nothing', 'nothing was removed'):
+            self.assertIn(word, runtime.XAI_CAD_NOTE)
+        with patch('steve_desktop.cad_live.project_for_tools', return_value=object()):
+            notes = cad_tools(self.temp.name, lambda *args: True, lambda *_: None).tools['cad_api_reference'].function('Model')['notes']
+        self.assertIn('front=-Y', notes)
+
     def test_chatgpt_path_is_unchanged(self):
         async def model(messages, info):
             return ModelResponse(parts=[TextPart('ok')])
