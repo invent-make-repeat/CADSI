@@ -174,6 +174,17 @@ class LocalAssistant(LocalSettings):
         self.server.save()
         return self.server.state['assistant_preferences']
 
+    def context_selected(self):
+        return self.server.state.get('context_bot') or 'bot'
+
+    def select_context(self, bot):
+        from steve_desktop.context_pack import ID_RE
+        if not isinstance(bot, str) or not ID_RE.match(bot):
+            raise HTTPException(422, 'Choose a valid bot.')
+        self.server.state['context_bot'] = bot
+        self.server.save()
+        return bot
+
     def emit(self, run, name, data):
         run['_events'].append((name, data))
 
@@ -213,6 +224,7 @@ class LocalAssistant(LocalSettings):
                 raise HTTPException(422, 'This model does not offer that effort level.')
             self.panel.request_provider = 'xai'
             self.panel.request_model = model
+            self.panel.request_bot = self.server.state.get('context_bot') or 'bot'
             self.panel.pending_effort = effort
         self.panel.composer.setPlainText(message)
         session['provider'] = provider
@@ -224,6 +236,7 @@ class LocalAssistant(LocalSettings):
         finally:
             self.panel.request_provider = 'openai'
             self.panel.request_model = None
+            self.panel.request_bot = None
             self.panel.pending_effort = None
         if not self.panel.busy:
             raise HTTPException(409, self.panel.state.text())
@@ -375,6 +388,27 @@ class LocalAssistant(LocalSettings):
             login.flow = {'state': 'idle'}
             self.window.service.xai_catalog = []
             return await asyncio.to_thread(login.snapshot)
+
+        @router.get('/context-packs')
+        async def context_packs():
+            selected = await self.ask('context_selected')
+            return await asyncio.to_thread(self.window.context_packs.overview, selected)
+
+        @router.post('/context-packs/refresh')
+        async def context_pack_refresh(body: dict | None = None):
+            # Manual Refresh and refresh-on-document-open: re-read the file and, with a source URL, check it for a newer version.
+            selected = await self.ask('context_selected')
+            bot = (body or {}).get('bot') or selected
+            try:
+                await asyncio.to_thread(self.window.context_packs.refresh, bot, True)
+            except ValueError as exc:
+                raise HTTPException(422, str(exc)) from None
+            return await asyncio.to_thread(self.window.context_packs.overview, selected)
+
+        @router.put('/context-packs/selected')
+        async def context_pack_select(body: dict):
+            selected = await self.ask('select_context', body.get('bot'))
+            return await asyncio.to_thread(self.window.context_packs.overview, selected)
 
         @router.get('/config')
         async def config(): return await self.ask('config')

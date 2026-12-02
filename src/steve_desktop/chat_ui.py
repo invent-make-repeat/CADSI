@@ -449,6 +449,12 @@ class ChatPanel(QWidget, ChatManagement):
         effort = getattr(self, 'pending_effort', None) if provider == 'xai' else self.effort.currentData()
         settings['reasoning_effort'] = effort
         self.active['reasoning_effort'] = effort
+        packs = getattr(self.window, 'context_packs', None)
+        if provider == 'xai' and packs is not None:
+            # Read once, now: an update applies to the next message, never to this response. ChatGPT does not get packs.
+            pack = packs.injection(getattr(self, 'request_bot', None) or 'bot')
+            if pack:
+                settings['_context_pack'] = pack
         settings['_oauth_dir'] = str(self.tools.vault.path.parent / 'mcp-sessions')
         if getattr(self.window, 'cad_panel', None):
             settings['_cad_project'] = str(self.window.cad_panel.project.folder)

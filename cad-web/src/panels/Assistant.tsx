@@ -28,6 +28,7 @@ import { stepLabel, statusOf, type Step } from './activity';
 import { WaitingRuns } from '@/dialogs/RunActionDialog';
 import { checkPendingSoon } from '@/lib/pendingRuns';
 import { DraftTray, Lightbox, MAX_IMAGES, MessageImages, draftsFrom, isImage, useDraftImages, viewSnapshot } from './attachments';
+import ContextPackBar from './ContextPackBar';
 import ModelUnavailableNotice, { type OfferedModel } from './ModelUnavailableNotice';
 
 import { useSteve, assistantConfig, choiceKey, DEFAULT_KEY, fmtPrice, MODEL_KEY, modelInfo, modelsOf, parseChoice, providerName, serverDefaultOf, store, stored, type Choice } from './steve';
@@ -592,6 +593,7 @@ export default function Assistant() {
         {chat?.busy && !pending && !live.run && <p className={styles.historyHint} role="status">{live.reconnecting ? 'Reconnecting to STEVE…' : 'STEVE is working. This conversation will update when it finishes.'}</p>}
         {!!chat?.plan.length && <details className={styles.plan}><summary>Task plan</summary><ol>{chat.plan.map((item) => <li key={item.id} data-status={item.status}>{item.content} <small>({item.status.replaceAll('_', ' ')})</small></li>)}</ol></details>}
         {config && !configured && <NoKey provider={provider} storage={config.key_storage} />}
+        {provider === 'xai' && <ContextPackBar documentId={currentDocumentId} />}
         {configured && unavailable && (
           <div className={styles.modelUnavailable}>
             <ModelUnavailableNotice id="assistant-model-choice" model={unavailable.model} offered={unavailable.offered}

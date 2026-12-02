@@ -1,0 +1,8 @@
+.bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; padding: 4px 8px; border: 1px solid var(--line-2); border-radius: var(--r-md); background: var(--bg-2); font-size: var(--fs-xs); color: var(--text-2); }
+/* Status is carried by an icon and words, never by red or green; a warning also gets a dashed border. */
+.bar[data-status='too_large'], .bar[data-status='malformed'], .bar[data-status='error'] { border-style: dashed; border-color: var(--text-2); }
+.label { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
+.label strong { color: var(--text-1); font-weight: 600; }
+.note { flex-basis: 100%; color: var(--text-2); line-height: 1.4; }
+.select { max-width: 160px; background: var(--bg-1); color: var(--text-1); border: 1px solid var(--line-2); border-radius: var(--r-sm); font-size: var(--fs-xs); padding: 1px 4px; }
+.spacer { flex: 1; }

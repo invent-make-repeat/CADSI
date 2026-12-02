@@ -126,6 +126,9 @@ class Window(QWidget, Interface):
         self.chat_panel.hide()
         from steve_desktop.cad_assistant import LocalAssistant
         self.local_assistant = LocalAssistant(self, self.cad_panel.server)
+        from steve_desktop.context_pack import ContextPacks, PackWatcher
+        self.context_packs = ContextPacks(service.vault.path.parent)
+        self.pack_watcher = PackWatcher(self.context_packs, self)
         self.sections.addWidget(self.workspace)
         self.sections.setCurrentWidget(self.workspace)
         self.rail.hide()
