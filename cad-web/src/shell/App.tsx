@@ -39,6 +39,8 @@ import Timeline from '@/workspaces/design/Timeline';
 import AnimationStrip from '@/motion/AnimationStrip';
 import SceneAnimationStrip from '@/motion/SceneAnimationStrip';
 import DrawingTab from '@/drawing/DrawingTab';
+import DocsView from '@/workspaces/design/DocsView';
+import { useDocs } from '@/state/docsTree';
 import { useFeatureSync } from '@/workspaces/design/FeatureTree';
 import { useBranchSync } from './BranchSwitcher';
 import Dialogs from '@/dialogs/Dialogs';
@@ -61,8 +63,11 @@ let booted = false;
 
 export default function App() {
   const workspace = useApp((state) => state.workspace);
-  const browserOpen = useApp((state) => state.browserOpen);
-  const dockOpen = useApp((state) => state.dockOpen);
+  const documentId = useApp((state) => state.doc.saved?.id ?? null);
+  const designOpen = useApp((state) => state.workspace === 'design' && state.doc.open);
+  const docsOpen = useDocs((state) => !!state.viewing && state.viewing.documentId === documentId) && designOpen;
+  const browserOpen = useApp((state) => state.browserOpen) && !docsOpen;
+  const dockOpen = useApp((state) => state.dockOpen) && !docsOpen;
   const browserWidth = useApp((state) => state.browserWidth);
   const dockWidth = useApp((state) => state.dockWidth);
   const resizing = useApp((state) => state.resizing);
@@ -128,7 +133,7 @@ export default function App() {
           {/* Phone width only (CSS): a tap beside an open drawer closes it. Not while a tool's options are open, whose picks are on the canvas. */}
           {(browserOpen || (dockOpen && !tools.length)) && <div className={styles.scrim} aria-hidden onClick={() => set({ browserOpen: false, ...(tools.length ? {} : { dockOpen: false }) })} />}
           <AnimatePresence initial={false}>
-            {browserOpen ? (
+            {docsOpen ? null : browserOpen ? (
               <motion.aside
                 key="browser"
                 className={styles.sidePanel}
@@ -143,9 +148,9 @@ export default function App() {
               </motion.aside>
             ) : <PanelRail key="browser-rail" side="left" transition={panelTransition} />}
           </AnimatePresence>
-          <section className={styles.center}><ErrorBoundary name="Viewport"><Viewport /></ErrorBoundary><ErrorBoundary name="Timeline"><Timeline /></ErrorBoundary><ErrorBoundary name="Animation"><AnimationStrip /></ErrorBoundary><ErrorBoundary name="Scene animation"><SceneAnimationStrip /></ErrorBoundary><ErrorBoundary name="Drawing"><DrawingTab /></ErrorBoundary></section>
+          <section className={styles.center}><ErrorBoundary name="Viewport"><Viewport /></ErrorBoundary><ErrorBoundary name="Timeline"><Timeline /></ErrorBoundary><ErrorBoundary name="Animation"><AnimationStrip /></ErrorBoundary><ErrorBoundary name="Scene animation"><SceneAnimationStrip /></ErrorBoundary><ErrorBoundary name="Drawing"><DrawingTab /></ErrorBoundary><ErrorBoundary name="Docs"><DocsView /></ErrorBoundary></section>
           <AnimatePresence initial={false}>
-            {dockOpen ? (
+            {docsOpen ? null : dockOpen ? (
               <motion.aside
                 key="dock"
                 className={`${styles.sidePanel} ${styles.dockPanel}`}

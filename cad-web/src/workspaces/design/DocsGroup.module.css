@@ -1,0 +1,9 @@
+/* Status markers: a shape, never colour alone. Blue, orange, yellow and purple only (no red, no green). The word is a hover and an aria-label, not drawn beside the icon. */
+.markWrap { display: inline-flex; align-items: center; flex-shrink: 0; }
+.mark { width: 14px; height: 14px; stroke: var(--bg-1, #101719); stroke-width: 1; flex-shrink: 0; }
+.mark[data-status='current'] { fill: #56b4e9; }
+.mark[data-status='moved'] { fill: #f0e442; }
+.mark[data-status='stale'] { fill: #e69f00; }
+.mark[data-status='contradicted'] { fill: #e69f00; }
+.mark[data-status='unchecked'] { fill: #b79be0; }
+.bang { fill: none; stroke-width: 1.9; stroke-linecap: round; }

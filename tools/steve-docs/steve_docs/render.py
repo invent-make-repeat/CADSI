@@ -19,7 +19,7 @@ MARKS = {
     'stale': ('triangle', 'orange', 'Stale: geometry changed'),
     'unpinned': ('square', 'purple', 'Unpinned'),
     'holds': ('circle', 'blue', 'Holds'),
-    'contradicted': ('triangle', 'orange', 'Contradicted'),
+    'contradicted': ('octagon', 'orange', 'Contradicted'),
     'unchecked': ('square', 'purple', 'Unchecked'),
     'prose-current': ('circle', 'blue', 'Prose current'),
     'prose-out-of-date': ('triangle', 'orange', 'Prose out of date'),
@@ -29,6 +29,9 @@ SHAPES = {
     'circle': '<circle cx="8" cy="8" r="6"/>',
     'triangle': '<path d="M8 1.5 L15 14.5 H1 Z"/>',
     'diamond': '<path d="M8 1 L15 8 L8 15 L1 8 Z"/>',
+    # An octagon with an exclamation mark: "wrong", not just "out of date" (the triangle).
+    'octagon': '<path d="M4.8 .8 H11.2 L15.2 4.8 V11.2 L11.2 15.2 H4.8 L.8 11.2 V4.8 Z"/>'
+               '<path d="M8 4.2 V8.6 M8 10.9 V11.6" fill="none" stroke-width="1.9" stroke-linecap="round"/>',
     'square': '<rect x="2" y="2" width="12" height="12"/>',
 }
 TYPE_LABEL = {'design': 'Design', 'component': 'Part', 'feature': 'Feature', 'analysis': 'Analysis', 'study': 'Study'}
@@ -58,6 +61,9 @@ table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px
 svg.topview{width:100%;max-height:220px;background:#fbfcfe}svg.topview .outline{fill:#e8f1f8;stroke:var(--blue);stroke-width:.6}svg.topview .edge{fill:#fff;stroke:var(--ink);stroke-width:.5}
 .fallback-note{font-size:12px;color:var(--muted)}.legend{font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:14px}
 footer{font-size:12px;color:var(--muted);padding:14px 28px;border-top:1px solid var(--line);background:#fff}
+html.embed .layout{grid-template-columns:240px minmax(0,1fr)}
+html.embed aside.summary{display:none}
+html.embed main{max-width:none}
 """
 
 

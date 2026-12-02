@@ -293,6 +293,8 @@ class LocalCadServer:
         install_images(self)
         from steve_desktop.cad_archive import install as install_archive
         install_archive(self)
+        from steve_desktop.cad_docs import install as install_docs
+        install_docs(self)
 
         @app.get('/health')
         def health():

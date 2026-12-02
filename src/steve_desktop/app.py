@@ -178,13 +178,24 @@ class Window(QWidget, Interface):
                 "window.dispatchEvent(new CustomEvent('steve:navigate', {detail: "
                 + json.dumps(action) + "}));")
 
+    def open_docs_page(self, path):
+        # Built docs pages only: the server queues a file it wrote under its own cache/docs folder.
+        from PySide6.QtCore import QUrl
+        from PySide6.QtGui import QDesktopServices
+        page = Path(path).resolve()
+        root = (self.cad_panel.server.folder / 'cache' / 'docs').resolve()
+        if root in page.parents and page.suffix == '.html' and page.is_file():
+            QDesktopServices.openUrl(QUrl.fromLocalFile(str(page)))
+
     def poll_desktop(self):
         self.local_assistant.poll()
         import queue
         try:
             while True:
                 action = self.cad_panel.server.desktop_actions.get_nowait()
-                if action == 'close':
+                if isinstance(action, tuple) and action[0] == 'open-file':
+                    self.open_docs_page(action[1])
+                elif action == 'close':
                     # "Restart and update": the server thread asks; the normal closeEvent rules apply here.
                     self.close()
                 else:

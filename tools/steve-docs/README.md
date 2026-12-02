@@ -86,6 +86,30 @@ docs tree losslessly. Both paths are tested.
 
 Plain STEVE is unchanged: this package is not on STEVE's import path.
 
+## In the STEVE app
+
+A project whose folder has `docs/` beside `project.steve` shows a **Docs** group at
+the end of the left browser (design workspace). It lists the node tree (design,
+components, features, analyses, studies) with a colourblind-safe status marker
+(circle current, diamond moved, triangle stale, octagon with an exclamation mark
+contradicted, square unchecked). The word is a hover tooltip and an `aria-label`
+on the icon, not drawn beside it. Click a node to rebuild the site and show its
+page in a docs view over the 3D model (like the Drawing tab). While the view is
+open, STEVE's left browser and right inspector hide so the page can use the
+width; **Back to model** (or Esc) restores them. The page's own navigation stays
+and works inside the view; its summary column is hidden (`html.embed`). Links
+between pages navigate inside the view. **Rebuild** refreshes it, and **Open in
+browser** opens the same page in the OS browser (standalone, with nav and
+summary). The refresh button on the group rebuilds too. Without `docs/` nothing
+is drawn.
+
+The backend is `src/steve_desktop/cad_docs.py`: `GET /v1/documents/<id>/docs`,
+`POST .../docs/build`, `GET .../docs/site/<file>` (the built pages, from
+`<STEVE data>/cache/docs/<id>/` only, with a no-script CSP) and
+`POST .../docs/open` (the OS browser). It calls this package. The frontend store
+`useDocs` (`cad-web/src/state/docsTree.ts`) carries each node's summary layer and
+the open view for the pop-out panel.
+
 ## Tests and registry
 
     python -m unittest discover -s tests

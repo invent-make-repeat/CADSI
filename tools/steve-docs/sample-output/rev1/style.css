@@ -21,3 +21,6 @@ table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px
 svg.topview{width:100%;max-height:220px;background:#fbfcfe}svg.topview .outline{fill:#e8f1f8;stroke:var(--blue);stroke-width:.6}svg.topview .edge{fill:#fff;stroke:var(--ink);stroke-width:.5}
 .fallback-note{font-size:12px;color:var(--muted)}.legend{font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:14px}
 footer{font-size:12px;color:var(--muted);padding:14px 28px;border-top:1px solid var(--line);background:#fff}
+html.embed .layout{grid-template-columns:240px minmax(0,1fr)}
+html.embed aside.summary{display:none}
+html.embed main{max-width:none}

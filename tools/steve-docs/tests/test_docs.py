@@ -312,15 +312,32 @@ class EmbedAndMarkerTests(unittest.TestCase):
         self.assertEqual(html.count('class="edge"'), 8)  # 4 corner arcs + 4 holes on the top face
         self.assertIn('<td>80 mm</td><td>50 mm</td><td>6 mm</td>', html)
 
+    def test_embed_css_hides_the_summary_and_keeps_the_nav(self):
+        """In-app view adds html.embed; the page nav stays, the summary column does not, and the content uses the width."""
+        self.assertIn('html.embed aside.summary{display:none}', CSS)
+        self.assertNotIn('html.embed nav', CSS)
+        self.assertIn('html.embed .layout{grid-template-columns:240px minmax(0,1fr)}', CSS)
+        with TempProject() as t:
+            docs.build(t.project, t.out)
+            page = (t.out / 'feat-holes.html').read_text(encoding='utf-8')
+            style = (t.out / 'style.css').read_text(encoding='utf-8')
+        self.assertIn('data-gate="nav"', page)
+        self.assertIn('data-layer="summary"', page)
+        self.assertNotRegex(page, r'<html[^>]*\bclass="embed"')
+        self.assertIn('html.embed aside.summary', style)
+
     def test_status_markers_are_colourblind_safe(self):
+
         allowed = {'#0072B2', '#E69F00', '#F0E442', '#7B5EA7'}
         self.assertEqual(set(COLOURS.values()), allowed)
         self.assertEqual({c for _, c, _ in MARKS.values()}, {'blue', 'orange', 'yellow', 'purple'})
         for status, (shape, colour, label) in MARKS.items():
             self.assertTrue(label)
-        # Same meaning, same shape: "good" is always a circle, "attention" always a triangle.
+        # Same meaning, same shape: "good" is always a circle, "out of date" a triangle, "wrong" an octagon.
         self.assertEqual({MARKS[s][0] for s in ('current', 'holds', 'prose-current')}, {'circle'})
-        self.assertEqual({MARKS[s][0] for s in ('stale', 'contradicted', 'prose-out-of-date')}, {'triangle'})
+        self.assertEqual({MARKS[s][0] for s in ('stale', 'prose-out-of-date')}, {'triangle'})
+        self.assertEqual(MARKS['contradicted'][:2], ('octagon', 'orange'))
+        self.assertNotEqual(MARKS['contradicted'][0], MARKS['stale'][0])
         with TempProject() as t:
             fake_revision(t.project, hole_diameter(8))
             docs.build(t.project, t.out)

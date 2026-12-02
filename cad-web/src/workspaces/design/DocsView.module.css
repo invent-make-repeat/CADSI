@@ -1,0 +1,5 @@
+/* The docs view: a built docs page over the 3D view (which stays loaded beneath), like the Drawing tab. */
+.view { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; background: var(--bg-0); }
+.bar { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 10px; border-bottom: 1px solid var(--line-1); font-size: var(--fs-xs); color: var(--text-2); }
+.title { display: flex; align-items: center; gap: 7px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-1); font-size: var(--fs-sm); }
+.frame { flex: 1; min-height: 0; width: 100%; border: 0; background: #f7f8fb; }
