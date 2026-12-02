@@ -33,7 +33,12 @@ import ModelUnavailableNotice, { type OfferedModel } from './ModelUnavailableNot
 import { useSteve, assistantConfig, choiceKey, DEFAULT_KEY, fmtPrice, MODEL_KEY, modelInfo, modelsOf, parseChoice, providerName, serverDefaultOf, store, stored, type Choice } from './steve';
 
 /** When the chosen provider has no usable key: how to add one, or use STEVE from a subscription over MCP. */
-function NoKey(_props: { provider: string; storage?: AssistantConfig['key_storage'] }) {
+function NoKey({ provider }: { provider: string; storage?: AssistantConfig['key_storage'] }) {
+  if (provider === 'xai') {
+    return <div className={styles.noKey} role="status"><strong>Add an xAI API key</strong>
+      <p>Grok answers through xAI. The key stays in this device’s encrypted store.</p>
+      <Button onClick={() => void openDesktop('account')}>Add a key in Settings</Button></div>;
+  }
   return <div className={styles.noKey} role="status"><strong>Connect your ChatGPT account</strong>
     <p>Steve uses your subscription and the tools enabled on this machine.</p>
     <Button onClick={() => void openDesktop('account')}>Sign in or refresh models</Button></div>;
@@ -152,7 +157,7 @@ function ModelPicker({ config, value, preferred, fallback, busy, onChange, onMak
               {index > 0 && <MenuSeparator />}
               <DropdownMenu.Label className={styles.modelGroup}>
                 <span className="caps">{providerName(provider.id)}</span>
-                {provider.configured ? <span className={styles.modelUnit}>ChatGPT subscription</span> : <span className={styles.modelMissing}>No API key</span>}
+                {provider.configured ? <span className={styles.modelUnit}>{provider.id === 'xai' ? 'xAI API key' : 'ChatGPT subscription'}</span> : <span className={styles.modelMissing}>No API key</span>}
               </DropdownMenu.Label>
               {!provider.configured && <p className={styles.modelReason}>Add your {providerName(provider.id)} API key in Settings → STEVE to use these models.</p>}
               {modelsOf(provider).map((model) => {
@@ -162,7 +167,7 @@ function ModelPicker({ config, value, preferred, fallback, busy, onChange, onMak
                   <DropdownMenu.RadioItem key={model.id} value={choiceKey(choice)} disabled={!provider.configured} className={clsx(ui.menuItem, styles.modelItem)}>
                     <span className={styles.modelCheck}><DropdownMenu.ItemIndicator><Check size={13} /></DropdownMenu.ItemIndicator></span>
                     <span className={styles.modelName}>{model.label}{isMarked(choice) && <span className={styles.defaultTag}>{preferred && isMarked(preferred) ? 'Your default' : 'Default'}</span>}</span>
-                    <span className={styles.modelPrice}>{price ? `$${fmtPrice(price.input)} / $${fmtPrice(price.output)}` : 'Included with subscription'}</span>
+                    <span className={styles.modelPrice}>{price ? `$${fmtPrice(price.input)} / $${fmtPrice(price.output)}` : provider.id === 'xai' ? 'Billed by xAI' : 'Included with subscription'}</span>
                   </DropdownMenu.RadioItem>
                 );
               })}

@@ -1,5 +1,11 @@
 # Steve
 
+> **Private fork.** This checkout is for personal use. It is not an official STEVE
+> release and is not affiliated with the trademark owner. The STEVE name and logo
+> remain trademarks of their owner. This fork adds an xAI (Grok) provider next to
+> the existing ChatGPT subscription sign-in. The API key is entered in
+> Settings → STEVE, stored only in the encrypted vault, and is not shown again.
+
 Local desktop CAD with the Studio-compatible modeling runtime, a PySide6 desktop
 host, and an assistant powered by Pydantic AI. CAD builds run on this machine.
 
