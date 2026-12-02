@@ -51,8 +51,9 @@ def describe(report):
         prose = report['prose'].get(nid, {})
         nodes.append({
             'id': nid, 'title': summary['title'], 'type': summary['type'], 'parent': summary['parent'],
-            'status': node_status(pin, statements, prose), 'pin': pin, 'statements': statements, 'prose': prose,
-            'sentence': summary['sentence'], 'fields': summary['fields'],
+            'status': node_status(pin, statements, prose), 'pin': pin,
+            'pinned_revision': report['pins'][nid].get('pinned_revision'), 'anchors': summary.get('anchors', []), 'statements': statements, 'prose': prose,
+            'sentence': summary['sentence'], 'note': summary.get('note', ''), 'fields': summary['fields'],
         })
     nodes.sort(key=lambda n: (TYPE_ORDER.get(n['type'], 9), n['title'].lower()))
     return nodes

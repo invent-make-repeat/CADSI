@@ -107,13 +107,20 @@ def analyse(ctx: Context) -> dict:
             except DocsError as exc:
                 errors.append(exc)
         report['summaries'][node.id] = {'title': node.title, 'type': node.type, 'parent': node.parent,
-                                        'fields': fields, 'sentence': '', 'status': report['pins'].get(node.id, {}).get('status')}
+                                        'fields': fields, 'anchors': node.anchors, 'sentence': '', 'status': report['pins'].get(node.id, {}).get('status')}
         gen = node.blocks('generated')
         if gen:
             try:
                 text = ctx.resolver.resolve(gen[0].text, node.path, gen[0].line + 1, allow_redacted=not public)
                 plain = re.sub(r'\[\[([a-z0-9-]+)\]\]', '', text)
                 report['summaries'][node.id]['sentence'] = re.split(r'(?<=\.)\s', plain.strip(), maxsplit=1)[0]
+            except DocsError:
+                pass  # already reported above
+        notes = next((b for sec in node.sections if sec.name == 'Notes' for b in sec.blocks if b.kind == 'generated'), None)
+        if notes:
+            try:
+                note = ctx.resolver.resolve(notes.text, node.path, notes.line + 1, allow_redacted=not public)
+                report['summaries'][node.id]['note'] = re.sub(r'\[\[([a-z0-9-]+)\]\]', '', note).strip()
             except DocsError:
                 pass  # already reported above
         if public:

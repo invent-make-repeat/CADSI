@@ -12,6 +12,7 @@ summary:
 directives:
   Purpose: Explain that the four holes take the mounting screws, and name the screw.
   Geometry: Give the modeled diameter and the hole count, and say the pattern is symmetric about the plate center.
+  Notes: Apply threadlocker (Loctite) before assembly
 pin: {revision: afef1684f074, geometry_hash: gbb634b0bb38af80e}
 ---
 ## Purpose
@@ -41,3 +42,8 @@ The mounting holes are M5 clearance holes, between 5.3 mm (ISO 273 fine) and 6.6
 ::: human id="HS-holes-2" author="Darrin" check="four_holes"
 There are four mounting holes, one near each corner.
 :::
+
+## Notes
+<!-- steve-docs:generated section="Notes" inputs="72e592c3ad38d2b0" writer="note-1" -->
+Apply threadlocker (Loctite) before assembly
+<!-- /steve-docs:generated -->

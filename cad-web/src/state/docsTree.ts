@@ -1,7 +1,6 @@
 /**
  * The project's /docs tree (tools/steve-docs), as the left browser shows it, and the in-app docs view it opens. A
- * project with no docs/ folder answers `present: false` and the browser draws nothing. The pop-out summary panel (next
- * pass) reads this same store: `useDocs` holds the node list with each node's summary layer (`sentence`, `fields`),
+ * project with no docs/ folder answers `present: false` and the browser draws nothing. The Inspector's Docs section reads this same store: `useDocs` holds the node list with each node's summary layer (`sentence`, `fields`),
  * `selected` (the node whose page is showing, or was last clicked) and `viewing` (the open docs view, if any).
  */
 import { create } from 'zustand';
@@ -17,7 +16,14 @@ export interface DocsNode {
   status: DocsStatus;
   statements: { id: string; status: string }[];
   prose: Record<string, string>;
+  /** Pin state against the current revision: current, moved, stale or unpinned. */
+  pin?: string;
+  pinned_revision?: string | null;
+  /** What the node documents: `design`, `body:<id>` or `feature:<id>`. */
+  anchors?: string[];
   sentence: string;
+  /** The node's Notes section (a recommendation or caution), if it has one. */
+  note?: string;
   fields: { label: string; ref: string; value: string }[];
 }
 

@@ -142,3 +142,10 @@ revision is in `sample-output/rev1/`.
 Cost figures in `docs/data/internal-cost.yaml` are synthetic test values, not
 real costing data. Do not add personal details, secrets, or Next Gen Pod cost
 data to this tree.
+
+## Adding a note in plain words
+
+`python author_note.py PROJECT NODE "Apply threadlocker (Loctite) before assembly"` saves the words as the node's
+`Notes` directive and regenerates that one section through the normal writer path (inputs hash, goes stale like any
+prose). The writer is a stand-in that returns the words unchanged; Grok drafting from chat is not wired yet. The
+Inspector's Docs section shows the note.

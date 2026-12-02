@@ -55,6 +55,11 @@ class DocsRouteTests(unittest.TestCase):
         self.assertEqual(nodes['feat-holes']['status'], 'current')
         self.assertEqual(nodes['comp-plate']['status'], 'unchecked')  # one statement has no check
         self.assertIn('Diameter', [f['label'] for f in nodes['feat-holes']['fields']])
+        self.assertEqual(nodes['feat-round-corners']['anchors'], ['feature:round_corners'])
+        self.assertEqual(nodes['feat-holes']['pin'], 'current')
+        self.assertTrue(nodes['feat-holes']['pinned_revision'])
+        self.assertEqual(nodes['feat-holes']['note'], 'Apply threadlocker (Loctite) before assembly')
+        self.assertEqual(nodes['feat-round-corners']['note'], '')
         self.assertNotIn('7.4319', str(data))
 
     def test_status_is_the_worst_of_pin_statements_and_prose(self):

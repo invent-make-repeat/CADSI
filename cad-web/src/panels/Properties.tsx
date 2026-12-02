@@ -28,6 +28,7 @@ import { useMotion } from '@/motion/state';
 import { SheetSection } from '@/workspaces/sheetmetal/SheetPanels';
 import CircuitInspector from '@/workspaces/electronics/CircuitInspector';
 import DrawingInspector, { useDrawingSelection } from '@/drawing/Inspector';
+import DocsSection from './DocsSection';
 import styles from './Panels.module.css';
 
 const AXIS = [['X', 'var(--axis-x)'], ['Y', 'var(--axis-y)'], ['Z', 'var(--axis-z)']] as const;
@@ -73,6 +74,7 @@ function DocumentInspector() {
           <div className={styles.heroSub}><span id="selection-type">{blender ? 'Blender scene' : doc.kind === 'design' ? 'Design' : 'Part'}</span>{doc.saved && <span id="inspector-revision">· revision {pastVersion?.revision ?? doc.saved.revision}{pastVersion ? ' · preview' : ''}</span>}{metadata && <span>· {blender ? `${metadata.objects ?? 0} objects` : doc.kind === 'design' && metadata.components ? `${metadata.components} instances` : `${metadata.faces} faces`}</span>}</div>
         </div>
       </div>
+      <DocsSection />
       {metadata ? (
         <>
           <Section title="Dimensions" id="dimensions">
@@ -235,6 +237,7 @@ function PickInspector({ picks }: { picks: Pick[] }) {
           <div className={styles.heroSub}><span id="selection-type">{isComponent ? (node?.type === 'assembly' ? 'Assembly' : node?.type === 'body' ? 'Body' : 'Part') : `${pick.kind} of ${node?.name ?? 'body'}`}</span></div>
         </div>
       </div>
+      <DocsSection />
       {!isComponent && info && <Section title="Geometry"><Rows rows={info.rows} /></Section>}
       <PickMaterial pick={pick} />
       <Section title="Shared with STEVE" defaultOpen={false}>
