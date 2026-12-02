@@ -11,25 +11,34 @@ from contextlib import contextmanager
 from steve_desktop.service import AppError, ModelChoice
 
 
+SECRETS: set[str] = set()  # OAuth tokens seen in this process; they rotate, so the log filter looks them up on every record
+KIND = {'last': 'key'}  # which credential the latest xAI request used ('key' or 'oauth'), for the wording of errors
+
+
+def remember_secret(value) -> None:
+    if isinstance(value, str) and len(value) >= 8:
+        SECRETS.add(value)
+
+
 class _Redact(logging.Filter):
-    def __init__(self, secret: str):
+    def __init__(self, *secrets: str):
         super().__init__()
-        self.secret = secret
+        self.secrets = [item for item in secrets if item]
 
     def filter(self, record: logging.LogRecord) -> bool:
-        if self.secret and self.secret in record.getMessage():
-            record.msg = record.getMessage().replace(self.secret, '[redacted]')
-            record.args = ()
+        pool = [item for item in (*self.secrets, *SECRETS) if item]
+        message = record.getMessage()
+        if any(item in message for item in pool):
+            for item in sorted(pool, key=len, reverse=True):
+                message = message.replace(item, '[redacted]')
+            record.msg, record.args = message, ()
         return True
 
 
 @contextmanager
-def hide_secret(secret: str):
-    """Drop the exact key from log records for the duration of one request."""
-    if not secret:
-        yield
-        return
-    filt = _Redact(secret)
+def hide_secret(*secrets: str):
+    """Drop the exact key and every known OAuth token from log records for the duration of one request."""
+    filt = _Redact(*secrets)
     root = logging.getLogger()
     root.addFilter(filt)
     try:
@@ -51,7 +60,29 @@ def load_key(vault) -> str:
 
 
 def configured(vault) -> bool:
-    return bool(load_key(vault))
+    from steve_desktop import xai_auth
+    return bool(load_key(vault)) or xai_auth.signed_in(vault)
+
+
+async def bearer(vault) -> tuple[str, str]:
+    """The credential for the next request: the xAI sign-in when there is one, otherwise the API key."""
+    from steve_desktop import xai_auth
+    problem = None
+    if xai_auth.signed_in(vault):
+        try:
+            KIND['last'] = 'oauth'
+            return await xai_auth.access_token(vault), 'oauth'
+        except AppError as exc:
+            problem = exc
+    key = load_key(vault)
+    if key:
+        KIND['last'] = 'key'
+        return key, 'key'
+    if problem is not None:
+        raise problem
+    if xai_auth.tokens(vault):
+        raise xai_auth.OAuthError(xai_auth.RELOGIN, 'relogin', 401)
+    raise AppError('Sign in with xAI or add an xAI API key in Settings → STEVE.')
 
 
 def save_key(vault, key: str) -> None:
@@ -76,11 +107,19 @@ def clean_key(value) -> str:
 
 
 def failure_message(action: str, status: int) -> str:
+    signed = KIND['last'] == 'oauth'
     if status == 401:
+        if signed:
+            return 'xAI rejected your sign-in. Open Settings → STEVE and sign in with xAI again.'
         return 'xAI rejected the API key. Check the key and try again.'
     if status == 403:
+        if signed:
+            return ('xAI refused this request: your Grok plan is probably not allowed to use Grok through Steve. '
+                    'Use an xAI API key from console.x.ai instead, or upgrade your plan.')
         return 'xAI refused this key for that request. Check the key’s permissions.'
     if status == 429:
+        if signed:
+            return 'xAI says your Grok usage limit is reached (for subscriptions this can be the weekly limit). Try again later.'
         return 'xAI returned a rate limit. Wait and try again.'
     return f'xAI {action} failed (HTTP {status}). Try again later.'
 

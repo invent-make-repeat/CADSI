@@ -113,14 +113,14 @@ class LocalAssistant(LocalSettings):
         return rows
 
     def config(self):
-        from steve_desktop.xai import configured
+        from steve_desktop.xai import configured, load_key
         models = list(self.panel.model_choices.values())
         default = self.panel.models.currentData() or (models[0].slug if models else '')
         catalog = list(self.window.service.xai_catalog)
         xai_default = catalog[0].slug if catalog else ''
         return {'providers': [
                     {'id': 'openai', 'model': default, 'configured': bool(models), 'models': self._model_rows(models, default)},
-                    {'id': 'xai', 'model': xai_default, 'configured': configured(self.window.service.vault),
+                    {'id': 'xai', 'model': xai_default, 'configured': configured(self.window.service.vault), 'api_key': bool(load_key(self.window.service.vault)),
                      'models': self._model_rows(catalog, xai_default)}],
                 'default': 'openai', 'defaults': {'auto_compact': False, 'planning': False, 'subagents': False},
                 'preferences': self.server.state.get('assistant_preferences', {'default_model': None}),
@@ -374,14 +374,42 @@ class LocalAssistant(LocalSettings):
         async def refresh_xai_models():
             from steve_desktop.service import AppError
             from steve_desktop.xai import list_models
-            key = await self.ask('xai_key')
-            if not key:
-                raise HTTPException(422, 'Add an xAI API key in Settings → STEVE.')
+            from steve_desktop.xai import bearer
             try:
-                models = await list_models(key)
+                token, _ = await bearer(self.window.service.vault)
+                models = await list_models(token)
             except AppError as exc:
                 raise HTTPException(exc.status or 502, str(exc)) from None
             return await self.ask('store_xai_models', [model.model_dump() for model in models])
+        @router.get('/xai/oauth')
+        async def xai_oauth_status():
+            from steve_desktop.xai_auth import manager
+            return await asyncio.to_thread(manager(self.window.service).snapshot)
+
+        @router.post('/xai/oauth/start')
+        async def xai_oauth_start():
+            from steve_desktop.service import AppError
+            from steve_desktop.xai_auth import manager
+            try:
+                return await asyncio.to_thread(manager(self.window.service).start)
+            except AppError as exc:
+                raise HTTPException(exc.status or 502, str(exc)) from None
+
+        @router.post('/xai/oauth/cancel')
+        async def xai_oauth_cancel():
+            from steve_desktop.xai_auth import manager
+            return await asyncio.to_thread(manager(self.window.service).cancel)
+
+        @router.delete('/xai/oauth')
+        async def xai_oauth_sign_out():
+            from steve_desktop import xai_auth
+            login = xai_auth.manager(self.window.service)
+            login.cancel()
+            await asyncio.to_thread(xai_auth.sign_out, self.window.service.vault)
+            login.flow = {'state': 'idle'}
+            self.window.service.xai_catalog = []
+            return await asyncio.to_thread(login.snapshot)
+
         @router.get('/config')
         async def config(): return await self.ask('config')
         @router.put('/preferences')

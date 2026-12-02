@@ -66,6 +66,7 @@ class Service:
         self.vault = vault
         self.source = CredentialSource(vault)
         self.xai_catalog: list[ModelChoice] = []
+        self.xai_login = None
 
     def signed_in(self) -> bool:
         return bool(self.vault.load().get('credentials'))
@@ -76,8 +77,11 @@ class Service:
         # An xAI API key is a separate provider and is not a ChatGPT credential.
         kept = {'host_id': data.get('host_id', uuid.uuid4().urn)}
         from steve_desktop.xai import KEY_FIELD
+        from steve_desktop.xai_auth import FIELD as OAUTH_FIELD
         if isinstance(data.get(KEY_FIELD), str) and data[KEY_FIELD]:
             kept[KEY_FIELD] = data[KEY_FIELD]
+        if isinstance(data.get(OAUTH_FIELD), dict) and data[OAUTH_FIELD]:
+            kept[OAUTH_FIELD] = data[OAUTH_FIELD]  # the xAI sign-in is separate from the ChatGPT account
         self.vault.save(kept)
 
     def login(self, cancel: threading.Event) -> None:

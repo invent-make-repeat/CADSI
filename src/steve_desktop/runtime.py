@@ -207,12 +207,18 @@ async def chat(source, model_id, prompt, history, settings, approve, activity, d
     async with AsyncClient(timeout=90) as client:
         key = ''
         if provider == 'xai':
-            from steve_desktop.service import AppError
-            from steve_desktop.xai import load_key, make_model
-            key = load_key(source.vault)
-            if not key:
-                raise AppError('Add an xAI API key in Settings → STEVE.')
-            model = model_override or make_model(model_id, key, client)
+            from steve_desktop import xai
+            key, kind = await xai.bearer(source.vault)
+            if kind == 'oauth':
+                from urllib.parse import urlsplit as _split
+                from steve_desktop import xai_auth
+
+                async def renew(request):
+                    # The OAuth access token is short lived and the refresh token rotates: take a fresh one for every request.
+                    if request.url.host == _split(xai.BASE_URL).hostname:
+                        request.headers['Authorization'] = 'Bearer ' + await xai_auth.access_token(source.vault)
+                client.event_hooks['request'] = [*client.event_hooks.get('request', []), renew]
+            model = model_override or xai.make_model(model_id, key, client)
         else:
             chatgpt = OpenAIChatGPTProvider(credential_source=source, http_client=client)
             model = model_override or SubscriptionModel(model_id, provider=chatgpt)

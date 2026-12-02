@@ -152,10 +152,12 @@ class Window(QWidget, Interface):
     def refresh_xai_catalog(self):
         # Best-effort model list after restart. Failures keep the saved key and stay out of the log.
         try:
-            from steve_desktop.xai import list_models, load_key
-            key = load_key(self.service.vault)
-            if key:
-                self.service.xai_catalog = asyncio.run(list_models(key))
+            from steve_desktop import xai
+
+            async def load():
+                token, _ = await xai.bearer(self.service.vault)
+                return await xai.list_models(token)
+            self.service.xai_catalog = asyncio.run(load())
         except Exception:
             return
 
