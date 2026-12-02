@@ -69,7 +69,7 @@ class LocalAssistant(LocalSettings):
             else:
                 turns.append({'user': '', 'assistant': message['text']})
         active = self.current if self.current and self.current['conversation_id'] == identifier and self.current['status'] in ('queued', 'running') else None
-        return {'conversation_id': identifier, 'title': session['title'], 'provider': 'openai',
+        return {'conversation_id': identifier, 'title': session['title'], 'provider': session.get('provider', 'openai'),
                 'created_at': session.get('created_at', now()), 'updated_at': session.get('updated_at', now()),
                 'turn_count': len(turns), 'preview': turns[-1]['assistant'][:160] if turns else '',
                 'turns': turns, 'settings': {'auto_compact': False, 'planning': False, 'subagents': False},
@@ -104,15 +104,24 @@ class LocalAssistant(LocalSettings):
                 self.panel.select_chat(0)
         return {'deleted': deleted, 'skipped': skipped}
 
-    def config(self):
-        models = list(self.panel.model_choices.values())
-        default = self.panel.models.currentData() or (models[0].slug if models else '')
+    def _model_rows(self, models, default):
         rows = []
         for model in models:
             efforts = [x['effort'] for x in model.supported_reasoning_levels if x.get('effort') in ('none','minimal','low','medium','high','xhigh','max')]
             rows.append({'id': model.slug, 'label': model.display_name, 'default': model.slug == default,
                          'price_per_million': None, 'efforts': efforts})
-        return {'providers': [{'id': 'openai', 'model': default, 'configured': bool(models), 'models': rows}],
+        return rows
+
+    def config(self):
+        from steve_desktop.xai import configured
+        models = list(self.panel.model_choices.values())
+        default = self.panel.models.currentData() or (models[0].slug if models else '')
+        catalog = list(self.window.service.xai_catalog)
+        xai_default = catalog[0].slug if catalog else ''
+        return {'providers': [
+                    {'id': 'openai', 'model': default, 'configured': bool(models), 'models': self._model_rows(models, default)},
+                    {'id': 'xai', 'model': xai_default, 'configured': configured(self.window.service.vault),
+                     'models': self._model_rows(catalog, xai_default)}],
                 'default': 'openai', 'defaults': {'auto_compact': False, 'planning': False, 'subagents': False},
                 'preferences': self.server.state.get('assistant_preferences', {'default_model': None}),
                 'steering': False, 'stop': True, 'key_storage': 'ready', 'local': True}
@@ -141,10 +150,43 @@ class LocalAssistant(LocalSettings):
             self.window.start(action)
         return self.account()
 
+    def _known_choice(self, choice):
+        if not isinstance(choice, dict):
+            return False
+        provider, model = choice.get('provider'), choice.get('model')
+        if provider == 'openai':
+            return model in self.panel.model_choices
+        if provider == 'xai':
+            return any(item.slug == model for item in self.window.service.xai_catalog)
+        return False
+
+    def save_xai(self, key, models):
+        from steve_desktop.service import ModelChoice
+        from steve_desktop.xai import save_key
+        save_key(self.window.service.vault, key)
+        self.window.service.xai_catalog = [ModelChoice.model_validate(item) for item in models]
+        return {'configured': True}
+
+    def remove_xai(self):
+        from steve_desktop.xai import delete_key
+        delete_key(self.window.service.vault)
+        self.window.service.xai_catalog = []
+        return {'configured': False}
+
+    def xai_key(self):
+        from steve_desktop.xai import load_key
+        return load_key(self.window.service.vault)
+
+    def store_xai_models(self, models):
+        from steve_desktop.service import ModelChoice
+        self.window.service.xai_catalog = [ModelChoice.model_validate(item) for item in models]
+        return {'configured': True}
+
     def preferences(self, body):
         choice = body.get('default_model')
-        if choice and (choice.get('provider') != 'openai' or choice.get('model') not in self.panel.model_choices):
-            raise HTTPException(422, 'Choose an available subscription model.')
+        if choice and not self._known_choice(choice):
+            message = 'Select an available xAI chat model.' if choice.get('provider') == 'xai' else 'Choose an available subscription model.'
+            raise HTTPException(422, message)
         self.server.state['assistant_preferences'] = {'default_model': choice}
         self.server.save()
         return self.server.state['assistant_preferences']
@@ -163,22 +205,43 @@ class LocalAssistant(LocalSettings):
         if (not message and not attachments) or len(message) > 50000:
             raise HTTPException(422, 'Enter a message or attach an image (up to 50,000 characters).')
         session = self.session(body['conversation_id'])
-        model = body.get('model') or self.panel.models.currentData()
-        if model not in self.panel.model_choices:
-            raise HTTPException(422, 'Select an available subscription model.')
-        self.panel.select_chat(self.panel.sessions.index(session))
-        self.panel.models.setCurrentIndex(self.panel.models.findData(model))
+        provider = body.get('provider') or 'openai'
+        if provider not in ('openai', 'xai'):
+            raise HTTPException(422, 'Choose ChatGPT or xAI.')
+        model = body.get('model') or (self.panel.models.currentData() if provider == 'openai' else '')
         effort = body.get('effort') or self.server.state.get('settings', {}).get('assistant.effort')
         effort = None if effort in (None, 'auto') else effort
-        index = self.panel.effort.findData(effort)
-        if index < 0:
-            raise HTTPException(422, 'This model does not offer that effort level.')
-        self.panel.effort.setCurrentIndex(index)
+        self.panel.select_chat(self.panel.sessions.index(session))
+        if provider == 'openai':
+            if model not in self.panel.model_choices:
+                raise HTTPException(422, 'Select an available subscription model.')
+            self.panel.models.setCurrentIndex(self.panel.models.findData(model))
+            index = self.panel.effort.findData(effort)
+            if index < 0:
+                raise HTTPException(422, 'This model does not offer that effort level.')
+            self.panel.effort.setCurrentIndex(index)
+            self.panel.request_provider = 'openai'
+        else:
+            chosen = next((item for item in self.window.service.xai_catalog if item.slug == model), None)
+            if chosen is None:
+                raise HTTPException(422, 'Select an available xAI chat model.')
+            levels = [x['effort'] for x in chosen.supported_reasoning_levels if x.get('effort') in ('none','minimal','low','medium','high','xhigh','max')]
+            if effort and levels and effort not in levels:
+                raise HTTPException(422, 'This model does not offer that effort level.')
+            self.panel.request_provider = 'xai'
+            self.panel.request_model = model
+            self.panel.pending_effort = effort
         self.panel.composer.setPlainText(message)
+        session['provider'] = provider
         run = {'run_id': identifier, 'conversation_id': session['id'], 'status': 'running',
-               'provider': 'openai', 'model': model, 'message': message, 'attachments': attachments, 'result': None, 'error': None,
+               'provider': provider, 'model': model, 'message': message, 'attachments': attachments, 'result': None, 'error': None,
                'created_at': now(), 'events_url': f'/v1/assistant/runs/{identifier}/events', '_events': [], '_text': ''}
-        self.panel.send_message(attachments=attachments, image_content=content)
+        try:
+            self.panel.send_message(attachments=attachments, image_content=content)
+        finally:
+            self.panel.request_provider = 'openai'
+            self.panel.request_model = None
+            self.panel.pending_effort = None
         if not self.panel.busy:
             raise HTTPException(409, self.panel.state.text())
         self.runs[identifier] = self.current = run
@@ -291,6 +354,34 @@ class LocalAssistant(LocalSettings):
         async def account(): return await self.ask('account')
         @router.post('/account/{action}')
         async def account_action(action: str): return await self.ask('account_action', action)
+        @router.put('/xai/key')
+        async def save_xai_key(body: dict):
+            from steve_desktop.service import AppError
+            from steve_desktop.xai import clean_key, list_models
+            try:
+                key = clean_key(body.get('api_key'))
+            except ValueError as exc:
+                raise HTTPException(422, str(exc)) from None
+            try:
+                models = await list_models(key)
+            except AppError as exc:
+                raise HTTPException(exc.status or 502, str(exc)) from None
+            return await self.ask('save_xai', key, [model.model_dump() for model in models])
+        @router.delete('/xai/key')
+        async def delete_xai_key():
+            return await self.ask('remove_xai')
+        @router.post('/xai/models')
+        async def refresh_xai_models():
+            from steve_desktop.service import AppError
+            from steve_desktop.xai import list_models
+            key = await self.ask('xai_key')
+            if not key:
+                raise HTTPException(422, 'Add an xAI API key in Settings → STEVE.')
+            try:
+                models = await list_models(key)
+            except AppError as exc:
+                raise HTTPException(exc.status or 502, str(exc)) from None
+            return await self.ask('store_xai_models', [model.model_dump() for model in models])
         @router.get('/config')
         async def config(): return await self.ask('config')
         @router.put('/preferences')

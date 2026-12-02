@@ -143,8 +143,21 @@ class Window(QWidget, Interface):
             if signed_in:
                 self.status.setText('Restoring your connection…')
                 QTimer.singleShot(0, lambda: self.start('models'))
+            from steve_desktop.xai import configured
+            if configured(service.vault):
+                threading.Thread(target=self.refresh_xai_catalog, daemon=True).start()
         except Exception:
             self.status.setText('Stored credentials could not be opened by this Windows account.')
+
+    def refresh_xai_catalog(self):
+        # Best-effort model list after restart. Failures keep the saved key and stay out of the log.
+        try:
+            from steve_desktop.xai import list_models, load_key
+            key = load_key(self.service.vault)
+            if key:
+                self.service.xai_catalog = asyncio.run(list_models(key))
+        except Exception:
+            return
 
     def navigate(self, index):
         self.show_desktop({0: 'account', 2: 'mcp', 3: 'agent'}.get(index, 'cad'))

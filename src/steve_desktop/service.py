@@ -23,6 +23,10 @@ from steve_desktop.vault import Vault
 class AppError(Exception):
     """An intentionally safe message for display, without HTTP bodies or secrets."""
 
+    def __init__(self, message, status=None):
+        super().__init__(message)
+        self.status = status
+
 
 class ModelChoice(BaseModel):
     slug: str = Field(min_length=1)
@@ -61,6 +65,7 @@ class Service:
     def __init__(self, vault: Vault):
         self.vault = vault
         self.source = CredentialSource(vault)
+        self.xai_catalog: list[ModelChoice] = []
 
     def signed_in(self) -> bool:
         return bool(self.vault.load().get('credentials'))
@@ -68,7 +73,12 @@ class Service:
     def logout(self) -> None:
         data = self.vault.load()
         # Keep installation identity, but remove account registration and all tokens.
-        self.vault.save({'host_id': data.get('host_id', uuid.uuid4().urn)})
+        # An xAI API key is a separate provider and is not a ChatGPT credential.
+        kept = {'host_id': data.get('host_id', uuid.uuid4().urn)}
+        from steve_desktop.xai import KEY_FIELD
+        if isinstance(data.get(KEY_FIELD), str) and data[KEY_FIELD]:
+            kept[KEY_FIELD] = data[KEY_FIELD]
+        self.vault.save(kept)
 
     def login(self, cancel: threading.Event) -> None:
         data = self.vault.load()

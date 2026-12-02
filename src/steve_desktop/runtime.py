@@ -156,10 +156,19 @@ def toolsets_for(settings, approve, activity):
     return result
 
 
-async def chat(source, model_id, prompt, history, settings, approve, activity, delta=None, model_override=None):
+async def chat(source, model_id, prompt, history, settings, approve, activity, delta=None, model_override=None, provider='openai'):
     async with AsyncClient(timeout=90) as client:
-        provider = OpenAIChatGPTProvider(credential_source=source, http_client=client)
-        model = model_override or SubscriptionModel(model_id, provider=provider)
+        key = ''
+        if provider == 'xai':
+            from steve_desktop.service import AppError
+            from steve_desktop.xai import load_key, make_model
+            key = load_key(source.vault)
+            if not key:
+                raise AppError('Add an xAI API key in Settings → STEVE.')
+            model = model_override or make_model(model_id, key, client)
+        else:
+            chatgpt = OpenAIChatGPTProvider(credential_source=source, http_client=client)
+            model = model_override or SubscriptionModel(model_id, provider=chatgpt)
         import platform
         instructions = settings.get('system_prompt', DEFAULT_PROMPT)
         instructions += f'\nHost: {platform.system()}. Selected workspace: {settings.get("workspace") or "none"}. '
@@ -184,7 +193,9 @@ async def chat(source, model_id, prompt, history, settings, approve, activity, d
                     elif isinstance(event, PartDeltaEvent) and isinstance(event.delta, TextPartDelta):
                         delta(event.delta.content_delta)
         async with agent:
-            result = await agent.run(prompt, message_history=history, event_stream_handler=events if delta else None,
-                                     usage_limits=UsageLimits(request_limit=16, tool_calls_limit=20),
-                                     timeout=600)
+            from steve_desktop.xai import hide_secret
+            with hide_secret(key if provider == 'xai' else ''):
+                result = await agent.run(prompt, message_history=history, event_stream_handler=events if delta else None,
+                                         usage_limits=UsageLimits(request_limit=16, tool_calls_limit=20),
+                                         timeout=600)
         return result.output, result.all_messages()

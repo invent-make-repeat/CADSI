@@ -179,9 +179,9 @@ def local_log(directory):
     return '\n'.join(lines)
 
 
-def report_error(exc, directory, operation, config=None, source=None):
+def report_error(exc, directory, operation, config=None, source=None, provider='openai'):
     from steve_desktop.chat_ui import safe_error
-    message = safe_error(exc)
+    message = safe_error(exc, provider)
     try:
         secrets = list(secret_values(config or {}))
         if source is not None and hasattr(source, 'vault'):

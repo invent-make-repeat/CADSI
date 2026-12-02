@@ -26,11 +26,11 @@ MARKDOWN = MarkdownIt('commonmark', {'html': False, 'breaks': True})
 MARKDOWN.renderer.rules['image'] = lambda tokens, idx, options, env: '[image omitted]'
 
 
-def safe_error(exc):
+def safe_error(exc, provider='openai'):
     from pydantic_ai.exceptions import ModelHTTPError, UsageLimitExceeded
     from mcp.client.auth.exceptions import OAuthFlowError, OAuthRegistrationError
     if isinstance(exc, BaseExceptionGroup):
-        return safe_error(exc.exceptions[0])
+        return safe_error(exc.exceptions[0], provider)
     if isinstance(exc, TimeoutError):
         return 'Connection or sign-in timed out. Connect again to retry.'
     if isinstance(exc, OAuthRegistrationError):
@@ -38,7 +38,14 @@ def safe_error(exc):
     if isinstance(exc, OAuthFlowError):
         return 'MCP sign-in failed. Check the server authentication settings, then connect again.'
     if isinstance(exc, ModelHTTPError):
+        if provider == 'xai':
+            from steve_desktop.xai import failure_message
+            return failure_message('chat', exc.status_code)
         return f'OpenAI rejected the request (HTTP {exc.status_code}). Check model availability and subscription usage.'
+    if provider == 'xai':
+        from steve_desktop.service import AppError
+        if isinstance(exc, AppError):
+            return str(exc)
     if isinstance(exc, UsageLimitExceeded):
         return 'This turn reached its request or tool-call limit.'
     return f'{type(exc).__name__}: Steve could not complete the request.'
@@ -51,10 +58,10 @@ class ChatWorker(QThread):
     delta = Signal(str)
     approval = Signal(object)
 
-    def __init__(self, source, model, prompt, history, settings, parent=None):
+    def __init__(self, source, model, prompt, history, settings, parent=None, provider='openai'):
         super().__init__(parent)
         self.source, self.model, self.prompt = source, model, prompt
-        self.history, self.settings = history, settings
+        self.history, self.settings, self.provider = history, settings, provider
         self.loop = self.task = None
         self.stopped = threading.Event()
 
@@ -76,8 +83,9 @@ class ChatWorker(QThread):
         self.approval_lock = asyncio.Lock()
         if self.stopped.is_set():
             raise asyncio.CancelledError
+        extra = {'provider': self.provider} if self.provider != 'openai' else {}
         return await chat(self.source, self.model, self.prompt, self.history,
-                          self.settings, self.approve, self.activity.emit, self.delta.emit)
+                          self.settings, self.approve, self.activity.emit, self.delta.emit, **extra)
 
     def run(self):
         try:
@@ -86,7 +94,7 @@ class ChatWorker(QThread):
             self.failed.emit('Stopped. Any tools already completed are not undone.')
         except Exception as exc:
             from steve_desktop.diagnostics import report_error
-            self.failed.emit(report_error(exc, self.settings['_data_dir'], 'Assistant request', self.settings, self.source))
+            self.failed.emit(report_error(exc, self.settings['_data_dir'], 'Assistant request', self.settings, self.source, self.provider))
         finally:
             self.loop = self.task = None
 
@@ -418,7 +426,9 @@ class ChatPanel(QWidget, ChatManagement):
         if self.busy or self.window.worker and self.window.worker.isRunning():
             return
         prompt = self.composer.toPlainText().strip()
-        if (not prompt and not image_content) or not self.models.currentData():
+        provider = getattr(self, 'request_provider', 'openai') or 'openai'
+        model_ready = bool(getattr(self, 'request_model', None)) if provider == 'xai' else bool(self.models.currentData())
+        if (not prompt and not image_content) or not model_ready:
             self.state.setText('Enter a message and select an available model.')
             return
         if len(prompt) > 50000:
@@ -436,14 +446,16 @@ class ChatPanel(QWidget, ChatManagement):
         settings = json.loads(json.dumps(self.tools.settings))
         settings.update(self.window.agent_settings.values())
         settings['_data_dir'] = str(self.tools.vault.path.parent)
-        settings['reasoning_effort'] = self.effort.currentData()
-        self.active['reasoning_effort'] = self.effort.currentData()
+        effort = getattr(self, 'pending_effort', None) if provider == 'xai' else self.effort.currentData()
+        settings['reasoning_effort'] = effort
+        self.active['reasoning_effort'] = effort
         settings['_oauth_dir'] = str(self.tools.vault.path.parent / 'mcp-sessions')
         if getattr(self.window, 'cad_panel', None):
             settings['_cad_project'] = str(self.window.cad_panel.project.folder)
         model_prompt = ([prompt, *image_content] if prompt else image_content) if image_content else prompt
-        self.worker = ChatWorker(self.window.service.source, self.models.currentData(), model_prompt,
-                                 self.history, settings, self)
+        model_id = self.request_model if provider == 'xai' else self.models.currentData()
+        self.worker = ChatWorker(self.window.service.source, model_id, model_prompt,
+                                 self.history, settings, self, provider)
         self.worker.completed.connect(self.completed)
         self.worker.failed.connect(self.failed)
         self.worker.delta.connect(self.on_delta)
@@ -483,7 +495,8 @@ class ChatPanel(QWidget, ChatManagement):
         self.active['messages'].extend([{'role': 'You', 'text': self.pending, 'attachments': self.pending_attachments}, {'role': 'Steve', 'text': text}])
         self.history = history
         self.active['history'] = ModelMessagesTypeAdapter.dump_python(history, mode='json')
-        self.active['model'] = self.models.currentData()
+        self.active['model'] = self.worker.model
+        self.active['provider'] = getattr(self.worker, 'provider', 'openai')
         self.pending = self.streamed = ''
         self.render()
         try:
