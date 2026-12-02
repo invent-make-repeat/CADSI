@@ -30,18 +30,24 @@ HERE = Path(__file__).resolve().parent
 class Seeding(unittest.TestCase):
     def test_every_seeded_case_loads_and_ids_match_file_names(self):
         cases = registry.load_cases()
-        self.assertGreaterEqual(len(cases), 49)
+        self.assertGreaterEqual(len(cases), 53)
         self.assertIn('edit_cbore_screws', cases)
         self.assertIn('edit_csk_legacy', cases)
         self.assertIn('box', cases)
+        for ident in ('docs_build', 'docs_redaction', 'docs_export_roundtrip', 'docs_stale_revision'):
+            self.assertEqual(cases[ident].runner, 'steve-docs')
+            self.assertIn('docs', cases[ident].tags)
         for ident, case in cases.items():
             self.assertEqual(ident, case.id)
             self.assertTrue(case.path.exists())
             self.assertEqual(case.path.stem, ident)
             self.assertTrue(case.prompt)
             self.assertTrue(case.checks)
-            self.assertIn(case.fixture, registry.FIXTURES)
-            self.assertTrue(case.fixture_code.strip())
+            if case.runner == 'grok':
+                self.assertIn(case.fixture, registry.FIXTURES)
+                self.assertTrue(case.fixture_code.strip())
+            else:
+                self.assertEqual(case.runner, 'steve-docs')
 
     def test_manual_countersink_and_screws_cases_keep_their_prompts(self):
         cases = registry.load_cases()
@@ -69,6 +75,14 @@ class Validation(unittest.TestCase):
         with self.assertRaises(RegistryError):
             validate_case({'id': 'ok', 'title': 'x', 'prompt': 'x', 'fixture': 'plate_model', 'origin': 'suite',
                            'checks': [{'id': 'a', 'kind': 'solids'}, {'id': 'a', 'kind': 'volume'}]})
+
+        with self.assertRaises(RegistryError):
+            validate_case({'id': 'ok', 'title': 'x', 'prompt': 'x', 'origin': 'suite',
+                           'checks': [{'id': 'a', 'kind': 'docs'}], 'runner': 'nope'})
+        docs = validate_case({'id': 'ok', 'title': 'x', 'prompt': 'x', 'origin': 'suite',
+                              'checks': [{'id': 'a', 'kind': 'docs'}], 'runner': 'steve-docs'})
+        self.assertEqual(docs.runner, 'steve-docs')
+        self.assertEqual(docs.fixture, '')
 
 
 class NewCase(unittest.TestCase):

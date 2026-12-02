@@ -1,0 +1,6 @@
+{
+  "name": "Docs sample plate",
+  "kind": "part",
+  "code": "\"\"\"Docs sample plate: an 80 x 50 x 6 mm plate with four M5 clearance holes.\"\"\"\nfrom steve import Model\n\n# Dimensions are in millimeters.\nmodel = Model()\nmodel.box(\"plate\", 80, 50, 6)\nmodel.fillet(\"round_corners\", \"select(edges, '|Z')\", 4)\nmodel.hole(\"holes\", on=\"plate.top\", points=[(-30, -15), (30, -15), (-30, 15), (30, 15)], diameter=6)\nresult = model.result()\n",
+  "files": {}
+}

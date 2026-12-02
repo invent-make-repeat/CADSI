@@ -1,0 +1,18 @@
+id: docs_stale_revision
+title: A new revision marks only the affected docs stale
+prompt: Change the sample plate's hole diameter and check pin and statement status.
+origin: BOT-15, 2026-12-02
+runner: steve-docs
+tags:
+- docs
+- pinning
+checks:
+- id: holes_stale
+  kind: docs
+  note: The holes feature, analysis, study, component and design are stale.
+- id: corners_moved
+  kind: docs
+  note: Rounded corners is moved (new revision, same geometry), not stale.
+- id: statement_flagged
+  kind: docs
+  note: The M5 clearance statement is contradicted at 8 mm; the four-hole statement still holds.

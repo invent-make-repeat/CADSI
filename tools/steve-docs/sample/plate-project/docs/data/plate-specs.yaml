@@ -1,0 +1,21 @@
+id: plate-specs
+redacted: false
+# Field-level redaction: purchasing details stay in the source, never in the site.
+redacted_fields: [purchasing]
+units:
+  clearance.fine: mm
+  clearance.medium: mm
+  clearance.coarse: mm
+  clearance.max: mm
+values:
+  material: 6061-T6 aluminium
+  screw: M5 socket head cap screw
+  clearance:
+    standard: ISO 273
+    fine: 5.3
+    medium: 5.5
+    coarse: 5.8
+    max: 6.6
+  min_edge_ratio: 1.0
+  purchasing:
+    supplier_code: SYNTH-SUPPLIER-ZX81

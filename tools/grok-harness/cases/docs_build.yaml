@@ -1,0 +1,20 @@
+id: docs_build
+title: Build the sample /docs tree to static HTML
+prompt: Build the documentation for the sample STEVE plate and check the published pages.
+origin: BOT-15, 2026-12-02
+runner: steve-docs
+tags:
+- docs
+checks:
+- id: pages
+  kind: docs
+  note: Six public node pages are written; the redacted cost node is not.
+- id: nav
+  kind: docs
+  note: Every page has the navigation tree.
+- id: refs_resolved
+  kind: docs
+  note: Live refs are replaced with values from the model; no {{ }} left in the HTML.
+- id: repeatable
+  kind: docs
+  note: A second build of the same inputs is byte-identical.

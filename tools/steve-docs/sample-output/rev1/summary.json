@@ -1,0 +1,140 @@
+{
+  "geometry_hash": "gfbde200bf824028a",
+  "nodes": {
+    "ana-edge-distance": {
+      "fields": [
+        {
+          "label": "Result",
+          "ref": "calc.edge_distance_ratio",
+          "value": "1.167"
+        },
+        {
+          "label": "Edge distance",
+          "ref": "calc.min_edge_distance",
+          "value": "7.00 mm"
+        }
+      ],
+      "parent": "feat-holes",
+      "sentence": "This question section describes the Hole edge distance analysis.",
+      "status": "current",
+      "title": "Hole edge distance",
+      "type": "analysis"
+    },
+    "comp-plate": {
+      "fields": [
+        {
+          "label": "Material",
+          "ref": "data.plate-specs.material",
+          "value": "6061-T6 aluminium"
+        },
+        {
+          "label": "Length",
+          "ref": "plate.length",
+          "value": "80 mm"
+        },
+        {
+          "label": "Width",
+          "ref": "plate.width",
+          "value": "50 mm"
+        },
+        {
+          "label": "Thickness",
+          "ref": "plate.height",
+          "value": "6 mm"
+        }
+      ],
+      "parent": "docs-sample-plate",
+      "sentence": "This purpose section describes the Plate body component.",
+      "status": "current",
+      "title": "Plate body",
+      "type": "component"
+    },
+    "docs-sample-plate": {
+      "fields": [
+        {
+          "label": "Revision",
+          "ref": "rev.id",
+          "value": "afef1684f074"
+        },
+        {
+          "label": "Size",
+          "ref": "geom.size.x",
+          "value": "80 mm"
+        },
+        {
+          "label": "Width",
+          "ref": "geom.size.y",
+          "value": "50 mm"
+        },
+        {
+          "label": "Thickness",
+          "ref": "plate.height",
+          "value": "6 mm"
+        },
+        {
+          "label": "Volume",
+          "ref": "geom.volume",
+          "value": "23239 mm³"
+        }
+      ],
+      "parent": null,
+      "sentence": "This overview section describes the Docs sample plate design.",
+      "status": "current",
+      "title": "Docs sample plate",
+      "type": "design"
+    },
+    "feat-holes": {
+      "fields": [
+        {
+          "label": "Diameter",
+          "ref": "holes.measured.diameter",
+          "value": "6 mm"
+        },
+        {
+          "label": "Count",
+          "ref": "holes.measured.count",
+          "value": "4"
+        },
+        {
+          "label": "Screw",
+          "ref": "data.plate-specs.screw",
+          "value": "M5 socket head cap screw"
+        }
+      ],
+      "parent": "comp-plate",
+      "sentence": "This purpose section describes the Mounting holes feature.",
+      "status": "current",
+      "title": "Mounting holes",
+      "type": "feature"
+    },
+    "feat-round-corners": {
+      "fields": [
+        {
+          "label": "Radius",
+          "ref": "round_corners.measured.radius",
+          "value": "4 mm"
+        }
+      ],
+      "parent": "comp-plate",
+      "sentence": "This purpose section describes the Rounded corners feature.",
+      "status": "current",
+      "title": "Rounded corners",
+      "type": "feature"
+    },
+    "study-hole-size": {
+      "fields": [
+        {
+          "label": "Cases",
+          "ref": "data.hole-size-study.case_count",
+          "value": "5"
+        }
+      ],
+      "parent": "feat-holes",
+      "sentence": "This question section describes the Hole size study.",
+      "status": "current",
+      "title": "Hole size study",
+      "type": "study"
+    }
+  },
+  "revision": "afef1684f074"
+}

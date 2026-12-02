@@ -42,7 +42,21 @@ The runner never prints the token. Results contain no tokens, no source, and no 
 attempt is appended to `results/history.jsonl`. Use `--dry-run` to print the command without
 calling the model.
 
-`suite.py` is still the underlying geometry runner (same 49 cases). You can also call it directly:
+### /docs cases (offline, no model)
+
+Cases with `runner: steve-docs` (`docs_build`, `docs_redaction`,
+`docs_export_roundtrip`, `docs_stale_revision`) check the /docs prototype in
+`tools/steve-docs`. They run through `tools/steve-docs/regress.py` and never
+call a model, so they are safe on the box:
+
+    python run.py --tag docs --docs-python /workspace/steve-docs/venv/bin/python --batch docs-r1
+    python run.py --id docs_build,docs_redaction --docs-python /workspace/steve-docs/venv/bin/python
+
+`--all` will also include them. They do not need a vault or the CAD app. The
+docs Python should have the /docs deps and STEVE's `src/` and `vendor/` on
+`sys.path` (the box venv already does). See `tools/steve-docs/README.md`.
+
+`suite.py` is still the underlying geometry runner (same Grok geometry cases, plus the /docs cases above). You can also call it directly:
 
     python suite.py xai list
     python suite.py xai all 1 out.jsonl

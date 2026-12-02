@@ -1,0 +1,18 @@
+id: docs_export_roundtrip
+title: STEVE archive export keeps the CAD manifest and round-trips docs
+prompt: Export the sample as a STEVE project archive with a docs/ folder, then import it.
+origin: BOT-15, 2026-12-02
+runner: steve-docs
+tags:
+- docs
+- export
+checks:
+- id: steve_accepts
+  kind: docs
+  note: STEVE's unmodified read_archive and restore_archive accept the zip.
+- id: manifest_unchanged
+  kind: docs
+  note: steve-project.json is byte-identical to a plain STEVE export of the same document.
+- id: docs_lossless
+  kind: docs
+  note: A docs-aware import restores the docs tree byte-for-byte and rebuilds an identical site.

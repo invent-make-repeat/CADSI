@@ -1,0 +1,120 @@
+{
+  "geometry_hash": "gfbde200bf824028a",
+  "pages": [
+    "ana-edge-distance",
+    "comp-plate",
+    "docs-sample-plate",
+    "feat-holes",
+    "feat-round-corners",
+    "study-hole-size"
+  ],
+  "pins": {
+    "ana-edge-distance": {
+      "hash": "gcc208cdc76129f66",
+      "pinned_revision": "afef1684f074",
+      "status": "current"
+    },
+    "comp-plate": {
+      "hash": "gf651be20275ef6d2",
+      "pinned_revision": "afef1684f074",
+      "status": "current"
+    },
+    "docs-sample-plate": {
+      "hash": "g154816a263a66551",
+      "pinned_revision": "afef1684f074",
+      "status": "current"
+    },
+    "feat-holes": {
+      "hash": "gbb634b0bb38af80e",
+      "pinned_revision": "afef1684f074",
+      "status": "current"
+    },
+    "feat-round-corners": {
+      "hash": "geea0806f4b208f9d",
+      "pinned_revision": "afef1684f074",
+      "status": "current"
+    },
+    "study-hole-size": {
+      "hash": "g2a42d55cc8c3e343",
+      "pinned_revision": "afef1684f074",
+      "status": "current"
+    }
+  },
+  "prose": {
+    "ana-edge-distance": {
+      "Method": "current",
+      "Question": "current",
+      "Results": "current"
+    },
+    "comp-plate": {
+      "Geometry": "current",
+      "Purpose": "current"
+    },
+    "docs-sample-plate": {
+      "Overview": "current"
+    },
+    "feat-holes": {
+      "Geometry": "current",
+      "Purpose": "current"
+    },
+    "feat-round-corners": {
+      "Geometry": "current",
+      "Purpose": "current"
+    },
+    "study-hole-size": {
+      "Findings": "current",
+      "Question": "current"
+    }
+  },
+  "redacted_nodes": 1,
+  "revision": "afef1684f074",
+  "statements": {
+    "ana-edge-distance": [
+      {
+        "author": "Darrin",
+        "check": "edge_distance_ok",
+        "id": "HS-ana-1",
+        "status": "holds"
+      }
+    ],
+    "comp-plate": [
+      {
+        "author": "Darrin",
+        "check": null,
+        "id": "HS-plate-2",
+        "status": "unchecked"
+      }
+    ],
+    "docs-sample-plate": [
+      {
+        "author": "Darrin",
+        "check": "four_holes",
+        "id": "HS-plate-1",
+        "status": "holds"
+      }
+    ],
+    "feat-holes": [
+      {
+        "author": "Darrin",
+        "check": "m5_clearance",
+        "id": "HS-holes-1",
+        "status": "holds"
+      },
+      {
+        "author": "Darrin",
+        "check": "four_holes",
+        "id": "HS-holes-2",
+        "status": "holds"
+      }
+    ],
+    "feat-round-corners": [],
+    "study-hole-size": [
+      {
+        "author": "Darrin",
+        "check": null,
+        "id": "HS-study-1",
+        "status": "unchecked"
+      }
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+id: hole-size-study
+redacted: false
+values:
+  case_count: 5
+  method: Edge distance e = 10 mm - d/2 for the plate's hole pattern; ratio e/d.
+  cases:
+    - {case: ISO fine, diameter_mm: 5.3, edge_mm: 7.35, e_over_d: 1.387}
+    - {case: ISO medium, diameter_mm: 5.5, edge_mm: 7.25, e_over_d: 1.318}
+    - {case: ISO coarse, diameter_mm: 5.8, edge_mm: 7.1, e_over_d: 1.224}
+    - {case: Current, diameter_mm: 6.0, edge_mm: 7.0, e_over_d: 1.167}
+    - {case: Oversize, diameter_mm: 8.0, edge_mm: 6.0, e_over_d: 0.75}

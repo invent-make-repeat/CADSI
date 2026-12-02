@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "name": "Docs sample plate",
+  "revisions": [
+    {
+      "id": "afef1684f074",
+      "parent": null,
+      "message": "Initial plate",
+      "time": "2026-12-02T21:29:46.626733+00:00",
+      "name": "Docs sample plate"
+    }
+  ],
+  "cursor": 0
+}

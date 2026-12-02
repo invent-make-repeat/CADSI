@@ -1,0 +1,11 @@
+type: analysis
+parents: [design, component, feature]
+anchors_required: true
+summary:
+  required: [Result]
+  max_fields: 6
+sections:
+  - {name: Question, allow: [generated, human], required: true}
+  - {name: Method, allow: [generated], required: true}
+  - {name: Results, allow: [embed, generated], required: true}
+  - {name: Conclusions, allow: [human, generated]}

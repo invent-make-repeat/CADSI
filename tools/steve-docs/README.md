@@ -1,0 +1,120 @@
+# STEVE /docs prototype
+
+A documentation tree that lives beside a STEVE project as plain files. This is a
+standalone module: it reads STEVE's on-disk format and uses STEVE's unmodified
+archive code for export, but it never changes STEVE's own sources.
+
+    <project>/project.steve
+    <project>/revisions/<12-hex>/document.json
+    <project>/revisions/<12-hex>/geometry.json
+    <project>/docs/nodes/<slug>.md      # one Markdown file per node
+    <project>/docs/data/<id>.yaml       # numbers and case data, referenced by ID
+    <project>/docs/checks.py            # optional statement checks and derived facts
+
+Build-time Python resolves `{{refs}}`, checks human statements, and writes static
+HTML. Nothing resolves in the browser.
+
+## Commands
+
+From this folder, with the fork's `src/` and `vendor/` on `PYTHONPATH` (the box
+venv at `/workspace/steve-docs/venv` already has a `.pth` for that):
+
+    python -m steve_docs status  sample/plate-project
+    python -m steve_docs build   sample/plate-project sample-output/rev1
+    python -m steve_docs regen   sample/plate-project          # offline fake writer
+    python -m steve_docs pin     sample/plate-project          # after you review a change
+    python -m steve_docs export  sample/plate-project plate.zip
+    python -m steve_docs export  sample/plate-project public.zip --exclude-redacted
+    python -m steve_docs import  plate.zip /tmp/steve-data     # scratch STEVE catalog only
+
+`regen` never calls xAI. It uses a deterministic fake writer. `GrokWriter` is a
+stub: pass a `transport` if you wire it up later.
+
+To add a new STEVE revision of the sample (needs CadQuery and STEVE's kernel):
+
+    python make_sample.py /tmp/plate --diameter 8 --message "Holes to 8 mm"
+    python demo_new_revision.py /tmp/plate-demo --diameter 8 --out /tmp/plate-demo-site
+
+`demo_new_revision.py` copies the committed sample first, so the tree in git is
+untouched.
+
+## Node model
+
+Each node is one Markdown file with YAML front matter. The `id` is a stable slug
+and must match the file name. Types are `design`, `component`, `feature`,
+`analysis` and `study`. Each type has a template under `steve_docs/templates/`
+with a short summary layer (the side panel) and a detail layer (the page
+sections).
+
+Body text has to be one of three block kinds:
+
+- A generated section, written from a saved directive in front matter. Change
+  the directive and run `regen`; do not edit the words.
+- A `::: human id="HS-..." author="..." check="..."` statement. Grok may flag it
+  as holds, contradicted or unchecked (the optional Python check in
+  `docs/checks.py`) but never edits it.
+- A ` ```steve-embed ` block (`feature-table`, `data-table`, `model-view`,
+  `illumination-view`). Each type always renders a static table or SVG fallback.
+
+Live refs such as `{{holes.measured.diameter}}`, `{{data.plate-specs.screw}}` and
+`{{calc.min_edge_distance}}` are resolved from the model and from YAML or JSON
+datasets. A broken ref is a hard error that names the file, the line and a
+suggestion. Numbers stay in the data files; the Markdown only references them.
+
+Each node pins a STEVE revision and a hash of the geometry its anchors cover.
+Status is current, moved (new revision, same geometry), stale, or unpinned.
+Markers use a shape plus a text label in blue, orange, yellow or purple. Red and
+green are not used.
+
+## Redaction and publishing
+
+Nodes, datasets, individual data fields and embed blocks can be marked
+`redacted`. The resolver, embeds and a build-time scan all refuse redacted
+values, and the error text does not repeat them. `--exclude-redacted` drops
+redacted files from an export and scrubs redacted fields from the rest.
+
+The published site is the current revision only. Every page has the navigation
+tree. There are no client-side numbers.
+
+## Export
+
+`export` calls STEVE's unmodified `create_archive` (format `steve.project`,
+manifest `steve-project.json`) and appends a `docs/` folder with
+`docs/docs-manifest.json`. STEVE's own import accepts the extra entries because
+it only reads the files its manifest lists. A docs-aware import restores the
+docs tree losslessly. Both paths are tested.
+
+Plain STEVE is unchanged: this package is not on STEVE's import path.
+
+## Tests and registry
+
+    python -m unittest discover -s tests
+
+On the box, use `/workspace/steve-docs/venv/bin/python`. Export and kernel tests
+skip if those deps are missing.
+
+Four regression-registry cases live in `tools/grok-harness/cases/`
+(`docs_build`, `docs_redaction`, `docs_export_roundtrip`,
+`docs_stale_revision`). They run offline through `regress.py` and never call a
+model:
+
+    python regress.py --cases docs_build,docs_redaction,docs_export_roundtrip,docs_stale_revision \\
+        --times 1 --out /tmp/docs.jsonl --batch docs-r1
+
+    # or, from tools/grok-harness:
+    python run.py --tag docs --docs-python /workspace/steve-docs/venv/bin/python --batch docs-r1
+
+`run.py --tag docs` appends the results to the registry history. Use it on a
+throwaway `--history` file first if you do not want a docs batch in the shared
+log yet.
+
+## Sample
+
+`sample/plate-project` is a real STEVE project: an 80 × 50 × 6 mm plate with
+4 mm corner fillets and four 6 mm holes, built with STEVE's
+`CadProject`. The committed revision is `afef1684f074`. Rendered HTML from that
+revision is in `sample-output/rev1/`.
+
+Cost figures in `docs/data/internal-cost.yaml` are synthetic test values, not
+real costing data. Do not add personal details, secrets, or Next Gen Pod cost
+data to this tree.

@@ -1,0 +1,11 @@
+type: study
+parents: [design, component, feature]
+anchors_required: true
+summary:
+  required: [Cases]
+  max_fields: 6
+sections:
+  - {name: Question, allow: [generated, human], required: true}
+  - {name: Cases, allow: [embed], required: true}
+  - {name: Findings, allow: [generated, embed]}
+  - {name: Decision, allow: [human]}

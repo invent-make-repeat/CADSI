@@ -1,0 +1,11 @@
+type: component
+parents: [design, component]
+anchors_required: true
+summary:
+  required: []
+  max_fields: 6
+sections:
+  - {name: Purpose, allow: [generated], required: true}
+  - {name: Geometry, allow: [generated, embed], required: true}
+  - {name: Requirements, allow: [human]}
+  - {name: Notes, allow: [human, generated]}

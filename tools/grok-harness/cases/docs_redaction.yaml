@@ -1,0 +1,18 @@
+id: docs_redaction
+title: Redacted cost data never appears in published docs
+prompt: Build the sample docs and confirm redacted cost values and the redacted node stay out of the output.
+origin: BOT-15, 2026-12-02
+runner: steve-docs
+tags:
+- docs
+- redaction
+checks:
+- id: no_cost_leak
+  kind: docs
+  note: The synthetic cost factor, cost method and supplier code never appear in the site.
+- id: no_redacted_node
+  kind: docs
+  note: The redacted internal-cost-basis page is not published.
+- id: ref_refused
+  kind: docs
+  note: A public {{ref}} to a redacted value is a hard error and writes no output.

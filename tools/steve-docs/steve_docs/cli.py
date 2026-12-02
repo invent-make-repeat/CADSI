@@ -1,0 +1,76 @@
+"""steve-docs command line.
+
+    python -m steve_docs status  PROJECT
+    python -m steve_docs build   PROJECT OUT
+    python -m steve_docs regen   PROJECT [--force] [--node ID]   (offline fake writer)
+    python -m steve_docs pin     PROJECT [--node ID]
+    python -m steve_docs export  PROJECT ARCHIVE.zip [--exclude-redacted]
+    python -m steve_docs import  ARCHIVE.zip STEVE_DATA_FOLDER [DOCS_DEST]   (scratch folders only)
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from .errors import DocsError, DocsErrors
+
+
+def _print_status(report):
+    print(f'revision {report["revision"]}  geometry {report["geometry_hash"]}')
+    for nid, pin in sorted(report['pins'].items()):
+        st = report['statements'].get(nid, [])
+        prose = report['prose'].get(nid, {})
+        bits = [f'{pin["status"]:9}', nid]
+        if st:
+            bits.append('statements ' + ', '.join(f'{s.id}={s.status}' for s in st))
+        stale = [k for k, v in prose.items() if v != 'current']
+        if stale:
+            bits.append('prose ' + ', '.join(f'{k}={prose[k]}' for k in stale))
+        print('  ' + '  '.join(bits))
+    if report['redacted_nodes']:
+        print(f'  ({len(report["redacted_nodes"])} redacted node(s) not shown)')
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog='steve-docs')
+    sub = parser.add_subparsers(dest='cmd', required=True)
+    p = sub.add_parser('status'); p.add_argument('project')
+    p = sub.add_parser('build'); p.add_argument('project'); p.add_argument('out')
+    p = sub.add_parser('regen'); p.add_argument('project'); p.add_argument('--force', action='store_true'); p.add_argument('--node', action='append')
+    p = sub.add_parser('pin'); p.add_argument('project'); p.add_argument('--node', action='append')
+    p = sub.add_parser('export'); p.add_argument('project'); p.add_argument('archive'); p.add_argument('--exclude-redacted', action='store_true')
+    p = sub.add_parser('import'); p.add_argument('archive'); p.add_argument('steve_data'); p.add_argument('docs_dest', nargs='?')
+    args = parser.parse_args(argv)
+    from . import build as b
+    try:
+        if args.cmd == 'status':
+            _print_status(b.status(args.project))
+        elif args.cmd == 'build':
+            report = b.build(args.project, args.out)
+            _print_status(report)
+            print(f'wrote {len(report["pages"])} pages to {args.out}')
+        elif args.cmd == 'regen':
+            changed = b.regen(args.project, force=args.force, ids=args.node)
+            print(json.dumps(changed, indent=2) if changed else 'all generated prose is current')
+        elif args.cmd == 'pin':
+            changed = b.pin(args.project, args.node)
+            print('re-pinned: ' + (', '.join(changed) if changed else 'nothing'))
+        elif args.cmd == 'export':
+            from .archive import export_archive
+            info = export_archive(args.project, args.archive, exclude_redacted=args.exclude_redacted)
+            print(json.dumps(info, indent=2))
+        elif args.cmd == 'import':
+            from .archive import import_archive
+            from steve_desktop.cad_server import LocalCadServer
+            server = LocalCadServer(Path(args.steve_data))
+            try:
+                info = import_archive(Path(args.archive).read_bytes(), server, args.docs_dest)
+            finally:
+                server.close()
+            print(json.dumps(info, indent=2, default=str))
+    except (DocsError, DocsErrors) as exc:
+        print(f'steve-docs: {exc}', file=sys.stderr)
+        return 2
+    return 0

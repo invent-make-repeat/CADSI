@@ -1,0 +1,254 @@
+"""Check, build, pin and regen a docs tree beside a STEVE project."""
+from __future__ import annotations
+
+import html
+import json
+import os
+import re
+import shutil
+import tempfile
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from .checks import compute_derived, load_checks
+from .data import load_datasets
+from .errors import DocsError, DocsErrors
+from .nodes import load_templates, load_tree
+from .pinning import node_hash, pin_status, write_pin
+from .project import Facts, Project
+from .prose import FakeWriter, prose_status, regenerate, request_for
+from .refs import RedactedRef, Resolver, fmt_number
+from .render import CSS, page, summary_json
+from .statements import evaluate
+from .embeds import render_embed
+
+
+@dataclass
+class Context:
+    project: Project
+    facts: Facts
+    datasets: dict
+    templates: dict
+    nodes: dict
+    root: object
+    resolver: Resolver
+    checks: dict
+    derived: dict
+    errors: list = field(default_factory=list)
+    path: Path | None = None
+
+
+def load(project_folder, revision=None) -> Context:
+    project = Project(project_folder)
+    docs = project.docs_folder
+    if not docs.is_dir():
+        raise DocsError('no docs/ folder beside project.steve', project.folder)
+    facts = Facts(project.revision(revision))
+    datasets = load_datasets(docs / 'data')
+    templates = load_templates()
+    nodes, root, errors = load_tree(docs, templates)
+    resolver = Resolver(facts, datasets, nodes=nodes)
+    checks, derived_spec = load_checks(docs / 'checks.py')
+    derived = {}
+    try:
+        derived = compute_derived(derived_spec, resolver, docs / 'checks.py')
+    except DocsError as exc:
+        errors.append(exc)
+    return Context(project, facts, datasets, templates, nodes, root, resolver, checks, derived, errors)
+
+
+def analyse(ctx: Context) -> dict:
+    """Validate everything and compute statuses. Raises DocsErrors listing every problem."""
+    errors = list(ctx.errors)
+    report = {'revision': ctx.facts.revision.id, 'geometry_hash': ctx.facts.values['rev.geometry_hash'].value,
+              'pins': {}, 'statements': {}, 'prose': {}, 'summaries': {}, 'redacted_nodes': []}
+    if ctx.root is None:
+        raise DocsErrors(errors)
+    for node in ctx.nodes.values():
+        public = not node.redacted
+        if node.redacted:
+            report['redacted_nodes'].append(node.id)
+        try:
+            status, digest = pin_status(node, ctx.facts, ctx.datasets)
+            report['pins'][node.id] = {'status': status, 'hash': digest, 'pinned_revision': node.pin.get('revision')}
+        except DocsError as exc:
+            errors.append(exc)
+        try:
+            report['statements'][node.id] = evaluate(node, ctx.checks, ctx.resolver)
+        except DocsError as exc:
+            errors.append(exc)
+        for block in node.blocks('generated'):
+            try:
+                ctx.resolver.resolve(block.text, node.path, block.line + 1, allow_redacted=not public)
+            except DocsError as exc:
+                errors.append(exc)
+        for block in node.blocks('embed'):
+            if public and block.attrs.get('redacted') is True:
+                continue
+            ctx.path = node.path
+            try:
+                if public:
+                    render_embed(ctx, block)
+            except DocsError as exc:
+                errors.append(exc)
+        try:
+            report['prose'][node.id] = prose_status(node, ctx.templates, ctx.resolver, ctx.nodes)
+        except DocsError as exc:
+            errors.append(exc)
+        fields = []
+        for item in node.meta.get('summary') or []:
+            if not isinstance(item, dict) or 'label' not in item or 'ref' not in item:
+                errors.append(DocsError('summary fields need label and ref', node.path, 1))
+                continue
+            try:
+                fields.append({'label': str(item['label']), 'ref': item['ref'],
+                               'value': ctx.resolver.render_value(item['ref'], item.get('format'), node.path, 1,
+                                                                  allow_redacted=not public)})
+            except DocsError as exc:
+                errors.append(exc)
+        report['summaries'][node.id] = {'title': node.title, 'type': node.type, 'parent': node.parent,
+                                        'fields': fields, 'sentence': '', 'status': report['pins'].get(node.id, {}).get('status')}
+        gen = node.blocks('generated')
+        if gen:
+            try:
+                text = ctx.resolver.resolve(gen[0].text, node.path, gen[0].line + 1, allow_redacted=not public)
+                plain = re.sub(r'\[\[([a-z0-9-]+)\]\]', '', text)
+                report['summaries'][node.id]['sentence'] = re.split(r'(?<=\.)\s', plain.strip(), maxsplit=1)[0]
+            except DocsError:
+                pass  # already reported above
+        if public:
+            # Public nodes may not link to or sit under redacted nodes.
+            parent = ctx.nodes.get(node.parent) if node.parent else None
+            if parent is not None and parent.redacted:
+                errors.append(DocsError(f'public node sits under redacted node {parent.id}', node.path, 1))
+    if errors:
+        raise DocsErrors(errors)
+    for nid in report['redacted_nodes']:
+        for key in ('pins', 'statements', 'prose', 'summaries'):
+            report[key].pop(nid, None)
+    return report
+
+
+def redaction_needles(ctx: Context):
+    """Strings that must not appear anywhere in the published output."""
+    needles = set()
+    for ds in ctx.datasets.values():
+        for value in ds.redacted_values():
+            if isinstance(value, str) and len(value.strip()) >= 4:
+                needles.add(value.strip())
+            elif isinstance(value, (int, float)):
+                for text in {str(value), fmt_number(value)}:
+                    if len(text.replace('.', '').replace('-', '')) >= 3:
+                        needles.add(text)
+    for node in ctx.nodes.values():
+        if node.redacted:
+            needles.add(node.title)
+            needles.add(node.id)
+            for block in node.blocks():
+                for line in block.text.splitlines():
+                    if len(line.strip()) >= 12:
+                        needles.add(line.strip())
+    return sorted(needles)
+
+
+def scan_for_redacted(folder: Path, needles):
+    leaks = []
+    for path in sorted(folder.rglob('*')):
+        if not path.is_file():
+            continue
+        text = path.read_text(encoding='utf-8', errors='replace')
+        plain = html.unescape(text)
+        for needle in needles:
+            pattern = re.escape(needle)
+            if re.fullmatch(r'-?[\d.]+', needle):
+                pattern = r'(?<![\d.])' + pattern + r'(?![\d])'
+            if re.search(pattern, text) or re.search(pattern, plain):
+                leaks.append((path.name, needle))
+    return leaks
+
+
+def build(project_folder, out_folder, revision=None) -> dict:
+    ctx = load(project_folder, revision)
+    report = analyse(ctx)
+    out_folder = Path(out_folder)
+    staging = Path(tempfile.mkdtemp(prefix='.steve-docs-', dir=out_folder.parent if out_folder.parent.exists() else None))
+    try:
+        (staging / 'style.css').write_text(CSS.lstrip(), encoding='utf-8')
+        pages = []
+        for node in sorted(ctx.nodes.values(), key=lambda n: n.id):
+            if node.redacted:
+                continue
+            text = page(ctx, node, report)
+            (staging / f'{node.id}.html').write_text(text, encoding='utf-8')
+            pages.append(node.id)
+        index = f'<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url={ctx.root.id}.html"><a href="{ctx.root.id}.html">Open the design</a>\n'
+        (staging / 'index.html').write_text(index, encoding='utf-8')
+        (staging / 'summary.json').write_text(summary_json(report), encoding='utf-8')
+        (staging / 'build.json').write_text(json.dumps(public_report(report, pages), indent=2, sort_keys=True) + '\n', encoding='utf-8')
+        # Gates: navigation on every page, zero redacted values anywhere.
+        for slug in pages:
+            if 'data-gate="nav"' not in (staging / f'{slug}.html').read_text(encoding='utf-8'):
+                raise DocsError(f'gate: page {slug}.html has no navigation')
+        leaks = scan_for_redacted(staging, redaction_needles(ctx))
+        if leaks:
+            raise DocsError('gate: redacted content found in output: ' + ', '.join(f'{f} contains a redacted value' for f, _ in leaks))
+        if out_folder.exists():
+            shutil.rmtree(out_folder)
+        os.replace(staging, out_folder)
+    finally:
+        if staging.exists():
+            shutil.rmtree(staging)
+    report['pages'] = pages
+    return report
+
+
+def public_report(report, pages):
+    return {
+        'revision': report['revision'], 'geometry_hash': report['geometry_hash'], 'pages': pages,
+        'pins': report['pins'],
+        'statements': {n: [{'id': s.id, 'status': s.status, 'check': s.check, 'author': s.author} for s in items]
+                       for n, items in report['statements'].items()},
+        'prose': report['prose'],
+        'redacted_nodes': len(report['redacted_nodes']),
+    }
+
+
+def status(project_folder, revision=None) -> dict:
+    ctx = load(project_folder, revision)
+    return analyse(ctx)
+
+
+def pin(project_folder, ids=None) -> list:
+    """Re-pin nodes (all, or the given ids) to the current revision after review."""
+    ctx = load(project_folder)
+    if ctx.errors:
+        raise DocsErrors(ctx.errors)
+    changed = []
+    for node in ctx.nodes.values():
+        if ids and node.id not in ids:
+            continue
+        digest = node_hash(node, ctx.facts, ctx.datasets)
+        if node.pin.get('revision') == ctx.facts.revision.id and node.pin.get('geometry_hash') == digest:
+            continue
+        write_pin(node, ctx.facts.revision.id, digest)
+        from .nodes import load_node
+        again = load_node(node.path)
+        if again.pin != {'revision': ctx.facts.revision.id, 'geometry_hash': digest}:
+            raise DocsError('pin did not round-trip; keep pin on one line: pin: {revision: ..., geometry_hash: ...}', node.path, 1)
+        changed.append(node.id)
+    return changed
+
+
+def regen(project_folder, writer=None, *, force=False, ids=None, only=None) -> dict:
+    ctx = load(project_folder)
+    if ctx.errors:
+        raise DocsErrors(ctx.errors)
+    writer = writer or FakeWriter()
+    out = {}
+    for node in sorted(ctx.nodes.values(), key=lambda n: n.id):
+        if ids and node.id not in ids:
+            continue
+        changed = regenerate(node, ctx.templates, ctx.resolver, ctx.nodes, writer, force=force, only=only)
+        if changed:
+            out[node.id] = changed
+    return out

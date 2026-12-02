@@ -1,0 +1,11 @@
+# Reproducible kernel artifacts. The committed sample keeps project.steve,
+# revisions/<id>/document.json, revisions/<id>/geometry.json, and docs/.
+# Rebuild the rest with: python make_sample.py sample/plate-project
+**/.cache/
+**/__pycache__/
+**/*.brep
+**/*.glb
+**/topology.json
+**/studio-metadata.json
+**/model.py
+**/*.pyc

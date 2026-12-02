@@ -1,0 +1,6 @@
+# Synthetic test values only. Real cost data never goes in a sample or a patch.
+id: internal-cost
+redacted: true
+values:
+  cost_factor: 7.4319
+  cost_method: SYNTHETIC-COST-METHOD-QX

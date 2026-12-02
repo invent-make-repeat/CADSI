@@ -1,0 +1,11 @@
+type: design
+parents: []
+anchors_required: false
+summary:
+  required: [Revision]
+  max_fields: 6
+sections:
+  - {name: Overview, allow: [generated], required: true, help: What the design is and what it is for.}
+  - {name: Requirements, allow: [human], help: Human-authored requirements. Grok may flag them; it never edits them.}
+  - {name: Model, allow: [embed, generated], help: The model view and key sizes.}
+  - {name: Notes, allow: [human, generated]}

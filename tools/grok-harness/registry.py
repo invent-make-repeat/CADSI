@@ -23,6 +23,9 @@ RESULTS_DIR = ROOT / 'results'
 HISTORY = RESULTS_DIR / 'history.jsonl'
 ID_RE = re.compile(r'^[a-z][a-z0-9_]{0,79}$')
 SCHEMA = 1
+# Who runs a case: 'grok' cases go through suite.py and the model; 'steve-docs' cases are
+# offline checks of the /docs prototype (tools/steve-docs/regress.py) and never call a model.
+RUNNERS = ('grok', 'steve-docs')
 
 # A starting-part name in a case file maps to a fixture source file.
 FIXTURES = {
@@ -47,6 +50,7 @@ class Case:
     flaky: str | None = None
     selection: list | None = None
     path: Path | None = None
+    runner: str = 'grok'
 
     @property
     def fixture_code(self) -> str:
@@ -66,7 +70,7 @@ def _load_yaml(path: Path) -> dict:
 def validate_case(data: dict, path: Path | None = None) -> Case:
     """Raise RegistryError if a case file is missing required fields or is malformed."""
     where = path.name if path else data.get('id', '<case>')
-    for key in ('id', 'title', 'prompt', 'fixture', 'origin', 'checks'):
+    for key in ('id', 'title', 'prompt', 'origin', 'checks'):
         if not data.get(key) and data.get(key) != 0:
             raise RegistryError(f'{where} is missing {key}.')
     ident = data['id']
@@ -74,8 +78,15 @@ def validate_case(data: dict, path: Path | None = None) -> Case:
         raise RegistryError(f'{where} has an invalid id.')
     if path and path.stem != ident:
         raise RegistryError(f'{where} id {ident!r} does not match the file name.')
-    if data['fixture'] not in FIXTURES:
-        raise RegistryError(f'{where} uses unknown fixture {data["fixture"]!r}.')
+    runner = data.get('runner', 'grok')
+    if runner not in RUNNERS:
+        raise RegistryError(f'{where} runner must be one of {", ".join(RUNNERS)}.')
+    fixture = data.get('fixture') or ''
+    if runner == 'grok' or fixture:
+        if not fixture:
+            raise RegistryError(f'{where} is missing fixture.')
+        if fixture not in FIXTURES:
+            raise RegistryError(f'{where} uses unknown fixture {fixture!r}.')
     checks = data['checks']
     if not isinstance(checks, list) or not checks:
         raise RegistryError(f'{where} needs at least one check.')
@@ -96,13 +107,14 @@ def validate_case(data: dict, path: Path | None = None) -> Case:
         id=ident,
         title=str(data['title']).strip(),
         prompt=str(data['prompt']).strip(),
-        fixture=data['fixture'],
+        fixture=fixture,
         origin=str(data['origin']).strip(),
         checks=checks,
         tags=list(tags),
         flaky=flaky.strip() if isinstance(flaky, str) and flaky.strip() else None,
         selection=data.get('selection'),
         path=path,
+        runner=runner,
     )
 
 
