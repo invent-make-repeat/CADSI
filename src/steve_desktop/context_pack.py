@@ -10,6 +10,15 @@ A pack lives in <app data>/bots/<bot>.md and starts with a small front matter bl
     source: https://example.com/bot.md      (optional, https only)
     ---
 
+Bot is the account's main assistant and the default: its pack is used whenever no other pack is
+selected, or the selected one is missing or malformed. Other assistants are added from a catalog:
+
+    bots/bot.md                 the main pack (always offered, never removable)
+    bots/catalog.json           what Bot offers: id, name, description, pack file name, version
+    bots/available/<id>.md      the offered packs (not loaded until added)
+    bots/<id>.md                an added bot: a copy of its available pack, loaded like bot.md
+    bots/removed/<id>.md        where a removed bot's file is kept (nothing is deleted)
+
 The app only loads packs; whoever maintains the file owns the content. A missing, malformed or
 oversized pack is never injected and the panel says why. Pack contents are never logged. The
 selected pack is read once when a message is sent, so an update applies to the next message and
@@ -30,6 +39,11 @@ DEFAULT_BOT = 'bot'
 ID_RE = re.compile(r'^[a-z0-9][a-z0-9_-]{0,39}$')
 CHECK_SECONDS = 60
 NO_PACK = 'No context pack'
+CATALOG = 'catalog.json'
+AVAILABLE = 'available'
+REMOVED = 'removed'
+MAX_CATALOG = 50
+PACK_FILE_RE = re.compile(r'^[a-z0-9][a-z0-9_-]{0,39}\.md$')
 log = logging.getLogger(__name__)
 
 
@@ -43,6 +57,15 @@ class PackError(Exception):
 
 class FetchError(Exception):
     pass
+
+
+@dataclass(frozen=True)
+class CatalogEntry:
+    id: str
+    name: str
+    description: str
+    version: str
+    pack: str
 
 
 @dataclass(frozen=True)
@@ -157,6 +180,8 @@ class ContextPacks:
         self.lock = threading.RLock()
         self.cache: dict[str, dict] = {}
         self.fetching: set[str] = set()
+        self._catalog_cache = None
+        self._offered_cache: dict[str, dict] = {}
         try:
             self.directory.mkdir(exist_ok=True)  # the only thing this feature creates in the app data folder
         except OSError:
@@ -186,7 +211,9 @@ class ContextPacks:
         return (info.st_mtime_ns, info.st_size, info.st_ino)
 
     def _read(self, bot: str) -> dict:
-        path = self.path(bot)
+        return self._read_path(self.path(bot), bot)
+
+    def _read_path(self, path: Path, bot: str) -> dict:
         signature = self._signature(path)
         entry = {'sig': signature, 'pack': None, 'status': 'missing', 'note': NO_PACK, 'size': 0}
         if signature is None:
@@ -225,8 +252,21 @@ class ContextPacks:
             self.sync(bot)
 
     # ----- what the panel and the chat use -----
+    def effective(self, selected: str | None) -> tuple[str, str]:
+        """The pack that is really used: the selected one when it loads, otherwise Bot (and only then none).
+        Returns the bot id and, after a fallback, a note that says why."""
+        if not isinstance(selected, str) or not ID_RE.match(selected) or selected == DEFAULT_BOT:
+            return DEFAULT_BOT, ''
+        entry = self.sync(selected)
+        if entry['status'] == 'loaded':
+            return selected, ''
+        pack = entry.get('pack')
+        name = pack.name if pack else selected
+        reason = 'is missing' if entry['status'] == 'missing' else 'is not usable'
+        return DEFAULT_BOT, f'The {name} pack {reason}, so the Bot pack is used.'
+
     def injection(self, bot: str) -> str:
-        pack = self.sync(bot).get('pack')
+        pack = self.sync(self.effective(bot)[0]).get('pack')
         if not pack:
             return ''
         return (f'## Context pack: {pack.name} (version {pack.version})\n'
@@ -240,14 +280,157 @@ class ContextPacks:
         return {'id': bot, 'name': pack.name if pack else ('Bot' if bot == DEFAULT_BOT else bot), 'version': pack.version if pack else '',
                 'updated': pack.updated if pack else '', 'status': entry['status'], 'note': entry.get('note') or '',
                 'fetch_note': entry.get('fetch_note', ''), 'source': bool(source), 'size': entry.get('size', 0),
-                'max_bytes': MAX_BYTES, 'fetching': bot in self.fetching}
+                'max_bytes': MAX_BYTES, 'fetching': bot in self.fetching, 'removable': bot != DEFAULT_BOT}
 
     def overview(self, selected: str | None = None) -> dict:
         selected = selected if isinstance(selected, str) and ID_RE.match(selected) else DEFAULT_BOT
         bots = self.known()
         if selected not in bots:
             bots.append(selected)
-        return {'selected': selected, 'bots': [self.state(bot) for bot in bots], 'max_bytes': MAX_BYTES}
+        effective, fallback = self.effective(selected)
+        addable, catalog_note = self.addable(bots)
+        return {'selected': selected, 'effective': effective, 'fallback': fallback, 'bots': [self.state(bot) for bot in bots],
+                'catalog': addable, 'catalog_note': catalog_note, 'max_bytes': MAX_BYTES}
+
+    # ----- the catalog: assistants that can be added -----
+    def _catalog(self) -> tuple[list[CatalogEntry], str]:
+        """The valid catalog entries and a note about anything that was not usable. A missing catalog is simply empty."""
+        path = self.directory / CATALOG
+        signature = self._signature(path)
+        with self.lock:
+            cached = self._catalog_cache
+            if cached and cached[0] == signature:
+                return cached[1], cached[2]
+        entries, note = [], ''
+        if signature is not None:
+            try:
+                if signature[1] > MAX_BYTES:
+                    raise ValueError('too large')
+                data = json.loads(path.read_bytes().decode('utf-8-sig'))
+                items = data.get('bots') if isinstance(data, dict) else None
+                if not isinstance(items, list):
+                    raise ValueError('no list')
+            except (OSError, ValueError):
+                entries, note = [], 'The bot catalog is not usable, so no bots can be added right now. Ask Bot to fix it.'
+            else:
+                seen, skipped = set(), 0
+                for item in items[:MAX_CATALOG]:
+                    entry = self._catalog_entry(item)
+                    if entry is None or entry.id in seen:
+                        skipped += 1
+                        continue
+                    seen.add(entry.id)
+                    entries.append(entry)
+                skipped += max(0, len(items) - MAX_CATALOG)
+                if skipped:
+                    note = f'{skipped} catalog entr{"y was" if skipped == 1 else "ies were"} skipped because {"it is" if skipped == 1 else "they are"} not valid.'
+        with self.lock:
+            self._catalog_cache = (signature, entries, note)
+        return entries, note
+
+    @staticmethod
+    def _catalog_entry(item) -> CatalogEntry | None:
+        if not isinstance(item, dict):
+            return None
+        values = {key: item.get(key) for key in ('id', 'name', 'description', 'version', 'pack')}
+        if not all(isinstance(value, str) for value in (values['id'], values['name'], values['version'], values['pack'])):
+            return None
+        description = values['description'] if isinstance(values['description'], str) else ''
+        if not ID_RE.match(values['id']) or values['id'] == DEFAULT_BOT or not PACK_FILE_RE.match(values['pack']):
+            return None
+        name, version = values['name'].strip(), values['version'].strip()
+        if not name or len(name) > 60 or not version or len(version) > 40 or len(description) > 200:
+            return None
+        return CatalogEntry(values['id'], name, description.strip(), version, values['pack'])
+
+    def _offered(self, entry: CatalogEntry) -> dict:
+        """The offered pack file, parsed and cached by signature: the same checks as a loaded pack, plus its id must match."""
+        path = self.directory / AVAILABLE / entry.pack
+        signature = self._signature(path)
+        with self.lock:
+            cache = self._offered_cache
+            cached = cache.get(entry.id)
+            if cached and cached['sig'] == signature and cached['path'] == path:
+                return cached
+            fresh = self._read_path(path, entry.id)
+            fresh['path'] = path
+            cache[entry.id] = fresh
+            return fresh
+
+    def addable(self, installed: list[str] | None = None) -> tuple[list[dict], str]:
+        """Catalog bots that are not added yet and whose offered pack is usable."""
+        installed = set(installed if installed is not None else self.known())
+        entries, note = self._catalog()
+        offered, unusable = [], 0
+        for entry in entries:
+            if entry.id in installed:
+                continue
+            found = self._offered(entry)
+            if found['status'] != 'loaded':
+                unusable += 1
+                continue
+            pack = found['pack']
+            offered.append({'id': entry.id, 'name': pack.name, 'description': entry.description, 'version': pack.version})
+        if unusable:
+            extra = f'{unusable} catalog bot{" has" if unusable == 1 else "s have"} no usable pack yet.'
+            note = f'{note} {extra}'.strip()
+        return offered, note
+
+    def add(self, bot: str) -> str:
+        """Install an offered pack as <id>.md (atomic, validated). Adding a bot that is already added changes nothing."""
+        if not isinstance(bot, str) or not ID_RE.match(bot):
+            raise ValueError('Choose a valid bot.')
+        if bot == DEFAULT_BOT:
+            raise ValueError('Bot is always available.')
+        with self.lock:
+            if self.path(bot).exists():
+                return bot
+            entry = next((item for item in self._catalog()[0] if item.id == bot), None)
+            if entry is None:
+                raise ValueError('That bot is not in the catalog.')
+            found = self._offered(entry)
+            if found['status'] != 'loaded':
+                raise ValueError('That bot has no pack file yet.' if found['status'] == 'missing' else found['note'])
+            try:
+                raw = Path(found['path']).read_bytes()
+                parse(raw, bot)  # the bytes that are installed are the bytes that were validated
+                self._write(bot, raw)
+            except (PackError, OSError):
+                raise ValueError('The pack could not be added. Ask Bot to check it.') from None
+            self.sync(bot)
+        return bot
+
+    def remove(self, bot: str) -> None:
+        """Take an added bot out of the list. Bot cannot be removed. The file is moved to removed/, never deleted."""
+        if not isinstance(bot, str) or not ID_RE.match(bot):
+            raise ValueError('Choose a valid bot.')
+        if bot == DEFAULT_BOT:
+            raise ValueError('Bot is the main assistant and cannot be removed.')
+        with self.lock:
+            path = self.path(bot)
+            if path.exists():
+                try:
+                    (self.directory / REMOVED).mkdir(exist_ok=True)
+                    os.replace(path, self.directory / REMOVED / path.name)
+                except OSError:
+                    raise ValueError('The bot could not be removed.') from None
+            self.cache.pop(bot, None)
+            self.sync(bot)
+
+    def update_added(self) -> None:
+        """Bot maintains the offered packs: an added bot whose offered pack is newer is brought up to date."""
+        entries = self._catalog()[0]
+        for entry in entries:
+            try:
+                if not self.path(entry.id).exists():
+                    continue
+                with self.lock:
+                    local, offered = self.sync(entry.id), self._offered(entry)
+                    if local['status'] == 'loaded' and offered['status'] == 'loaded' and is_newer(offered['pack'].version, local['pack'].version):
+                        self._write(entry.id, Path(offered['path']).read_bytes())
+                        self.sync(entry.id)
+            except OSError:
+                log.warning('A bot pack could not be updated.')
 
     # ----- source URLs -----
     def source_url(self, bot: str) -> str:
@@ -332,6 +515,7 @@ class ContextPacks:
         """Re-read the file; with a source URL, also check it for a newer version."""
         with self.lock:
             self.cache.pop(bot, None)
+        self.update_added()
         self.sync(bot)
         if fetch:
             self.check_source(bot)
@@ -366,13 +550,15 @@ class PackWatcher:
 
     def watch(self) -> None:
         """(Re)attach to the folder and every pack file: an atomic replace drops the old file's watch."""
-        wanted = [str(self.packs.directory)] + [str(self.packs.path(bot)) for bot in self.packs.known() if self.packs.path(bot).exists()]
+        extra = [self.packs.directory / CATALOG, self.packs.directory / AVAILABLE]
+        wanted = [str(self.packs.directory)] + [str(item) for item in extra if item.exists()] + [str(self.packs.path(bot)) for bot in self.packs.known() if self.packs.path(bot).exists()]
         have = set(self.watcher.directories()) | set(self.watcher.files())
         missing = [item for item in wanted if item not in have]
         if missing:
             self.watcher.addPaths(missing)
 
     def changed(self) -> None:
+        self.packs.update_added()
         self.packs.reload_all()
         self.watch()
 

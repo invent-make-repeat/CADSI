@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "updated": "2026-12-02",
+  "bots": [
+    {
+      "id": "next-gen-pod",
+      "name": "Next Gen Pod",
+      "description": "Modular office pod: design-rule names, sizes S1 to S7, sheet-metal and EPP conventions.",
+      "pack": "next-gen-pod.md",
+      "version": "0.1-draft"
+    },
+    {
+      "id": "3d-printing-engineer",
+      "name": "3D Printing Engineer",
+      "description": "Design for printing on resin and FDM printers: walls, clearances, modelled supports.",
+      "pack": "3d-printing-engineer.md",
+      "version": "0.1-draft"
+    },
+    {
+      "id": "jig-engineer",
+      "name": "Jig Engineer",
+      "description": "Jigs and fixtures: 3-2-1 locating, clamping, drill guides, interference checks.",
+      "pack": "jig-engineer.md",
+      "version": "0.1-draft"
+    },
+    {
+      "id": "electrical-engineer",
+      "name": "Electrical Engineer",
+      "description": "Enclosures, PCB outlines, connector cut-outs and cable clearances.",
+      "pack": "electrical-engineer.md",
+      "version": "0.1-draft"
+    },
+    {
+      "id": "athena-spring-plate",
+      "name": "Athena Spring Plate",
+      "description": "Athena II resin parts printed on a spring steel plate: flat faces, drains, fits.",
+      "pack": "athena-spring-plate.md",
+      "version": "0.1-draft"
+    }
+  ]
+}

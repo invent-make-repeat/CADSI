@@ -375,6 +375,63 @@ class WindowTests(PackBase):
         self.assertIn('Steve notes', self.run_message('xai', 'Hi')[0][1])
         self.assertNotIn('Bot notes', self.run_message('xai', 'Hi')[0][1])
 
+    def api(self, *calls):
+        """Run HTTP calls against the local assistant server (the real routes) while the window event loop keeps running."""
+        server = self.window.cad_panel.server
+        seen = []
+
+        def requests():
+            with httpx.Client(base_url=server.url, timeout=20) as client:
+                client.headers['X-Steve-Session'] = server.token
+                for method, path, body in calls:
+                    seen.append(client.request(method, '/v1/assistant/context-packs' + path, json=body))
+        with ThreadPoolExecutor(1) as pool:
+            future = pool.submit(requests)
+            wait(future.done)
+            future.result()
+        return seen
+
+    def seed_catalog(self):
+        (self.packs.directory / 'available').mkdir(exist_ok=True)
+        (self.packs.directory / 'available' / 'steve.md').write_text(pack_text('3', body='Steve notes', bot='steve', name='Steve'), encoding='utf-8')
+        (self.packs.directory / 'catalog.json').write_text(json.dumps({'bots': [{'id': 'steve', 'name': 'Steve', 'description': 'Test.', 'version': '3', 'pack': 'steve.md'}]}), encoding='utf-8')
+
+    def test_add_and_remove_a_bot_through_the_panel_routes_with_bot_as_the_fallback(self):
+        self.file.write_text(pack_text('1', body=f'Bot notes {MARKER}'), encoding='utf-8')
+        self.seed_catalog()
+        listing, added, again, unknown, as_bot = self.api(('GET', '', None), ('POST', '/add', {'bot': 'steve'}), ('POST', '/add', {'bot': 'steve'}),
+                                                           ('POST', '/add', {'bot': 'nope'}), ('POST', '/add', {'bot': 'bot'}))
+        self.assertEqual([item['id'] for item in listing.json()['catalog']], ['steve'])
+        self.assertEqual(added.json()['selected'], 'steve')  # picking installs the pack and selects it
+        self.assertEqual(added.json()['catalog'], [])
+        self.assertEqual([item['id'] for item in added.json()['bots']], ['bot', 'steve'])
+        self.assertEqual(again.status_code, 200)
+        self.assertEqual((unknown.status_code, as_bot.status_code), (422, 422))
+        sent = self.run_message('xai', 'Hi')[0][1]
+        self.assertIn('Steve notes', sent)
+        self.assertNotIn('Bot notes', sent)
+        refused, removed, gone = self.api(('POST', '/remove', {'bot': 'bot'}), ('POST', '/remove', {'bot': 'steve'}), ('POST', '/remove', {'bot': '../x'}))
+        self.assertEqual(refused.status_code, 422)
+        self.assertEqual((removed.json()['selected'], removed.json()['effective']), ('bot', 'bot'))  # the removed bot was selected: back to Bot
+        self.assertEqual([item['id'] for item in removed.json()['bots']], ['bot'])
+        self.assertEqual(gone.status_code, 422)
+        self.assertIn('Bot notes', self.run_message('xai', 'Hi')[0][1])
+        self.assertTrue(self.file.exists())
+
+    def test_a_selected_pack_that_goes_missing_or_broken_sends_the_bot_pack_and_the_panel_says_so(self):
+        self.file.write_text(pack_text('1', body=f'Bot notes {MARKER}'), encoding='utf-8')
+        self.seed_catalog()
+        self.api(('POST', '/add', {'bot': 'steve'}))
+        (self.packs.directory / 'steve.md').write_text('broken', encoding='utf-8')
+        view = self.api(('GET', '', None))[0].json()
+        self.assertEqual((view['selected'], view['effective']), ('steve', 'bot'))
+        self.assertIn('Bot pack is used', view['fallback'])
+        self.assertIn('Bot notes', self.run_message('xai', 'Hi')[0][1])
+        (self.packs.directory / 'steve.md').unlink()
+        self.assertIn('Bot notes', self.run_message('xai', 'Hi')[0][1])
+        self.assertEqual(self.api(('GET', '', None))[0].json()['effective'], 'bot')
+        self.assertEqual(self.run_message('openai', 'Hi')[0][1], None)  # ChatGPT never gets a pack
+
     def test_refresh_on_open_and_the_manual_refresh_reread_the_file_and_check_the_source(self):
         self.file.write_text(pack_text('1', extra=f'source: {URL}\n'), encoding='utf-8')
         self.packs.transport = httpx2.MockTransport(lambda request: httpx2.Response(200, content=pack_text('1.5', extra=f'source: {URL}\n').encode()))

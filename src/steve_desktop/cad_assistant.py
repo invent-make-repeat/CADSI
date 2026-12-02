@@ -185,6 +185,13 @@ class LocalAssistant(LocalSettings):
         self.server.save()
         return bot
 
+    def forget_context(self, bot):
+        """After a bot is removed: if it was the selected one, the selection goes back to Bot."""
+        if self.server.state.get('context_bot') == bot:
+            self.server.state['context_bot'] = 'bot'
+            self.server.save()
+        return self.context_selected()
+
     def emit(self, run, name, data):
         run['_events'].append((name, data))
 
@@ -408,6 +415,25 @@ class LocalAssistant(LocalSettings):
         @router.put('/context-packs/selected')
         async def context_pack_select(body: dict):
             selected = await self.ask('select_context', body.get('bot'))
+            return await asyncio.to_thread(self.window.context_packs.overview, selected)
+
+        @router.post('/context-packs/add')
+        async def context_pack_add(body: dict):
+            # Installs the assistant's pack from the catalog and selects it.
+            try:
+                bot = await asyncio.to_thread(self.window.context_packs.add, body.get('bot'))
+            except ValueError as exc:
+                raise HTTPException(422, str(exc)) from None
+            selected = await self.ask('select_context', bot)
+            return await asyncio.to_thread(self.window.context_packs.overview, selected)
+
+        @router.post('/context-packs/remove')
+        async def context_pack_remove(body: dict):
+            try:
+                await asyncio.to_thread(self.window.context_packs.remove, body.get('bot'))
+            except ValueError as exc:
+                raise HTTPException(422, str(exc)) from None
+            selected = await self.ask('forget_context', body.get('bot'))
             return await asyncio.to_thread(self.window.context_packs.overview, selected)
 
         @router.get('/config')

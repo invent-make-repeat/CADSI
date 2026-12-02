@@ -6,3 +6,17 @@
 .note { flex-basis: 100%; color: var(--text-2); line-height: 1.4; }
 .select { max-width: 160px; background: var(--bg-1); color: var(--text-1); border: 1px solid var(--line-2); border-radius: var(--r-sm); font-size: var(--fs-xs); padding: 1px 4px; }
 .spacer { flex: 1; }
+/* Add is blue, Remove is orange, and each has a plus or cross and a word. Never red against green. */
+.add, .remove, .plain { display: inline-flex; align-items: center; gap: 3px; font-size: var(--fs-xs); border-radius: var(--r-sm); padding: 1px 6px; background: var(--bg-1); color: var(--text-1); cursor: pointer; border: 1px solid var(--line-2); }
+.add { border-color: #3b8de0; color: #3b8de0; font-weight: 600; }
+.remove { border-color: #d98a1f; color: #d98a1f; font-weight: 600; }
+.add:disabled, .remove:disabled { opacity: 0.5; cursor: default; }
+.add:focus-visible, .remove:focus-visible, .plain:focus-visible { outline: 2px solid #3b8de0; outline-offset: 1px; }
+.picker, .confirm { flex-basis: 100%; display: flex; flex-direction: column; gap: 6px; padding: 6px 8px; border: 1px solid #3b8de0; border-radius: var(--r-sm); background: var(--bg-1); }
+.confirm { flex-direction: row; flex-wrap: wrap; align-items: center; border-color: #d98a1f; border-style: dashed; }
+.pickerTitle { color: var(--text-1); }
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.item { display: flex; align-items: center; gap: 8px; justify-content: space-between; line-height: 1.4; }
+.itemText { min-width: 0; }
+.version { color: var(--text-2); }
+.bar[data-fallback] { border-style: dashed; border-color: #d98a1f; }
