@@ -2,6 +2,7 @@
 import asyncio
 import json
 import logging
+import re
 import tempfile
 import threading
 import time
@@ -26,10 +27,15 @@ from steve_desktop.diagnostics import Diagnostics, report_error
 from steve_desktop.runtime import chat
 from steve_desktop.service import AppError, ModelChoice, Service
 from steve_desktop.vault import Vault
-from steve_desktop import xai
+from steve_desktop import xai, xai_auth
 
 APP = QApplication.instance() or QApplication([])
-KEY = 'xai-unit-test-key'
+TOKEN = 'xai-unit-test-token'
+LEGACY = 'xai-legacy-key-unit-test'
+
+
+def sign_in(vault, token=TOKEN):
+    xai_auth.store(vault, {'access_token': token, 'refresh_token': 'xai-refresh-unit-test', 'id_token': '', 'expires_in': 3600})
 CATALOG = {
     'object': 'list',
     'data': [
@@ -47,7 +53,7 @@ PLATE = {'kind': 'part', 'name': 'plate', 'code': 'result = 1'}
 class _Api(ThreadingHTTPServer):
     def __init__(self):
         super().__init__(('127.0.0.1', 0), _Handler)
-        self.key = KEY
+        self.key = TOKEN
         self.models_status = 200
         self.chat_status = 200
         self.paths = []
@@ -133,6 +139,10 @@ class XaiTests(unittest.TestCase):
         self.addCleanup(self.api.shutdown)
         self.addCleanup(self.api.server_close)
         self.base = f'http://127.0.0.1:{self.api.server_address[1]}/v1'
+        issuer = patch.object(xai_auth, 'ISSUER', f'http://127.0.0.1:{self.api.server_address[1]}')  # sign-out must never reach the real xAI
+        issuer.start()
+        self.addCleanup(issuer.stop)
+        xai_auth._cache.clear()
         self.logs = Capture()
         logging.getLogger().addHandler(self.logs)
         logging.getLogger().setLevel(logging.DEBUG)
@@ -140,8 +150,8 @@ class XaiTests(unittest.TestCase):
 
     def assert_secret_hidden(self, *chunks):
         for chunk in chunks:
-            self.assertNotIn(KEY, chunk if isinstance(chunk, str) else chunk.decode())
-        self.assertFalse(any(KEY in line for line in self.logs.lines))
+            self.assertNotIn(TOKEN, chunk if isinstance(chunk, str) else chunk.decode())
+        self.assertFalse(any(TOKEN in line for line in self.logs.lines))
 
     def test_chat_models_drop_image_and_embedding_entries(self):
         models = xai.chat_models(CATALOG)
@@ -154,43 +164,93 @@ class XaiTests(unittest.TestCase):
     def test_model_listing_statuses_and_header(self):
         async def once(status):
             self.api.models_status = status
-            return await xai.list_models(KEY, base_url=self.base)
+            return await xai.list_models(TOKEN, base_url=self.base)
         models = asyncio.run(once(200))
         self.assertEqual(models[0].slug, 'grok-test')
-        self.assertEqual(self.api.authorizations[-1], f'Bearer {KEY}')
+        self.assertEqual(self.api.authorizations[-1], f'Bearer {TOKEN}')
         self.assert_secret_hidden(json.dumps([item.model_dump() for item in models]))
-        for status, snippet in ((401, 'rejected the API key'), (403, 'refused this key'),
-                                (429, 'rate limit'), (500, 'HTTP 500')):
+        for status, snippet in ((401, 'rejected your sign-in'), (403, 'not allowed to use Grok'),
+                                (429, 'usage limit'), (500, 'HTTP 500')):
             with self.assertRaises(AppError) as caught:
                 asyncio.run(once(status))
             self.assertIn(snippet, str(caught.exception))
             self.assert_secret_hidden(str(caught.exception))
             self.assertEqual(caught.exception.status, status)
 
-    def test_key_roundtrip_logout_and_ciphertext(self):
-        xai.save_key(self.vault, KEY)
-        self.assertNotIn(KEY.encode(), self.vault.path.read_bytes())
-        self.assertEqual(xai.load_key(self.vault), KEY)
+    def test_sign_in_roundtrip_chatgpt_logout_and_ciphertext(self):
+        sign_in(self.vault)
+        self.assertNotIn(TOKEN.encode(), self.vault.path.read_bytes())
+        self.assertTrue(xai.configured(self.vault))
+        self.assertEqual(asyncio.run(xai.bearer(self.vault)), TOKEN)
         from pydantic_ai.providers.openai_chatgpt import OpenAIChatGPTCredentials
         credentials = OpenAIChatGPTCredentials(client_id='test-client', access_token='secret-access',
                                                refresh_token='secret-refresh', scope='chatgpt.tokens.use.direct')
         asyncio.run(self.service.source.save(credentials))
-        self.assertEqual(xai.load_key(self.vault), KEY)
+        self.assertTrue(xai.configured(self.vault))
         self.service.logout()
         stored = self.vault.load()
         self.assertNotIn('credentials', stored)
-        self.assertEqual(stored[xai.KEY_FIELD], KEY)
-        xai.delete_key(self.vault)
-        self.assertEqual(self.vault.load().get(xai.KEY_FIELD), None)
+        self.assertIn(xai_auth.FIELD, stored)  # the xAI sign-in is a separate account
+        xai_auth.sign_out(self.vault)
+        self.assertIsNone(self.vault.load().get(xai_auth.FIELD))
         self.assertFalse(xai.configured(self.vault))
 
-    def test_tool_call_builds_and_errors_hide_the_key(self):
+    def test_no_api_key_path_remains_and_a_legacy_key_is_ignored(self):
+        for name in ('save_key', 'load_key', 'delete_key', 'clean_key', 'KEY_FIELD', 'KIND'):
+            self.assertFalse(hasattr(xai, name), name)
+        root = Path(xai.__file__).parent
+        for module in ('xai.py', 'xai_auth.py', 'service.py', 'runtime.py', 'app.py', 'chat_ui.py'):
+            text = (root / module).read_text(encoding='utf-8')
+            for word in ('load_key', 'save_key', 'delete_key', 'clean_key', 'KIND['):
+                self.assertNotIn(word, text, f'{module}: {word}')
+            self.assertIsNone(re.search(r'(?<!LEGACY_)KEY_FIELD', text), module)
+        text = (root / 'cad_assistant.py').read_text(encoding='utf-8')
+        self.assertNotIn('/xai/key', text)
+        self.assertNotIn('save_xai', text)
+        for message in (xai_auth.NOT_ELIGIBLE, xai_auth.PLAN_BLOCKED, xai_auth.NOT_SIGNED_IN, xai_auth.RELOGIN, xai_auth.LIMIT_REACHED,
+                        *(xai.failure_message('chat', status) for status in (401, 403, 429, 500))):
+            self.assertNotIn('api key', message.lower())
+            self.assertNotIn('console.x.ai', message)
+        # an old build left a key in the vault: it is not a credential any more
+        self.vault.save({'host_id': 'urn:uuid:1', xai_auth.LEGACY_KEY_FIELD: LEGACY})
+        self.assertFalse(xai.configured(self.vault))
+        with self.assertRaises(xai_auth.OAuthError) as caught:
+            asyncio.run(xai.bearer(self.vault))
+        self.assertEqual(caught.exception.code, 'signed_out')
+        self.assertIn('Sign in with xAI', str(caught.exception))
+        self.assertNotIn(LEGACY, str(caught.exception))
+        snapshot = xai_auth.DeviceLogin(self.vault).snapshot()
+        self.assertEqual((snapshot['state'], snapshot['signed_in']), ('idle', False))
+        self.assertIn('Sign in with xAI', snapshot['message'])
+        self.assertNotIn(LEGACY, json.dumps(snapshot))
+        with patch('steve_desktop.xai.BASE_URL', self.base):
+            with self.assertRaises(Exception) as chat_error:
+                asyncio.run(chat(self.service.source, 'grok-test', 'Hi', [], {}, lambda *args: True, lambda *_: None, provider='xai'))
+        message = safe_error(chat_error.exception, 'xai')
+        logged = report_error(chat_error.exception, self.temp.name, 'Assistant request', source=self.service.source, provider='xai')
+        self.assertIn('Sign in with xAI', message)
+        self.assertEqual(self.api.paths, [])  # nothing was sent to xAI with the old key
+        for chunk in (message, logged):
+            self.assertNotIn(LEGACY, chunk)
+        self.assertFalse(any(LEGACY in line for line in self.logs.lines))
+        self.assertEqual(self.api.authorizations, [])
+        # it is removed from the vault on the next sign-in, and on sign-out
+        sign_in(self.vault)
+        self.assertNotIn(xai_auth.LEGACY_KEY_FIELD, self.vault.load())
+        self.vault.save({**self.vault.load(), xai_auth.LEGACY_KEY_FIELD: LEGACY})
+        xai_auth.sign_out(self.vault)
+        self.assertNotIn(xai_auth.LEGACY_KEY_FIELD, self.vault.load())
+        self.vault.save({'host_id': 'urn:uuid:1', xai_auth.LEGACY_KEY_FIELD: LEGACY})
+        self.service.logout()
+        self.assertNotIn(xai_auth.LEGACY_KEY_FIELD, self.vault.load())
+
+    def test_tool_call_builds_and_errors_hide_the_token(self):
         project = type('Project', (), {'calls': []})()
         def build(document, expected_revision=None, message='Model updated', cancel=None):
             project.calls.append((document, expected_revision, message))
             return {'revision': 'rev-8', 'status': 'built'}
         project.build = build
-        xai.save_key(self.vault, KEY)
+        sign_in(self.vault)
         activity = []
         with patch('steve_desktop.xai.BASE_URL', self.base), patch('steve_desktop.cad_live.project_for_tools', return_value=project), \
              patch('steve_desktop.runtime.OpenAIChatGPTProvider') as chatgpt:
@@ -202,7 +262,7 @@ class XaiTests(unittest.TestCase):
         self.assertEqual(output, 'Built the plate.')
         self.assertEqual(project.calls, [(PLATE, 'rev-7', 'Steve updated the model')])
         self.assertTrue(any('Completed · CAD / cad_build' in line for line in activity))
-        self.assertIn(f'Bearer {KEY}', self.api.authorizations)
+        self.assertIn(f'Bearer {TOKEN}', self.api.authorizations)
         self.assert_secret_hidden(output, json.dumps(activity))
         self.api.chat_status = 401
         with patch('steve_desktop.xai.BASE_URL', self.base):
@@ -211,10 +271,10 @@ class XaiTests(unittest.TestCase):
                                  {'_data_dir': self.temp.name}, lambda *args: True, activity.append, provider='xai'))
         message = safe_error(caught.exception, 'xai')
         logged = report_error(caught.exception, self.temp.name, 'Assistant request', source=self.service.source, provider='xai')
-        self.assertIn('rejected the API key', message)
+        self.assertIn('rejected your sign-in', message)
         self.assert_secret_hidden(message, logged, json.dumps(Diagnostics(self.temp.name).read()))
-        self.assertNotIn(KEY.encode(), (Path(self.temp.name) / 'logs' / 'steve_desktop.diagnostics.dpapi').read_bytes())
-        for status, snippet in ((403, 'refused this key'), (429, 'rate limit'), (500, 'HTTP 500')):
+        self.assertNotIn(TOKEN.encode(), (Path(self.temp.name) / 'logs' / 'steve_desktop.diagnostics.dpapi').read_bytes())
+        for status, snippet in ((403, 'not allowed to use Grok'), (429, 'usage limit'), (500, 'HTTP 500')):
             self.api.chat_status = status
             with patch('steve_desktop.xai.BASE_URL', self.base):
                 with self.assertRaises(Exception) as caught:
@@ -275,7 +335,7 @@ class XaiTests(unittest.TestCase):
                 seen[provider] = info.instructions
                 return ModelResponse(parts=[TextPart('ok')])
             return FunctionModel(reply)
-        xai.save_key(self.vault, KEY)
+        sign_in(self.vault)
         for provider in ('xai', 'openai'):
             with patch('steve_desktop.runtime.OpenAIChatGPTProvider'):
                 asyncio.run(chat(self.service.source, 'm', 'Countersink the holes', [], {'_cad_project': self.temp.name,
@@ -341,11 +401,11 @@ class XaiTests(unittest.TestCase):
         self.assertEqual(output, 'ok')
         made.assert_called()
         self.assertFalse(any('/chat/completions' in path for path in self.api.paths))
-        xai.save_key(self.vault, KEY)
+        sign_in(self.vault)
 
         def respond(request):
             self.assertEqual(str(request.url), 'https://api.openai.com/v1/models')
-            self.assertNotIn(KEY, request.headers.get('authorization', ''))
+            self.assertNotIn(TOKEN, request.headers.get('authorization', ''))
             return httpx2.Response(200, json={'models': [{'slug': 'gpt', 'display_name': 'GPT', 'visibility': 'list'}]})
         client = httpx2.AsyncClient(transport=httpx2.MockTransport(respond))
         from pydantic_ai.providers.openai_chatgpt import OpenAIChatGPTCredentials
@@ -364,8 +424,12 @@ class XaiWindowTests(unittest.TestCase):
         self.bridge = self.window.local_assistant
         self.api = _listen()
         self.base = f'http://127.0.0.1:{self.api.server_address[1]}/v1'
+        self.issuer = patch.object(xai_auth, 'ISSUER', f'http://127.0.0.1:{self.api.server_address[1]}')  # sign-out must never reach the real xAI
+        self.issuer.start()
+        xai_auth._cache.clear()
 
     def tearDown(self):
+        self.issuer.stop()
         if self.window.chat_panel.busy:
             self.window.chat_panel.stop_run()
             self.wait(lambda: not self.window.chat_panel.busy)
@@ -382,45 +446,56 @@ class XaiWindowTests(unittest.TestCase):
             APP.processEvents()
             time.sleep(0.01)
 
-    def test_settings_api_hides_the_key_and_runs_use_xai(self):
+    def test_settings_api_has_no_key_routes_and_runs_use_xai(self):
         server = self.window.cad_panel.server
         seen = []
+        sign_in(self.window.service.vault)
 
         def requests():
             with httpx.Client(base_url=server.url, timeout=20) as client:
                 client.headers['X-Steve-Session'] = server.token
-                self.api.models_status = 401
-                denied = client.put('/v1/assistant/xai/key', json={'api_key': KEY})
-                seen.append(denied)
                 self.api.models_status = 200
-                saved = client.put('/v1/assistant/xai/key', json={'api_key': KEY})
-                seen.append(saved)
-                seen.append(self.window.service.vault.path.read_bytes())
-                config = client.get('/v1/assistant/config')
-                seen.append(config)
                 refreshed = client.post('/v1/assistant/xai/models')
+                seen.append(client.get('/v1/assistant/config'))
                 seen.append(refreshed)
-                removed = client.delete('/v1/assistant/xai/key')
-                seen.append(removed)
+                seen.append(client.get('/v1/assistant/xai/oauth'))
+                seen.append(client.put('/v1/assistant/xai/key', json={'api_key': LEGACY}))
+                seen.append(client.delete('/v1/assistant/xai/key'))
+                seen.append(self.window.service.vault.path.read_bytes())
+                self.api.models_status = 403
+                seen.append(client.post('/v1/assistant/xai/models'))
+                seen.append(client.delete('/v1/assistant/xai/oauth'))
+                seen.append(client.get('/v1/assistant/config'))
+                seen.append(client.post('/v1/assistant/xai/models'))
         with patch('steve_desktop.xai.BASE_URL', self.base):
             with ThreadPoolExecutor(1) as pool:
                 future = pool.submit(requests)
                 self.wait(future.done)
                 future.result()
-        denied, saved, ciphertext, config, refreshed, removed = seen
-        self.assertEqual(denied.status_code, 401)
-        self.assertEqual(saved.status_code, 200)
-        self.assertEqual(saved.json(), {'configured': True})
-        self.assertEqual(config.json()['providers'][1]['id'], 'xai')
-        self.assertTrue(config.json()['providers'][1]['configured'])
-        self.assertEqual(config.json()['providers'][1]['models'][0]['id'], 'grok-test')
+        config, refreshed, status, put, delete, ciphertext, plan_blocked, signed_out, config_after, not_signed_in = seen
+        provider = config.json()['providers'][1]
+        self.assertEqual(provider['id'], 'xai')
+        self.assertTrue(provider['configured'])
+        self.assertNotIn('api_key', provider)
+        self.assertEqual(provider['models'][0]['id'], 'grok-test')
         self.assertEqual(config.json()['providers'][0]['id'], 'openai')
         self.assertEqual(refreshed.json(), {'configured': True})
-        self.assertEqual(removed.json(), {'configured': False})
-        blob = json.dumps([item.text for item in (denied, saved, config, refreshed, removed)])
-        self.assertNotIn(KEY, blob)
-        self.assertNotIn(KEY.encode(), ciphertext)
-        xai.save_key(self.window.service.vault, KEY)
+        self.assertTrue(status.json()['signed_in'])
+        self.assertIn(put.status_code, (404, 405))   # the key routes are gone
+        self.assertIn(delete.status_code, (404, 405))
+        self.assertEqual(plan_blocked.status_code, 403)
+        self.assertIn('not allowed to use Grok', plan_blocked.json()['detail'])
+        self.assertFalse(signed_out.json()['signed_in'])
+        self.assertEqual(signed_out.json()['state'], 'idle')
+        self.assertFalse(config_after.json()['providers'][1]['configured'])
+        self.assertEqual(config_after.json()['providers'][1]['models'], [])
+        self.assertEqual(not_signed_in.status_code, 401)
+        self.assertIn('Sign in with xAI', not_signed_in.json()['detail'])
+        blob = json.dumps([item.text for item in (config, refreshed, status, put, delete, plan_blocked, signed_out, config_after, not_signed_in)])
+        for secret in (TOKEN, LEGACY, 'xai-refresh-unit-test'):
+            self.assertNotIn(secret, blob)
+        self.assertNotIn(TOKEN.encode(), ciphertext)
+        sign_in(self.window.service.vault)
         self.window.service.xai_catalog = [ModelChoice(
             slug='grok-test', display_name='grok-test', visibility='list',
             supported_reasoning_levels=[{'effort': 'low'}])]

@@ -113,14 +113,14 @@ class LocalAssistant(LocalSettings):
         return rows
 
     def config(self):
-        from steve_desktop.xai import configured, load_key
+        from steve_desktop.xai import configured
         models = list(self.panel.model_choices.values())
         default = self.panel.models.currentData() or (models[0].slug if models else '')
         catalog = list(self.window.service.xai_catalog)
         xai_default = catalog[0].slug if catalog else ''
         return {'providers': [
                     {'id': 'openai', 'model': default, 'configured': bool(models), 'models': self._model_rows(models, default)},
-                    {'id': 'xai', 'model': xai_default, 'configured': configured(self.window.service.vault), 'api_key': bool(load_key(self.window.service.vault)),
+                    {'id': 'xai', 'model': xai_default, 'configured': configured(self.window.service.vault),
                      'models': self._model_rows(catalog, xai_default)}],
                 'default': 'openai', 'defaults': {'auto_compact': False, 'planning': False, 'subagents': False},
                 'preferences': self.server.state.get('assistant_preferences', {'default_model': None}),
@@ -159,23 +159,6 @@ class LocalAssistant(LocalSettings):
         if provider == 'xai':
             return any(item.slug == model for item in self.window.service.xai_catalog)
         return False
-
-    def save_xai(self, key, models):
-        from steve_desktop.service import ModelChoice
-        from steve_desktop.xai import save_key
-        save_key(self.window.service.vault, key)
-        self.window.service.xai_catalog = [ModelChoice.model_validate(item) for item in models]
-        return {'configured': True}
-
-    def remove_xai(self):
-        from steve_desktop.xai import delete_key
-        delete_key(self.window.service.vault)
-        self.window.service.xai_catalog = []
-        return {'configured': False}
-
-    def xai_key(self):
-        from steve_desktop.xai import load_key
-        return load_key(self.window.service.vault)
 
     def store_xai_models(self, models):
         from steve_desktop.service import ModelChoice
@@ -354,29 +337,12 @@ class LocalAssistant(LocalSettings):
         async def account(): return await self.ask('account')
         @router.post('/account/{action}')
         async def account_action(action: str): return await self.ask('account_action', action)
-        @router.put('/xai/key')
-        async def save_xai_key(body: dict):
-            from steve_desktop.service import AppError
-            from steve_desktop.xai import clean_key, list_models
-            try:
-                key = clean_key(body.get('api_key'))
-            except ValueError as exc:
-                raise HTTPException(422, str(exc)) from None
-            try:
-                models = await list_models(key)
-            except AppError as exc:
-                raise HTTPException(exc.status or 502, str(exc)) from None
-            return await self.ask('save_xai', key, [model.model_dump() for model in models])
-        @router.delete('/xai/key')
-        async def delete_xai_key():
-            return await self.ask('remove_xai')
         @router.post('/xai/models')
         async def refresh_xai_models():
             from steve_desktop.service import AppError
-            from steve_desktop.xai import list_models
-            from steve_desktop.xai import bearer
+            from steve_desktop.xai import bearer, list_models
             try:
-                token, _ = await bearer(self.window.service.vault)
+                token = await bearer(self.window.service.vault)
                 models = await list_models(token)
             except AppError as exc:
                 raise HTTPException(exc.status or 502, str(exc)) from None

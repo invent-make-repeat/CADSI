@@ -236,7 +236,8 @@ class OAuthTests(unittest.TestCase):
         self.server.device_status = 400
         refused = self.finish_after_start(self.login())
         self.assertEqual(refused['state'], 'error')
-        self.assertIn('API key', refused['message'])
+        self.assertIn('Try again later', refused['message'])
+        self.assertNotIn('API key', refused['message'])
 
     def test_a_second_sign_in_cannot_start_while_one_is_waiting(self):
         flow = self.login()
@@ -307,8 +308,10 @@ class OAuthTests(unittest.TestCase):
         self.assertFalse(xai.configured(self.vault))
         with self.assertRaises(xai_auth.OAuthError):
             asyncio.run(xai.bearer(self.vault))
-        xai.save_key(self.vault, 'xai-fallback-key')  # the API key is the fallback
-        self.assertEqual(asyncio.run(xai.bearer(self.vault)), ('xai-fallback-key', 'key'))
+        self.vault.save({**self.vault.load(), xai_auth.LEGACY_KEY_FIELD: 'xai-legacy-key-unit-test'})  # an old API key is no fallback
+        with self.assertRaises(xai_auth.OAuthError) as caught:
+            asyncio.run(xai.bearer(self.vault))
+        self.assertEqual(caught.exception.code, 'relogin')
 
     # ----- chat uses the sign-in -----
     def test_chat_uses_the_oauth_token_renews_it_per_request_and_hides_every_token(self):
@@ -355,10 +358,10 @@ class OAuthTests(unittest.TestCase):
         self.assertIsNone(xai_auth.tokens(self.vault))
         self.assertFalse(xai.configured(self.vault))
 
-    def test_api_key_wording_is_unchanged_when_no_sign_in_is_used(self):
-        xai.KIND['last'] = 'key'
-        self.assertIn('rejected the API key', xai.failure_message('chat', 401))
-        self.assertIn('rate limit', xai.failure_message('chat', 429))
+    def test_sign_in_wording_never_mentions_an_api_key(self):
+        for status in (401, 403, 429):
+            self.assertNotIn('key', xai.failure_message('chat', status).lower())
+        self.assertIn('Sign in with xAI', xai_auth.NOT_SIGNED_IN)
 
 
 if __name__ == '__main__':

@@ -6,7 +6,7 @@ token is used as the Bearer for the xAI API. xAI rotates the refresh token on ev
 every refresh is serialised and the new refresh token is written to the encrypted vault before
 the new access token is used. Tokens are only ever stored in the vault; they are never logged,
 returned to the web UI or put in an error message (xai.remember_secret feeds the log redaction).
-An xAI API key stays available as a fallback.
+Sign-in is the only way to use Grok: an API key left in an older vault is ignored and removed on the next sign-in or sign-out.
 """
 import asyncio
 import base64
@@ -25,15 +25,17 @@ TOKEN_PATH = '/oauth2/token'
 REVOKE_PATH = '/oauth2/revoke'
 DEVICE_GRANT = 'urn:ietf:params:oauth:grant-type:device_code'
 FIELD = 'xai_oauth'
+LEGACY_KEY_FIELD = 'xai_api_key'  # an older build stored an API key here; it is never read, only removed
 SKEW = 90  # renew this many seconds before the access token expires
 _lock = threading.RLock()  # one refresh or vault write at a time in this process
 _cache: dict[str, dict] = {}
 
 NOT_ELIGIBLE = ('xAI did not approve this sign-in. Signing in needs an eligible Grok subscription (for example SuperGrok or X Premium+). '
-                'If the request was cancelled in the browser, try again; otherwise use an xAI API key from console.x.ai.')
-PLAN_BLOCKED = ('You are signed in, but your xAI plan is not allowed to use Grok through Steve. Sign out and use an xAI API key from console.x.ai, '
+                'If the request was cancelled in the browser, try again.')
+PLAN_BLOCKED = ('You are signed in, but your xAI plan is not allowed to use Grok through Steve. Sign out, then sign in with another account '
                 'or upgrade your Grok plan.')
 LIMIT_REACHED = 'xAI says your Grok usage limit is reached (for subscriptions this can be the weekly limit). Try again later.'
+NOT_SIGNED_IN = 'You are not signed in to xAI. Open Settings → STEVE and click Sign in with xAI to use Grok.'
 RELOGIN = 'Your xAI sign-in has expired or was revoked. Click Sign in with xAI to sign in again.'
 
 
@@ -94,6 +96,7 @@ def store(vault, response: dict, previous: dict | None = None) -> dict:
     with _lock:
         data = vault.load()
         data[FIELD] = record
+        data.pop(LEGACY_KEY_FIELD, None)
         vault.save(data)
         _cache[str(vault.path)] = record
     return record
@@ -105,6 +108,7 @@ def forget(vault, keep_identity: bool = False) -> None:
         old = data.pop(FIELD, None) or {}
         if keep_identity and old.get('email'):
             data[FIELD] = {'email': old['email'], 'needs_login': True}
+        data.pop(LEGACY_KEY_FIELD, None)
         vault.save(data)
         _cache.pop(str(vault.path), None)
 
@@ -130,7 +134,7 @@ async def request_device_code(client, issuer: str | None = None) -> dict:
         raise _reach_error() from None
     if response.status_code != 200:
         if response.status_code in (400, 401, 403):
-            raise OAuthError('xAI did not start the sign-in. Sign in with xAI is not available for this app right now; use an API key from console.x.ai.', 'unavailable', 502)
+            raise OAuthError('xAI did not start the sign-in. Sign in with xAI is not available for this app right now. Try again later.', 'unavailable', 502)
         raise AppError(f'xAI could not start sign-in (HTTP {response.status_code}). Try again later.', 502)
     try:
         value = response.json()
@@ -352,7 +356,7 @@ class DeviceLogin:
         elif stored and stored.get('needs_login'):
             state, message = 'needs_login', RELOGIN
         else:
-            state, message = 'idle', ''
+            state, message = 'idle', NOT_SIGNED_IN
         out = {'state': state, 'busy': busy, 'signed_in': usable, 'email': who, 'message': message,
                'user_code': None, 'verification_uri': None, 'verification_uri_complete': None, 'expires_in': None, 'opened': False}
         if state == 'pending':

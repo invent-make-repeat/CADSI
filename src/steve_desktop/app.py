@@ -150,12 +150,12 @@ class Window(QWidget, Interface):
             self.status.setText('Stored credentials could not be opened by this Windows account.')
 
     def refresh_xai_catalog(self):
-        # Best-effort model list after restart. Failures keep the saved key and stay out of the log.
+        # Best-effort model list after restart. Failures keep the saved sign-in and stay out of the log.
         try:
             from steve_desktop import xai
 
             async def load():
-                token, _ = await xai.bearer(self.service.vault)
+                token = await xai.bearer(self.service.vault)
                 return await xai.list_models(token)
             self.service.xai_catalog = asyncio.run(load())
         except Exception:

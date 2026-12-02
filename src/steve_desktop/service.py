@@ -74,12 +74,9 @@ class Service:
     def logout(self) -> None:
         data = self.vault.load()
         # Keep installation identity, but remove account registration and all tokens.
-        # An xAI API key is a separate provider and is not a ChatGPT credential.
+        # The xAI sign-in is a separate provider and is not a ChatGPT credential. A legacy xAI API key is dropped.
         kept = {'host_id': data.get('host_id', uuid.uuid4().urn)}
-        from steve_desktop.xai import KEY_FIELD
         from steve_desktop.xai_auth import FIELD as OAUTH_FIELD
-        if isinstance(data.get(KEY_FIELD), str) and data[KEY_FIELD]:
-            kept[KEY_FIELD] = data[KEY_FIELD]
         if isinstance(data.get(OAUTH_FIELD), dict) and data[OAUTH_FIELD]:
             kept[OAUTH_FIELD] = data[OAUTH_FIELD]  # the xAI sign-in is separate from the ChatGPT account
         self.vault.save(kept)

@@ -3,8 +3,11 @@
 > **Private fork.** This checkout is for personal use. It is not an official STEVE
 > release and is not affiliated with the trademark owner. The STEVE name and logo
 > remain trademarks of their owner. This fork adds an xAI (Grok) provider next to
-> the existing ChatGPT subscription sign-in. The API key is entered in
-> Settings → STEVE, stored only in the encrypted vault, and is not shown again.
+> the existing ChatGPT subscription sign-in. Grok uses **Sign in with xAI** only
+> (Settings → STEVE → xAI (Grok); OAuth device-code flow, needs an eligible Grok
+> subscription). The sign-in tokens are stored only in the encrypted vault and are
+> never shown or logged. There is no API-key option; an xAI API key saved by an
+> older build is ignored and removed on the next sign-in or sign-out.
 
 Local desktop CAD with the Studio-compatible modeling runtime, a PySide6 desktop
 host, and an assistant powered by Pydantic AI. CAD builds run on this machine.

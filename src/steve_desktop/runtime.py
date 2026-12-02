@@ -205,20 +205,17 @@ def usage_limits(provider):
 
 async def chat(source, model_id, prompt, history, settings, approve, activity, delta=None, model_override=None, provider='openai'):
     async with AsyncClient(timeout=90) as client:
-        key = ''
         if provider == 'xai':
-            from steve_desktop import xai
-            key, kind = await xai.bearer(source.vault)
-            if kind == 'oauth':
-                from urllib.parse import urlsplit as _split
-                from steve_desktop import xai_auth
+            from urllib.parse import urlsplit as _split
+            from steve_desktop import xai, xai_auth
+            token = await xai.bearer(source.vault)
 
-                async def renew(request):
-                    # The OAuth access token is short lived and the refresh token rotates: take a fresh one for every request.
-                    if request.url.host == _split(xai.BASE_URL).hostname:
-                        request.headers['Authorization'] = 'Bearer ' + await xai_auth.access_token(source.vault)
-                client.event_hooks['request'] = [*client.event_hooks.get('request', []), renew]
-            model = model_override or xai.make_model(model_id, key, client)
+            async def renew(request):
+                # The access token is short lived and the refresh token rotates: take a fresh one for every request.
+                if request.url.host == _split(xai.BASE_URL).hostname:
+                    request.headers['Authorization'] = 'Bearer ' + await xai_auth.access_token(source.vault)
+            client.event_hooks['request'] = [*client.event_hooks.get('request', []), renew]
+            model = model_override or xai.make_model(model_id, token, client)
         else:
             chatgpt = OpenAIChatGPTProvider(credential_source=source, http_client=client)
             model = model_override or SubscriptionModel(model_id, provider=chatgpt)
@@ -249,7 +246,7 @@ async def chat(source, model_id, prompt, history, settings, approve, activity, d
                         delta(event.delta.content_delta)
         async with agent:
             from steve_desktop.xai import hide_secret
-            with hide_secret(key if provider == 'xai' else ''):
+            with hide_secret():
                 result = await agent.run(prompt, message_history=history, event_stream_handler=events if delta else None,
                                          usage_limits=usage_limits(provider),
                                          timeout=600)
