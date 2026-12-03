@@ -1,0 +1,10 @@
+type: record
+parents: [design, component, feature, analysis, study, record]
+anchors_required: false
+summary:
+  required: []
+  max_fields: 6
+sections:
+  - {name: Decision, allow: [prose, human, generated], required: true, help: The decision or rule, in plain prose.}
+  - {name: Rationale, allow: [prose, human, generated], help: Why this decision was made.}
+  - {name: Consequences, allow: [prose, human, generated], help: What follows from the decision.}

@@ -40,13 +40,21 @@ untouched.
 
 ## Node model
 
-Each node is one Markdown file with YAML front matter. The `id` is a stable slug
-and must match the file name. Types are `design`, `component`, `feature`,
-`analysis` and `study`. Each type has a template under `steve_docs/templates/`
-with a short summary layer (the side panel) and a detail layer (the page
-sections).
+Each node is one Markdown file with YAML front matter. The `id` is a stable,
+case-sensitive identifier and must match the file name stem (`DR-190.md` for
+`id: DR-190`). The rule is `^[A-Za-z][A-Za-z0-9._-]{1,79}$`, so existing
+lowercase ids stay valid, and ids such as `Q-RING-DR038` stay written as they
+are. The id must not encode a classification. Types are `design`, `component`,
+`feature`, `analysis`, `study` and `record`. Each type has a template under
+`steve_docs/templates/` with a short summary layer (the side panel) and a
+detail layer (the page sections). A `record` uses sections Decision, Rationale
+and Consequences. Optional front matter: `classification` (`public`,
+`internal` or `confidential`; if omitted, the existing policy default applies
+and unclassified stays closed), `meta` (scalars or lists of scalars, keys
+`[a-z][a-z0-9_]{0,40}`), `tags` (short lowercase labels) and `links` (typed
+outgoing lists, stored as written). There is no `group` folder type yet.
 
-Body text has to be one of three block kinds:
+Body text has to be one of three block kinds, except on a record:
 
 - A generated section, written from a saved directive in front matter. Change
   the directive and run `regen`; do not edit the words.
@@ -55,6 +63,9 @@ Body text has to be one of three block kinds:
   `docs/checks.py`) but never edits it.
 - A ` ```steve-embed ` block (`feature-table`, `data-table`, `model-view`,
   `illumination-view`). Each type always renders a static table or SVG fallback.
+
+A record may also use plain prose in its sections. `human` and `generated`
+blocks remain allowed there. Other node types still reject loose text.
 
 Live refs such as `{{holes.measured.diameter}}`, `{{data.plate-specs.screw}}` and
 `{{calc.min_edge_distance}}` are resolved from the model and from YAML or JSON
@@ -90,7 +101,7 @@ Plain STEVE is unchanged: this package is not on STEVE's import path.
 
 A project whose folder has `docs/` beside `project.steve` shows a **Docs** group at
 the end of the left browser (design workspace). It lists the node tree (design,
-components, features, analyses, studies) with a colourblind-safe status marker
+components, features, analyses, studies, records) with a colourblind-safe status marker
 (circle current, diamond moved, triangle stale, octagon with an exclamation mark
 contradicted, square unchecked). The word is a hover tooltip and an `aria-label`
 on the icon, not drawn beside it. Click a node to rebuild the site and show its

@@ -87,7 +87,7 @@ def analyse(ctx: Context) -> dict:
             report['statements'][node.id] = evaluate(node, ctx.checks, ctx.resolver)
         except DocsError as exc:
             errors.append(exc)
-        for block in node.blocks('generated'):
+        for block in node.blocks('generated') + node.blocks('prose'):
             try:
                 ctx.resolver.resolve(block.text, node.path, block.line + 1, allow_redacted=not public)
             except DocsError as exc:
@@ -118,11 +118,11 @@ def analyse(ctx: Context) -> dict:
                 errors.append(exc)
         report['summaries'][node.id] = {'title': node.title, 'type': node.type, 'parent': node.parent,
                                         'fields': fields, 'anchors': node.anchors, 'sentence': '', 'status': report['pins'].get(node.id, {}).get('status')}
-        gen = node.blocks('generated')
-        if gen:
+        lead = (node.blocks('generated') or node.blocks('prose'))
+        if lead:
             try:
-                text = ctx.resolver.resolve(gen[0].text, node.path, gen[0].line + 1, allow_redacted=not public)
-                plain = re.sub(r'\[\[([a-z0-9-]+)\]\]', '', text)
+                text = ctx.resolver.resolve(lead[0].text, node.path, lead[0].line + 1, allow_redacted=not public)
+                plain = re.sub(r'\[\[([A-Za-z][A-Za-z0-9._-]{1,79})\]\]', '', text)
                 report['summaries'][node.id]['sentence'] = re.split(r'(?<=\.)\s', plain.strip(), maxsplit=1)[0]
             except DocsError:
                 pass  # already reported above
@@ -130,7 +130,7 @@ def analyse(ctx: Context) -> dict:
         if notes:
             try:
                 note = ctx.resolver.resolve(notes.text, node.path, notes.line + 1, allow_redacted=not public)
-                report['summaries'][node.id]['note'] = re.sub(r'\[\[([a-z0-9-]+)\]\]', '', note).strip()
+                report['summaries'][node.id]['note'] = re.sub(r'\[\[([A-Za-z][A-Za-z0-9._-]{1,79})\]\]', '', note).strip()
             except DocsError:
                 pass  # already reported above
         if public:

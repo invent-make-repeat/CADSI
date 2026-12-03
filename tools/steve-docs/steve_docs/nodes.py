@@ -2,8 +2,8 @@
 
     docs/nodes/<slug>.md
     ---
-    id: feat-holes                # stable slug; also the page slug and the file name
-    type: feature                 # design | component | feature | analysis | study
+    id: feat-holes                # stable id; also the page slug and the file name (DR-190.md)
+    type: feature                 # design | component | feature | analysis | study | record
     title: Mounting holes
     parent: comp-plate            # every node but the single design root has one
     anchors: [feature:holes]      # design | body:<id> | feature:<id>
@@ -30,8 +30,11 @@
     features: [holes]
     ```
 
-Body text outside these three block kinds is an error: every word is either
-generated from a directive or explicitly marked as human-authored.
+Body text outside these three block kinds is an error on every type but record:
+every word is either generated from a directive or explicitly marked as human-authored.
+Record bodies (D4) may also contain plain prose. human and generated blocks stay allowed.
+IDs follow D1: a letter, then 1–79 letters, digits, dots, underscores or hyphens, case-sensitive.
+The file name stem must equal the id. classification, meta, tags and links are optional front matter.
 """
 from __future__ import annotations
 
@@ -43,8 +46,12 @@ import yaml
 
 from .errors import DocsError
 
-SLUG = re.compile(r'^[a-z][a-z0-9-]{1,63}$')
-NODE_TYPES = ('design', 'component', 'feature', 'analysis', 'study')
+# D1: mixed case, dots and underscores; existing lowercase ids stay valid.
+ID_PATTERN = r'[A-Za-z][A-Za-z0-9._-]{1,79}'
+SLUG = re.compile(r'^' + ID_PATTERN + r'$')
+NODE_TYPES = ('design', 'component', 'feature', 'analysis', 'study', 'record')
+META_KEY = re.compile(r'^[a-z][a-z0-9_]{0,40}$')
+TAG = re.compile(r'^[a-z][a-z0-9_-]{0,31}$')
 TEMPLATES = Path(__file__).resolve().parent / 'templates'
 GEN_OPEN = re.compile(r'^<!-- steve-docs:generated (?P<attrs>.*?)\s*-->\s*$')
 GEN_CLOSE = '<!-- /steve-docs:generated -->'
@@ -158,7 +165,7 @@ def split_front_matter(text: str, path: Path):
     return meta, front_lines, text[end + 5:]
 
 
-def parse_body(body: str, path: Path, offset: int) -> list:
+def parse_body(body: str, path: Path, offset: int, allow_prose: bool = False) -> list:
     lines = body.split('\n')
     sections: list[Section] = []
     i = 0
@@ -168,6 +175,18 @@ def parse_body(body: str, path: Path, offset: int) -> list:
         if not sections:
             raise DocsError('content before the first ## section heading', path, where(i))
         return sections[-1]
+    def is_opener(line):
+        return (line.startswith('## ') or line.startswith('# ') or GEN_OPEN.match(line)
+                or HUMAN_OPEN.match(line) or line.rstrip() == EMBED_OPEN)
+    def flush_prose(start, end):
+        while start < end and not lines[start].strip():
+            start += 1
+        while end > start and not lines[end - 1].strip():
+            end -= 1
+        if start >= end:
+            return
+        text = '\n'.join(lines[start:end])
+        current().blocks.append(Block('prose', current().name, where(start), {}, text, text))
     while i < len(lines):
         line = lines[i]
         if line.startswith('## '):
@@ -223,10 +242,53 @@ def parse_body(body: str, path: Path, offset: int) -> list:
             i += 1
             continue
         if line.strip():
-            raise DocsError('text outside a generated, human or steve-embed block; '
-                            'change the directive, or mark it ::: human', path, where(i))
+            if not allow_prose:
+                raise DocsError('text outside a generated, human or steve-embed block; '
+                                'change the directive, or mark it ::: human', path, where(i))
+            start = i
+            i += 1
+            while i < len(lines) and not is_opener(lines[i]):
+                i += 1
+            flush_prose(start, i)
+            continue
         i += 1
     return sections
+
+
+
+def _is_scalar(value):
+    return type(value) in (str, int, float, bool)
+
+
+def validate_new_fields(meta: dict, path: Path):
+    """classification, meta, tags and links: optional, additive, reject bad values."""
+    # A known level is stored as written. A missing or misspelled value is left as-is;
+    # policy.classification_of ranks it confidential so the gate fails closed (0022).
+    if meta.get('classification') is not None and not isinstance(meta['classification'], str):
+        raise DocsError('classification must be a string', path, 1)
+    extra = meta.get('meta')
+    if extra is not None:
+        if not isinstance(extra, dict):
+            raise DocsError('meta must be a mapping', path, 1)
+        for key, value in extra.items():
+            if not isinstance(key, str) or not META_KEY.match(key):
+                raise DocsError(f'meta key {key!r} must be a lowercase identifier of at most 41 characters', path, 1)
+            ok = _is_scalar(value) or (isinstance(value, list) and all(_is_scalar(v) for v in value))
+            if not ok:
+                raise DocsError(f'meta {key!r} must be a scalar or a list of scalars', path, 1)
+    tags = meta.get('tags')
+    if tags is not None:
+        if not isinstance(tags, list) or not all(isinstance(t, str) and TAG.match(t) for t in tags):
+            raise DocsError('tags must be a list of short lowercase labels', path, 1)
+    links = meta.get('links')
+    if links is not None:
+        if not isinstance(links, dict):
+            raise DocsError('links must be a mapping of kinds to lists of ids', path, 1)
+        for kind, targets in links.items():
+            if not isinstance(kind, str) or not META_KEY.match(kind):
+                raise DocsError(f'links key {kind!r} must be a lowercase identifier', path, 1)
+            if not isinstance(targets, list) or not all(isinstance(i, str) and i for i in targets):
+                raise DocsError(f'links.{kind} must be a list of ids', path, 1)
 
 
 def load_node(path: Path) -> Node:
@@ -237,11 +299,12 @@ def load_node(path: Path) -> Node:
             raise DocsError(f'front matter is missing {key}', path, 1)
     ident = meta['id']
     if not isinstance(ident, str) or not SLUG.match(ident):
-        raise DocsError(f'id {ident!r} is not a stable slug (lowercase, digits, hyphens)', path, 1)
+        raise DocsError(f'id {ident!r} is not a stable id (a letter, then 1–79 letters, digits, dots, underscores or hyphens)', path, 1)
     if ident != path.stem:
         raise DocsError(f'id {ident!r} must match the file name {path.name}', path, 1)
     if meta['type'] not in NODE_TYPES:
         raise DocsError(f'type {meta["type"]!r} is not one of {", ".join(NODE_TYPES)}', path, 1)
+    validate_new_fields(meta, path)
     for key in ('anchors', 'data', 'summary'):
         if meta.get(key) is not None and not isinstance(meta[key], list):
             raise DocsError(f'{key} must be a list', path, 1)
@@ -249,7 +312,7 @@ def load_node(path: Path) -> Node:
         raise DocsError('directives must map a section name to an instruction', path, 1)
     if meta.get('redacted') is not None and not isinstance(meta['redacted'], bool):
         raise DocsError('redacted must be true or false', path, 1)
-    sections = parse_body(body, path, front_lines)
+    sections = parse_body(body, path, front_lines, allow_prose=(meta['type'] == 'record'))
     return Node(ident, meta['type'], str(meta['title']), path, meta, front_lines, text, sections, meta.get('parent'))
 
 

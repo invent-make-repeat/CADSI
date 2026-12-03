@@ -34,7 +34,7 @@ SHAPES = {
                '<path d="M8 4.2 V8.6 M8 10.9 V11.6" fill="none" stroke-width="1.9" stroke-linecap="round"/>',
     'square': '<rect x="2" y="2" width="12" height="12"/>',
 }
-TYPE_LABEL = {'design': 'Design', 'component': 'Part', 'feature': 'Feature', 'analysis': 'Analysis', 'study': 'Study'}
+TYPE_LABEL = {'design': 'Design', 'component': 'Part', 'feature': 'Feature', 'analysis': 'Analysis', 'study': 'Study', 'record': 'Record'}
 COLOURS = {'blue': '#0072B2', 'orange': '#E69F00', 'yellow': '#F0E442', 'purple': '#7B5EA7'}
 
 CSS = """
@@ -116,6 +116,9 @@ def page(ctx, node, report):
                 parts.append(f'<div class="human" data-statement="{html.escape(s.id)}">{md(block.text)}'
                              f'<div class="meta"><span>Human statement {html.escape(s.id)} by {html.escape(s.author)}; protected, never edited.</span>'
                              f'{mark(s.status)}<span>{check}</span></div></div>')
+            elif block.kind == 'prose':
+                text = r.resolve(block.text, node.path, block.line, link=lambda n: f'[{n.title}]({n.id}.html)')
+                parts.append(f'<div class="prose">{md(text)}</div>')
             elif block.kind == 'embed':
                 if block.attrs.get('redacted') is True:
                     continue

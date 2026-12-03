@@ -12,7 +12,7 @@ from steve_desktop.paths import RESOURCE_ROOT
 
 # Worst first: what a node shows when several things are true of it.
 SEVERITY = ('contradicted', 'stale', 'unchecked', 'moved', 'current')
-TYPE_ORDER = {'design': 0, 'component': 1, 'feature': 2, 'analysis': 3, 'study': 4}
+TYPE_ORDER = {'design': 0, 'component': 1, 'feature': 2, 'analysis': 3, 'study': 4, 'record': 5}
 PROSE = {'out-of-date': 'stale', 'missing': 'unchecked'}
 BUILD = threading.Lock()
 # What a built site holds. No scripts: the pages are static HTML and CSS, and the CSP below keeps it that way.

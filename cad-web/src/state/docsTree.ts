@@ -11,7 +11,7 @@ export type DocsStatus = 'current' | 'moved' | 'stale' | 'contradicted' | 'unche
 export interface DocsNode {
   id: string;
   title: string;
-  type: 'design' | 'component' | 'feature' | 'analysis' | 'study';
+  type: 'design' | 'component' | 'feature' | 'analysis' | 'study' | 'record';
   parent: string | null;
   status: DocsStatus;
   statements: { id: string; status: string }[];

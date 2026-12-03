@@ -7,7 +7,7 @@
     {{data.plate-specs.screw}}    a dataset value (docs/data/plate-specs.yaml)
     {{calc.min_edge_distance}}    a derived fact from docs/checks.py FACTS
     {{holes.diameter|raw}}        value without unit; also |round1 |round2
-    [[feat-holes]]                a link to another node, by slug
+    [[feat-holes]]                a link to another node, by id (DR-190 and other mixed-case ids too)
 """
 from __future__ import annotations
 
@@ -15,10 +15,11 @@ import difflib
 import re
 
 from .errors import DocsError
+from .nodes import ID_PATTERN
 from .project import Fact
 
 REF = re.compile(r'\{\{\s*([^{}|]+?)\s*(?:\|\s*([a-z0-9]+)\s*)?\}\}')
-LINK = re.compile(r'\[\[([a-z][a-z0-9-]{1,63})\]\]')
+LINK = re.compile(r'\[\[(' + ID_PATTERN + r')\]\]')
 FORMATS = ('raw', 'round0', 'round1', 'round2', 'round3')
 
 

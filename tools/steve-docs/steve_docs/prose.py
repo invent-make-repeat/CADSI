@@ -56,7 +56,7 @@ class FakeWriter:
 
     def draft(self, request: DraftRequest) -> str:
         noun = {'design': 'design', 'component': 'component', 'feature': 'feature',
-                'analysis': 'analysis', 'study': 'study'}[request.node_type]
+                'analysis': 'analysis', 'study': 'study', 'record': 'record'}[request.node_type]
         title = request.title if request.title.lower().endswith(noun) else f'{request.title} {noun}'
         first = f'This {request.section.lower()} section describes the {title}.'
         # Prefer measured and numeric facts; skip bookkeeping such as kind and status.
@@ -238,7 +238,7 @@ def regenerate(node, templates, resolver, nodes, writer, *, force=False, only=No
     if before.text[:before.text.index('\n---\n', 4)] != after.text[:after.text.index('\n---\n', 4)]:
         _atomic_write(node.path, before.text)
         raise DocsError('regen changed front matter; reverted', node.path)
-    for kind in ('human', 'embed'):
+    for kind in ('human', 'embed', 'prose'):
         if [b.raw for b in before.blocks(kind)] != [b.raw for b in after.blocks(kind)]:
             _atomic_write(node.path, before.text)
             raise DocsError(f'regen changed a {kind} block; reverted', node.path)
