@@ -1,0 +1,5 @@
+# The sample is a demo plate with synthetic values only, so everything in it may be public.
+# cost_key_patterns is off here because the redaction tests use a synthetic cost-like dataset.
+version: 1
+default_classification: public
+cost_key_patterns: []

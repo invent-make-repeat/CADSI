@@ -101,6 +101,61 @@ class PublishTests(unittest.TestCase):
         self.assertNotIn(b'/api/', (self.public / 'viewer.js').read_bytes())
 
 
+
+@unittest.skipUnless(BUILT, 'the sample plate has no built kernel outputs; run tools/steve-docs/make_sample.py')
+class PublishGateTests(unittest.TestCase):
+    """The classification gate on the share path (steve_docs.policy)."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.project = copy_sample(self.tmp)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def classified(self, levels):
+        import test_policy as tp
+        tp.classified(self.project, levels)
+
+    def test_unclassified_docs_are_not_shared_and_nothing_is_written(self):
+        (self.project / 'docs' / 'policy.yaml').unlink()
+        with self.assertRaises(ValueError):    # DocsErrors, which cad_share turns into a plain 422
+            publish.publish(self.project, self.tmp / 'out', snapshot='gate')
+        self.assertFalse((self.tmp / 'out').exists())
+
+    def test_public_destination_carries_public_nodes_only(self):
+        self.classified({'study-hole-size': 'internal'})
+        info = publish.publish(self.project, self.tmp / 'out', snapshot='gate')
+        self.assertNotIn('study-hole-size', info['nodes'])
+        self.assertIn('comp-plate', info['nodes'])
+        self.assertFalse((self.tmp / 'out' / 'public' / 'docs' / 'study-hole-size.html').exists())
+
+    def test_private_destination_adds_internal_but_never_confidential(self):
+        self.classified({'study-hole-size': 'internal'})
+        info = publish.publish(self.project, self.tmp / 'priv', snapshot='gate', destination='private', profile='access-site')
+        self.assertIn('study-hole-size', info['nodes'])
+        self.classified({'study-hole-size': 'confidential'})
+        info = publish.publish(self.project, self.tmp / 'priv2', snapshot='gate', destination='private', profile='access-site')
+        self.assertNotIn('study-hole-size', info['nodes'])
+
+    def test_grok_cannot_publish_publicly_and_a_private_destination_needs_a_profile(self):
+        self.classified({})
+        with self.assertRaises(publish.DocsError):
+            publish.publish(self.project, self.tmp / 'g', snapshot='gate', actor='grok')
+        with self.assertRaises(publish.DocsError):
+            publish.publish(self.project, self.tmp / 'p', snapshot='gate', destination='private')
+        self.assertFalse((self.tmp / 'g').exists() or (self.tmp / 'p').exists())
+
+    def test_banned_literal_in_the_share_blocks_it_without_printing_it(self):
+        self.classified({})
+        banned = self.tmp / 'banned.txt'
+        banned.write_text('Mounting holes\n', encoding='utf-8')
+        (self.project / 'docs' / 'policy.yaml').write_text(
+            f'default_classification: public\ncost_key_patterns: []\nbanned_literals_file: {banned}\n', encoding='utf-8')
+        with self.assertRaises(publish.DocsError) as ctx:
+            publish.publish(self.project, self.tmp / 'b', snapshot='gate')
+        self.assertNotIn('Mounting holes', str(ctx.exception))
+
 if __name__ == '__main__':
     unittest.main()
 

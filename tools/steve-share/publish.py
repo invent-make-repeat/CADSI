@@ -29,6 +29,7 @@ for extra in (REPO / 'tools' / 'steve-docs', REPO / 'src', REPO / 'vendor'):
         sys.path.insert(0, str(extra))
 
 from steve_docs import build as docs  # noqa: E402
+from steve_docs import policy  # noqa: E402
 from steve_docs.errors import DocsError  # noqa: E402
 
 LEAK_STRINGS_ENV = 'STEVE_SHARE_FORBIDDEN'  # optional extra comma-separated strings that must not appear in the output
@@ -99,10 +100,13 @@ def ensure_outputs(rev_folder: Path, scratch: Path, run=None) -> Path:
     return build
 
 
-def publish(project, out, *, name=None, snapshot=None, slug=None, run=None) -> dict:
+def publish(project, out, *, name=None, snapshot=None, slug=None, run=None, destination='public', profile=None, actor='user') -> dict:
+    """destination is public (default, fail closed: only public-class nodes) or private (needs a private profile).
+    Grok may never publish to a public destination (steve_docs.policy.resolve_destination)."""
+    profile = policy.resolve_destination(actor, destination, profile)
     project = Path(project).resolve()
     out = Path(out).resolve()
-    ctx = docs.load(project)
+    ctx = docs.load(project, profile=profile)
     revision = ctx.facts.revision.id
     rev_folder = project / 'revisions' / revision
     stamp = datetime.now(timezone.utc).strftime('%Y%m%d-%H%M')
@@ -115,7 +119,7 @@ def publish(project, out, *, name=None, snapshot=None, slug=None, run=None) -> d
     try:
         public = staging / 'public'
         public.mkdir()
-        report = docs.build(project, public / 'docs')
+        report = docs.build(project, public / 'docs', profile=profile)
         summary = json.loads((public / 'docs' / 'summary.json').read_text(encoding='utf-8'))['nodes']
         pages = set(report['pages'])
         nodes = {n: s for n, s in summary.items() if n in pages}   # a node without a built page is redacted
@@ -154,11 +158,13 @@ def scan(folder: Path, ctx) -> list:
     import os
     forbidden = [n.id for n in ctx.nodes.values() if n.redacted] + [n.title for n in ctx.nodes.values() if n.redacted]
     forbidden += [s for s in os.environ.get(LEAK_STRINGS_ENV, '').split(',') if s]
+    banned = policy.banned_literals(ctx.policy)    # scanned for, never printed
     found = []
     for path in folder.rglob('*'):
         if path.is_file() and path.suffix in ('.html', '.json', '.js', '.css', '.sql', '.toml', '.step'):
             text = path.read_text(encoding='utf-8', errors='ignore')
             found += [f'{path.name}:{s!r}' for s in forbidden if s and s in text]
+            found += [f'{path.name}: banned literal' for s in banned if s in text]
     return found
 
 
@@ -168,9 +174,11 @@ def main(argv=None):
     parser.add_argument('out')
     parser.add_argument('--name')
     parser.add_argument('--snapshot')
+    parser.add_argument('--destination', choices=('public', 'private'), default='public')
+    parser.add_argument('--profile')
     args = parser.parse_args(argv)
     try:
-        info = publish(args.project, args.out, name=args.name, snapshot=args.snapshot)
+        info = publish(args.project, args.out, name=args.name, snapshot=args.snapshot, destination=args.destination, profile=args.profile)
     except DocsError as exc:
         print(f'steve-share: {exc}', file=sys.stderr)
         return 2

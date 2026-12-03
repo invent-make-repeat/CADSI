@@ -59,6 +59,11 @@ def describe(report):
     return nodes
 
 
+# The in-app Docs view is the owner's own screen on the owner's machine. It is not Grok, a share or an export;
+# nothing it builds leaves the cache folder. Those paths use their own, stricter profiles (steve_docs.policy).
+IN_APP = 'box-only'
+
+
 def install(server):
     app = server.app
 
@@ -74,7 +79,7 @@ def install(server):
         if lib is None:
             return {'present': True, 'available': False, 'error': 'The steve-docs tools are not part of this install.'}
         try:
-            report = lib.status(project)
+            report = lib.status(project, profile=IN_APP)
         except ValueError as exc:  # DocsError / DocsErrors: a broken doc reads like a compiler error.
             return {'present': True, 'available': True, 'error': str(exc), 'nodes': []}
         return {'present': True, 'available': True, 'revision': report['revision'], 'nodes': describe(report),
@@ -90,7 +95,7 @@ def install(server):
         out.parent.mkdir(parents=True, exist_ok=True)
         with BUILD:
             try:
-                report = lib.build(project, out)
+                report = lib.build(project, out, profile=IN_APP)
             except ValueError as exc:
                 raise HTTPException(422, str(exc)) from None
         return out, report

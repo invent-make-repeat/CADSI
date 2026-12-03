@@ -82,7 +82,7 @@ def case_docs_export_roundtrip():
     from steve_docs.archive import export_archive, import_archive
     with TempProject() as t:
         archive = t.project.parent / 'plate.zip'
-        export_archive(t.project, archive)
+        export_archive(t.project, archive, profile='box-only')
         raw = archive.read_bytes()
         cad_docs, assets = read_archive(raw)
         checks['steve_accepts'] = len(cad_docs) == 1 and cad_docs[0]['kind'] == 'part' and assets == []

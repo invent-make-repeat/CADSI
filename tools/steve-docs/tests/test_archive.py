@@ -45,7 +45,7 @@ class ArchiveTests(unittest.TestCase):
         self.root = Path(self.tmp.name)
         self.project = copy_sample(self.root)
         self.archive = self.root / 'plate.zip'
-        export_archive(self.project, self.archive)
+        export_archive(self.project, self.archive, profile='box-only')   # a full backup is the owner's own
         self.raw = self.archive.read_bytes()
         self.servers = []
 

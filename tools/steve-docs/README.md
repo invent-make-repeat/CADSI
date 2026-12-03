@@ -149,3 +149,24 @@ data to this tree.
 `Notes` directive and regenerates that one section through the normal writer path (inputs hash, goes stale like any
 prose). The writer is a stand-in that returns the words unchanged; Grok drafting from chat is not wired yet. The
 Inspector's Docs section shows the note.
+
+## Classification gate (policy.py)
+
+Every build, share, archive export and Grok read goes through one function, `visible(item, profile, policy)`.
+Classes: `public < internal < confidential`; put `classification:` in a node's or dataset's front matter.
+An unclassified item gets `default_classification` from `docs/policy.yaml`, which is `confidential` when the file is
+absent, so a project nobody has classified shows nothing outside the owner's own box. A misspelled class counts as
+confidential. A broken `policy.yaml`, an unknown profile or an unreadable `banned_literals_file` stops the build.
+
+| Profile | Max | Use |
+|---|---|---|
+| `connector-grok` | internal | what Grok may read; `regen` uses it |
+| `access-site` | internal | a private destination |
+| `share-coworker` | public | a public destination; the default everywhere (build, status, export, share) |
+| `box-only` | confidential | the owner's own machine: in-app Docs view, `pin`, a full backup |
+
+A project's `policy.yaml` may lower a profile's max, never raise it. Cost data is refused in every profile: a dataset
+key, node `meta`/`summary` key or tag matching `cost_key_patterns` (regexes on whole words; baseline list built in;
+`[]` turns it off) stops the build and the export, naming the key and never a value. Grok may not publish to a public
+destination: `publish(..., destination='public'|'private', profile=..., actor='grok')` refuses it.
+Command line: `build|status|export --profile NAME`, `steve-share publish --destination public|private --profile NAME`.

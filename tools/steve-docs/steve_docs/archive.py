@@ -16,6 +16,7 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 from .errors import DocsError
+from .policy import PolicyError, SAFE_DEFAULT_PROFILE, apply_profile, banned_literals, cost_violations, load_policy, visible
 from .project import Facts, Project
 
 DOCS_FORMAT = 'steve.docs'
@@ -49,20 +50,39 @@ def _scrub(ds):
     return (header + yaml.safe_dump(raw, sort_keys=False, allow_unicode=True)).encode('utf-8')
 
 
-def _docs_files(docs: Path, exclude_redacted: bool):
+def _docs_files(docs: Path, exclude_redacted: bool, profile: str = SAFE_DEFAULT_PROFILE):
+    """Docs files an export under `profile` may carry. Hidden nodes and datasets are dropped; cost keys and banned
+    literals stop the export. Nodes that fail to parse are left out (fail closed)."""
+    from .data import load_datasets
+    from .nodes import load_node
     files, skipped, scrubbed = {}, [], []
     drop, replace = set(), {}
-    if exclude_redacted:
-        from .data import load_datasets
-        from .nodes import load_node
-        for path in (docs / 'nodes').glob('*.md'):
-            if load_node(path).redacted:
+    policy = load_policy(docs)
+    policy.profile_max(profile)
+    nodes, datasets = {}, load_datasets(docs / 'data')
+    for path in sorted((docs / 'nodes').glob('*.md')):
+        try:
+            nodes[path.stem] = load_node(path)
+        except DocsError:
+            if profile != 'box-only':      # the owner's own backup keeps what it cannot read
                 drop.add('nodes/' + path.name)
-        for ident, ds in load_datasets(docs / 'data').items():
-            if ds.redacted:
-                drop.add('data/' + ds.path.name)
-            elif ds.redacted_fields:
-                replace['data/' + ds.path.name] = _scrub(ds)
+    errors = cost_violations(nodes, datasets, policy)
+    if errors:
+        raise errors[0]
+    for node in nodes.values():
+        if not visible(node, profile, policy) or (exclude_redacted and node.redacted):
+            drop.add('nodes/' + node.path.name)
+    for ident, ds in datasets.items():
+        if not visible(ds, profile, policy) or (exclude_redacted and ds.redacted):
+            drop.add('data/' + ds.path.name)
+        elif exclude_redacted and ds.redacted_fields:
+            replace['data/' + ds.path.name] = _scrub(ds)
+    kept = {i: d for i, d in datasets.items() if 'data/' + d.path.name not in drop}
+    before = {i: len(d.redacted_fields) for i, d in kept.items()}
+    apply_profile({}, kept, policy, profile)
+    for ident, ds in kept.items():
+        if len(ds.redacted_fields) > before[ident]:    # a policy field rule hides fields under this profile
+            replace['data/' + ds.path.name] = _scrub(ds)
     for path in sorted(docs.rglob('*')):
         if not path.is_file() or path.is_symlink():
             continue
@@ -77,10 +97,14 @@ def _docs_files(docs: Path, exclude_redacted: bool):
             files[rel] = replace[rel]
             continue
         files[rel] = path.read_bytes()
+    banned = [s.encode('utf-8') for s in banned_literals(policy)]
+    for rel, data in files.items():
+        if any(s in data for s in banned):
+            raise PolicyError(f'gate: banned content found in {rel}')
     return files, skipped, scrubbed
 
 
-def export_archive(project_folder, out_path, *, exclude_redacted=False, server=None) -> dict:
+def export_archive(project_folder, out_path, *, exclude_redacted=False, server=None, profile=SAFE_DEFAULT_PROFILE) -> dict:
     """Write a STEVE project archive with docs/ appended. Returns a short summary."""
     from steve_desktop.cad_archive import MANIFEST, create_archive, safe_path
     project = Project(project_folder)
@@ -98,13 +122,14 @@ def export_archive(project_folder, out_path, *, exclude_redacted=False, server=N
         if owned:
             server.close()
             temp.cleanup()
-    files, skipped, scrubbed = _docs_files(project.docs_folder, exclude_redacted)
+    files, skipped, scrubbed = _docs_files(project.docs_folder, exclude_redacted, profile)
     facts = Facts(revision)
     manifest = {
         'format': DOCS_FORMAT, 'version': DOCS_VERSION,
         'project': {'name': project.state.get('name'), 'revision': revision.id,
                     'geometry_hash': facts.values['rev.geometry_hash'].value},
-        'excluded_redacted': bool(exclude_redacted), 'excluded': skipped, 'scrubbed': scrubbed,
+        'excluded_redacted': bool(exclude_redacted), 'excluded': skipped if profile == 'box-only' else [],
+        'excluded_count': len(skipped), 'profile': profile, 'scrubbed': scrubbed,
         'files': [{'path': DOCS_PREFIX + rel, 'sha256': sha(data), 'size': len(data)} for rel, data in sorted(files.items())],
     }
     out = io.BytesIO()

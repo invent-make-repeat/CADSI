@@ -32,6 +32,7 @@ class Dataset:
     redacted: bool = False
     redacted_fields: list = field(default_factory=list)
     units: dict = field(default_factory=dict)
+    classification: str | None = None   # public | internal | confidential; unset = the policy default
 
     def get(self, dotted: str):
         node = self.values
@@ -117,7 +118,7 @@ def load_datasets(folder: Path) -> dict[str, Dataset]:
         if not isinstance(redacted, bool) or not isinstance(fields, list):
             raise DocsError('redacted must be true/false and redacted_fields a list', path)
         values = raw['values'] if isinstance(raw['values'], dict) else {str(i): v for i, v in enumerate(raw['values'])}
-        ds = Dataset(ident, path, values, redacted, [str(f) for f in fields], raw.get('units') or {})
+        ds = Dataset(ident, path, values, redacted, [str(f) for f in fields], raw.get('units') or {}, raw.get('classification'))
         for f in ds.redacted_fields:
             try:
                 ds.get(f)

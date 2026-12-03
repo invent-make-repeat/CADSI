@@ -14,6 +14,7 @@ from .checks import compute_derived, load_checks
 from .data import load_datasets
 from .errors import DocsError, DocsErrors
 from .nodes import load_templates, load_tree
+from .policy import PolicyError, SAFE_DEFAULT_PROFILE, apply_profile, banned_literals, cost_violations, load_policy
 from .pinning import node_hash, pin_status, write_pin
 from .project import Facts, Project
 from .prose import FakeWriter, prose_status, regenerate, request_for
@@ -36,9 +37,13 @@ class Context:
     derived: dict
     errors: list = field(default_factory=list)
     path: Path | None = None
+    policy: object = None
+    profile: str = SAFE_DEFAULT_PROFILE
+    hidden: dict = field(default_factory=dict)   # counts hidden by the classification gate; never ids
 
 
-def load(project_folder, revision=None) -> Context:
+def load(project_folder, revision=None, profile=SAFE_DEFAULT_PROFILE) -> Context:
+    """profile says who the build is for (see policy.py). The default is the strictest, a public destination."""
     project = Project(project_folder)
     docs = project.docs_folder
     if not docs.is_dir():
@@ -47,6 +52,11 @@ def load(project_folder, revision=None) -> Context:
     datasets = load_datasets(docs / 'data')
     templates = load_templates()
     nodes, root, errors = load_tree(docs, templates)
+    policy = load_policy(docs)
+    errors.extend(cost_violations(nodes, datasets, policy))
+    hidden = apply_profile(nodes, datasets, policy, profile)
+    if root is not None and root.redacted:
+        errors.append(PolicyError(f'the design node is not visible to profile {profile!r}; classify it (or set default_classification in docs/policy.yaml)', root.path, 1))
     resolver = Resolver(facts, datasets, nodes=nodes)
     checks, derived_spec = load_checks(docs / 'checks.py')
     derived = {}
@@ -54,7 +64,7 @@ def load(project_folder, revision=None) -> Context:
         derived = compute_derived(derived_spec, resolver, docs / 'checks.py')
     except DocsError as exc:
         errors.append(exc)
-    return Context(project, facts, datasets, templates, nodes, root, resolver, checks, derived, errors)
+    return Context(project, facts, datasets, templates, nodes, root, resolver, checks, derived, errors, None, policy, profile, hidden)
 
 
 def analyse(ctx: Context) -> dict:
@@ -174,8 +184,8 @@ def scan_for_redacted(folder: Path, needles):
     return leaks
 
 
-def build(project_folder, out_folder, revision=None) -> dict:
-    ctx = load(project_folder, revision)
+def build(project_folder, out_folder, revision=None, profile=SAFE_DEFAULT_PROFILE) -> dict:
+    ctx = load(project_folder, revision, profile)
     report = analyse(ctx)
     out_folder = Path(out_folder)
     staging = Path(tempfile.mkdtemp(prefix='.steve-docs-', dir=out_folder.parent if out_folder.parent.exists() else None))
@@ -196,7 +206,7 @@ def build(project_folder, out_folder, revision=None) -> dict:
         for slug in pages:
             if 'data-gate="nav"' not in (staging / f'{slug}.html').read_text(encoding='utf-8'):
                 raise DocsError(f'gate: page {slug}.html has no navigation')
-        leaks = scan_for_redacted(staging, redaction_needles(ctx))
+        leaks = scan_for_redacted(staging, redaction_needles(ctx) + banned_literals(ctx.policy))
         if leaks:
             raise DocsError('gate: redacted content found in output: ' + ', '.join(f'{f} contains a redacted value' for f, _ in leaks))
         if out_folder.exists():
@@ -220,14 +230,14 @@ def public_report(report, pages):
     }
 
 
-def status(project_folder, revision=None) -> dict:
-    ctx = load(project_folder, revision)
+def status(project_folder, revision=None, profile=SAFE_DEFAULT_PROFILE) -> dict:
+    ctx = load(project_folder, revision, profile)
     return analyse(ctx)
 
 
 def pin(project_folder, ids=None) -> list:
-    """Re-pin nodes (all, or the given ids) to the current revision after review."""
-    ctx = load(project_folder)
+    """Re-pin nodes (all, or the given ids) to the current revision after review. Local maintenance on the owner's box."""
+    ctx = load(project_folder, profile='box-only')
     if ctx.errors:
         raise DocsErrors(ctx.errors)
     changed = []
@@ -247,13 +257,14 @@ def pin(project_folder, ids=None) -> list:
 
 
 def regen(project_folder, writer=None, *, force=False, ids=None, only=None) -> dict:
-    ctx = load(project_folder)
+    """The writer may be Grok, so only what the Grok connector may read goes to it."""
+    ctx = load(project_folder, profile='connector-grok')
     if ctx.errors:
         raise DocsErrors(ctx.errors)
     writer = writer or FakeWriter()
     out = {}
     for node in sorted(ctx.nodes.values(), key=lambda n: n.id):
-        if ids and node.id not in ids:
+        if (ids and node.id not in ids) or node.redacted:
             continue
         changed = regenerate(node, ctx.templates, ctx.resolver, ctx.nodes, writer, force=force, only=only)
         if changed:

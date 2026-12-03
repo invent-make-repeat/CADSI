@@ -4,7 +4,7 @@
     python -m steve_docs build   PROJECT OUT
     python -m steve_docs regen   PROJECT [--force] [--node ID]   (offline fake writer)
     python -m steve_docs pin     PROJECT [--node ID]
-    python -m steve_docs export  PROJECT ARCHIVE.zip [--exclude-redacted]
+    python -m steve_docs export  PROJECT ARCHIVE.zip [--exclude-redacted] [--profile NAME]
     python -m steve_docs import  ARCHIVE.zip STEVE_DATA_FOLDER [DOCS_DEST]   (scratch folders only)
 """
 from __future__ import annotations
@@ -36,19 +36,19 @@ def _print_status(report):
 def main(argv=None):
     parser = argparse.ArgumentParser(prog='steve-docs')
     sub = parser.add_subparsers(dest='cmd', required=True)
-    p = sub.add_parser('status'); p.add_argument('project')
-    p = sub.add_parser('build'); p.add_argument('project'); p.add_argument('out')
+    p = sub.add_parser('status'); p.add_argument('project'); p.add_argument('--profile', default='share-coworker')
+    p = sub.add_parser('build'); p.add_argument('project'); p.add_argument('out'); p.add_argument('--profile', default='share-coworker')
     p = sub.add_parser('regen'); p.add_argument('project'); p.add_argument('--force', action='store_true'); p.add_argument('--node', action='append')
     p = sub.add_parser('pin'); p.add_argument('project'); p.add_argument('--node', action='append')
-    p = sub.add_parser('export'); p.add_argument('project'); p.add_argument('archive'); p.add_argument('--exclude-redacted', action='store_true')
+    p = sub.add_parser('export'); p.add_argument('project'); p.add_argument('archive'); p.add_argument('--exclude-redacted', action='store_true'); p.add_argument('--profile', default='share-coworker')
     p = sub.add_parser('import'); p.add_argument('archive'); p.add_argument('steve_data'); p.add_argument('docs_dest', nargs='?')
     args = parser.parse_args(argv)
     from . import build as b
     try:
         if args.cmd == 'status':
-            _print_status(b.status(args.project))
+            _print_status(b.status(args.project, profile=args.profile))
         elif args.cmd == 'build':
-            report = b.build(args.project, args.out)
+            report = b.build(args.project, args.out, profile=args.profile)
             _print_status(report)
             print(f'wrote {len(report["pages"])} pages to {args.out}')
         elif args.cmd == 'regen':
@@ -59,7 +59,7 @@ def main(argv=None):
             print('re-pinned: ' + (', '.join(changed) if changed else 'nothing'))
         elif args.cmd == 'export':
             from .archive import export_archive
-            info = export_archive(args.project, args.archive, exclude_redacted=args.exclude_redacted)
+            info = export_archive(args.project, args.archive, exclude_redacted=args.exclude_redacted, profile=args.profile)
             print(json.dumps(info, indent=2))
         elif args.cmd == 'import':
             from .archive import import_archive
