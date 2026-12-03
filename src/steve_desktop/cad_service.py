@@ -338,8 +338,7 @@ def edit_warning(before, after):
 
 def model_gate(project):
     """None when Grok may use the open model, else the plain-words refusal. Read fresh on every call, so a class the
-    person changes in CADSI applies to the very next tool call. See doc_class.py for the rules (no key = public,
-    pending/unknown/unreadable = closed). An unsaved new model uses the class chosen at File > New, held in the
+    person changes in CADSI applies to the very next tool call. See doc_class.py for the rules (no key, pending, unknown or unreadable = confidential). An unsaved new model uses the class chosen at File > New, held in the
     session (not in the CAD document, and not settable by Grok)."""
     from steve_desktop import doc_class
     server = getattr(project, 'server', None)

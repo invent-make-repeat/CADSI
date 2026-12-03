@@ -9,7 +9,7 @@ def install(server):
     @app.get('/v1/documents/{identifier}/classification')
     def classification(identifier: str):
         """{classification, pending, legacy}: the model's class, whether the person still has to choose, and whether it
-        predates the gate (public)."""
+        predates the gate (no class chosen yet, so confidential)."""
         with server.lock:
             return server.project_for(identifier).classification()
 

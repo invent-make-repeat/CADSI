@@ -199,6 +199,6 @@ def require_model(project_folder, profile: str):
     state = doc_class.read_state(project_folder)
     level = doc_class.document_class(state)
     if rank(level) > rank(BUILTIN_PROFILES[profile] if profile in BUILTIN_PROFILES else 'public'):
-        if doc_class.is_pending(state):
+        if doc_class.unchosen(state):
             raise PolicyError('This model has not been given a class yet. Choose public, internal or confidential for it in CAD SI, then try again.')
         raise PolicyError(f'This model is {level}, which the {profile} profile does not allow, so none of its 3D output was written.')

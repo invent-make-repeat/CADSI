@@ -1,5 +1,5 @@
-"""Document-level class for 3D models (doc_class.py): models from before the gate are public, a new model is pending
-(closed) until the person chooses, and Grok's CAD tools obey the class. Synthetic data only."""
+"""Document-level class for 3D models (doc_class.py): models with no class (pending or from before the gate) count as
+confidential until the person chooses, and Grok's CAD tools obey the class. Synthetic data only."""
 import asyncio
 import json
 import shutil
@@ -32,14 +32,16 @@ def refused(result):
 
 
 class RuleTests(unittest.TestCase):
-    def test_a_model_from_before_the_gate_has_no_key_and_is_public(self):
+    def test_a_model_from_before_the_gate_has_no_key_and_is_confidential(self):
         state = json.loads((SAMPLE / 'project.steve').read_text())
-        self.assertNotIn('classification', state)
-        self.assertEqual(doc_class.document_class(state), 'public')
-        self.assertEqual(doc_class.folder_class(SAMPLE), 'public')
-        self.assertTrue(doc_class.describe(state)['legacy'])
-        for profile in doc_class.PROFILE_MAX:
-            self.assertTrue(doc_class.allows('public', profile))
+        self.assertNotIn('classification', state)                          # absence itself; nothing writes a class for it
+        self.assertEqual(doc_class.document_class(state), 'confidential')
+        self.assertEqual(doc_class.folder_class(SAMPLE), 'confidential')
+        self.assertEqual(doc_class.describe(state), {'classification': 'confidential', 'pending': False, 'legacy': True})
+        self.assertTrue(doc_class.unchosen(state))
+        for profile in ('connector-grok', 'access-site', 'share-coworker'):
+            self.assertFalse(doc_class.visible_folder(SAMPLE, profile), profile)
+        self.assertTrue(doc_class.visible_folder(SAMPLE, 'box-only'))      # the owner's own machine
 
     def test_a_new_model_is_pending_and_pending_is_closed(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -117,12 +119,17 @@ class GrokToolTests(unittest.TestCase):
         self.project.set_classification('confidential')
         self.assertTrue(refused(call(self.tools, 'cad_read')))
 
-    def test_a_model_from_before_the_gate_stays_open(self):
+    def test_a_model_from_before_the_gate_is_closed_until_the_person_sets_a_class(self):
         old = Path(self.tmp.name) / 'old'
         shutil.copytree(SAMPLE, old, ignore=shutil.ignore_patterns('.cache', '__pycache__'))
         tools = cad_tools(old, None, lambda text: None)
+        for name in ('cad_read', 'cad_revisions', 'cad_export'):
+            result = call(tools, name)
+            self.assertTrue(refused(result), name)
+            self.assertIn('has not been given a class', result['error'], name)
+        self.assertNotIn('classification', json.loads((old / 'project.steve').read_text()))  # still no key written
+        doc_class.write_class(old / 'project.steve', 'internal')
         self.assertFalse(refused(call(tools, 'cad_read')))
-        self.assertFalse(refused(call(tools, 'cad_revisions')))
 
     def test_tools_that_do_not_touch_the_model_still_work(self):
         self.assertIn('methods', call(self.tools, 'cad_api_reference', class_name='Model', method=None))
@@ -232,15 +239,25 @@ class LiveTests(unittest.TestCase):
         self.assertNotIn('classification', json.dumps(result))
         self.assertNotIn('internal', json.dumps(result))
 
-    def test_a_model_from_before_the_gate_is_public_through_the_route(self):
+    def test_a_model_from_before_the_gate_is_confidential_through_the_route_until_chosen(self):
         identifier = self.new_model()
         folder = self.server.project_for(identifier).folder
         state = json.loads((folder / 'project.steve').read_text())
-        state.pop('classification')                                                   # how every current model looks
+        state.pop('classification')                                                   # how a pre-gate model looks
         (folder / 'project.steve').write_text(json.dumps(state))
         self.assertEqual(self.client.get(f'/v1/documents/{identifier}/classification').json(),
-                         {'classification': 'public', 'pending': False, 'legacy': True})
-        self.assertFalse(refused(call(self.tools, 'cad_read')))
+                         {'classification': 'confidential', 'pending': False, 'legacy': True})
+        self.assertTrue(refused(call(self.tools, 'cad_read')))
+        self.assertIn('has not been given a class', call(self.tools, 'cad_read')['error'])
+        self.assertNotIn('classification', json.loads((folder / 'project.steve').read_text()))  # still absent
+        # A person can still set any of the three classes themselves; nothing auto-sets one.
+        for level in ('public', 'internal', 'confidential'):
+            state = json.loads((folder / 'project.steve').read_text())
+            state.pop('classification', None)
+            (folder / 'project.steve').write_text(json.dumps(state))
+            done = self.client.put(f'/v1/documents/{identifier}/classification', json={'classification': level})
+            self.assertEqual(done.status_code, 200, done.text)
+            self.assertEqual(done.json(), {'classification': level, 'pending': False, 'legacy': False}, level)
 
     def test_a_linked_model_that_grok_may_not_read_stops_the_source_package(self):
         child = self.new_model()

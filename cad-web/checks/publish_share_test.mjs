@@ -58,7 +58,7 @@ test('Share asks Internal or Public; no class or Confidential never starts on a 
   const levels = { internal: { ok: true, reason: 'asks people to sign in' }, public: { ok: false, reason: 'asks people to sign in' } };
   const as = (classification, pending = false, legacy = false) => info({ classification: { classification, pending, legacy }, levels });
   assert.equal(initialLevel(as('confidential', true)), null);       // no class chosen yet
-  assert.equal(initialLevel(as('public', false, true)), null);      // legacy model: the person chooses
+  assert.equal(initialLevel(as('confidential', false, true)), null); // legacy model: no class chosen, the person chooses
   assert.equal(initialLevel(as('confidential')), null);
   assert.equal(initialLevel(as('internal')), 'internal');
   assert.equal(initialLevel(as('public')), null);                   // Public is not allowed right now

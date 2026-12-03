@@ -21,6 +21,18 @@ def copy_sample(tmp):
     return dest
 
 
+def set_class(project, level='public'):
+    """Write a chosen class onto a copy. The sample fixture itself is left with no key."""
+    from steve_desktop import doc_class
+    doc_class.write_class(Path(project) / 'project.steve', level)
+    return project
+
+
+def copy_public_sample(tmp):
+    """A copy of the sample plate already set Public, for tests that share or export it."""
+    return set_class(copy_sample(tmp), 'public')
+
+
 def node_path(project, slug):
     return project / 'docs' / 'nodes' / f'{slug}.md'
 
@@ -62,7 +74,7 @@ def hole_diameter(new):
 class TempProject:
     def __enter__(self):
         self.tmp = tempfile.TemporaryDirectory(prefix='steve-docs-test-')
-        self.project = copy_sample(self.tmp.name)
+        self.project = copy_public_sample(self.tmp.name)
         self.out = Path(self.tmp.name) / 'site'
         return self
 

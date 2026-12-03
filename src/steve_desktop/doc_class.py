@@ -5,15 +5,15 @@
     (no key)                                                     a model made before the gate existed
 
 Rules, the same fail-closed rules as the docs gate (tools/steve-docs/steve_docs/policy.py, which imports from here):
-  * A model with no "classification" key predates the gate and is PUBLIC. That was Darrin's call on 2026-12-03:
-    every model that exists today is public, so nothing he already has changes behaviour. Nothing writes the key
-    for these models; deleting the key from a new model would make it public, so the key is only written by CADSI.
-  * Every model created from now on is written as "pending". CADSI asks the person to choose public, internal or
-    confidential; until they do, a pending model counts as CONFIDENTIAL: Grok's CAD tools, shares, archives and
-    publishes all refuse it. There is no silent default of either kind.
-  * A value that is not exactly one of the three levels counts as confidential, and so does a project.steve that
-    cannot be read.
-  * Only a person sets the class (set_class, behind CADSI's own HTTP API). No Grok tool can read or change it.
+  * No class is confidential until a person explicitly sets public, internal or confidential. That includes a model
+    with no "classification" key (one made before the gate), a new model still "pending", and a key that is not
+    exactly one of the three levels. Nothing writes the key for these models; absence itself is confidential. Grok's
+    CAD tools, shares, archives and publishes all refuse them. There is no silent default of public or any other class.
+  * Every model created from now on is written as "pending". CADSI asks the person to choose; until they do, it
+    counts as confidential.
+  * A project.steve that cannot be read also counts as confidential.
+  * Only a person sets the class (set_class, behind CADSI's own HTTP API). No Grok tool can read or change it, and
+    nothing auto-sets a class.
 """
 from __future__ import annotations
 
@@ -35,17 +35,20 @@ def rank(level) -> int:
 
 
 def document_class(state) -> str:
-    """The effective class of a project.steve state. No key = a model from before the gate = public."""
+    """The effective class of a project.steve state. No key, pending, or anything other than a chosen level is confidential."""
     if not isinstance(state, dict):
         return 'confidential'
-    if KEY not in state:
-        return 'public'
-    value = state[KEY]
-    return value if value in LEVELS else 'confidential'      # pending, misspelled or odd: closed
+    value = state[KEY] if KEY in state else None
+    return value if value in LEVELS else 'confidential'      # no key, pending, misspelled or odd: closed
 
 
 def is_pending(state) -> bool:
     return isinstance(state, dict) and state.get(KEY) == PENDING
+
+
+def unchosen(state) -> bool:
+    """True when the person has not set a class: no key (a pre-gate model), or still pending."""
+    return isinstance(state, dict) and (KEY not in state or state.get(KEY) == PENDING)
 
 
 def read_state(folder):
@@ -76,14 +79,14 @@ def describe(state) -> dict:
 
 def refusal(state) -> str:
     """Plain words for Grok's tool result. Says what to do, never what the model holds."""
-    if is_pending(state):
+    if unchosen(state):
         return 'This model has not been given a class yet. Ask the person to choose public, internal or confidential for it in CAD SI.'
     return 'This model is not available to Grok: its class does not allow it. Only the person can change that in CAD SI.'
 
 
 def session_state(context) -> dict:
     """The unsaved model's class, from the session. Missing, or anything other than a real level or pending, is
-    pending (closed). This is not the legacy-public rule: that applies only to a project.steve with no key."""
+    pending (closed), the same rule as a saved model with no class chosen."""
     if not isinstance(context, dict):
         return {KEY: PENDING}
     value = context.get(KEY, PENDING)
