@@ -199,6 +199,51 @@ class SectionCutLookTests(unittest.TestCase):
             self.assertIn(needle, bundled)   # the committed bundle was rebuilt with the drag
 
 
+class ToolbarAndNavigationTests(unittest.TestCase):
+    """The published toolbar and navigation follow the app's, and stay review only (no modeling tools)."""
+
+    def test_toolbar_is_the_apps_nav_bar_order_and_has_no_edit_tools(self):
+        html = (SHARE / 'viewer' / 'index.html').read_text()
+        bar = html[html.index('id="toolbar"'):html.index('</div>', html.index('id="toolbar"'))]
+        order = [bar.index(m) for m in ('id="fit"', 'id="views"', 'id="xray"', 'data-tool="select"', 'data-tool="distance"', 'id="shot"')]
+        self.assertEqual(order, sorted(order), 'Fit all, Standard views, display, measure, then capture, as in the app')
+        self.assertIn('>Fit all<', bar)
+        for edit in ('Sketch', 'Extrude', 'Revolve', 'Sweep', 'Loft', 'Boundary fill', 'Primitive', 'ribbon'):
+            self.assertNotIn(edit, html)
+        css = (SHARE / 'viewer' / 'viewer.css').read_text()
+        rule = css[css.index('#toolbar {'):css.index('}', css.index('#toolbar {'))]
+        for part in ('bottom:16px', 'left:50%', 'translate:-50% 0'):
+            self.assertIn(part, rule)   # floats at the bottom centre like the app's nav bar
+
+    def test_the_top_bar_keeps_full_screen_left_of_step_and_has_no_docs_button(self):
+        html = (SHARE / 'viewer' / 'index.html').read_text()
+        self.assertLess(html.index('id="full"'), html.index('id="step"'))
+        self.assertNotIn('id="docs"', html)
+
+    def test_every_published_docs_page_can_go_back_to_the_model(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            docs = Path(tmp)
+            page = '<html><body><header class="top"><span class="brand">Plate</span></header><main>x</main></body></html>'
+            (docs / 'a.html').write_text(page)
+            (docs / 'b.html').write_text(page)
+            (docs / 'style.css').write_text('body{margin:0}')
+            publish.add_back_to_model(docs)
+            publish.add_back_to_model(docs)   # twice changes nothing more
+            for name in ('a.html', 'b.html'):
+                text = (docs / name).read_text()
+                self.assertEqual(text.count('class="back"'), 1)
+                self.assertIn('href="../index.html"', text)
+                self.assertIn('Back to model', text)
+                self.assertLess(text.index('class="back"'), text.index('class="brand"'))
+            css = (docs / 'style.css').read_text()
+            self.assertEqual(css.count('a.back{color'), 1)
+            self.assertIn('html.embed header.top a.back{display:none}', css)   # the app's embedded docs keep their own Back to model
+
+    def test_the_apps_own_docs_pages_get_no_viewer_link(self):
+        src = (SHARE.parent / 'steve-docs' / 'steve_docs' / 'render.py').read_text()
+        self.assertNotIn('Back to model', src)   # only a publish adds it: a page opened outside a share has no viewer to go back to
+
+
 @unittest.skipUnless(BUILT, 'the sample plate has no built kernel outputs; run tools/steve-docs/make_sample.py')
 class AppLookTests(unittest.TestCase):
     """The published viewer and docs wear the app's look and are review only."""

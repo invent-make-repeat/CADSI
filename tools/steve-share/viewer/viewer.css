@@ -59,8 +59,8 @@ canvas { width:100%; height:100%; display:block; outline:none; }
 .label { position:absolute; transform:translate(10px,-50%); padding:1px 6px; border-radius:var(--r-xs); font-size:11px; font-weight:600; white-space:nowrap; background:rgb(12 14 16/.88); border:1px solid; }
 .label.measure { color:#d9c6f5; border-color:var(--purple); }
 body.light-scene #labels .label { background:rgba(255,255,255,.92); }
-/* viewport toolbar floats over the model, like the app's */
-#toolbar { position:absolute; top:10px; left:10px; right:10px; display:flex; flex-wrap:wrap; gap:4px; align-items:center; padding:4px; width:max-content; max-width:calc(100% - 20px); background:rgb(20 24 27/.86); border:1px solid var(--line-2); border-radius:8px; box-shadow:0 4px 14px rgb(0 0 0/.35); backdrop-filter:blur(8px); }
+/* viewport toolbar floats over the model at the bottom centre, like the app's nav bar */
+#toolbar { position:absolute; bottom:16px; left:50%; translate:-50% 0; z-index:6; display:flex; flex-wrap:wrap; justify-content:center; gap:2px; align-items:center; padding:4px; width:max-content; max-width:calc(100% - 20px); background:rgb(20 24 27/.86); border:1px solid var(--line-3, var(--line-2)); border-radius:12px; box-shadow:0 4px 14px rgb(0 0 0/.35); backdrop-filter:blur(16px) saturate(1.5); }
 #toolbar select, #toolbar input[type=range] { background:var(--bg-3); color:var(--text-1); border:1px solid var(--line-2); border-radius:var(--r-xs); padding:3px 5px; font:inherit; font-size:var(--fs-sm); }
 #toolbar input[type=range] { width:70px; padding:0; }
 #toolbar .sep { width:1px; height:18px; background:var(--line-2); margin:0 2px; }

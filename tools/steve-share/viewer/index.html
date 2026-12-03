@@ -35,19 +35,20 @@
   <section id="stage">
     <canvas id="view" tabindex="0" aria-label="3D model. Drag to orbit, scroll to zoom, right-drag to pan."></canvas>
     <div id="labels"></div>
-    <div id="toolbar" role="toolbar" aria-label="Tools">
+    <div id="toolbar" role="toolbar" aria-label="View tools">
+      <button id="fit" title="Fit all. Fit the model in the view.">Fit all</button>
+      <select id="views" aria-label="Standard views" title="Standard views"></select>
+      <span class="sep"></span>
+      <button id="xray" aria-pressed="false" title="See through the model">&#9681; X-ray</button>
+      <button id="spin" aria-pressed="false" title="Turn the model slowly">&#8635; Spin</button>
+      <select id="light" aria-label="Lighting" title="Lighting"><option value="studio">Studio</option><option value="soft">Soft</option><option value="bright">Bright</option><option value="dark">Dark</option></select>
+      <input id="light-k" type="range" min="0.4" max="1.8" step="0.05" value="1" aria-label="Light intensity" title="Light intensity">
+      <span class="sep"></span>
       <button data-tool="select" aria-pressed="true" title="Click a face to read its docs">&#9679; Select</button>
       <button data-tool="distance" aria-pressed="false" title="Click two points on the model">&#9632; Distance</button>
       <button data-tool="edge" aria-pressed="false" title="Click an edge for its length or diameter">&#9650; Edge</button>
       <span class="sep"></span>
-      <select id="views" aria-label="Camera view" title="Camera view"></select>
-      <button id="fit" title="Fit the model">Fit</button>
-      <button id="spin" aria-pressed="false" title="Turn the model slowly">&#8635; Spin</button>
-      <button id="xray" aria-pressed="false" title="See through the model">&#9681; X-ray</button>
-      <select id="light" aria-label="Lighting" title="Lighting"><option value="studio">Studio</option><option value="soft">Soft</option><option value="bright">Bright</option><option value="dark">Dark</option></select>
-      <input id="light-k" type="range" min="0.4" max="1.8" step="0.05" value="1" aria-label="Light intensity" title="Light intensity">
-      <span class="sep"></span>
-      <button id="shot" title="Save a picture of the current view">&#128247; Image</button>
+      <button id="shot" title="Capture image. Save a picture of the current view.">&#128247; Image</button>
       <button id="link" title="Copy a link to this exact view">&#128279; View link</button>
       <button id="panel" aria-pressed="true" title="Show or hide the inspector">&#9776;</button>
     </div>
