@@ -1,6 +1,6 @@
 Build in GitHub Actions; sign locally
 
-Primary publication/update host: https://dl.stevecad.studio
+Primary publication/update host: https://dl.cadsi.studio
 GitHub Releases is an optional mirror, not the intended primary update service.
 The service developer owns that API and its release/update contract. This change
 does not implement upload/download endpoints, guess their paths, change the

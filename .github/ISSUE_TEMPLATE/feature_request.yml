@@ -6,7 +6,7 @@ body:
     attributes:
       value: |
         Thanks for the idea! Steve Desktop focuses on CAD and gets fixes for things that don't work, so we aren't
-        adding new features to it. For more features, try **Steve Studio**: https://stevecad.studio
+        adding new features to it. For more features, try **Steve Studio**: https://cadsi.studio
 
         If something that already exists in Steve Desktop is missing or broken, please use the **Bug report**
         template instead. If you'd like Steve Desktop on a new platform, describe it below and a maintainer will

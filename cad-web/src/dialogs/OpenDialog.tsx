@@ -1428,7 +1428,7 @@ function Browser({ mode }: { mode: BrowseMode }) {
             </label>}
             <RDialog.Close asChild><IconButton label="Close" shortcut="Esc" className={styles.close}><X /></IconButton></RDialog.Close>
           </header>
-          {!linking&&<nav className={styles.toolbar} aria-label="Project locations"><Button variant={!studio?'primary':'ghost'} onClick={()=>{useStudio.setState({source:'local'});setAttempt(n=>n+1);}}>On this machine</Button><Button variant={studio?'primary':'ghost'} onClick={()=>{useStudio.setState({source:'studio'});setTrashOpen(false);}}>Steve Studio</Button></nav>}
+          {!linking&&<nav className={styles.toolbar} aria-label="Project locations"><Button variant={!studio?'primary':'ghost'} onClick={()=>{useStudio.setState({source:'local'});setAttempt(n=>n+1);}}>On this machine</Button><Button variant={studio?'primary':'ghost'} onClick={()=>{useStudio.setState({source:'studio'});setTrashOpen(false);}}>CADSI Studio</Button></nav>}
           {studio ? <StudioProjects /> : trashOpen ? <TrashView query={query} onBack={() => { setTrashOpen(false); searchRef.current?.focus(); }} onCount={setTrashCount} /> : <>
           <div className={styles.toolbar}>
             <AnimatePresence initial={false} mode="popLayout">

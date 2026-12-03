@@ -19,7 +19,7 @@ from steve_desktop.vault import Vault
 from tests.update_signing import expires_in, keypair, public_key_text, sign
 
 
-FIELDS = {'version': '1.0.0', 'platform': 'linux-x64', 'url': 'https://dl.stevecad.studio/linux/a.tar.gz', 'sha256': 'a' * 64}
+FIELDS = {'version': '1.0.0', 'platform': 'linux-x64', 'url': 'https://dl.cadsi.studio/linux/a.tar.gz', 'sha256': 'a' * 64}
 
 
 class SignatureTests(unittest.TestCase):
@@ -40,7 +40,7 @@ class SignatureTests(unittest.TestCase):
 
     def test_tampered_field_is_refused(self):
         manifest = sign(self.key, **FIELDS)
-        for field, value in (('version', '1.0.1'), ('sha256', 'b' * 64), ('url', 'https://dl.stevecad.studio/linux/b.tar.gz'), ('expires', expires_in(2))):
+        for field, value in (('version', '1.0.1'), ('sha256', 'b' * 64), ('url', 'https://dl.cadsi.studio/linux/b.tar.gz'), ('expires', expires_in(2))):
             with self.subTest(field), self.assertRaisesRegex(ValueError, 'trusted'):
                 verify_manifest({**manifest, field: value}, [self.public], 'linux-x64')
 
@@ -65,7 +65,7 @@ class SignatureTests(unittest.TestCase):
                 # Even next to a valid key, a bad entry makes the channel unusable.
                 with self.assertRaises(ValueError):
                     verify_manifest(sign(self.key, **FIELDS), [self.public, bad], 'linux-x64')
-                channel = {'host': 'dl.stevecad.studio', 'platforms': {'linux-x64': {'source': 'https://dl.stevecad.studio/linux/latest.json', 'public_keys': [bad]}}}
+                channel = {'host': 'dl.cadsi.studio', 'platforms': {'linux-x64': {'source': 'https://dl.cadsi.studio/linux/latest.json', 'public_keys': [bad]}}}
                 with self.assertRaises(ValueError):
                     verify_stored(sign(self.key, **FIELDS), channel, {}, 'linux-x64')
         # A P-256 key signing with its own curve is refused too, not just its key format.
@@ -89,11 +89,11 @@ class DownloadHostTests(unittest.TestCase):
         return sign(self.key, **{**FIELDS, 'url': url})
 
     def test_shipped_host_means_port_443_only(self):
-        verify_manifest(self.manifest('https://dl.stevecad.studio/linux/a.tar.gz'), self.public, 'linux-x64')
-        verify_manifest(self.manifest('https://dl.stevecad.studio:443/linux/a.tar.gz'), self.public, 'linux-x64')
-        for url in ('https://dl.stevecad.studio:8443/linux/a.tar.gz', 'http://dl.stevecad.studio/linux/a.tar.gz',
-                    'https://evil.test/linux/a.tar.gz', 'https://user@dl.stevecad.studio/linux/a.tar.gz'):
-            with self.assertRaisesRegex(ValueError, 'HTTPS from dl.stevecad.studio'):
+        verify_manifest(self.manifest('https://dl.cadsi.studio/linux/a.tar.gz'), self.public, 'linux-x64')
+        verify_manifest(self.manifest('https://dl.cadsi.studio:443/linux/a.tar.gz'), self.public, 'linux-x64')
+        for url in ('https://dl.cadsi.studio:8443/linux/a.tar.gz', 'http://dl.cadsi.studio/linux/a.tar.gz',
+                    'https://evil.test/linux/a.tar.gz', 'https://user@dl.cadsi.studio/linux/a.tar.gz'):
+            with self.assertRaisesRegex(ValueError, 'HTTPS from dl.cadsi.studio'):
                 verify_manifest(self.manifest(url), self.public, 'linux-x64')
 
     def test_managed_feed_on_its_own_port(self):
@@ -124,10 +124,10 @@ class ChannelKeyTests(unittest.TestCase):
     def test_rotation_trusts_every_listed_key(self):
         old, old_public = keypair()
         new, new_public = keypair()
-        channel = {'host': 'dl.stevecad.studio', 'platforms': {'linux-x64': {
-            'source': 'https://dl.stevecad.studio/linux/latest.json', 'public_keys': [old_public, new_public]}}}
+        channel = {'host': 'dl.cadsi.studio', 'platforms': {'linux-x64': {
+            'source': 'https://dl.cadsi.studio/linux/latest.json', 'public_keys': [old_public, new_public]}}}
         for key in (old, new):
-            manifest = sign(key, version='1.0.0', platform='linux-x64', url='https://dl.stevecad.studio/linux/a.tar.gz', sha256='a' * 64)
+            manifest = sign(key, version='1.0.0', platform='linux-x64', url='https://dl.cadsi.studio/linux/a.tar.gz', sha256='a' * 64)
             self.assertEqual(verify_stored(manifest, channel, {}, 'linux-x64')['version'], '1.0.0')
 
 
@@ -163,7 +163,7 @@ class ManagedOverrideTests(unittest.TestCase):
         self.updater.config = {**self.updater.config, 'override': {'source': 'https://mirror.test/windows/latest.json', 'public_keys': [public]}}
         cases = {
             'unsigned by the configured key': sign(stranger, version='9999.0.0', platform='windows-x64', url='https://mirror.test/windows/a.zip', sha256='a' * 64),
-            'package on another host': sign(key, version='9999.0.0', platform='windows-x64', url='https://dl.stevecad.studio/windows/a.zip', sha256='a' * 64),
+            'package on another host': sign(key, version='9999.0.0', platform='windows-x64', url='https://dl.cadsi.studio/windows/a.zip', sha256='a' * 64),
             'expired': sign(key, version='9999.0.0', platform='windows-x64', url='https://mirror.test/windows/a.zip', sha256='a' * 64, expires=expires_in(-1)),
         }
         client = httpx.Client
@@ -182,11 +182,11 @@ class ManagedOverrideTests(unittest.TestCase):
     def test_stored_state_verifies_under_override_or_shipped_roots_only(self):
         key, public = keypair()
         stranger, _ = keypair()
-        channel = {'host': 'dl.stevecad.studio', 'platforms': {'windows-x64': {'source': 'https://dl.stevecad.studio/windows/latest.json', 'public_keys': [public]}}}
+        channel = {'host': 'dl.cadsi.studio', 'platforms': {'windows-x64': {'source': 'https://dl.cadsi.studio/windows/latest.json', 'public_keys': [public]}}}
         _, override_key = keypair()
         config = {'override': {'source': 'https://mirror.test/latest.json', 'public_keys': [override_key]}}
         self.assertTrue(channel_trust(channel, config, 'windows-x64')['override'])
-        shipped = sign(key, version='2.0.0', platform='windows-x64', url='https://dl.stevecad.studio/windows/a.zip', sha256='a' * 64)
+        shipped = sign(key, version='2.0.0', platform='windows-x64', url='https://dl.cadsi.studio/windows/a.zip', sha256='a' * 64)
         self.assertEqual(verify_stored(shipped, channel, config, 'windows-x64')['version'], '2.0.0')
         with self.assertRaises(ValueError):
             verify_stored(sign(stranger, **{k: shipped[k] for k in ('version', 'platform', 'url', 'sha256', 'expires')}), channel, config, 'windows-x64')

@@ -20,7 +20,7 @@ from tests.update_signing import expires_in, keypair, sign
 
 
 def channel_with(public):
-    return {'host':'dl.stevecad.studio','platforms':{'windows-x64':{'source':'https://dl.stevecad.studio/windows/latest.json','public_keys':[public]}}}
+    return {'host':'dl.cadsi.studio','platforms':{'windows-x64':{'source':'https://dl.cadsi.studio/windows/latest.json','public_keys':[public]}}}
 
 
 class UpdateTests(unittest.TestCase):
@@ -36,8 +36,8 @@ class UpdateTests(unittest.TestCase):
     def test_shipped_channel_is_dl_stevecad_studio_and_needs_no_configuration(self):
         for target,folder in (('windows-x64','windows'),('linux-x64','linux')):
             defaults=default_channel(target)
-            self.assertEqual(defaults['source'],f'https://dl.stevecad.studio/{folder}/latest.json')
-            self.assertEqual(defaults['host'],'dl.stevecad.studio')
+            self.assertEqual(defaults['source'],f'https://dl.cadsi.studio/{folder}/latest.json')
+            self.assertEqual(defaults['host'],'dl.cadsi.studio')
             self.assertTrue(defaults['public_keys'])
             self.assertEqual(public_key_list(defaults['public_keys']),defaults['public_keys'])
             self.assertFalse(defaults['override'])
@@ -62,13 +62,13 @@ class UpdateTests(unittest.TestCase):
             data=io.BytesIO()
             with zipfile.ZipFile(data,'w') as z:z.writestr('Steve/Steve.exe',b'fixture')
             archive=data.getvalue()
-            url='https://dl.stevecad.studio/windows/Steve-9999.0.0-windows-x64.zip'
+            url='https://dl.cadsi.studio/windows/Steve-9999.0.0-windows-x64.zip'
             manifest=sign(key,version='9999.0.0',platform='windows-x64',url=url,sha256=hashlib.sha256(archive).hexdigest())
             calls=[]
             def handle(request):
                 calls.append(str(request.url))
                 self.assertNotIn('authorization',request.headers)
-                if str(request.url)=='https://dl.stevecad.studio/windows/latest.json':return httpx.Response(200,json=manifest)
+                if str(request.url)=='https://dl.cadsi.studio/windows/latest.json':return httpx.Response(200,json=manifest)
                 self.assertEqual(str(request.url),url)
                 return httpx.Response(200,content=archive)
             client=httpx.Client
@@ -77,7 +77,7 @@ class UpdateTests(unittest.TestCase):
                      patch('steve_desktop.local_updates.httpx.Client',side_effect=lambda **kw:client(transport=httpx.MockTransport(handle),**kw)):
                     updater.check()
                 self.assertTrue(updater.status()['ready'],updater.message)
-                self.assertEqual(calls,['https://dl.stevecad.studio/windows/latest.json',url])
+                self.assertEqual(calls,['https://dl.cadsi.studio/windows/latest.json',url])
                 self.assertEqual((updater.pending/'Steve.exe').read_bytes(),b'fixture')
             finally:updater.close()
 
@@ -86,7 +86,7 @@ class UpdateTests(unittest.TestCase):
             updater=LocalUpdates(SimpleNamespace(folder=Path(folder)/'cad',app=FastAPI()))
             key,public=keypair()
             calls=[]
-            manifest=sign(key,version='0.0.1',platform='windows-x64',url='https://dl.stevecad.studio/windows/old.zip',sha256='a'*64)
+            manifest=sign(key,version='0.0.1',platform='windows-x64',url='https://dl.cadsi.studio/windows/old.zip',sha256='a'*64)
             def handle(request):
                 calls.append(str(request.url));return httpx.Response(200,json=manifest)
             client=httpx.Client
@@ -94,28 +94,28 @@ class UpdateTests(unittest.TestCase):
                 with patch('steve_desktop.local_updates.shipped_channel',return_value=channel_with(public)), \
                      patch('steve_desktop.local_updates.httpx.Client',side_effect=lambda **kw:client(transport=httpx.MockTransport(handle),**kw)):
                     updater.check()
-                self.assertEqual(calls,['https://dl.stevecad.studio/windows/latest.json'])
+                self.assertEqual(calls,['https://dl.cadsi.studio/windows/latest.json'])
                 self.assertFalse(updater.status()['ready'])
                 self.assertEqual(updater.message,'CADSI is up to date.')
             finally:updater.close()
 
     def test_signed_manifest_tampering_expiry_and_host(self):
         key,public=keypair()
-        url='https://dl.stevecad.studio/windows/Steve.zip'
+        url='https://dl.cadsi.studio/windows/Steve.zip'
         manifest=sign(key,version='0.3.1',platform='windows-x64',url=url,sha256='a'*64)
         fields={k:manifest[k] for k in ('version','platform','url','sha256','expires')}
         self.assertEqual(verify_manifest(manifest,public),fields)
         _,other=keypair()
         self.assertEqual(verify_manifest(manifest,[other,public]),fields)  # Rotation: any listed key.
         with self.assertRaisesRegex(ValueError,'trusted'):verify_manifest(manifest,[other])
-        for change in [{'version':'0.3.2'},{'url':'https://dl.stevecad.studio/windows/Other.zip'},{'sha256':'b'*64},{'expires':expires_in(30)}]:
+        for change in [{'version':'0.3.2'},{'url':'https://dl.cadsi.studio/windows/Other.zip'},{'sha256':'b'*64},{'expires':expires_in(30)}]:
             with self.subTest(change=change), self.assertRaises(ValueError):verify_manifest({**manifest,**change},public)
         with self.assertRaises(ValueError):verify_manifest({k:v for k,v in manifest.items() if k!='expires'},public)
         expired=sign(key,**{**fields,'expires':expires_in(-1)})
         with self.assertRaisesRegex(ValueError,'expired'):verify_manifest(expired,public)
         self.assertEqual(verify_manifest(expired,public,check_expiry=False)['version'],'0.3.1')
-        for bad in ('http://dl.stevecad.studio/x.zip','https://evil.test/x.zip','https://user@dl.stevecad.studio/x.zip',
-                    'https://dl.stevecad.studio.evil.test/x.zip','https://dl.stevecad.studio:8443/x.zip'):
+        for bad in ('http://dl.cadsi.studio/x.zip','https://evil.test/x.zip','https://user@dl.cadsi.studio/x.zip',
+                    'https://dl.cadsi.studio.evil.test/x.zip','https://dl.cadsi.studio:8443/x.zip'):
             with self.subTest(url=bad), self.assertRaisesRegex(ValueError,'HTTPS'):
                 verify_manifest(sign(key,**{**fields,'url':bad}),public)
         self.assertEqual(verify_manifest(sign(key,**{**fields,'url':'https://mirror.test/x.zip'}),public,host='mirror.test')['url'],'https://mirror.test/x.zip')

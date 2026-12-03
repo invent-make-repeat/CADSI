@@ -18,7 +18,7 @@ import httpx
 
 from steve_desktop.vault import Vault
 
-ORIGIN = 'https://stevecad.studio'
+ORIGIN = 'https://cadsi.studio'
 SCOPE = 'designs:read'
 FEEDBACK_SCOPE = 'feedback:write'
 
@@ -40,7 +40,7 @@ def checked_response(response):
         code = detail.get('code', 'request_failed')
         message = detail.get('message') or body.get('error_description') or code
         if code in ('invalid_token', 'invalid_grant'):
-            message = 'Your Studio session ended. Connect to Steve Studio again.'
+            message = 'Your Studio session ended. Connect to CADSI Studio again.'
         elif code == 'invalid_client':
             message = 'Studio has disabled or does not recognize Steve desktop. Contact your Studio administrator; local CAD remains available.'
         unresolved = detail.get('unresolved', [])
@@ -201,7 +201,7 @@ class StudioConnection:
 
     def refresh(self):
         if not self.session.get('refresh_token'):
-            raise StudioError('Connect to Steve Studio to continue.', 'sign_in_required')
+            raise StudioError('Connect to CADSI Studio to continue.', 'sign_in_required')
         # Persist consumption before sending: an ambiguous network failure must not
         # replay a rotating refresh token and revoke the whole sign-in.
         token = self.session.pop('refresh_token')
@@ -214,7 +214,7 @@ class StudioConnection:
         if self.capabilities is None:
             self.discover()
         if not self.session.get('access_token'):
-            raise StudioError('Connect to Steve Studio to continue.', 'sign_in_required')
+            raise StudioError('Connect to CADSI Studio to continue.', 'sign_in_required')
         if time.time() >= self.session.get('expires_at', 0) - 30:
             self.refresh()
         extra = dict(headers or {})

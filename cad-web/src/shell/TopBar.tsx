@@ -581,7 +581,7 @@ function AccountMenu() {
           <div>
             <strong>{name}</strong>
             <span title={person?.email || person?.id}>{person ? person.email || person.id : dev ? 'CADSI · local CAD' : account.email || account.username}</span>
-            {person && <small>Steve Studio · Connected</small>}
+            {person && <small>CADSI Studio · Connected</small>}
             {team ? <small title={`Workspace ${team.workspace}`}>Working in {team.name} · {ROLE_NAMES[team.role]}</small>
               : account?.workspace && <small title={`Workspace ${account.workspace}`}>Workspace <code>{account.workspace.slice(0, 8)}</code>{account.admin && ' · admin'}</small>}
           </div>

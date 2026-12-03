@@ -24,7 +24,7 @@ export default function StudioProjects() {
   if(!state)return <div className={styles.empty} role="status">{error||'Loading Studio projects…'}<Button onClick={()=>void refreshStudio()}>Retry</Button></div>;
   if(!state.connected)return <div className={styles.empty}>
     <CloudDownload size={36}/><h2>Your Studio projects, on this machine</h2>
-    <p>Connect your Steve Studio account to browse and download CAD projects. Downloaded copies stay available offline.</p>
+    <p>Connect your CADSI Studio account to browse and download CAD projects. Downloaded copies stay available offline.</p>
     <Button variant="primary" onClick={openStudioAccount}>Open account menu</Button>
     <p role="status">{error||state.error||state.message}</p>
   </div>;

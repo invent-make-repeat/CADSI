@@ -1,4 +1,4 @@
-"""Signed update feeds from dl.stevecad.studio; download in background, apply after exit."""
+"""Signed update feeds from dl.cadsi.studio; download in background, apply after exit."""
 
 from steve_desktop.paths import RESOURCE_ROOT
 import hashlib
@@ -19,7 +19,7 @@ from steve_desktop.vault import Vault
 from steve_desktop.update_manifest import channel_trust, public_key_list, verify_manifest, verify_stored
 
 VERSION='0.4.4'
-DOWNLOAD_PAGE='https://dl.stevecad.studio/'
+DOWNLOAD_PAGE='https://dl.cadsi.studio/'
 
 
 def update_platform():

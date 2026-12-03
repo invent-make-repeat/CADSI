@@ -55,14 +55,14 @@ The published 3D and docs pages follow the CADSI app’s look. They are review o
 
 ## Download
 
-Prebuilt releases are published at https://dl.stevecad.studio. You don't need to build
+Prebuilt releases are published at https://dl.cadsi.studio. You don't need to build
 from source to use Steve:
 
-- Windows 10 and 11 (64-bit): the installer, `https://dl.stevecad.studio/windows/Steve-Setup-<version>-windows-x64.exe`
-- Linux (x86-64): the AppImage, `https://dl.stevecad.studio/linux/Steve-<version>-linux-x86_64.AppImage`
+- Windows 10 and 11 (64-bit): the installer, `https://dl.cadsi.studio/windows/Steve-Setup-<version>-windows-x64.exe`
+- Linux (x86-64): the AppImage, `https://dl.cadsi.studio/linux/Steve-<version>-linux-x86_64.AppImage`
 
 The current version is in each platform's `latest.json`
-(https://dl.stevecad.studio/windows/latest.json, https://dl.stevecad.studio/linux/latest.json).
+(https://dl.cadsi.studio/windows/latest.json, https://dl.cadsi.studio/linux/latest.json).
 Signed in to Steve Studio, the account menu's **Steve desktop** lists the same downloads.
 Installed copies update themselves from the same place.
 
@@ -107,7 +107,7 @@ which bundles the frontend, CAD runtime, and resources. A Python wheel alone is
 not a complete desktop distribution. Generated caches and build output are ignored.
 
 Windows installer build and release limitations: [docs/INSTALLER.md](docs/INSTALLER.md).
-Signed updates from https://dl.stevecad.studio and how a release is produced:
+Signed updates from https://dl.cadsi.studio and how a release is produced:
 [docs/UPDATE-FEED.txt](docs/UPDATE-FEED.txt).
 
 Linux x64 AppImage/tarball builds, dependencies and verification:
@@ -117,15 +117,15 @@ Linux build environment. Running from source on Apple Silicon:
 
 Studio connection and projects
 ------------------------------
-Use the top-right account menu to sign in to or disconnect from Steve Studio.
-Open File > Open > Steve Studio to browse workspaces, download CAD projects,
+Use the top-right account menu to sign in to or disconnect from CADSI Studio.
+Open File > Open > CADSI Studio to browse workspaces, download CAD projects,
 open local copies and manage sync. Disconnecting leaves downloaded CAD files on
 this machine. Studio is optional; local CAD remains available offline.
 
 The account menu displays the consenting Studio user's name, verified email and
 HTTPS picture when provided; the stable account ID is the fallback. Sign-in asks
 for Studio's published `profile` permission alongside read-only project access.
-Existing sessions need one normal **Reconnect to Steve Studio** to consent to the
+Existing sessions need one normal **Reconnect to CADSI Studio** to consent to the
 new permission. No client registration or copied credentials are required. Profile
 metadata is encrypted locally, refreshed with the workspace response, and cleared
 on disconnect, account changes or a token scope reduction.

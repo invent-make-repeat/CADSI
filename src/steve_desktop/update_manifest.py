@@ -4,7 +4,7 @@ A manifest is {version, platform, url, sha256, expires, signature}. The signed b
 the UTF-8 JSON of the five other fields with sorted keys and separators (',', ':').
 The signature is base64 of an ASN.1 DER ECDSA signature over SHA-384 of those bytes,
 made with a P-384 (secp384r1) key. Public keys are base64 of a DER SubjectPublicKeyInfo
-and must be EC P-384 keys; anything else is refused. Packages are served from https://dl.stevecad.studio (or a managed override
+and must be EC P-384 keys; anything else is refused. Packages are served from https://dl.cadsi.studio (or a managed override
 host); the signing keys never leave the release owner's offline vault.
 """
 import base64
@@ -18,7 +18,7 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.serialization import load_der_public_key
 
-DOWNLOAD_HOST = 'dl.stevecad.studio'
+DOWNLOAD_HOST = 'dl.cadsi.studio'
 SIGNED_FIELDS = ('version', 'platform', 'url', 'sha256', 'expires')
 PLATFORMS = ('windows-x64', 'linux-x64')
 
@@ -107,7 +107,7 @@ def verify_manifest(manifest, public_keys, expected_platform='windows-x64', *, h
 
 
 def origin(host):
-    """(hostname, port) of a trusted download host: 'dl.stevecad.studio' (port 443) or a managed feed's 'host:port'."""
+    """(hostname, port) of a trusted download host: 'dl.cadsi.studio' (port 443) or a managed feed's 'host:port'."""
     parts = urlsplit('https://' + host)
     return (parts.hostname or '').lower(), parts.port or 443
 

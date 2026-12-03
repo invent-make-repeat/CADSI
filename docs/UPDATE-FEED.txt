@@ -1,11 +1,11 @@
 Steve automatic update contract
 
-Updates come from https://dl.stevecad.studio, a static, read-only download host.
+Updates come from https://dl.cadsi.studio, a static, read-only download host.
 assets/update-channel.json ships each platform's feed and the ECDSA P-384 public
 keys Steve trusts for it:
 
-  windows-x64  https://dl.stevecad.studio/windows/latest.json
-  linux-x64    https://dl.stevecad.studio/linux/latest.json
+  windows-x64  https://dl.cadsi.studio/windows/latest.json
+  linux-x64    https://dl.cadsi.studio/linux/latest.json
 
 Packages and installers live next to their manifest (/windows/<file>,
 /linux/<file>) under immutable, versioned names. The download host never signs:
@@ -16,7 +16,7 @@ Updates are enabled by default; Settings > Updates keeps the opt-out.
 Signed manifest (latest.json)
   version:   semantic version; only a newer version than the installed one is used
   platform:  windows-x64 or linux-x64 (must match the client)
-  url:       https://dl.stevecad.studio/<windows|linux>/<package>; no credentials,
+  url:       https://dl.cadsi.studio/<windows|linux>/<package>; no credentials,
              no other host or port
   sha256:    lowercase SHA-256 of the complete package bytes
   expires:   ISO-8601 UTC time (e.g. 2026-12-01T09:00:00Z); a client refuses the
@@ -98,7 +98,7 @@ A failed or deferred update keeps the working version and does not reopen it.
 
 Earlier builds used a GitHub release feed. Their saved feed, key and release
 token settings are dropped on first start; installations older than this
-contract need one manual install of a current package from dl.stevecad.studio.
+contract need one manual install of a current package from dl.cadsi.studio.
 
 Package checks never invent or embed the release owner's signing key. The
 two-version integration checks (checks/check_linux_updates.py,

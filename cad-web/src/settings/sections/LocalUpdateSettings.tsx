@@ -4,7 +4,7 @@ import {Button,Switch} from '@/ui';
 import {Card,Row,SettingsPage} from '../ui';
 import {settingsSections} from '../registry';
 import styles from './LocalAgentSettings.module.css';
-// Updates come only from dl.stevecad.studio, signed by the keys built into Steve. There is no setting to change the
+// Updates come only from dl.cadsi.studio, signed by the keys built into Steve. There is no setting to change the
 // feed or the keys: a box anyone can paste a feed and key into invites "support" scams that would install their code.
 type State={version:string;source:string;automatic:boolean;busy:boolean;message:string;ready:boolean;can_apply:boolean;supports_updates:boolean;download_url:string};
 const downloading=(message:string)=>/^(Downloading|Preparing) /.test(message);

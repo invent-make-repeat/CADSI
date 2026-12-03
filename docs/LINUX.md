@@ -57,7 +57,7 @@ encryption key held by Secret Service.
 
 Linux updates are enabled by default. Both the AppImage and extracted tarball
 consume the same **signed (ECDSA P-384, SHA-384) Linux tarball feed** at
-`https://dl.stevecad.studio/linux/latest.json`. Steve checks after startup
+`https://dl.cadsi.studio/linux/latest.json`. Steve checks after startup
 and every six hours, downloads in the background, and applies the update after
 normal exit. Settings retains the opt-out and explicit install-on-exit control.
 Once an update is ready, "Restart and update" closes CADSI normally, activates

@@ -50,7 +50,7 @@ The Windows build downloads the sketch solver's Node.js runtime with
 ## Issues and pull requests
 
 Steve Desktop is a local CAD app, and it gets fixes for things that don't work. We don't add new features to it; for
-more features, try Steve Studio (https://stevecad.studio). Support for a new platform (another operating system or
+more features, try Steve Studio (https://cadsi.studio). Support for a new platform (another operating system or
 architecture) is welcome, but please open an issue to discuss it before you start: a maintainer decides each one.
 
 **One problem per issue.** If you've found several things, open one issue for each. An issue that covers several

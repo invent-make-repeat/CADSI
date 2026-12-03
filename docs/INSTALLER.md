@@ -31,7 +31,7 @@ python checks/check_frozen_cad.py dist/Steve/Steve.exe
 
 The current installer is an unsigned pre-release for evaluation. Production
 Authenticode signing requires the release owner's certificate/service. No
-certificate is fabricated. Updates come from https://dl.stevecad.studio and must be
+certificate is fabricated. Updates come from https://dl.cadsi.studio and must be
 signed by a key listed in `assets/update-channel.json` (the app has no setting to
 change either). See UPDATE-FEED.txt for signed update manifests.
 
