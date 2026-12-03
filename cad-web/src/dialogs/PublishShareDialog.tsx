@@ -7,7 +7,8 @@ import { useEffect } from 'react';
 import { CheckCircle2, Copy, Share2, TriangleAlert } from 'lucide-react';
 import { Button, Dialog } from '@/ui';
 import { set, toast, useApp } from '@/state/store';
-import { lastPublished, loadShare, publishBlocker, publishShare, usePublish } from '@/state/publishShare';
+import { openSettings } from '@/settings/registry';
+import { CLOUD_STORAGE_SECTION, lastPublished, loadShare, needsCloudSetup, publishBlocker, publishShare, usePublish } from '@/state/publishShare';
 
 const box = { display: 'flex', flexDirection: 'column', gap: 10 } as const;
 const note = (color: string) => ({ display: 'flex', gap: 8, alignItems: 'flex-start', padding: '8px 10px', borderRadius: 6, border: `1px solid ${color}`, background: 'rgba(127,127,127,.08)', fontSize: 13, lineHeight: 1.45, whiteSpace: 'pre-wrap' } as const);
@@ -33,7 +34,19 @@ export default function PublishShareDialog({ open }: { open: boolean }) {
             <dt style={{ opacity: 0.7 }}>Published</dt><dd style={{ margin: 0 }} data-testid="published">{info ? lastPublished(last) : '—'}</dd>
           </dl>
         )}
-        {documentId && blocker && phase !== 'publishing' && <div style={note(ORANGE)} role="status" id="publish-blocker"><TriangleAlert size={16} aria-hidden style={{ flex: 'none', marginTop: 2 }} /><span>{blocker}</span></div>}
+        {documentId && blocker && phase !== 'publishing' && (
+          <div style={note(ORANGE)} role="status" id="publish-blocker">
+            <TriangleAlert size={16} aria-hidden style={{ flex: 'none', marginTop: 2 }} />
+            <span>
+              {blocker}
+              {needsCloudSetup(info) && (
+                <span style={{ display: 'block', marginTop: 8 }}>
+                  <Button size="sm" variant="primary" id="publish-open-settings" onClick={() => openSettings(CLOUD_STORAGE_SECTION)}>Open Cloud Storage settings</Button>
+                </span>
+              )}
+            </span>
+          </div>
+        )}
         {phase === 'publishing' && <div style={note(BLUE)} role="status" id="publish-progress"><span aria-hidden>◔</span><span>Publishing… building the snapshot and sending it to Cloudflare. This takes a few seconds.</span></div>}
         {phase === 'error' && <div style={note(ORANGE)} role="alert" id="publish-error"><TriangleAlert size={16} aria-hidden style={{ flex: 'none', marginTop: 2 }} /><span>{error}</span></div>}
         {last && phase !== 'publishing' && phase !== 'error' && (

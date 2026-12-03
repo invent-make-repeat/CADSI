@@ -3,17 +3,79 @@
 Runs tools/steve-share (publish.py then deploy.py) for the document's project folder. Only the project's docs and its
 current revision are read; nothing in the project is written. The last publish (time, snapshot, link) is kept in the
 server's cache folder (cache/share/<document id>.json), never in the project. The Cloudflare token is looked up per
-request from the environment or the macOS Keychain and is not stored, returned or logged here.
+request, first from the Settings vault (credentials.dpapi), then STEVE_SHARE_CF_TOKEN, then the macOS Keychain, and is
+not returned or logged here.
 """
 import json
+import os
 import sys
 import tempfile
 import threading
 from datetime import datetime, timezone
-from fastapi import HTTPException
+from fastapi import HTTPException, Request
 from steve_desktop.paths import RESOURCE_ROOT
+from steve_desktop.vault import Vault
 
 LOCK = threading.Lock()
+TOKEN_FIELD = 'share_cloudflare_token'
+
+
+def share_vault(server):
+    """The app's encrypted credentials vault, next to the CAD folder (credentials.dpapi)."""
+    if getattr(server, 'share_vault', None) is None:
+        server.share_vault = Vault(server.folder.parent / 'credentials.dpapi')
+    return server.share_vault
+
+
+def stored_token(vault) -> str | None:
+    """The Cloudflare Pages token saved in Settings, or None. Never logs the value."""
+    try:
+        value = vault.load().get(TOKEN_FIELD)
+    except (OSError, ValueError, RuntimeError):
+        return None
+    token = value.strip() if isinstance(value, str) else ''
+    if token:
+        from steve_desktop.xai import remember_secret
+        remember_secret(token)
+        return token
+    return None
+
+
+def save_stored_token(vault, token: str) -> None:
+    token = (token or '').strip()
+    if not token:
+        raise HTTPException(422, 'Paste a Cloudflare API token first.')
+    data = vault.load()
+    data[TOKEN_FIELD] = token
+    vault.save(data)
+    from steve_desktop.xai import remember_secret
+    remember_secret(token)
+
+
+def clear_stored_token(vault) -> None:
+    data = vault.load()
+    if TOKEN_FIELD in data:
+        data.pop(TOKEN_FIELD, None)
+        vault.save(data)
+
+
+def cloudflare_status(vault, deploy=None, **find_kw) -> dict:
+    """Whether a token is saved and whether Share can use one, without returning the secret."""
+    saved = stored_token(vault)
+    environ = find_kw.get('environ', os.environ)
+    if deploy is not None:
+        token = deploy.find_token(stored=saved, **find_kw)
+    else:
+        token = saved or (environ.get('STEVE_SHARE_CF_TOKEN') or '').strip() or None
+    if saved:
+        source = 'settings'
+    elif (environ.get('STEVE_SHARE_CF_TOKEN') or '').strip():
+        source = 'environment'
+    elif token:
+        source = 'keychain'
+    else:
+        source = None
+    return {'saved': bool(saved), 'ready': token is not None, 'source': source}
 
 
 def tools():
@@ -68,7 +130,7 @@ def install(server):
         info = {'name': title(document_id), 'docs': has_docs, 'available': found is not None, 'last': last(document_id), 'credential': False, 'setup': None}
         if found:
             _, deploy = found
-            info['credential'] = deploy.credential_present()
+            info['credential'] = deploy.credential_present(stored=stored_token(share_vault(server)))
             info['setup'] = None if info['credential'] else deploy.SETUP_HELP
             info['link'] = deploy.design_url(deploy.config(), slug_of(document_id))
             try:
@@ -91,7 +153,7 @@ def install(server):
         publish, deploy = found
         if not (project / 'docs').is_dir():
             raise HTTPException(422, 'This project has no docs folder yet, so there is nothing to share. Add docs first.')
-        token = deploy.find_token()
+        token = deploy.find_token(stored=stored_token(share_vault(server)))
         if not token:
             raise HTTPException(412, deploy.SETUP_HELP)
         if not LOCK.acquire(blocking=False):
@@ -119,3 +181,25 @@ def install(server):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(record, indent=2), encoding='utf-8')
         return {**state(document_id), 'last': record}
+
+    def cloud_payload():
+        found = tools()
+        deploy = found[1] if found else None
+        return {'cloudflare': cloudflare_status(share_vault(server), deploy)}
+
+    @app.get('/v1/settings/cloud-storage')
+    def cloud_storage():
+        return cloud_payload()
+
+    @app.put('/v1/settings/cloud-storage')
+    async def save_cloud_storage(request: Request):
+        body = await request.json()
+        if not isinstance(body, dict):
+            raise HTTPException(422, 'Paste a Cloudflare API token first.')
+        save_stored_token(share_vault(server), body.get('token') or '')
+        return cloud_payload()
+
+    @app.delete('/v1/settings/cloud-storage')
+    def clear_cloud_storage():
+        clear_stored_token(share_vault(server))
+        return cloud_payload()

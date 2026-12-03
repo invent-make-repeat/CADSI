@@ -54,13 +54,17 @@ The dialog calls `POST /v1/documents/<id>/share/publish` (src/steve_desktop/cad_
 then `deploy.py` (Cloudflare Pages direct-upload API; no wrangler needed). The last publish (time, snapshot, link) is
 kept in the app's cache folder (`cache/share/<id>.json`), never in the project.
 
-**Cloudflare token.** Never in the repo, a patch, a log or chat. Create an API token with exactly one permission,
-**Account > Cloudflare Pages > Edit**, limited to the one account (no other permission, no zone access). Store it on the Mac:
+**Cloudflare token.** Never in the repo, a patch, a log or chat, and never shown again after it is saved. Create an
+Account-scoped API token with exactly one permission, **Developer Platform / Cloudflare Pages / Edit**, limited to the
+one account (no other permission, no zone access). Lookup order, first match wins:
 
-    security add-generic-password -s steve-share-cloudflare -a steve -w     # paste the token at the prompt
+1. The token pasted in Settings → Cloud Storage / Server (encrypted vault, `credentials.dpapi`)
+2. The environment variable `STEVE_SHARE_CF_TOKEN`
+3. The macOS Keychain item `steve-share-cloudflare` (account `steve`), as already used on existing Macs
 
-or set `STEVE_SHARE_CF_TOKEN` before starting STEVE. The account id, Pages project and link are in `share.config.json`
-(ids, not secrets; `STEVE_SHARE_ACCOUNT_ID` and `STEVE_SHARE_PROJECT` override them). The Pages project and the Access application are set up once and are not touched by a publish.
+Settings is not required when the environment or Keychain already has a token. The account id, Pages project and link
+are in `share.config.json` (ids, not secrets; `STEVE_SHARE_ACCOUNT_ID` and `STEVE_SHARE_PROJECT` override them). The
+Pages project and the Access application are set up once and are not touched by a publish.
 
 ## Viewer features (compared with the Next Gen Pod viewers)
 

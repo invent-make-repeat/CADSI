@@ -6,7 +6,7 @@
 import { createElement, lazy, type ComponentType, type LazyExoticComponent, type ReactNode } from 'react';
 import { create } from 'zustand';
 import type { LucideIcon } from 'lucide-react';
-import { AppWindow, Bell, BookOpen, Bot, Cpu, MousePointerClick, Cable, Code2, Factory, GitBranch, Info, KeyRound, LayoutGrid, Monitor, Mouse, Network, Package, Plug, Sparkles, UserCog, Users } from 'lucide-react';
+import { AppWindow, Bell, BookOpen, Bot, Cloud, Cpu, MousePointerClick, Cable, Code2, Factory, GitBranch, Info, KeyRound, LayoutGrid, Monitor, Mouse, Network, Package, Plug, Sparkles, UserCog, Users } from 'lucide-react';
 import { set as setApp } from '@/state/store';
 import { api } from '@/lib/api';
 import { useAccount } from '@/auth/auth';
@@ -68,7 +68,7 @@ export async function loadIntegrationStatus() {
 }
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-const localSections = new Set(['local-blender', 'local-git', 'local-updates', 'local-performance', 'local-mcp', 'local-instructions', 'local-skills', 'local-memory', 'steve', 'navigation', 'keyboard', 'display', 'editor', 'about']);
+const localSections = new Set(['local-blender', 'local-git', 'local-updates', 'local-performance', 'local-mcp', 'local-instructions', 'local-skills', 'local-memory', 'local-cloud-storage', 'steve', 'navigation', 'keyboard', 'display', 'editor', 'about']);
 export const settingsSections = () => sections.filter((section) => localSections.has(section.id))
   .map((section) => ({ ...section, docs: docsUrl('local', section.id === 'steve' ? 'assistant' : 'settings') }))
   .sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group) || a.order - b.order);
@@ -88,6 +88,11 @@ for (const [id, label, icon, description, order] of [
   ['local-memory', 'Memory', BookOpen, 'Review and control Steve’s local notes.', 14],
 ] as const) registerSection({ id, label, icon, description, group: 'STEVE', order,
   panel: () => createElement(LocalAgentSettings, { section: id }) });
+
+registerSection({ id: 'local-cloud-storage', label: 'Cloud Storage / Server', icon: Cloud, group: 'STEVE', order: 15,
+  keywords: ['cloudflare', 'pages', 'token', 'share', 'publish', 'cloud storage', 'server'],
+  description: 'Store a Cloudflare Pages token so this computer can publish share sites.',
+  panel: lazy(() => import('./sections/LocalCloudStorage')) });
 
 registerSection({ id: 'skills', label: 'Skills', icon: Sparkles, group: 'STEVE', order: 20, keywords: ['instructions', 'skill.md'],
   description: 'What STEVE knows how to do: built-in skills you can turn off, and your own.',

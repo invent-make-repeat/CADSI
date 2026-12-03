@@ -79,6 +79,10 @@ class Service:
         from steve_desktop.xai_auth import FIELD as OAUTH_FIELD
         if isinstance(data.get(OAUTH_FIELD), dict) and data[OAUTH_FIELD]:
             kept[OAUTH_FIELD] = data[OAUTH_FIELD]  # the xAI sign-in is separate from the ChatGPT account
+        from steve_desktop.cad_share import TOKEN_FIELD
+        token = data.get(TOKEN_FIELD)
+        if isinstance(token, str) and token.strip():
+            kept[TOKEN_FIELD] = token  # the Cloudflare Pages token is a device setting, not a ChatGPT credential
         self.vault.save(kept)
 
     def login(self, cancel: threading.Event) -> None:

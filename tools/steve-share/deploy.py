@@ -1,9 +1,13 @@
 """Deploy a published share folder (publish.py output) to Cloudflare Pages with the Pages direct-upload API.
 
-The token is read from the environment (STEVE_SHARE_CF_TOKEN) or, on macOS, from the Keychain item
-"steve-share-cloudflare". It is never written anywhere: not to a file, a log or an error message.
+The token is looked up in this order, and the first match wins: the Settings vault value passed as
+`stored` (Settings → Cloud Storage / Server, kept in the app's encrypted credentials.dpapi), then the
+environment variable STEVE_SHARE_CF_TOKEN, then the macOS Keychain item "steve-share-cloudflare"
+(account steve). A token already in the environment or Keychain still works; Settings is not required
+in that case. The token is never written by this module: not to a file, a log or an error message.
 
-Token scope needed, and nothing more: Account > Cloudflare Pages > Edit, limited to the one account.
+Token scope needed, and nothing more: an Account-scoped token with Developer Platform / Cloudflare
+Pages / Edit, limited to the one account.
 The Pages project and the Cloudflare Access application are set up once, outside this module;
 this only uploads files and creates a deployment.
 """
@@ -32,11 +36,9 @@ TYPES = {'.html': 'text/html', '.js': 'application/javascript', '.css': 'text/cs
          '.glb': 'model/gltf-binary', '.step': 'application/step', '.svg': 'image/svg+xml'}
 
 SETUP_HELP = (
-    'Cloudflare is not set up for sharing yet. Create a Cloudflare API token with one permission, '
-    'Account > Cloudflare Pages > Edit, limited to your account. Then store it on this Mac: open Terminal and run\n'
-    f'    security add-generic-password -s {KEYCHAIN_SERVICE} -a steve -w\n'
-    'and paste the token when it asks (it is not echoed and is not saved in your shell history). '
-    'Alternatively set the environment variable ' + ENV_TOKEN + ' before starting STEVE. Then try Publish again.'
+    'Cloudflare is not set up for sharing yet. Open Settings → Cloud Storage / Server and paste an '
+    'Account-scoped API token with one permission: Developer Platform / Cloudflare Pages / Edit, '
+    'limited to your account, and nothing else. Then try Publish again.'
 )
 
 
@@ -51,11 +53,12 @@ def config() -> dict:
     return data
 
 
-def find_token(run=subprocess.run, environ=os.environ, platform=None) -> str | None:
-    """The token, or None. Looks in the environment first, then the macOS Keychain."""
-    token = (environ.get(ENV_TOKEN) or '').strip()
-    if token:
-        return token
+def find_token(run=subprocess.run, environ=os.environ, platform=None, stored=None) -> str | None:
+    """The token, or None. Order: Settings vault (`stored`), then STEVE_SHARE_CF_TOKEN, then the macOS Keychain."""
+    for value in (stored, environ.get(ENV_TOKEN)):
+        token = (value or '').strip()
+        if token:
+            return token
     if (platform or sys.platform) == 'darwin':
         try:
             found = run(['security', 'find-generic-password', '-s', KEYCHAIN_SERVICE, '-w'], capture_output=True, text=True, timeout=20)

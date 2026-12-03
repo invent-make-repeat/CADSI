@@ -9,6 +9,7 @@ export default function LocalPreferences() {
   <LocalAccount />
   <LocalXai />
   <Card title="How Steve works" description="Manage the tools and context Steve uses on this machine.">
+   <Row label="Cloud Storage / Server" hint="A Cloudflare Pages token so this computer can publish share sites."><Button onClick={()=>openSettings('local-cloud-storage')}>Manage</Button></Row>
    <Row label="Tools & MCP" hint="File workspace, connected servers and browser sign-in."><Button onClick={()=>openSettings('local-mcp')}>Manage tools</Button></Row>
    <Row label="Instructions" hint="Your system prompt and script execution preferences."><Button onClick={()=>openSettings('local-instructions')}>Edit instructions</Button></Row>
    <Row label="Skills & memory" hint="Trusted skill libraries and notes retained across conversations."><Button onClick={()=>openSettings('local-skills')}>Skills</Button><Button onClick={()=>openSettings('local-memory')}>Memory</Button></Row>

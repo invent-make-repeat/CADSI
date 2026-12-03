@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { lastPublished, publishBlocker } from '../src/state/publishShareText.ts';
+import { CLOUD_STORAGE_SECTION, lastPublished, needsCloudSetup, publishBlocker } from '../src/state/publishShareText.ts';
 
 const info = (over = {}) => ({ name: 'Plate', docs: true, available: true, last: null, credential: true, setup: null, ...over });
 
@@ -16,5 +16,13 @@ test('publish is blocked with the reason, in the order: tools, docs, credential'
   assert.equal(publishBlocker(info()), null);
   assert.match(publishBlocker(info({ available: false })), /not part of this install/);
   assert.match(publishBlocker(info({ docs: false })), /no docs folder/);
-  assert.equal(publishBlocker(info({ credential: false, setup: 'Run: security add-generic-password' })), 'Run: security add-generic-password');
+  assert.equal(publishBlocker(info({ credential: false, setup: 'Open Settings → Cloud Storage / Server' })), 'Open Settings → Cloud Storage / Server');
+});
+
+test('share sends people to the Cloud Storage settings card when Cloudflare is not set up', () => {
+  assert.equal(CLOUD_STORAGE_SECTION, 'local-cloud-storage');
+  assert.equal(needsCloudSetup(null), false);
+  assert.equal(needsCloudSetup(info()), false);
+  assert.equal(needsCloudSetup(info({ credential: false })), true);
+  assert.equal(needsCloudSetup(info({ available: false, credential: false })), false);
 });

@@ -1,13 +1,13 @@
 /**
  * Publish the open project as a read-only snapshot on Cloudflare Pages (File > Share, or the Share button). The server
  * (steve_desktop/cad_share.py) builds the share and deploys it; this store holds what the dialog shows. The Cloudflare
- * token is never handled here: the server looks it up on this Mac (Keychain or environment).
+ * token is never handled here: the server looks it up in the Settings vault, then the environment, then the Keychain.
  */
 import { create } from 'zustand';
 import { api } from '@/lib/api';
 
 export type { PublishRecord, ShareInfo, PublishPhase } from './publishShareText';
-export { lastPublished, publishBlocker } from './publishShareText';
+export { lastPublished, publishBlocker, needsCloudSetup, CLOUD_STORAGE_SECTION } from './publishShareText';
 import type { ShareInfo, PublishPhase } from './publishShareText';
 interface PublishState { documentId: string | null; info: ShareInfo | null; phase: PublishPhase; error: string; loading: boolean }
 

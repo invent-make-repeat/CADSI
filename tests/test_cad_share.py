@@ -48,12 +48,15 @@ class ShareRouteTests(unittest.TestCase):
         identifier = self.document()
         state = self.client.get(f'/v1/documents/{identifier}/share').json()
         self.assertFalse(state['credential'])
-        self.assertIn('security add-generic-password', state['setup'])
-        self.assertIn('Cloudflare Pages > Edit', state['setup'])
+        self.assertIn('Settings', state['setup'])
+        self.assertIn('Cloud Storage', state['setup'])
+        self.assertIn('Cloudflare Pages / Edit', state['setup'])
+        self.assertNotIn('security add-generic-password', state['setup'])
         with patch.object(self.deploy, 'deploy') as sent:
             reply = self.client.post(f'/v1/documents/{identifier}/share/publish')
         self.assertEqual(reply.status_code, 412)
-        self.assertIn('security add-generic-password', reply.json()['detail'])
+        self.assertIn('Cloud Storage', reply.json()['detail'])
+        self.assertNotIn('security add-generic-password', reply.json()['detail'])
         sent.assert_not_called()
 
     def test_project_without_docs_is_refused_in_plain_words(self):
@@ -125,25 +128,39 @@ class DeployTests(unittest.TestCase):
     def setUp(self):
         self.publish, self.deploy = cad_share.tools()
 
-    def test_token_comes_from_environment_then_keychain_and_never_elsewhere(self):
+    def test_token_comes_from_vault_then_environment_then_keychain(self):
         deploy = self.deploy
-        self.assertEqual(deploy.find_token(environ={deploy.ENV_TOKEN: ' abc '}, platform='darwin'), 'abc')
-        self.assertIsNone(deploy.find_token(environ={}, platform='linux'))
-
         class Done:
-            returncode, stdout = 0, 'from-keychain\n'
+            returncode, stdout = 0, 'keychain-token\n'
         calls = []
         def run(cmd, **kw):
             calls.append(cmd)
             return Done
-        self.assertEqual(deploy.find_token(run=run, environ={}, platform='darwin'), 'from-keychain')
+        # Vault wins; the Keychain helper is not consulted.
+        self.assertEqual(deploy.find_token(stored=' vault-token ', environ={deploy.ENV_TOKEN: 'env-token'}, platform='darwin', run=run), 'vault-token')
+        self.assertEqual(calls, [])
+        # Environment wins over Keychain when the vault is empty.
+        self.assertEqual(deploy.find_token(stored='  ', environ={deploy.ENV_TOKEN: ' env-token '}, platform='darwin', run=run), 'env-token')
+        self.assertEqual(calls, [])
+        self.assertEqual(deploy.find_token(run=run, environ={}, platform='darwin'), 'keychain-token')
         self.assertEqual(calls[0][:3], ['security', 'find-generic-password', '-s'])
-        self.assertNotIn('-w' + 'x', calls[0])
+        self.assertIn(deploy.KEYCHAIN_SERVICE, calls[0])
+        self.assertIsNone(deploy.find_token(stored=None, environ={}, platform='linux', run=run))
 
     def test_dialog_describes_a_share_without_comments(self):
         text = (REPO / 'cad-web' / 'src' / 'dialogs' / 'PublishShareDialog.tsx').read_text(encoding='utf-8')
         self.assertIn('read its docs and notes, measure and download STEP', text)
         self.assertNotIn('comment', text.lower())
+
+    def test_dialog_sends_people_to_cloud_storage_settings_when_not_set_up(self):
+        text = (REPO / 'cad-web' / 'src' / 'dialogs' / 'PublishShareDialog.tsx').read_text(encoding='utf-8')
+        self.assertIn('id="publish-open-settings"', text)
+        self.assertIn('Open Cloud Storage settings', text)
+        self.assertIn('openSettings', text)
+        self.assertIn('CLOUD_STORAGE_SECTION', text)
+        self.assertNotIn('security add-generic-password', text)
+        self.assertIn('Cloud Storage', self.deploy.SETUP_HELP)
+        self.assertNotIn('security add-generic-password', self.deploy.SETUP_HELP)
 
     def test_dialog_copies_the_link_and_does_not_open_a_browser(self):
         text = (REPO / 'cad-web' / 'src' / 'dialogs' / 'PublishShareDialog.tsx').read_text(encoding='utf-8')
@@ -236,6 +253,121 @@ class DeployTests(unittest.TestCase):
             self.deploy.request('GET', '/x', TOKEN, urlopen=opener(403))
         with self.assertRaisesRegex(self.deploy.ShareError, 'Could not reach Cloudflare'):
             self.deploy.request('GET', '/x', TOKEN, urlopen=lambda *a, **k: (_ for _ in ()).throw(OSError()))
+
+
+class MemoryVault:
+    """In-memory stand-in for the encrypted credentials vault. Tests never open Keychain or DPAPI."""
+    def __init__(self, data=None):
+        self.data = dict(data or {})
+
+    def load(self):
+        return dict(self.data)
+
+    def save(self, value):
+        self.data = dict(value)
+
+
+class CloudStorageSettingsTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.server = LocalCadServer(Path(self.temp.name) / 'data')
+        self.client = TestClient(self.server.app, headers={'X-Steve-Session': self.server.token})
+        self.publish, self.deploy = cad_share.tools()
+        self.vault = MemoryVault()
+        self.server.share_vault = self.vault
+        self.env = patch.dict(os.environ, {}, clear=False)
+        self.env.start()
+        os.environ.pop(self.deploy.ENV_TOKEN, None)
+        self.platform = patch.object(self.deploy.sys, 'platform', 'linux')
+        self.platform.start()
+
+    def tearDown(self):
+        self.platform.stop()
+        self.env.stop()
+        self.client.close()
+        self.server.close()
+        self.temp.cleanup()
+
+    def document(self, docs=True):
+        doc = self.server.create_document({'name': 'Plate', 'kind': 'part', 'code': CODE, 'files': {}, 'links': {}})
+        folder = self.server.project_for(doc['id']).folder
+        if docs:
+            shutil.rmtree(folder)
+            shutil.copytree(SAMPLE, folder, ignore=shutil.ignore_patterns('.cache', '__pycache__'))
+        return doc['id']
+
+    def test_save_load_clear_never_returns_the_token(self):
+        fake = 'vault-cf-token-fake'
+        missing = self.client.get('/v1/settings/cloud-storage')
+        self.assertEqual(missing.status_code, 200)
+        self.assertEqual(missing.json()['cloudflare'], {'saved': False, 'ready': False, 'source': None})
+        self.assertNotIn(fake, missing.text)
+
+        empty = self.client.put('/v1/settings/cloud-storage', json={'token': '   '})
+        self.assertEqual(empty.status_code, 422)
+        self.assertNotIn(fake, empty.text)
+
+        saved = self.client.put('/v1/settings/cloud-storage', json={'token': f' {fake} '})
+        self.assertEqual(saved.status_code, 200, saved.text)
+        self.assertEqual(saved.json()['cloudflare'], {'saved': True, 'ready': True, 'source': 'settings'})
+        self.assertNotIn(fake, saved.text)
+        self.assertNotIn(fake, ' '.join(map(str, saved.headers.values())))
+        self.assertTrue(self.vault.load().get(cad_share.TOKEN_FIELD))
+
+        again = self.client.get('/v1/settings/cloud-storage')
+        self.assertEqual(again.json()['cloudflare'], {'saved': True, 'ready': True, 'source': 'settings'})
+        self.assertNotIn(fake, again.text)
+
+        os.environ[self.deploy.ENV_TOKEN] = 'env-cf-token-fake'
+        both = self.client.get('/v1/settings/cloud-storage')
+        self.assertEqual(both.json()['cloudflare']['source'], 'settings')
+        self.assertNotIn(fake, both.text)
+        self.assertNotIn('env-cf-token-fake', both.text)
+
+        cleared = self.client.delete('/v1/settings/cloud-storage')
+        self.assertEqual(cleared.status_code, 200)
+        self.assertEqual(cleared.json()['cloudflare'], {'saved': False, 'ready': True, 'source': 'environment'})
+        self.assertNotIn(fake, cleared.text)
+        self.assertNotIn('env-cf-token-fake', cleared.text)
+        self.assertFalse(self.vault.load().get(cad_share.TOKEN_FIELD))
+
+    def test_settings_are_not_required_when_the_environment_already_has_a_token(self):
+        os.environ[self.deploy.ENV_TOKEN] = 'env-cf-token-fake'
+        status = self.client.get('/v1/settings/cloud-storage').json()['cloudflare']
+        self.assertEqual(status, {'saved': False, 'ready': True, 'source': 'environment'})
+        identifier = self.document()
+        info = self.client.get(f'/v1/documents/{identifier}/share')
+        self.assertTrue(info.json()['credential'])
+        self.assertIsNone(info.json()['setup'])
+        self.assertNotIn('env-cf-token-fake', info.text)
+
+    def test_a_vault_token_marks_share_as_ready_without_environment_or_keychain(self):
+        fake = 'vault-cf-token-fake'
+        self.vault.save({cad_share.TOKEN_FIELD: fake})
+        identifier = self.document()
+        info = self.client.get(f'/v1/documents/{identifier}/share')
+        self.assertTrue(info.json()['credential'])
+        self.assertIsNone(info.json()['setup'])
+        self.assertNotIn(fake, info.text)
+
+    def test_lookup_order_is_vault_then_environment_then_keychain(self):
+        deploy = self.deploy
+        vault = MemoryVault()
+        class Done:
+            returncode, stdout = 0, 'keychain-token\n'
+        def run(cmd, **kw):
+            return Done
+        vault.save({cad_share.TOKEN_FIELD: 'vault-token'})
+        self.assertEqual(cad_share.cloudflare_status(vault, deploy, environ={deploy.ENV_TOKEN: 'env-token'}, platform='darwin', run=run),
+                         {'saved': True, 'ready': True, 'source': 'settings'})
+        vault.save({})
+        self.assertEqual(cad_share.cloudflare_status(vault, deploy, environ={deploy.ENV_TOKEN: 'env-token'}, platform='darwin', run=run),
+                         {'saved': False, 'ready': True, 'source': 'environment'})
+        self.assertEqual(cad_share.cloudflare_status(vault, deploy, environ={}, platform='darwin', run=run),
+                         {'saved': False, 'ready': True, 'source': 'keychain'})
+        self.assertEqual(cad_share.cloudflare_status(vault, deploy, environ={}, platform='linux', run=run),
+                         {'saved': False, 'ready': False, 'source': None})
+
 
 
 if __name__ == '__main__':

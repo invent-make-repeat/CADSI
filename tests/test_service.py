@@ -52,6 +52,17 @@ class Tests(unittest.TestCase):
         self.service.logout()
         self.assertEqual(self.vault.load(), {'host_id': 'urn:uuid:test'})
 
+    def test_logout_keeps_the_cloudflare_share_token(self):
+        from steve_desktop.cad_share import TOKEN_FIELD
+        fake = 'vault-cf-token-fake'
+        self.vault.save({'host_id': 'urn:uuid:test', TOKEN_FIELD: fake})
+        asyncio.run(self.service.source.save(credentials()))
+        self.service.logout()
+        stored = self.vault.load()
+        self.assertEqual(stored.get('host_id'), 'urn:uuid:test')
+        self.assertNotIn('credentials', stored)
+        self.assertEqual(stored.get(TOKEN_FIELD), fake)
+
     def test_catalog_order_and_visibility(self):
         models = visible_models({'models': [
             {'slug': 'b', 'display_name': 'B', 'visibility': 'list'},

@@ -30,3 +30,11 @@ export function publishBlocker(info: ShareInfo | null): string | null {
   return null;
 }
 
+/** Settings section for the Cloudflare Pages token (Share opens this when Cloudflare is not set up). */
+export const CLOUD_STORAGE_SECTION = 'local-cloud-storage';
+
+/** Whether the Share dialog should send the person to the Cloud Storage settings card. */
+export function needsCloudSetup(info: ShareInfo | null): boolean {
+  return !!info && info.available && !info.credential;
+}
+
