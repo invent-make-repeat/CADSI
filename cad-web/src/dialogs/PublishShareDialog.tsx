@@ -20,7 +20,7 @@ export default function PublishShareDialog({ open }: { open: boolean }) {
   useEffect(() => { if (open) void loadShare(documentId); }, [open, documentId]);
   const blocker = publishBlocker(info);
   const last = info?.last ?? null;
-  const url = last?.url ?? '';
+  const url = last?.url ?? info?.link ?? '';
   const copy = () => { void navigator.clipboard.writeText(url).then(() => toast('success', 'Share link copied.')).catch(() => toast('warning', 'Could not copy. Select the link and copy it.')); };
   return (
     <Dialog open={open} onOpenChange={(value) => { if (!value && phase !== 'publishing') set({ dialog: null }); }} title="Share a read-only snapshot"
@@ -36,10 +36,10 @@ export default function PublishShareDialog({ open }: { open: boolean }) {
         {documentId && blocker && phase !== 'publishing' && <div style={note(ORANGE)} role="status" id="publish-blocker"><TriangleAlert size={16} aria-hidden style={{ flex: 'none', marginTop: 2 }} /><span>{blocker}</span></div>}
         {phase === 'publishing' && <div style={note(BLUE)} role="status" id="publish-progress"><span aria-hidden>◔</span><span>Publishing… building the snapshot and sending it to Cloudflare. This takes a few seconds.</span></div>}
         {phase === 'error' && <div style={note(ORANGE)} role="alert" id="publish-error"><TriangleAlert size={16} aria-hidden style={{ flex: 'none', marginTop: 2 }} /><span>{error}</span></div>}
-        {phase === 'done' && last && (
+        {last && phase !== 'publishing' && phase !== 'error' && (
           <div style={note(BLUE)} role="status" id="publish-done">
             <CheckCircle2 size={16} aria-hidden style={{ flex: 'none', marginTop: 2 }} />
-            <span style={{ minWidth: 0 }}>Published. Share this link (people sign in with the email you allowed):
+            <span style={{ minWidth: 0 }}>{phase === 'done' ? 'Published. ' : ''}This design's link (people sign in with the email you allow); publishing again replaces only this design:
               <span style={{ display: 'flex', gap: 6, alignItems: 'center', marginTop: 6 }}>
                 <input readOnly value={url} aria-label="Share link" onFocus={(e) => e.currentTarget.select()} style={{ flex: 1, minWidth: 0, font: 'inherit', padding: '4px 6px' }} />
                 <Button size="sm" icon={<Copy />} id="copy-share-link" onClick={copy}>Copy</Button>

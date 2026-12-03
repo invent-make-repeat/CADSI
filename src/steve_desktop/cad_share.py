@@ -45,6 +45,10 @@ def install(server):
     def title(document_id):
         return (server.state['documents'].get(document_id) or {}).get('name') or 'Design'
 
+    def slug_of(document_id):
+        found = tools()
+        return found[1].slugify(title(document_id), document_id)
+
     def state(document_id):
         project = server.project_for(document_id).folder
         found = tools()
@@ -54,6 +58,7 @@ def install(server):
             _, deploy = found
             info['credential'] = deploy.credential_present()
             info['setup'] = None if info['credential'] else deploy.SETUP_HELP
+            info['link'] = deploy.design_url(deploy.config(), slug_of(document_id))
             try:
                 state_file = json.loads((project / 'project.steve').read_text(encoding='utf-8'))
                 info['revision'] = state_file['revisions'][state_file['cursor']]['id']
@@ -83,13 +88,13 @@ def install(server):
             with tempfile.TemporaryDirectory(prefix='steve-share-') as scratch:
                 out = f'{scratch}/share'
                 try:
-                    info = publish.publish(project, out, name=title(document_id))
+                    info = publish.publish(project, out, name=title(document_id), slug=slug_of(document_id))
                 except ValueError as exc:   # DocsError / DocsErrors: written for people already
                     raise HTTPException(422, f'Could not build the share: {exc}') from None
                 except Exception:
                     raise HTTPException(500, 'Could not build the share. The model or docs may be missing a built revision; open the project, let it build, and try again.') from None
                 try:
-                    result = deploy.deploy(out, token)
+                    result = deploy.deploy(out, token, slug=slug_of(document_id), sites=server.folder / 'cache' / 'share' / 'sites')
                 except deploy.ShareError as exc:
                     raise HTTPException(502, str(exc)) from None
                 except Exception:
@@ -97,7 +102,7 @@ def install(server):
         finally:
             LOCK.release()
         record = {'published_at': datetime.now(timezone.utc).isoformat(timespec='seconds'), 'snapshot': info['snapshot'],
-                  'revision': info['revision'], 'url': deploy.config()['url'], 'deployment': result.get('id')}
+                  'revision': info['revision'], 'url': result['url'], 'deployment': result.get('id')}
         path = record_path(document_id)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(record, indent=2), encoding='utf-8')

@@ -6,6 +6,8 @@ export interface ShareInfo {
   available: boolean;
   revision?: string | null;
   last: PublishRecord | null;
+  /** This design's own link (its path inside the share site). */
+  link?: string;
   credential: boolean;
   /** How to set up the Cloudflare token, in words, when none is found. */
   setup: string | null;

@@ -12,6 +12,8 @@ from steve_desktop.cad_server import LocalCadServer
 REPO = Path(__file__).resolve().parents[1]
 SAMPLE = REPO / 'tools' / 'steve-docs' / 'sample' / 'plate-project'
 CODE = 'from steve import Model\nmodel = Model()\nmodel.box("plate", 80, 50, 6)\nresult = model.result()\n'
+BUILT = (SAMPLE / 'revisions' / 'afef1684f074' / 'preview.glb').is_file()   # kernel outputs are not committed (see tools/steve-docs/sample/.gitignore)
+needs_build = unittest.skipUnless(BUILT, 'the sample plate has no built kernel outputs; run tools/steve-docs/make_sample.py')
 TOKEN = 'cf-test-token-SHOULD-NEVER-APPEAR'
 
 
@@ -60,6 +62,7 @@ class ShareRouteTests(unittest.TestCase):
         self.assertEqual(reply.status_code, 422)
         self.assertIn('no docs', reply.json()['detail'])
 
+    @needs_build
     def test_publish_records_the_last_publish_and_leaves_the_project_alone(self):
         os.environ[self.deploy.ENV_TOKEN] = TOKEN
         identifier = self.document()
@@ -67,16 +70,18 @@ class ShareRouteTests(unittest.TestCase):
         before = {p: p.read_bytes() for p in folder.rglob('*') if p.is_file()}
         seen = {}
 
-        def fake_deploy(out, token, cfg=None, call=None):
+        def fake_deploy(out, token, cfg=None, call=None, slug=None, sites=None):
             seen['files'] = sorted(p.relative_to(out).as_posix() for p in Path(out).rglob('*') if p.is_file())
-            seen['token'] = token
-            return {'id': 'dep-1', 'url': 'https://dep-1.example'}
+            seen['token'], seen['slug'] = token, slug
+            return {'id': 'dep-1', 'url': self.deploy.design_url(self.deploy.config(), slug)}
         with patch.object(self.deploy, 'deploy', fake_deploy):
             reply = self.client.post(f'/v1/documents/{identifier}/share/publish')
         self.assertEqual(reply.status_code, 200, reply.text)
         last = reply.json()['last']
-        self.assertEqual(last['url'], 'https://steve-share.pages.dev/')
-        self.assertRegex(last['snapshot'], r'^afef1684f074-\d{8}-\d{4}$')
+        self.assertRegex(last['url'], r'^https://steve-share\.pages\.dev/d/plate-[0-9a-f]{6}/$')
+        self.assertEqual(seen['slug'], last['url'].rstrip('/').rsplit('/', 1)[1])
+        self.assertRegex(last['snapshot'], r'^' + seen['slug'] + r'-afef1684f074-\d{8}-\d{4}$')   # comments are scoped by design and snapshot
+        self.assertEqual(self.client.get(f'/v1/documents/{identifier}/share').json()['link'], last['url'])
         self.assertEqual(seen['token'], TOKEN)
         self.assertIn('public/model.step', seen['files'])
         self.assertEqual(self.client.get(f'/v1/documents/{identifier}/share').json()['last'], last)
@@ -86,6 +91,7 @@ class ShareRouteTests(unittest.TestCase):
             if path.is_file():
                 self.assertNotIn(TOKEN.encode(), path.read_bytes(), f'token written to {path.name}')
 
+    @needs_build
     def test_cloudflare_failure_is_plain_and_records_nothing(self):
         os.environ[self.deploy.ENV_TOKEN] = TOKEN
         identifier = self.document()
@@ -122,6 +128,7 @@ class DeployTests(unittest.TestCase):
         self.addCleanup(shutil.rmtree, out, ignore_errors=True)
         (out / 'public').mkdir()
         (out / 'public' / 'index.html').write_text('<p>hi</p>')
+        (out / 'public' / 'viewer-data.json').write_text('{"title": "Plate"}')
         (out / 'public' / '_headers').write_text('/*\n  X-Robots-Tag: noindex\n')
         sent = []
         def call(method, path, token, body=None, ctype='application/json'):
@@ -133,16 +140,59 @@ class DeployTests(unittest.TestCase):
             if path.endswith('/deployments'):
                 return {'result': {'id': 'd1', 'url': 'https://d1.steve-share.pages.dev'}}
             return {'result': {}}
-        result = self.deploy.deploy(out, TOKEN, {'account_id': 'acct', 'project': 'proj'}, call=call)
-        self.assertEqual(result, {'id': 'd1', 'url': 'https://d1.steve-share.pages.dev'})
+        result = self.deploy.deploy(out, TOKEN, {'account_id': 'acct', 'project': 'proj', 'url': 'https://x.pages.dev/'}, call=call, slug='plate-abc123', sites=out / 'sites')
+        self.assertEqual(result['url'], 'https://x.pages.dev/d/plate-abc123/')
         paths = [p for _, p, _, _ in sent]
         self.assertEqual(paths[0], '/accounts/acct/pages/projects/proj/upload-token')
         self.assertEqual(paths[-1], '/accounts/acct/pages/projects/proj/deployments')
         self.assertEqual([t for _, p, t, _ in sent if p.startswith('/pages/assets')], ['upload-jwt'] * 3)
         body = sent[-1][3]
-        for needle in (b'name="manifest"', b'"/index.html"', b'name="_worker.bundle"', b'"include": ["/api/*"]', b'main_module', b'name="_headers"'):
+        for needle in (b'name="manifest"', b'"/d/plate-abc123/index.html"', b'name="_worker.bundle"', b'"include": ["/api/*"]', b'main_module', b'name="_headers"'):
             self.assertIn(needle, body)
         self.assertTrue(all(TOKEN.encode() not in (b if isinstance(b, bytes) else json.dumps(b).encode()) for _, _, _, b in sent if b is not None))
+
+    def test_republishing_one_design_keeps_the_others_and_replaces_only_its_own_files(self):
+        sites = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, sites, ignore_errors=True)
+        manifests = []
+        def call(method, path, token, body=None, ctype='application/json'):
+            if path.endswith('/upload-token'):
+                return {'result': {'jwt': 'j'}}
+            if path.endswith('check-missing'):
+                return {'result': []}
+            if path.endswith('/deployments'):
+                manifests.append(json.loads(body.split(b'name="manifest"\r\n\r\n')[1].split(b'\r\n--')[0]))
+                return {'result': {'id': 'd', 'url': 'u'}}
+            return {'result': {}}
+        def design(version, title):
+            out = Path(tempfile.mkdtemp())
+            self.addCleanup(shutil.rmtree, out, ignore_errors=True)
+            (out / 'public').mkdir()
+            (out / 'public' / 'index.html').write_text(version)
+            (out / 'public' / 'viewer-data.json').write_text(json.dumps({'title': title}))
+            return out
+        cfg = {'account_id': 'a', 'project': 'p', 'url': 'https://x.pages.dev/'}
+        self.deploy.deploy(design('A1', 'Bracket'), TOKEN, cfg, call=call, slug='bracket-111111', sites=sites)
+        self.deploy.deploy(design('B1', 'Plate'), TOKEN, cfg, call=call, slug='plate-222222', sites=sites)
+        self.deploy.deploy(design('A2', 'Bracket'), TOKEN, cfg, call=call, slug='bracket-111111', sites=sites)
+        last = manifests[-1]
+        self.assertIn('/d/plate-222222/index.html', last)
+        self.assertIn('/d/bracket-111111/index.html', last)
+        self.assertEqual(last['/d/plate-222222/index.html'], manifests[1]['/d/plate-222222/index.html'], 'the other design is unchanged')
+        self.assertNotEqual(last['/d/bracket-111111/index.html'], manifests[0]['/d/bracket-111111/index.html'])
+        self.assertEqual((sites / 'bracket-111111' / 'index.html').read_text(), 'A2')
+        root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        self.deploy.compose(sites, root)
+        listing = (root / 'index.html').read_text()
+        self.assertIn('d/plate-222222/', listing)
+        self.assertIn('d/bracket-111111/', listing)
+
+    def test_slugs_are_stable_and_path_safe(self):
+        slug = self.deploy.slugify('Mounting Plate / v2 <b>', 'ABC-123-def')
+        self.assertEqual(slug, 'mounting-plate-v2-b-abc123')
+        self.assertEqual(slug, self.deploy.slugify('Mounting Plate / v2 <b>', 'ABC-123-def'))
+        self.assertRegex(self.deploy.slugify('###', 'x'), r'^design-x$')
 
     def test_http_failures_become_plain_messages(self):
         import urllib.error

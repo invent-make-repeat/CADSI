@@ -15,6 +15,10 @@ import json
 import os
 import subprocess
 import sys
+import re
+import shutil
+import tempfile
+import html
 import uuid
 from pathlib import Path
 import urllib.error
@@ -119,14 +123,56 @@ def request(method, path, token, body=None, content_type='application/json', url
     return payload
 
 
+def slugify(name: str, document_id: str) -> str:
+    """A stable path segment for one design: its name plus the start of its id, so renaming keeps the link only if the id part is kept."""
+    base = re.sub(r'[^a-z0-9]+', '-', name.lower()).strip('-')[:32] or 'design'
+    return f"{base}-{re.sub(r'[^a-z0-9]', '', document_id.lower())[:6]}"
+
+
+def design_url(cfg, slug: str) -> str:
+    return cfg['url'].rstrip('/') + f'/d/{slug}/'
+
+
+def compose(sites: Path, dest: Path):
+    """The whole site: every published design under /d/<slug>/ and an index listing them. Republishing one design only
+    replaces its own folder in `sites`, so the others are sent again unchanged and stay up."""
+    dest.mkdir(parents=True, exist_ok=True)
+    items = []
+    for folder in sorted(p for p in Path(sites).iterdir() if p.is_dir()) if Path(sites).is_dir() else []:
+        data = json.loads((folder / 'viewer-data.json').read_text(encoding='utf-8'))
+        shutil.copytree(folder, dest / 'd' / folder.name, ignore=shutil.ignore_patterns('_headers'))
+        items.append((folder.name, data.get('title') or folder.name))
+    rows = ''.join(f'<li><a href="d/{html.escape(s)}/">{html.escape(t)}</a></li>' for s, t in items)
+    (dest / 'index.html').write_text('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Shared designs</title>'
+                                     '<body style="font:15px system-ui;margin:2em"><h1>Shared designs</h1><ul>' + rows + '</ul></body>', encoding='utf-8')
+    (dest / '_headers').write_text('/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  X-Robots-Tag: noindex, nofollow\n  Cache-Control: no-store\n', encoding='utf-8')
+
+
 def asset_key(path: Path, b64: str) -> str:
     return hashlib.sha256((b64 + path.suffix.lstrip('.')).encode()).hexdigest()[:32]
 
 
-def deploy(out_folder, token, cfg=None, call=request) -> dict:
-    """Upload OUT/public and create a production deployment. Returns {id, url}."""
+def deploy(out_folder, token, cfg=None, call=request, slug=None, sites=None) -> dict:
+    """Publish OUT/public as design `slug` (at /d/<slug>/) beside the designs already in `sites`, then create a production
+    deployment of the whole site. Returns {id, url} with the design's own link."""
     cfg = cfg or config()
-    public = Path(out_folder) / 'public'
+    slug = slug or 'design'
+    sites = Path(sites) if sites else Path(tempfile.mkdtemp(prefix='steve-sites-'))
+    target = sites / slug
+    if target.exists():
+        shutil.rmtree(target)
+    shutil.copytree(Path(out_folder) / 'public', target)
+    scratch = Path(tempfile.mkdtemp(prefix='steve-site-'))
+    try:
+        result = _upload(scratch, sites, token, cfg, call)
+    finally:
+        shutil.rmtree(scratch, ignore_errors=True)
+    return {'id': result.get('id'), 'url': design_url(cfg, slug), 'deployment_url': result.get('url')}
+
+
+def _upload(scratch, sites, token, cfg, call) -> dict:
+    compose(sites, scratch)
+    public = scratch
     account, project = cfg['account_id'], cfg['project']
     files = []
     for path in sorted(public.rglob('*')):
@@ -152,4 +198,4 @@ def deploy(out_folder, token, cfg=None, call=request) -> dict:
         fields.append(('_headers', '_headers', 'text/plain', headers.read_bytes()))
     body, ctype = multipart(fields)
     result = call('POST', base + '/deployments', token, body, ctype)['result']
-    return {'id': result.get('id'), 'url': result.get('url')}
+    return result

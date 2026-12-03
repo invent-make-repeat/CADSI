@@ -74,7 +74,7 @@ def viewer_data(topology, nodes, snapshot, title, revision, geometry_hash):
             'faces': faces, 'edges': edges, 'nodes': shown}
 
 
-def publish(project, out, *, name=None, snapshot=None) -> dict:
+def publish(project, out, *, name=None, snapshot=None, slug=None) -> dict:
     project = Path(project).resolve()
     out = Path(out).resolve()
     ctx = docs.load(project)
@@ -84,7 +84,7 @@ def publish(project, out, *, name=None, snapshot=None) -> dict:
         if not (rev_folder / needed).is_file():
             raise DocsError(f'revision {revision} has no {needed}; build it in STEVE first', rev_folder)
     stamp = datetime.now(timezone.utc).strftime('%Y%m%d-%H%M')
-    snapshot = snapshot or f'{revision}-{stamp}'
+    snapshot = snapshot or (f'{slug}-{revision}-{stamp}' if slug else f'{revision}-{stamp}')
     if not re.fullmatch(r'[A-Za-z0-9._-]{1,64}', snapshot):
         raise DocsError('snapshot id must be 1-64 letters, digits, dot, dash or underscore', project)
     title = name or project.name
@@ -113,7 +113,7 @@ def publish(project, out, *, name=None, snapshot=None) -> dict:
         shutil.copyfile(HERE / 'functions' / 'api' / 'comments.js', staging / 'functions' / 'api' / 'comments.js')
         shutil.copyfile(HERE / 'schema.sql', staging / 'schema.sql')
         shutil.copyfile(HERE / 'wrangler.toml', staging / 'wrangler.toml')
-        (staging / 'snapshot.json').write_text(json.dumps({'snapshot': snapshot, 'revision': revision, 'published': stamp, 'title': title}, indent=2) + '\n')
+        (staging / 'snapshot.json').write_text(json.dumps({'snapshot': snapshot, 'revision': revision, 'published': stamp, 'title': title, 'slug': slug}, indent=2) + '\n')
         leaks = scan(staging, ctx)
         if leaks:
             raise DocsError('gate: forbidden content in share output: ' + ', '.join(leaks), project)

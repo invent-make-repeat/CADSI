@@ -201,7 +201,7 @@ function renderComments() {
 }
 async function loadComments() {
   try {
-    const res = await fetch(`api/comments?snapshot=${encodeURIComponent(state.data.snapshot)}`, { cache: 'no-store' });
+    const res = await fetch(`/api/comments?snapshot=${encodeURIComponent(state.data.snapshot)}`, { cache: 'no-store' });
     if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `HTTP ${res.status}`);
     const data = await res.json(); state.comments = data.comments; state.me = data.me; $('me').textContent = data.me;
   } catch (err) { $('comment-error').textContent = `Comments unavailable: ${err.message}`; }
@@ -213,7 +213,7 @@ $('comment-form').addEventListener('submit', async (e) => {
   const anchor = anchorOf(); const body = $('comment-text').value.trim();
   if (!anchor) { err.textContent = 'Pick an anchor first: select a face with a docs node, or pin a point.'; return; }
   if (!body) { err.textContent = 'Write something first.'; return; }
-  const res = await fetch('api/comments', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ snapshot: state.data.snapshot, body, ...anchor }) });
+  const res = await fetch('/api/comments', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ snapshot: state.data.snapshot, body, ...anchor }) });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) { err.textContent = data.error || `Could not post (HTTP ${res.status})`; return; }
   $('comment-text').value = ''; state.pending = null; await loadComments(); updateAnchor();

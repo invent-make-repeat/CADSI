@@ -16,6 +16,10 @@ import publish  # noqa: E402
 from helpers import REDACTED_STRINGS, SAMPLE, copy_sample  # noqa: E402
 
 
+BUILT = (SAMPLE / 'revisions' / 'afef1684f074' / 'preview.glb').is_file()   # kernel outputs are not committed (see steve-docs/sample/.gitignore)
+
+
+@unittest.skipUnless(BUILT, 'the sample plate has no built kernel outputs; run tools/steve-docs/make_sample.py')
 class PublishTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -79,6 +83,10 @@ class PublishTests(unittest.TestCase):
         finally:
             del os.environ[publish.LEAK_STRINGS_ENV]
         self.assertFalse((Path(self.tmp) / 'blocked').exists())
+
+    def test_snapshot_ids_carry_the_design_slug(self):
+        info = publish.publish(SAMPLE, Path(self.tmp) / 'slugged', slug='plate-abc123')
+        self.assertRegex(info['snapshot'], r'^plate-abc123-afef1684f074-\d{8}-\d{4}$')
 
     def test_bad_snapshot_id_is_refused(self):
         with self.assertRaises(publish.DocsError):
