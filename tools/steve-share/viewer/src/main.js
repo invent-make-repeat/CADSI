@@ -10,8 +10,9 @@ const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.crea
 
 const state = { groups: [], hidden: new Set(), isolated: null, planes: [{ on: false, flip: false, v: 0 }, { on: false, flip: false, v: 0 }, { on: false, flip: false, v: 0 }], bbox: null, xray: false, data: null, tool: 'select', faces: [], selected: -1, hover: -1, measure: [], edge: null };
 const canvas = $('view');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, alpha: true });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, alpha: true, stencil: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.localClippingEnabled = true;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 5000);
 const controls = new OrbitControls(camera, canvas);
@@ -100,7 +101,7 @@ function describeNode(id) {
   if (n.sentence) box.append(el('p', { textContent: n.sentence }));
   if (n.note) box.append(el('div', { className: 'note' }, el('b', { textContent: 'Note: ' }), n.note));
   if (n.fields?.length) { const dl = el('dl'); for (const f of n.fields) dl.append(el('dt', { textContent: f.label }), el('dd', { textContent: f.value })); box.append(dl); }
-  box.append(el('a', { className: 'btn', href: `docs/${encodeURIComponent(id)}.html`, target: '_blank', rel: 'noopener', textContent: 'Open full page' }));
+  box.append(el('a', { className: 'btn', href: `docs/${encodeURIComponent(id)}.html`, textContent: 'Open full page' }));
   return box;
 }
 
@@ -171,6 +172,134 @@ $('fit').addEventListener('click', fit);
 
 // ---- views, sections, parts tree, x-ray, lighting, image, view link (the Next Gen Pod viewer's set, for one design) ----
 const cadDir = (x, y, z) => new THREE.Vector3(x, z, -y);   // CAD (Z up) to the viewer's Y up
+
+// Section cut look, matching the app's SectionLayer: a hatched solid cap (stencil), a plane outline, and an arrow
+// pointing into the removed half. Review only: the sliders still move the plane; there is no drag handle.
+const SECTION_STENCIL = 1, SECTION_CAP = 2;   // layers 2, 3, 4 for the X, Y, Z caps
+const capVertex = /* glsl */ `
+  varying vec3 vWorld;
+  void main() {
+    vec4 world = modelMatrix * vec4(position, 1.0);
+    vWorld = world.xyz;
+    gl_Position = projectionMatrix * viewMatrix * world;
+  }
+`;
+const capFragment = /* glsl */ `
+  uniform vec3 uColor;
+  uniform vec3 uHatch;
+  uniform float uSpacing;
+  uniform vec3 uU;
+  uniform vec3 uV;
+  varying vec3 vWorld;
+  void main() {
+    float s = dot(vWorld, uU) + dot(vWorld, uV);
+    float coord = s / uSpacing;
+    float line = abs(fract(coord) - 0.5) / fwidth(coord);
+    float hatch = 1.0 - min(line / 0.75, 1.0);
+    gl_FragColor = vec4(mix(uColor, uHatch, hatch * 0.7), 1.0);
+    #include <colorspace_fragment>
+  }
+`;
+const sectionHandles = new THREE.Group(); cad.add(sectionHandles);
+let stencilWriters = [], sectionCaps = [];
+
+function sectionTheme() {
+  const dark = !document.body.classList.contains('light-scene');
+  return {
+    accent: new THREE.Color(dark ? '#8fdcc0' : '#1f9a73'),
+    cap: new THREE.Color(dark ? '#e0782a' : '#f0a45c'),
+    hatch: new THREE.Color(dark ? '#7a3510' : '#b4500f'),
+  };
+}
+function clipPlaneFor(i, p) {
+  const n = [0, 0, 0]; n[i] = p.flip ? 1 : -1;   // flip off keeps the negative-axis side (for Y, the front of the part)
+  const at = [0, 0, 0]; at[i] = p.v;
+  return new THREE.Plane().setFromNormalAndCoplanarPoint(cadDir(...n), cadDir(...at));
+}
+function activePlanes() { return state.planes.map((p, i) => (p.on ? clipPlaneFor(i, p) : null)); }
+function setClips(material, planes) { material.clippingPlanes = planes; material.needsUpdate = true; }
+function clearSectionVisuals() {
+  stencilWriters.forEach((m) => m.removeFromParent());
+  stencilWriters = [];
+  sectionCaps = [];
+  sectionHandles.traverse((o) => { o.geometry?.dispose(); if (o.material?.dispose) o.material.dispose(); });
+  sectionHandles.clear();
+}
+function sectionFrame(i) {
+  const p = state.planes[i], axis = new THREE.Vector3().setComponent(i, 1);
+  const size = state.bbox.getSize(new THREE.Vector3());
+  const center = state.bbox.getCenter(new THREE.Vector3());
+  center.addScaledVector(axis, p.v - center.dot(axis));
+  const quaternion = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), axis);
+  const u = new THREE.Vector3(1, 0, 0).applyQuaternion(quaternion), v = axis.clone().cross(u);
+  const margin = size.length() * 0.08, w = Math.abs(size.dot(u)) + margin * 2, h = Math.abs(size.dot(v)) + margin * 2;
+  return { axis, center, quaternion, u, v, w, h, span: Math.max(w, h) * 2, handle: size.length() * 0.09 };
+}
+function updateSectionVisuals() {
+  clearSectionVisuals();
+  if (!state.bbox || !state.faces.length) return;
+  const listed = activePlanes(), planes = listed.filter(Boolean);
+  if (!planes.length) return;
+  const theme = sectionTheme();
+  const base = { depthWrite: false, depthTest: false, colorWrite: false, stencilWrite: true, stencilFunc: THREE.AlwaysStencilFunc, clippingPlanes: planes };
+  const stencil = {
+    back: new THREE.MeshBasicMaterial({ ...base, side: THREE.BackSide, stencilFail: THREE.IncrementWrapStencilOp, stencilZFail: THREE.IncrementWrapStencilOp, stencilZPass: THREE.IncrementWrapStencilOp }),
+    front: new THREE.MeshBasicMaterial({ ...base, side: THREE.FrontSide, stencilFail: THREE.DecrementWrapStencilOp, stencilZFail: THREE.DecrementWrapStencilOp, stencilZPass: THREE.DecrementWrapStencilOp }),
+  };
+  for (const face of state.faces) {
+    for (const material of [stencil.back, stencil.front]) {
+      const writer = new THREE.Mesh(face.geometry, material);
+      writer.renderOrder = 20; writer.layers.set(SECTION_STENCIL); writer.raycast = () => {};
+      face.add(writer); stencilWriters.push(writer);
+    }
+  }
+  const spacing = Math.max(state.bbox.getSize(new THREE.Vector3()).length() / 26, 0.05);
+  listed.forEach((plane, i) => {
+    if (!plane) return;
+    const frame = sectionFrame(i);
+    const others = listed.filter((p, j) => p && j !== i);
+    const capMat = new THREE.ShaderMaterial({
+      vertexShader: capVertex, fragmentShader: capFragment,
+      uniforms: {
+        uColor: { value: theme.cap.clone() }, uHatch: { value: theme.hatch.clone() }, uSpacing: { value: spacing },
+        uU: { value: cadDir(frame.u.x, frame.u.y, frame.u.z).normalize() },
+        uV: { value: cadDir(frame.v.x, frame.v.y, frame.v.z).normalize() },
+      },
+      clippingPlanes: others,
+      stencilWrite: true, stencilRef: 0, stencilFunc: THREE.NotEqualStencilFunc,
+      stencilFail: THREE.ReplaceStencilOp, stencilZFail: THREE.ReplaceStencilOp, stencilZPass: THREE.ReplaceStencilOp,
+      side: THREE.DoubleSide,
+    });
+    const cap = new THREE.Mesh(new THREE.PlaneGeometry(frame.span, frame.span), capMat);
+    cap.position.copy(frame.center); cap.quaternion.copy(frame.quaternion);
+    cap.renderOrder = 21; cap.layers.set(SECTION_CAP + i); cap.raycast = () => {}; cap.userData.axis = i;
+    sectionHandles.add(cap); sectionCaps.push(cap);
+
+    const frameGroup = new THREE.Group();
+    frameGroup.position.copy(frame.center); frameGroup.quaternion.copy(frame.quaternion);
+    const fill = new THREE.Mesh(new THREE.PlaneGeometry(frame.w, frame.h), new THREE.MeshBasicMaterial({ color: theme.accent, transparent: true, opacity: 0.05, depthWrite: false, side: THREE.DoubleSide }));
+    fill.renderOrder = 22; fill.raycast = () => {}; frameGroup.add(fill);
+    const t = Math.max(state.bbox.getSize(new THREE.Vector3()).length() * 0.003, 0.15);
+    const edgeMat = new THREE.MeshBasicMaterial({ color: theme.accent, transparent: true, opacity: 0.8, depthWrite: false });
+    for (const [x, y, sw, sh] of [[0, -frame.h / 2, frame.w, t], [0, frame.h / 2, frame.w, t], [-frame.w / 2, 0, t, frame.h], [frame.w / 2, 0, t, frame.h]]) {
+      const edge = new THREE.Mesh(new THREE.PlaneGeometry(sw, sh), edgeMat);
+      edge.position.set(x, y, 0); edge.renderOrder = 22; edge.raycast = () => {}; frameGroup.add(edge);
+    }
+    sectionHandles.add(frameGroup);
+
+    const toward = state.planes[i].flip ? -1 : 1;
+    const arrow = new THREE.Group();
+    arrow.position.copy(frame.center); arrow.quaternion.copy(frame.quaternion);
+    arrow.rotateX(toward > 0 ? Math.PI / 2 : -Math.PI / 2);
+    const arrowMat = new THREE.MeshBasicMaterial({ color: theme.accent, depthTest: false, transparent: true, opacity: 0.85 });
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(frame.handle * 0.035, frame.handle * 0.035, frame.handle * 0.9, 12), arrowMat);
+    shaft.position.set(0, frame.handle * 0.45, 0); shaft.renderOrder = 23;
+    const head = new THREE.Mesh(new THREE.ConeGeometry(frame.handle * 0.11, frame.handle * 0.3, 20), arrowMat);
+    head.position.set(0, frame.handle * 1.05, 0); head.renderOrder = 23;
+    arrow.add(shaft, head); sectionHandles.add(arrow);
+  });
+}
+
 const VIEWS = { iso: ['Isometric', [1, -1.2, 0.9]], front: ['Front', [0, -1, 0.001]], back: ['Back', [0, 1, 0.001]], left: ['Left', [-1, 0, 0.001]], right: ['Right', [1, 0, 0.001]], top: ['Top', [0.0001, -0.0008, 1]], bottom: ['Bottom', [0.0001, -0.0008, -1]] };
 function setView(id) {
   const d = cadDir(...VIEWS[id][1]).normalize();
@@ -183,20 +312,18 @@ function setLight() {
   hemi.intensity = L[0] * k; sun.intensity = L[1] * k;
   document.body.dataset.light = $('light').value;   // the backdrop gradient is CSS, as in the app's viewport
   document.body.classList.toggle('light-scene', L[2] === 0xf4f6f8);
+  if (state.planes.some((p) => p.on)) updateSectionVisuals();
 }
 function setXray(on) {
   state.xray = on; $('xray').setAttribute('aria-pressed', String(on));
   state.faces.forEach((m, i) => { const m_ = m.material; m_.transparent = on; m_.opacity = on ? (i === state.selected ? 0.9 : 0.32) : 1; m_.depthWrite = !on; m_.needsUpdate = true; });
 }
 function applyClip() {
-  const planes = [];
-  state.planes.forEach((p, i) => {
-    if (!p.on) return;
-    const n = [0, 0, 0]; n[i] = p.flip ? 1 : -1;   // keep the side the slider leaves behind (flip keeps the other)
-    const normal = cadDir(...n), at = [0, 0, 0]; at[i] = p.v;
-    planes.push(new THREE.Plane().setFromNormalAndCoplanarPoint(normal, cadDir(...at)));
-  });
-  renderer.clippingPlanes = planes;
+  const planes = activePlanes().filter(Boolean);
+  renderer.clippingPlanes = [];   // caps, the plane outline and the arrow must not be clipped
+  state.faces.forEach((m) => setClips(m.material, planes));
+  if (state.edgeLines) setClips(state.edgeLines.material, planes);
+  updateSectionVisuals();
 }
 function buildSections() {
   const body = $('section-body'); body.replaceChildren();
@@ -260,7 +387,7 @@ function buildDocsList() {
   const nodes = state.data.nodes, kids = (p) => Object.keys(nodes).filter((n) => (nodes[n].parent || null) === p).sort((a, b) => nodes[a].title.localeCompare(nodes[b].title));
   const roots = Object.keys(nodes).filter((n) => !nodes[n].parent || !nodes[nodes[n].parent]);
   const row = (id) => el('li', {}, el('div', { className: 'node' }, el('span', { className: 'mark', textContent: (STATUS[nodes[id].status] || '\u25CB').slice(0, 1), title: STATUS[nodes[id].status] || '' }),
-    el('a', { className: 'name', href: `docs/${encodeURIComponent(id)}.html`, target: '_blank', rel: 'noopener', textContent: nodes[id].title })), ...(kids(id).length ? [el('ul', {}, ...kids(id).map(row))] : []));
+    el('a', { className: 'name', href: `docs/${encodeURIComponent(id)}.html`, textContent: nodes[id].title })), ...(kids(id).length ? [el('ul', {}, ...kids(id).map(row))] : []));
   $('docs-list').replaceChildren(...roots.sort().map(row));
 }
 function viewState() {
@@ -316,10 +443,29 @@ async function start() {
   window.steveShare = {   // handles for the screenshot test
     faceScreen(i) { const f = state.data.faces[i]; const v = cad.localToWorld(p3(f.center).clone()).project(camera); const r = canvas.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; },
     pointScreen(p) { const v = cad.localToWorld(p3(p)).project(camera); const r = canvas.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; },
-    state, camera, controls, fit, setView, applyViewState, viewState, isolate, setHidden, setXray, render: () => renderer.render(scene, camera),
+    state, camera, controls, fit, setView, applyViewState, viewState, isolate, setHidden, setXray, render: renderScene,
   };
   document.body.dataset.ready = '1';
 }
+function renderScene() {
+  const mask = camera.layers.mask;
+  camera.layers.set(0);
+  renderer.autoClear = true;
+  renderer.render(scene, camera);
+  if (sectionCaps.length) {
+    renderer.autoClear = false;
+    for (const cap of sectionCaps) {
+      renderer.clear(false, false, true);
+      camera.layers.set(SECTION_STENCIL);
+      renderer.render(scene, camera);
+      camera.layers.mask = 0;
+      camera.layers.enable(SECTION_CAP + cap.userData.axis);
+      renderer.render(scene, camera);
+    }
+    renderer.autoClear = true;
+  }
+  camera.layers.mask = mask;
+}
 addEventListener('resize', resize);
-(function loop() { requestAnimationFrame(loop); controls.update(); renderer.render(scene, camera); placeLabels(); })();
+(function loop() { requestAnimationFrame(loop); controls.update(); renderScene(); placeLabels(); })();
 start().catch((err) => { $('hint').textContent = `Could not load the model: ${err.message}`; });

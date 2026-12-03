@@ -107,6 +107,49 @@ def hexes(css):
     return [tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) for h in re.findall(r'#([0-9a-fA-F]{6})\b', css)]
 
 
+
+
+class DocsSameTabTests(unittest.TestCase):
+    """Docs in the published viewer stay in the same tab, as they do in the app."""
+
+    def test_docs_links_do_not_open_a_new_window(self):
+        html = (SHARE / 'viewer' / 'index.html').read_text()
+        src = (SHARE / 'viewer' / 'src' / 'main.js').read_text()
+        bundled = (SHARE / 'viewer' / 'viewer.js').read_text()
+        self.assertIn('href="docs/index.html"', html)
+        self.assertIn('>Docs</a>', html)
+        self.assertIn("textContent: 'Open full page'", src)
+        self.assertIn('docs/${encodeURIComponent(id)}.html', src)
+        for text in (html, src, bundled):
+            self.assertNotIn('_blank', text)
+            self.assertNotIn('window.open', text)
+
+
+class SectionCutLookTests(unittest.TestCase):
+    """The published section cut matches the app: plane outline, arrow, and a hatched solid cap, not an empty interior."""
+
+    def test_viewer_draws_the_apps_section_visuals(self):
+        src = (SHARE / 'viewer' / 'src' / 'main.js').read_text()
+        bundled = (SHARE / 'viewer' / 'viewer.js').read_text()
+        for text in (src, bundled):
+            self.assertIn('localClippingEnabled', text)
+            self.assertIn('uHatch', text)
+            self.assertIn('#e0782a', text)
+            self.assertIn('#8fdcc0', text)
+            self.assertIn('#7a3510', text)
+            self.assertIn('fract(coord)', text)  # hatch is a pattern, not color alone
+        self.assertIn('NotEqualStencilFunc', src)
+        self.assertIn('IncrementWrapStencilOp', src)
+        self.assertIn('ConeGeometry', src)
+        self.assertIn('CylinderGeometry', src)
+        self.assertIn('function renderScene', src)
+        self.assertIn('renderer.clippingPlanes = []', src)
+        # The Y cut still keeps the front of the part until Flip is checked.
+        self.assertIn('planes: [{ on: false, flip: false, v: 0 }, { on: false, flip: false, v: 0 }, { on: false, flip: false, v: 0 }]', src)
+        self.assertIn('n[i] = p.flip ? 1 : -1;', src)
+        self.assertIn('for Y, the front of the part', src)
+
+
 @unittest.skipUnless(BUILT, 'the sample plate has no built kernel outputs; run tools/steve-docs/make_sample.py')
 class AppLookTests(unittest.TestCase):
     """The published viewer and docs wear the app's look and are review only."""
@@ -149,6 +192,17 @@ class AppLookTests(unittest.TestCase):
             for r, g, b in hexes(css):
                 self.assertFalse(r > g + 90 and r > b + 90, f'red-dominant colour {(r, g, b)}')
                 self.assertFalse(g > r + 60 and g > b + 60, f'green-dominant colour {(r, g, b)}')
+
+    def test_docs_open_in_the_same_tab(self):
+        html = (self.public / 'index.html').read_text()
+        js = (self.public / 'viewer.js').read_text()
+        docs = ''.join(p.read_text() for p in sorted((self.public / 'docs').glob('*.html')))
+        self.assertIn('href="docs/index.html"', html)
+        self.assertIn('>Docs</a>', html)
+        for text in (html, js, docs):
+            self.assertNotIn('_blank', text)
+            self.assertNotIn('window.open', text)
+
 
 
 @unittest.skipUnless(BUILT, 'the sample plate has no built kernel outputs; run tools/steve-docs/make_sample.py')
