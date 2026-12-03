@@ -245,3 +245,13 @@ naming the reference (this is the external-change staleness 0027 left out); the 
 re-recording a file and re-pinning clears it. Missing or unmapped files are reported but do not make a node stale. Hidden references (0022) disappear from reports,
 the index, exports and archives; exports carry the reference only (id, kind, sha256, size), never the root, path or the file. Nothing is
 uploaded or copied; copying under an `external: copy` profile is not built.
+
+## Bulk Markdown importer (0026)
+
+`python -m steve_docs import-md rules|queue FILE PROJECT --parent ID [--classification LEVEL] [--apply]` turns a
+`DESIGN_RULES.md` into one `DR-xxx` record per numbered heading and a `q_queue.md` into one `Q-` record per list item that carries
+its id. Ids are kept as written. Headings with no id (the "DN" notes) and free-text `q` lines are never given an id; the
+dry-run report lists them by line. A repeated id (addenda, later queue updates) is merged into its first record.
+"SUPERSEDED by DR-n" becomes `links.supersedes` on DR-n; mentions of imported or existing ids become `[[ID]]`; a round-trip check
+undoes the rewrite and compares. Without `--apply` nothing is written; with it, existing nodes are never overwritten and the
+default class is confidential. Real pod files are the owner's step; tests use fixtures.
