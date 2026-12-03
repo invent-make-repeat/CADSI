@@ -1,6 +1,6 @@
 import json, shutil, tempfile, threading, time, sys
 from pathlib import Path
-support = Path.home() / 'Library' / 'Application Support' / 'Steve'
+support = Path.home() / 'Library' / 'Application Support' / 'CADSI'
 from steve_desktop.cad_server import LocalCadServer
 LEGACY = '''import cadquery as cq
 

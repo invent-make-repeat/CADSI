@@ -8,12 +8,21 @@ if os.name == 'nt':
     import win32crypt
 
 
+# This fork's data folder. It holds settings, credentials, chats, the CAD library
+# (cad/catalog.json and cad/documents/<id>/), the File workspace default and updates.
+# It is never named after official STEVE, and no Steve-named folder is read,
+# copied or migrated.
+DATA_FOLDER_NAME = 'CADSI'
+
+
 def data_directory():
+    """macOS ~/Library/Application Support/CADSI, Linux $XDG_DATA_HOME/CADSI
+    (~/.local/share/CADSI), Windows %LOCALAPPDATA%\\CADSI\\CAD."""
     if os.name == 'nt':
-        from steve_desktop.legacy_profile import migrate_profile
-        return migrate_profile(Path(os.environ['LOCALAPPDATA']))
+        # CADSI may also host other applications/runtimes; CAD owns only this child.
+        return Path(os.environ['LOCALAPPDATA']).resolve() / DATA_FOLDER_NAME / 'CAD'
     from platformdirs import user_data_dir
-    return Path(user_data_dir('Steve', appauthor=False))
+    return Path(user_data_dir(DATA_FOLDER_NAME, appauthor=False))
 
 
 class Vault:

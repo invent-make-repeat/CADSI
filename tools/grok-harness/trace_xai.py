@@ -9,7 +9,7 @@ from pathlib import Path
 prompt = sys.argv[1]
 effort_arg = sys.argv[2] if len(sys.argv) > 2 else 'default'
 prefix = sys.argv[3] if len(sys.argv) > 3 else 'grok-4.20-0309-no'
-support = Path.home() / 'Library' / 'Application Support' / 'Steve'
+support = Path.home() / 'Library' / 'Application Support' / 'CADSI'
 tmp = Path(tempfile.mkdtemp(prefix='steve-trace-'))
 shutil.copytree(support / 'cad', tmp / 'cad')
 (tmp / 'workspace').mkdir()

@@ -137,7 +137,7 @@ def main():
     report={}
     try:
         for mode in ('normal_exit','interrupted_shutdown'):
-            case=root/mode;case.mkdir();installed=case/'Programs/Steve';profile=case/'profile/Steve/CAD';profile.mkdir(parents=True)
+            case=root/mode;case.mkdir();installed=case/'Programs/Steve';profile=case/'profile/CADSI/CAD';profile.mkdir(parents=True)
             subprocess.run([str(args.installer.resolve()),'/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-',f'/DIR={installed}',f'/LOG={case / "install.log"}'],check=True,timeout=180)
             assert installed.is_dir() and (installed/'uninstall').is_dir()
             records=inventory(installed/'uninstall')

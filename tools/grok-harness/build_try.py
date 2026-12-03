@@ -2,7 +2,7 @@
 usage: python build_try.py snippets.json   (list of {name, code})"""
 import json, shutil, sys, tempfile, threading, time
 from pathlib import Path
-support = Path.home() / 'Library' / 'Application Support' / 'Steve'
+support = Path.home() / 'Library' / 'Application Support' / 'CADSI'
 from steve_desktop.cad_server import LocalCadServer
 tmp = Path(tempfile.mkdtemp(prefix='steve-try-'))
 shutil.copytree(support / 'cad', tmp / 'cad')

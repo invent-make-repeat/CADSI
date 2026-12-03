@@ -48,7 +48,7 @@ Keep the whole extracted directory together. The tarball preserves PyInstaller's
 library symlinks and executable modes. CADSI reads bundled resources relative to
 its executable, so it can run from a different working directory.
 
-User data lives in `$XDG_DATA_HOME/Steve`, or `~/.local/share/Steve` when unset.
+User data lives in `$XDG_DATA_HOME/CADSI`, or `~/.local/share/CADSI` when unset.
 It remains separate from the application directory and survives replacing or
 deleting an AppImage. Removing the application does not delete projects or the
 encryption key held by Secret Service.
@@ -69,8 +69,8 @@ UPDATE-FEED.txt for the manifest (including its signed expiry), key rotation and
 how a release is produced.
 
 The AppImage/extracted installation remains a stable launcher. Complete new
-versions are unpacked under `$XDG_DATA_HOME/Steve/updates/bundles` (or
-`~/.local/share/Steve/updates/bundles`). This works without overwriting the original
+versions are unpacked under `$XDG_DATA_HOME/CADSI/updates/bundles` (or
+`~/.local/share/CADSI/updates/bundles`). This works without overwriting the original
 download or requiring administrator access. The entire Python/Qt/CAD/frontend
 runtime updates together.
 

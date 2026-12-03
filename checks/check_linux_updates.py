@@ -105,7 +105,7 @@ def main():
             if args.old_appimage:formats['appimage']=args.old_appimage.resolve()
             if args.format!='all':formats={args.format:formats[args.format]}
             for kind,launcher in formats.items():
-                case=root/kind;profile=case/'data/Steve';profile.mkdir(parents=True)
+                case=root/kind;profile=case/'data/CADSI';profile.mkdir(parents=True)
                 env=dict(os.environ,XDG_DATA_HOME=str(case/'data'),SSL_CERT_FILE=str(ca),APPIMAGE_EXTRACT_AND_RUN='1')
                 Vault(profile/'updates.dpapi').save({'override':{'source':f'https://127.0.0.1:{port}/feed','public_keys':[public]},'automatic':True})
                 (profile/'drawing.step').write_bytes(b'preserve user project')

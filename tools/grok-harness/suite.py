@@ -338,7 +338,7 @@ def main():
     provider, which, runs, outfile = sys.argv[1], sys.argv[2], int(sys.argv[3]) if sys.argv[3].isdigit() else 0, sys.argv[4]
     prefix = sys.argv[5] if len(sys.argv) > 5 else 'grok-4.20-0309-non-reasoning'
     ids = list(T) if which == 'all' else which.split(',')
-    support = Path.home() / 'Library' / 'Application Support' / 'Steve'
+    support = Path.home() / 'Library' / 'Application Support' / 'CADSI'
     from steve_desktop.vault import Vault
     from steve_desktop.service import Service
     from steve_desktop import xai, runtime

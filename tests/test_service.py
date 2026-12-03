@@ -1,5 +1,6 @@
 import asyncio
 import os
+import sys
 import tempfile
 import threading
 import unittest
@@ -27,22 +28,28 @@ class Tests(unittest.TestCase):
         self.vault = Vault(Path(self.temp.name) / 'state.dpapi')
         self.service = Service(self.vault)
 
-    @unittest.skipUnless(os.name == 'nt', 'Windows data directory compatibility')
-    def test_steve_directory_preserves_existing_profile(self):
-        root = Path(self.temp.name)
+    @unittest.skipUnless(os.name == 'nt', 'Windows data directory')
+    def test_windows_data_directory_is_cadsi_and_ignores_steve_profiles(self):
+        root = Path(self.temp.name).resolve()
         with patch.dict(os.environ, {'LOCALAPPDATA': str(root)}):
-            self.assertEqual(data_directory(), root / 'Steve' / 'CAD')
-            legacy = root / 'SubscriptionAgent'
-            legacy.mkdir()
-            stored = Vault(legacy / 'credentials.dpapi')
-            stored.save({'test': 'preserved'})
-            self.assertEqual(data_directory(), root / 'Steve' / 'CAD')
-            self.assertEqual(Vault(data_directory() / 'credentials.dpapi').load(), {'test': 'preserved'})
-            (root / 'Steve' / 'CAD' / 'cache').mkdir()
-            self.assertEqual(data_directory(), root / 'Steve' / 'CAD')
-            Vault(root / 'Steve' / 'CAD' / 'credentials.dpapi').save({'current': True})
-            self.assertEqual(data_directory(), root / 'Steve' / 'CAD')
-            self.assertEqual(stored.load(), {'test': 'preserved'})
+            for name in ('Steve/CAD', 'SteveLocal', 'SubscriptionAgent'):
+                Vault(root / name / 'credentials.dpapi').save({'old': name})
+            self.assertEqual(data_directory(), root / 'CADSI' / 'CAD')
+            self.assertFalse((root / 'CADSI').exists())
+            for name in ('Steve/CAD', 'SteveLocal', 'SubscriptionAgent'):
+                self.assertEqual(Vault(root / name / 'credentials.dpapi').load(), {'old': name})
+
+    @unittest.skipIf(os.name == 'nt', 'macOS and Linux data directory')
+    def test_data_directory_is_cadsi(self):
+        from platformdirs import user_data_dir
+        self.assertEqual(data_directory(), Path(user_data_dir('CADSI', appauthor=False)))
+        self.assertEqual(data_directory().name, 'CADSI')
+        self.assertNotIn('Steve', data_directory().parts)
+        if sys.platform == 'darwin':
+            self.assertEqual(data_directory(), Path.home() / 'Library' / 'Application Support' / 'CADSI')
+        elif sys.platform.startswith('linux'):
+            with patch.dict(os.environ, {'XDG_DATA_HOME': self.temp.name}):
+                self.assertEqual(data_directory(), Path(self.temp.name) / 'CADSI')
 
     def test_encrypted_roundtrip_and_logout(self):
         self.vault.save({'host_id': 'urn:uuid:test'})

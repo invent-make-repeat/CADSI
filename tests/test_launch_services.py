@@ -228,10 +228,10 @@ class GitTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             base = Path(folder)
             real = base / 'real-home'
-            (real / 'Steve' / 'repositories').mkdir(parents=True)
+            (real / 'CADSI' / 'repositories').mkdir(parents=True)
             home = base / 'home-link'
             home.symlink_to(real, target_is_directory=True)
-            checkout = home / 'Steve' / 'repositories' / 'uuid'
+            checkout = home / 'CADSI' / 'repositories' / 'uuid'
             checkout.mkdir()
             (checkout / 'main.py').write_text('print(1)\n')
             self.assertEqual(LocalGit.safe_file(checkout, 'main.py'), checkout / 'main.py')

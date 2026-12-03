@@ -4,9 +4,9 @@ The per-user installer targets Windows 11 x64. It installs to
 `%LOCALAPPDATA%/Programs/Steve`, creates a Start menu shortcut, offers an optional
 desktop shortcut, and registers an uninstaller in Windows Settings.
 
-CAD profiles stay in `%LOCALAPPDATA%/Steve/CAD`. Uninstall preserves profiles,
-credentials, documents, memory, and workspace files. Existing legacy profiles
-are copied on first launch, with the originals retained for recovery.
+CAD profiles stay in `%LOCALAPPDATA%/CADSI/CAD`. Uninstall preserves profiles,
+credentials, documents, memory, and workspace files. Older Steve-named profile
+folders are not read, copied, or changed.
 
 Setup refuses to replace a running copy at the destination. Save and close CADSI
 first. Silent installation never force-closes CADSI. The installation folder

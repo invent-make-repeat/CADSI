@@ -40,7 +40,7 @@ npm run --prefix cad-web build
 .venv/bin/python -m steve_desktop
 ```
 
-User data is stored in `~/Library/Application Support/Steve` (via `platformdirs`),
+User data is stored in `~/Library/Application Support/CADSI` (via `platformdirs`),
 separate from the checkout. Replacing the checkout does not delete projects.
 The encryption key stays in the login keychain.
 
@@ -72,7 +72,7 @@ and keeps the first executable that reports Blender 4.5:
 1. The path saved in settings.
 2. `STEVE_BLENDER`, when set to the executable.
 3. A previously unpacked `blender-4.5.*` directory under
-   `~/Library/Application Support/Steve/runtimes/blender`.
+   `~/Library/Application Support/CADSI/runtimes/blender`.
 4. `blender` on `PATH` (for example a Homebrew binary).
 5. `/Applications/Blender.app/Contents/MacOS/Blender`
 6. `~/Applications/Blender.app/Contents/MacOS/Blender`
