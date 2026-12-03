@@ -5,6 +5,7 @@ import { shopMetadata } from '@/lib/api';
 import { kindLabel as libraryKindLabel } from '@/workspaces/manufacture/kinds';
 import { Button, Section } from '@/ui';
 import { get, set, toast, useApp, type Pick } from '@/state/store';
+import { openingDocument } from '@/state/opening';
 import { linkDocument, openPart, updateLink } from '@/state/actions';
 import { catalogue } from '@/workspaces/manufacture/api';
 import { openMaterials } from '@/materials/actions';
@@ -260,6 +261,7 @@ function PickInspector({ picks }: { picks: Pick[] }) {
 
 export default function Properties() {
   const open = useApp((state) => state.doc.open);
+  const opening = useApp(openingDocument);
   const selection = useApp((state) => state.selection);
   const workspace = useApp((state) => state.workspace);
   const activeFeature = useApp((state) => state.activeFeature);
@@ -267,6 +269,8 @@ export default function Properties() {
   const joint = useMotion((state) => state.active);
   const kind = useApp((state) => state.doc.kind);
   const drawing = useDrawingSelection();
+  // Between one document and the next (a tab switch): blank, not a "No design open" message that is gone a moment later.
+  if (opening) return <div className={styles.empty} aria-busy />;
   if (!open && workspace === 'electronics') return <div className={styles.empty}><Box size={28} /><h3>No circuit open</h3><p>Open a circuit, or start a new one, to inspect its parts.</p></div>;
   if (!open) return <div className={styles.empty}><Box size={28} /><h3>No design open</h3><p>Open or create a design to inspect it.</p></div>;
   // A circuit's parts, pins and nets (docs/ELECTRONICS.md); the CAD inspectors below don't apply.

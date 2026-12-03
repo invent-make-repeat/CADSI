@@ -4,6 +4,7 @@ import { Box, Boxes, Component, ExternalLink, Eye, EyeOff, Layers } from 'lucide
 import { CircuitIcon, OriginIcon, ShadedEdgesIcon, XrayIcon } from '@/icons/cad';
 
 import { get, isNodeSeeThrough, isNodeVisible, samePick, set, useApp, type Pick, type TreeNode } from '@/state/store';
+import { openingDocument } from '@/state/opening';
 import { toggleExpanded, toggleHidden, toggleSeeThrough } from '@/state/actions';
 import { useGroupOpen } from '@/state/treeOpen';
 import { viewer } from '@/viewport/viewer';
@@ -151,11 +152,13 @@ export default function Browser() {
   const open = useApp((state) => state.doc.open);
   const workspace = useApp((state) => state.workspace);
   const kind = useApp((state) => state.doc.kind);
+  const opening = useApp(openingDocument);
   const drawing = useApp(drawingShown);
   return (
     <div className={styles.browser}>
       <div className={styles.scroll} id="model-tree">
-        {!open && <p className={styles.empty}>{workspace === 'electronics' ? 'No circuit open' : 'No design open'}</p>}
+        {/* Between one document and the next (a tab switch) the tree is blank, not a message that is gone a moment later. */}
+        {!open && !opening && <p className={styles.empty}>{workspace === 'electronics' ? 'No circuit open' : 'No design open'}</p>}
         {open && kind === 'circuit' && <CircuitTree />}
         {/* The Drawing tab: the drawing's sheets, views and annotations. */}
         {open && drawing && <DrawingTree />}

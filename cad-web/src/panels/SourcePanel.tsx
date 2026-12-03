@@ -10,6 +10,7 @@ import { BookOpen, Check, ChevronDown, ChevronUp, Download, FileCode, ListTree, 
 import type { EditorView } from '@codemirror/view';
 import { Button, IconButton, Menu, MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuTrigger, Shortcut, Spinner, Switch } from '@/ui';
 import { buildFailureReport, get, isPreviewStale, readOnlyReason, set, useApp } from '@/state/store';
+import { openingDocument } from '@/state/opening';
 import { downloadSource, loadExample, openFile, openReferenceModel, saveDocument, setCode, updateModel } from '@/state/actions';
 import { fileLabel, filesOf, hasFiles, isTable, MAIN, PARAMS, sourceFiles } from '@/state/design';
 import { Api, type Kind } from '@/lib/api';
@@ -167,6 +168,7 @@ function useDiagnostics(fix: (line: number, message: string, feature?: string) =
 
 function DocumentSource() {
   const doc = useApp((state) => state.doc);
+  const opening = useApp(openingDocument);
   const busy = useApp((state) => state.busy);
   const locked = useApp((state) => readOnlyReason(state) !== null);
   const phase = useApp((state) => state.phase);
@@ -442,6 +444,8 @@ function DocumentSource() {
     },
   }), []);
 
+  // Between one document and the next (a tab switch): blank, not a message that is gone a moment later.
+  if (!doc.open && opening) return <div className={styles.empty} aria-busy />;
   if (!doc.open) return <div className={styles.empty}><FileCode size={26} /><p>Open or create a design to edit its source.</p></div>;
 
   const status = busy ? 'Building…' : phase === 'failed' ? 'Build failed' : stale ? (live ? 'Waiting to build…' : 'Changes not built yet') : 'Up to date';
