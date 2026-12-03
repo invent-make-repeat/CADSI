@@ -103,6 +103,10 @@ def plan(project_folder, profile=SAFE_DEFAULT_PROFILE, generated_at=None):
         rel = f'data/{ds.path.name}'
         files[rel] = _scrub(ds) if ds.redacted_fields else ds.path.read_bytes()
         data.append({'id': did, 'path': rel, 'sha256': sha(files[rel])})
+    from .external import reference_yaml
+    for eid in sorted(ctx.ext_visible):
+        files[f'external/{eid}.yaml'] = reference_yaml(ctx.externals[eid])   # a reference only: no root, no path, no file
+    excluded['class'] += len(ctx.externals) - len(ctx.ext_visible)
     files['.index.json'] = index_dumps(report['index']).encode('utf-8')
     params, model = None, []
     try:

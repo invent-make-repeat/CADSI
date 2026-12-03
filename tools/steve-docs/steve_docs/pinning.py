@@ -79,8 +79,21 @@ def anchor_hashes(node, facts, project=None):
     return out
 
 
-def node_hash(node, facts, datasets, project=None):
+def external_parts(node, externals):
+    """[['external:<id>', recorded sha256]] for the references a node cites (0025); [] for a node that cites none."""
+    from .external import node_external_ids
+    out = []
+    for ident in node_external_ids(node):
+        ext = (externals or {}).get(ident)
+        if ext is None:
+            raise DocsError(f'links.external names {ident!r}, which is not a visible reference in docs/external', node.path, 1)
+        out.append(['external:' + ident, ext.sha256])
+    return out
+
+
+def node_hash(node, facts, datasets, project=None, externals=None):
     parts = [[a, h] for a, h in anchor_hashes(node, facts, project)]
+    parts += external_parts(node, externals)
     for ident in node.datasets:
         ds = datasets.get(ident)
         if ds is None:
@@ -123,17 +136,21 @@ def stale_because(node, facts, project, now_hashes):
     return reasons
 
 
-def pin_report(node, facts, datasets, project=None):
+def pin_report(node, facts, datasets, project=None, externals=None, verified=None):
     """{status, hash, pinned_revision, stale_because}. stale_because is [] unless the node is stale."""
     pin = node.pin
     hashes = anchor_hashes(node, facts, project)
-    now = node_hash(node, facts, datasets, project)
+    now = node_hash(node, facts, datasets, project, externals)
     out = {'status': UNPINNED, 'hash': now, 'pinned_revision': pin.get('revision'), 'stale_because': []}
     if not pin.get('revision') or not pin.get('geometry_hash'):
         return out
-    if pin['geometry_hash'] != now:
+    changed = [i for i in (p[0][9:] for p in external_parts(node, externals)) if (verified or {}).get(i, {}).get('status') == 'changed']
+    if pin['geometry_hash'] != now or changed:
         out['status'] = STALE
-        out['stale_because'] = stale_because(node, facts, project, hashes)
+        reasons = [r for r in stale_because(node, facts, project, hashes)] if pin['geometry_hash'] != now else []
+        reasons = [r for r in reasons if r['anchor'] is not None or not changed]
+        reasons += [{'anchor': 'external:' + i, 'reason': f'external file {i} no longer matches its recorded sha256'} for i in changed]
+        out['stale_because'] = reasons
         return out
     out['status'] = MOVED if pin['revision'] != facts.revision.id else CURRENT
     cache = {}

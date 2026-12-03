@@ -78,6 +78,14 @@ def _docs_files(docs: Path, exclude_redacted: bool, profile: str = SAFE_DEFAULT_
             drop.add('data/' + ds.path.name)
         elif exclude_redacted and ds.redacted_fields:
             replace['data/' + ds.path.name] = _scrub(ds)
+    try:
+        from .external import load_externals
+        for ident, item in load_externals(docs).items():
+            if not visible(item, profile, policy):
+                drop.add('external/' + item.path_in_docs.name)
+    except DocsError:
+        if profile != 'box-only':
+            drop.update('external/' + p.name for p in (docs / 'external').glob('*.yaml'))
     kept = {i: d for i, d in datasets.items() if 'data/' + d.path.name not in drop}
     before = {i: len(d.redacted_fields) for i, d in kept.items()}
     apply_profile({}, kept, policy, profile)

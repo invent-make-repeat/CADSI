@@ -50,7 +50,7 @@ def mentions(node):
     return found
 
 
-def link_errors(nodes: dict) -> list:
+def link_errors(nodes: dict, externals=None) -> list:
     """Every broken or self front-matter link, and any supersedes cycle."""
     errors = []
     for node in nodes.values():
@@ -59,6 +59,10 @@ def link_errors(nodes: dict) -> list:
                 errors.append(DocsError(f'links.{kind} names this node itself', node.path, _line(node, 'links')))
             elif target not in nodes:
                 errors.append(DocsError(f'broken link links.{kind}: {target!r}: no node with that id', node.path, _line(node, 'links')))
+    for node in nodes.values():
+        for target in (node.meta.get('links') or {}).get('external', []):
+            if externals is not None and target not in externals:
+                errors.append(DocsError(f'broken link links.external: {target!r}: no visible external reference with that id', node.path, _line(node, 'links')))
     succ = {n.id: [t for k, t in node_links(n) if k == 'supersedes' and t in nodes] for n in nodes.values()}
     state = {}
     def visit(i, trail):
@@ -76,7 +80,7 @@ def link_errors(nodes: dict) -> list:
     return errors
 
 
-def build_index(nodes: dict, report: dict, classify) -> dict:
+def build_index(nodes: dict, report: dict, classify, externals=None) -> dict:
     """The index for the profile the nodes were loaded with. classify(node) gives the node's class."""
     shown = {i: n for i, n in nodes.items() if not n.redacted}
     edges, hidden = [], 0
@@ -96,7 +100,7 @@ def build_index(nodes: dict, report: dict, classify) -> dict:
     entries = {}
     for nid in sorted(shown):
         node = shown[nid]
-        links = {k: [t for t in v if k in NOT_NODES or t in shown] for k, v in (node.meta.get('links') or {}).items()}
+        links = {k: [t for t in v if (t in externals if k == 'external' and externals is not None else k in NOT_NODES or t in shown)] for k, v in (node.meta.get('links') or {}).items()}
         entry = {'type': node.type, 'title': node.title, 'parent': node.parent, 'class': classify(node),
                  'tags': list(node.meta.get('tags') or []), 'meta': dict(node.meta.get('meta') or {}),
                  'links': links, 'status': (report['pins'].get(nid) or {}).get('status'),

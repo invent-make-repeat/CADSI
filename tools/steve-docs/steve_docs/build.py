@@ -13,9 +13,10 @@ from pathlib import Path
 from .checks import compute_derived, load_checks
 from .data import load_datasets
 from .errors import DocsError, DocsErrors
+from . import external as ext
 from .nodes import load_templates, load_tree
 from .index import build_index, dumps as index_dumps, link_errors, write_index
-from .policy import PolicyError, SAFE_DEFAULT_PROFILE, apply_profile, banned_literals, classification_of, cost_violations, load_policy
+from .policy import PolicyError, SAFE_DEFAULT_PROFILE, apply_profile, banned_literals, classification_of, cost_violations, load_policy, visible
 from .pinning import node_hash, pin_report, write_pin
 from .project import Facts, Project
 from .prose import FakeWriter, prose_status, regenerate, request_for
@@ -41,6 +42,8 @@ class Context:
     policy: object = None
     profile: str = SAFE_DEFAULT_PROFILE
     hidden: dict = field(default_factory=dict)   # counts hidden by the classification gate; never ids
+    externals: dict = field(default_factory=dict)  # every external reference, for hashing and verify (0025)
+    ext_visible: set = field(default_factory=set)  # the ids the profile may see; only these are reported or exported
 
 
 def load(project_folder, revision=None, profile=SAFE_DEFAULT_PROFILE) -> Context:
@@ -56,6 +59,18 @@ def load(project_folder, revision=None, profile=SAFE_DEFAULT_PROFILE) -> Context
     policy = load_policy(docs)
     errors.extend(cost_violations(nodes, datasets, policy))
     hidden = apply_profile(nodes, datasets, policy, profile)
+    externals, ext_visible = {}, set()
+    try:
+        everything = ext.load_externals(docs)
+    except DocsError as exc:
+        errors.append(exc)
+        everything = {}
+    for ident, item in everything.items():
+        externals[ident] = item
+        if visible(item, profile, policy):
+            ext_visible.add(ident)
+        else:
+            hidden['externals'] = hidden.get('externals', 0) + 1
     if root is not None and root.redacted:
         errors.append(PolicyError(f'the design node is not visible to profile {profile!r}; classify it (or set default_classification in docs/policy.yaml)', root.path, 1))
     resolver = Resolver(facts, datasets, nodes=nodes)
@@ -65,7 +80,7 @@ def load(project_folder, revision=None, profile=SAFE_DEFAULT_PROFILE) -> Context
         derived = compute_derived(derived_spec, resolver, docs / 'checks.py')
     except DocsError as exc:
         errors.append(exc)
-    return Context(project, facts, datasets, templates, nodes, root, resolver, checks, derived, errors, None, policy, profile, hidden)
+    return Context(project, facts, datasets, templates, nodes, root, resolver, checks, derived, errors, None, policy, profile, hidden, externals, ext_visible)
 
 
 def analyse(ctx: Context) -> dict:
@@ -75,13 +90,16 @@ def analyse(ctx: Context) -> dict:
               'pins': {}, 'statements': {}, 'prose': {}, 'summaries': {}, 'redacted_nodes': []}
     if ctx.root is None:
         raise DocsErrors(errors)
-    errors.extend(link_errors(ctx.nodes))
+    errors.extend(link_errors(ctx.nodes, ctx.externals))
+    verified = {i: ext.verify(e) for i, e in ctx.externals.items()}
+    report['external'] = sorted((v for v in verified.values() if v['id'] in ctx.ext_visible), key=lambda v: v['id'])
+    report['external_refs'] = [ext.reference(ctx.externals[i]) for i in sorted(ctx.ext_visible)]
     for node in ctx.nodes.values():
         public = not node.redacted
         if node.redacted:
             report['redacted_nodes'].append(node.id)
         try:
-            report['pins'][node.id] = pin_report(node, ctx.facts, ctx.datasets, ctx.project)
+            report['pins'][node.id] = pin_report(node, ctx.facts, ctx.datasets, ctx.project, ctx.externals, verified)
         except DocsError as exc:
             errors.append(exc)
         try:
@@ -144,7 +162,7 @@ def analyse(ctx: Context) -> dict:
     for nid in report['redacted_nodes']:
         for key in ('pins', 'statements', 'prose', 'summaries'):
             report[key].pop(nid, None)
-    report['index'] = build_index(ctx.nodes, report, lambda n: classification_of(n, ctx.policy))
+    report['index'] = build_index(ctx.nodes, report, lambda n: classification_of(n, ctx.policy), ctx.ext_visible)
     for nid, entry in report['index']['nodes'].items():
         report['summaries'][nid]['backlinks'] = entry['backlinks']
         report['summaries'][nid]['superseded_by'] = entry['superseded_by']
@@ -258,7 +276,7 @@ def pin(project_folder, ids=None) -> list:
     for node in ctx.nodes.values():
         if ids and node.id not in ids:
             continue
-        digest = node_hash(node, ctx.facts, ctx.datasets, ctx.project)
+        digest = node_hash(node, ctx.facts, ctx.datasets, ctx.project, ctx.externals)
         if node.pin.get('revision') == ctx.facts.revision.id and node.pin.get('geometry_hash') == digest:
             continue
         write_pin(node, ctx.facts.revision.id, digest)

@@ -233,3 +233,15 @@ an earlier export. The tree is written only on an explicit action, never on save
 `public/tree` under the share's own profile. The Grok tools `docs_export_plan` and `docs_export_tree` accept profiles up to
 internal, and `docs_export_tree` writes only under a root *name* from `docs-roots.json` in the STEVE library folder
 (`{"mac": "<folder>"}`, set by the owner; no path is ever accepted from the caller); with none configured it refuses.
+
+## External file references (0025)
+
+`docs/external/EXT-<name>.yaml` records a file that stays outside STEVE: kind, a root *name*, a path relative to that root,
+sha256 and size, class, note. The root name is mapped to a folder only on the owner's machine (`$STEVE_DOCS_ROOTS_FILE` or
+`~/.config/steve-docs/roots.json`), never in a project or the repo; an absolute path, `..`, `~`, a drive or a scheme is
+refused. A node cites it with `links.external: [EXT-...]`. The build re-hashes reachable files (ok, changed, missing,
+unreachable) and lists them in the status report. A node that cites a **changed** file is stale, with `stale_because`
+naming the reference (this is the external-change staleness 0027 left out); the recorded sha256 is part of the node's hash, so
+re-recording a file and re-pinning clears it. Missing or unmapped files are reported but do not make a node stale. Hidden references (0022) disappear from reports,
+the index, exports and archives; exports carry the reference only (id, kind, sha256, size), never the root, path or the file. Nothing is
+uploaded or copied; copying under an `external: copy` profile is not built.
