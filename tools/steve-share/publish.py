@@ -74,20 +74,45 @@ def viewer_data(topology, nodes, snapshot, title, revision, geometry_hash):
             'faces': faces, 'edges': edges, 'nodes': shown}
 
 
-def publish(project, out, *, name=None, snapshot=None, slug=None) -> dict:
+NEEDED = ('preview.glb', 'topology.json', 'model.brep')
+REBUILD_FAILED = 'The 3D model could not be prepared for sharing. Open the design in STEVE, let it finish building, then try again.'
+
+
+def kernel_runner(args):
+    from steve_desktop.cad_worker import WORKER
+    WORKER.execute(args)
+
+
+def ensure_outputs(rev_folder: Path, scratch: Path, run=None) -> Path:
+    """The folder holding the revision's kernel outputs. A project that came from an archive or was never built here has
+    only document.json and geometry.json: then STEVE's own kernel builds the same document into `scratch`, never into
+    the project."""
+    if all((rev_folder / name).is_file() for name in NEEDED):
+        return rev_folder
+    build = scratch / 'rebuild'
+    build.mkdir(parents=True)
+    try:
+        shutil.copyfile(rev_folder / 'document.json', build / 'document.json')
+        (run or kernel_runner)(['build', build, build / '.cache'])
+    except Exception:
+        raise DocsError(REBUILD_FAILED, None) from None
+    if not all((build / name).is_file() for name in NEEDED):
+        raise DocsError(REBUILD_FAILED, None)
+    return build
+
+
+def publish(project, out, *, name=None, snapshot=None, slug=None, run=None) -> dict:
     project = Path(project).resolve()
     out = Path(out).resolve()
     ctx = docs.load(project)
     revision = ctx.facts.revision.id
     rev_folder = project / 'revisions' / revision
-    for needed in ('preview.glb', 'topology.json', 'model.brep'):
-        if not (rev_folder / needed).is_file():
-            raise DocsError(f'revision {revision} has no {needed}; build it in STEVE first', rev_folder)
     stamp = datetime.now(timezone.utc).strftime('%Y%m%d-%H%M')
     snapshot = snapshot or (f'{slug}-{revision}-{stamp}' if slug else f'{revision}-{stamp}')
     if not re.fullmatch(r'[A-Za-z0-9._-]{1,64}', snapshot):
         raise DocsError('snapshot id must be 1-64 letters, digits, dot, dash or underscore', project)
     title = name or project.name
+    scratch = Path(tempfile.mkdtemp(prefix='steve-rebuild-'))
     staging = Path(tempfile.mkdtemp(prefix='steve-share-', dir=out.parent if out.parent.is_dir() else None))
     try:
         public = staging / 'public'
@@ -98,10 +123,11 @@ def publish(project, out, *, name=None, snapshot=None, slug=None) -> dict:
         nodes = {n: s for n, s in summary.items() if n in pages}   # a node without a built page is redacted
         for n in nodes.values():
             n.setdefault('note', '')
-        topology = json.loads((rev_folder / 'topology.json').read_text(encoding='utf-8'))
+        source = ensure_outputs(rev_folder, scratch, run)
+        topology = json.loads((source / 'topology.json').read_text(encoding='utf-8'))
         data = viewer_data(topology, nodes, snapshot, title, revision, report['geometry_hash'])
-        shutil.copyfile(rev_folder / 'preview.glb', public / 'model.glb')
-        step_export(rev_folder, public / 'model.step')
+        shutil.copyfile(source / 'preview.glb', public / 'model.glb')
+        step_export(source, public / 'model.step')
         for f in ('index.html', 'viewer.js', 'viewer.css'):
             shutil.copyfile(HERE / 'viewer' / f, public / f)
         index = (public / 'index.html').read_text(encoding='utf-8').replace('__TITLE__', title.replace('<', '&lt;'))
@@ -125,6 +151,7 @@ def publish(project, out, *, name=None, snapshot=None, slug=None) -> dict:
     finally:
         if staging.exists():
             shutil.rmtree(staging)
+        shutil.rmtree(scratch, ignore_errors=True)
     return {'snapshot': snapshot, 'revision': revision, 'out': str(out), 'nodes': sorted(nodes), 'faces': len(data['faces'])}
 
 

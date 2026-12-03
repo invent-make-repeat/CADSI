@@ -91,6 +91,23 @@ class ShareRouteTests(unittest.TestCase):
             if path.is_file():
                 self.assertNotIn(TOKEN.encode(), path.read_bytes(), f'token written to {path.name}')
 
+    def test_unbuildable_revision_gives_a_short_message_with_no_path(self):
+        os.environ[self.deploy.ENV_TOKEN] = TOKEN
+        identifier = self.document()
+        folder = self.server.project_for(identifier).folder
+        for name in ('preview.glb', 'topology.json', 'model.brep'):
+            (folder / 'revisions' / 'afef1684f074' / name).unlink(missing_ok=True)
+        def broken(args):
+            raise RuntimeError('kernel down')
+        with patch.object(self.publish, 'kernel_runner', broken), patch.object(self.deploy, 'deploy') as sent:
+            reply = self.client.post(f'/v1/documents/{identifier}/share/publish')
+        self.assertEqual(reply.status_code, 422)
+        detail = reply.json()['detail']
+        self.assertIn('could not be prepared for sharing', detail)
+        self.assertNotIn(self.temp.name, detail)
+        self.assertNotIn('/', detail.replace('and/or', ''))
+        sent.assert_not_called()
+
     @needs_build
     def test_cloudflare_failure_is_plain_and_records_nothing(self):
         os.environ[self.deploy.ENV_TOKEN] = TOKEN

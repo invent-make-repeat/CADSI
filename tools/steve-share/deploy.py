@@ -51,12 +51,12 @@ def config() -> dict:
     return data
 
 
-def find_token(run=subprocess.run, environ=os.environ, platform=sys.platform) -> str | None:
+def find_token(run=subprocess.run, environ=os.environ, platform=None) -> str | None:
     """The token, or None. Looks in the environment first, then the macOS Keychain."""
     token = (environ.get(ENV_TOKEN) or '').strip()
     if token:
         return token
-    if platform == 'darwin':
+    if (platform or sys.platform) == 'darwin':
         try:
             found = run(['security', 'find-generic-password', '-s', KEYCHAIN_SERVICE, '-w'], capture_output=True, text=True, timeout=20)
         except (OSError, subprocess.SubprocessError):

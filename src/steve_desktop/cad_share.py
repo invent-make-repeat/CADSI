@@ -30,6 +30,18 @@ def tools():
         return None
 
 
+def plain(exc):
+    """A docs or rebuild error as one short sentence per problem: file names, never folder paths."""
+    from pathlib import Path
+    items = getattr(exc, 'errors', None) or [exc]
+    lines = []
+    for item in items:
+        message = getattr(item, 'message', None) or str(item)
+        path = getattr(item, 'path', None)
+        lines.append(f'{Path(str(path)).name}: {message}' if path else message)
+    return 'Could not build the share. ' + ' '.join(lines)[:600]
+
+
 def install(server):
     app = server.app
 
@@ -90,7 +102,7 @@ def install(server):
                 try:
                     info = publish.publish(project, out, name=title(document_id), slug=slug_of(document_id))
                 except ValueError as exc:   # DocsError / DocsErrors: written for people already
-                    raise HTTPException(422, f'Could not build the share: {exc}') from None
+                    raise HTTPException(422, plain(exc)) from None
                 except Exception:
                     raise HTTPException(500, 'Could not build the share. The model or docs may be missing a built revision; open the project, let it build, and try again.') from None
                 try:

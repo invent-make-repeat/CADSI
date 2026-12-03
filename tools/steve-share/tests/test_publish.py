@@ -102,3 +102,60 @@ class PublishTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class RebuildTests(unittest.TestCase):
+    """A project revision without kernel outputs (an archive import, or a design only ever built in the app) is rebuilt
+    by STEVE's kernel into a scratch folder; the project itself is never written."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+        self.project = Path(self.tmp) / 'project'
+        shutil.copytree(SAMPLE, self.project, ignore=shutil.ignore_patterns('preview.glb', 'topology.json', 'model.brep', 'studio-metadata.json', 'model.py', '__pycache__', '.cache'))
+        self.rev = self.project / 'revisions' / 'afef1684f074'
+        self.before = {p.relative_to(self.project).as_posix(): p.read_bytes() for p in self.project.rglob('*') if p.is_file()}
+
+    def project_unchanged(self):
+        now = {p.relative_to(self.project).as_posix(): p.read_bytes() for p in self.project.rglob('*') if p.is_file()}
+        self.assertEqual(self.before, now)
+
+    @unittest.skipUnless(BUILT, 'needs the built sample plate as the stand-in kernel output')
+    def test_missing_outputs_are_generated_into_scratch_and_the_project_is_untouched(self):
+        calls = []
+        def kernel(args):
+            calls.append(args)
+            build = Path(args[1])
+            self.assertEqual({p.name for p in build.iterdir()}, {'document.json'})   # only the document goes in
+            for name in publish.NEEDED:
+                shutil.copyfile(SAMPLE / 'revisions' / 'afef1684f074' / name, build / name)
+        info = publish.publish(self.project, Path(self.tmp) / 'share', run=kernel)
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(calls[0][0], 'build')
+        self.assertTrue((Path(self.tmp) / 'share' / 'public' / 'model.step').read_text().startswith('ISO-10303-21'))
+        self.assertEqual(info['faces'], 14)
+        self.project_unchanged()
+        self.assertFalse(any('rebuild' in p.name for p in (Path(self.tmp) / 'share').rglob('*')), 'scratch must not ship')
+
+    def test_present_outputs_are_not_rebuilt(self):
+        if not BUILT:
+            self.skipTest('needs the built sample plate')
+        def never(args):
+            raise AssertionError('kernel called although outputs exist')
+        publish.publish(SAMPLE, Path(self.tmp) / 'share2', run=never)
+
+    def test_a_failed_rebuild_is_a_short_plain_message_without_paths(self):
+        def broken(args):
+            raise RuntimeError('boom at ' + str(self.project))
+        with self.assertRaises(publish.DocsError) as caught:
+            publish.publish(self.project, Path(self.tmp) / 'share3', run=broken)
+        text = str(caught.exception)
+        self.assertEqual(text, publish.REBUILD_FAILED)
+        self.assertNotIn(self.tmp, text)
+        self.assertFalse((Path(self.tmp) / 'share3').exists())
+        self.project_unchanged()
+
+    def test_a_rebuild_that_writes_nothing_is_the_same_plain_failure(self):
+        with self.assertRaises(publish.DocsError) as caught:
+            publish.publish(self.project, Path(self.tmp) / 'share4', run=lambda args: None)
+        self.assertEqual(str(caught.exception), publish.REBUILD_FAILED)
