@@ -16,6 +16,7 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 from .errors import DocsError
+from .policy import require_model as policy_require_model
 from .policy import PolicyError, SAFE_DEFAULT_PROFILE, apply_profile, banned_literals, cost_violations, load_policy, visible
 from .project import Facts, Project
 
@@ -108,6 +109,7 @@ def export_archive(project_folder, out_path, *, exclude_redacted=False, server=N
     """Write a STEVE project archive with docs/ appended. Returns a short summary."""
     from steve_desktop.cad_archive import MANIFEST, create_archive, safe_path
     project = Project(project_folder)
+    policy_require_model(project.folder, profile)
     revision = project.revision()
     document = {**revision.document, 'links': revision.document.get('links', {})}
     owned = server is None

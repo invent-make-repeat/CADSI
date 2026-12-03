@@ -6,6 +6,23 @@ from fastapi import HTTPException
 def install(server):
     app = server.app
 
+    @app.get('/v1/documents/{identifier}/classification')
+    def classification(identifier: str):
+        """{classification, pending, legacy}: the model's class, whether the person still has to choose, and whether it
+        predates the gate (public)."""
+        with server.lock:
+            return server.project_for(identifier).classification()
+
+    @app.put('/v1/documents/{identifier}/classification')
+    def set_classification(identifier: str, body: dict):
+        """The person's choice from the class prompt. Only public, internal or confidential are accepted."""
+        with server.lock:
+            project = server.project_for(identifier)
+            try:
+                return project.set_classification(body.get('classification'))
+            except ValueError as exc:
+                raise HTTPException(422, str(exc)) from None
+
     @app.get('/v1/documents/{identifier}/package')
     def package(identifier: str, revision: int | None = None):
         documents, seen = [], set()

@@ -8,7 +8,7 @@
         cost_key_patterns: [cost, price]         # regexes matched against whole key words; [] turns the check off
         banned_literals_file: ~/ngp-secure/banned.txt    # local, outside the repo; scanned for, never copied
 
-Levels run public < internal < confidential. An item is visible in a profile only when its rank is at or below the
+Levels run public < internal < confidential. The 3D model has its own document-level class (require_model). An item is visible in a profile only when its rank is at or below the
 profile's max. Anything missing, misspelled or unknown ranks as confidential, so the gate fails closed. A project
 that has never been classified therefore shows nothing to Grok, a share or an export until it is classified.
 Cost data is refused outright (not hidden): STEVE never stores it. Hidden items are marked redacted in memory,
@@ -25,15 +25,12 @@ import yaml
 
 from .errors import DocsError
 
-LEVELS = ('public', 'internal', 'confidential')
+from steve_desktop import doc_class
+from steve_desktop.doc_class import LEVELS, rank   # one definition of the levels, shared with the model gate
+
 DEFAULT_CLASS = 'confidential'
 # Ceilings: a project's policy.yaml can lower these but never raise them.
-BUILTIN_PROFILES = {
-    'connector-grok': 'internal',     # Grok may read public and internal, never confidential
-    'access-site': 'internal',
-    'share-coworker': 'public',       # a public destination
-    'box-only': 'confidential',       # the owner's own box: local view, backup
-}
+BUILTIN_PROFILES = dict(doc_class.PROFILE_MAX)   # connector-grok/access-site: internal; share-coworker: public; box-only: all
 SAFE_DEFAULT_PROFILE = 'share-coworker'   # used when a caller names none: the strictest
 PRIVATE_PROFILES = ('access-site', 'box-only')
 # Starting list; the pod's own list replaces it through cost_key_patterns.
@@ -43,11 +40,6 @@ BASELINE_COST_KEYS = ('cost', 'costs', 'costing', 'price', 'prices', 'pricing', 
 
 class PolicyError(DocsError):
     pass
-
-
-def rank(level) -> int:
-    """Position of a class. Anything that is not exactly a known level ranks as confidential."""
-    return LEVELS.index(level) if isinstance(level, str) and level in LEVELS else len(LEVELS) - 1
 
 
 @dataclass
@@ -199,3 +191,14 @@ def resolve_destination(actor: str, destination: str, profile: str | None = None
 def grok_nodes(ctx_nodes: dict, policy: Policy) -> dict:
     """Nodes the Grok connector may read. A hidden node is simply absent, the same as one that does not exist."""
     return {i: n for i, n in ctx_nodes.items() if visible(n, 'connector-grok', policy)}
+
+
+def require_model(project_folder, profile: str):
+    """The model (3D document) itself must be allowed in this profile before any of its 3D output (STEP, GLB, the CAD part
+    of an archive) is written. Same levels and fail-closed rules as docs: see steve_desktop/doc_class.py."""
+    state = doc_class.read_state(project_folder)
+    level = doc_class.document_class(state)
+    if rank(level) > rank(BUILTIN_PROFILES[profile] if profile in BUILTIN_PROFILES else 'public'):
+        if doc_class.is_pending(state):
+            raise PolicyError('This model has not been given a class yet. Choose public, internal or confidential for it in STEVE, then try again.')
+        raise PolicyError(f'This model is {level}, which the {profile} profile does not allow, so none of its 3D output was written.')

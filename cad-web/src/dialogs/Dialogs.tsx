@@ -17,6 +17,8 @@ import McMasterDialog from './McMasterDialog';
 import BugReportDialog from './BugReportDialog';
 import ReportsDialog from './ReportsDialog';
 import PublishShareDialog from './PublishShareDialog';
+import ClassifyDialog from './ClassifyDialog';
+import { loadClass, needsClass } from '@/state/documentClass';
 import ShareDialog, { pendingShare } from './ShareDialog';
 import CarbonDialog from './CarbonDialog';
 import RmfgDialog from './RmfgDialog';
@@ -36,6 +38,12 @@ export default function Dialogs() {
   // Back from signing in again to confirm a share: reopen it on the design it was for.
   const resumeShare = useApp((state) => { const pending = pendingShare(); return !!pending && state.doc.saved?.id === pending.document_id; });
   useEffect(() => { if (resumeShare) useApp.setState({ dialog: 'share' }); }, [resumeShare]);
+  // A model saved for the first time (or opened still unclassified) asks for its class before it is treated as classified.
+  const savedId = useApp((state) => state.doc.saved?.id ?? null);
+  useEffect(() => {
+    if (!savedId) return;
+    void loadClass(savedId).then((info) => { if (needsClass(info) && !useApp.getState().dialog) useApp.setState({ dialog: 'classify' }); });
+  }, [savedId]);
   return (
     <>
       <BlenderRenders open={dialog === 'blender-renders'} />
@@ -53,6 +61,7 @@ export default function Dialogs() {
       <ReportsDialog open={dialog === 'reports'} />
       <ShareDialog open={dialog === 'share'} />
       <PublishShareDialog open={dialog === 'publish-share'} />
+      <ClassifyDialog open={dialog === 'classify'} />
       <CarbonDialog open={dialog === 'carbon'} />
       <RmfgDialog open={dialog === 'rmfg'} />
       <RunActionDialog open={dialog === 'runAction'} />

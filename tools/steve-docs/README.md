@@ -170,3 +170,22 @@ key, node `meta`/`summary` key or tag matching `cost_key_patterns` (regexes on w
 `[]` turns it off) stops the build and the export, naming the key and never a value. Grok may not publish to a public
 destination: `publish(..., destination='public'|'private', profile=..., actor='grok')` refuses it.
 Command line: `build|status|export --profile NAME`, `steve-share publish --destination public|private --profile NAME`.
+
+### The 3D model's own class
+
+A model (document) has its own class in its `project.steve`, with the same levels and profiles
+(`steve_desktop/doc_class.py`). It gates everything the model produces: Grok's CAD tools (read, edit, inspect, export,
+revisions, restore, source package, Blender render, and linked models), and the STEP/GLB of a share and the CAD part of an
+archive. `publish()` and `export_archive()` check it before writing anything.
+
+| `classification` in project.steve | Meaning |
+|---|---|
+| absent | made before the gate: **public**. Nothing writes this key for such models. |
+| `pending` | a new model nobody has classified: **closed** (counts as confidential) until the person chooses |
+| `public` / `internal` / `confidential` | the person's choice, made in STEVE's class dialog (or File > Model class…) |
+| anything else, or an unreadable project.steve | confidential |
+
+Every model created from now on is written as `pending`. There is no silent default: STEVE opens the class dialog
+(blue ○ public, orange ◐ internal, purple ● confidential, each with words) when a new model is first saved. A new
+model that is not saved yet has no class and is closed to Grok. `internal` reaches Grok and a private share
+(`access-site`), never a public share. `confidential` reaches neither; only `box-only` (the owner's own machine) sees it.

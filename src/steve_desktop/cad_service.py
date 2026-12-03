@@ -59,8 +59,20 @@ class CadProject:
         if project.path.exists():
             raise ValueError('This folder already contains a Steve project.')
         (project.folder / 'revisions').mkdir(exist_ok=True)
-        atomic_json(project.path, {'schema': 1, 'name': name, 'revisions': [], 'cursor': -1})
+        # A new model is unclassified until the person chooses (doc_class.py): closed to Grok, shares and exports.
+        atomic_json(project.path, {'schema': 1, 'name': name, 'revisions': [], 'cursor': -1, 'classification': 'pending'})
         return project
+
+    def classification(self):
+        from steve_desktop.doc_class import describe
+        with self.lock:
+            return describe(self.state())
+
+    def set_classification(self, level):
+        from steve_desktop.doc_class import write_class
+        with self.lock:
+            write_class(self.path, level)
+            return self.classification()
 
     def state(self):
         state = json.loads(self.path.read_text(encoding='utf-8'))
@@ -322,10 +334,40 @@ def edit_warning(before, after):
             'Never rewrite the document into another style.')
 
 
+def model_gate(project):
+    """None when Grok may use the open model, else the plain-words refusal. Read fresh on every call, so a class the
+    person changes in STEVE applies to the very next tool call. See doc_class.py for the rules (no key = public,
+    pending/unknown/unreadable = closed). A live project with no saved document is a new model: pending."""
+    from steve_desktop import doc_class
+    server = getattr(project, 'server', None)
+    if server is not None:
+        identifier = server.context.get('document_id')
+        folder = server.folder / 'documents' / identifier if identifier else None
+    else:
+        folder = getattr(project, 'folder', None)
+    state = doc_class.read_state(folder) if folder else {doc_class.KEY: doc_class.PENDING}
+    if state is not None and doc_class.allows(doc_class.document_class(state), 'connector-grok'):
+        return None
+    return {'error': doc_class.refusal(state), 'last_good_model_preserved': True}
+
+
 def cad_tools(folder, approve, activity, guard=False):
+    from functools import wraps
     from pydantic_ai.toolsets.function import FunctionToolset
     from steve_desktop.cad_live import project_for_tools
     project = project_for_tools(folder)
+
+    def gated(function):
+        """Every tool that reads, edits or exports the open model checks its class first."""
+        if asyncio.iscoroutinefunction(function):
+            @wraps(function)
+            async def wrapper(*args, **kwargs):
+                return model_gate(project) or await function(*args, **kwargs)
+        else:
+            @wraps(function)
+            def wrapper(*args, **kwargs):
+                return model_gate(project) or function(*args, **kwargs)
+        return wrapper
     state = {'before': None, 'taken': False}
 
     async def run(name, arguments, function, *args):
@@ -445,7 +487,15 @@ def cad_tools(folder, approve, activity, guard=False):
 
     def cad_source_package() -> dict:
         """Read open source plus every pinned linked document for transfer through Studio's configured MCP. Does not publish anything."""
-        return project.package() if hasattr(project, 'package') else project.read()
+        result = project.package() if hasattr(project, 'package') else project.read()
+        server = getattr(project, 'server', None)
+        if server is not None and isinstance(result, dict):     # a linked model is a model: its class applies too
+            from steve_desktop import doc_class
+            for doc in result.get('documents', [])[1:]:
+                folder = server.folder / 'documents' / str(doc.get('document_id'))
+                if not doc_class.visible_folder(folder, 'connector-grok'):
+                    return {'error': 'A model linked by this one is not available to Grok. Only the person can change its class in STEVE.'}
+        return result
 
     async def cad_import_package(documents: list[dict]) -> dict:
         """Import a complete source package read through Studio MCP. Root first; include every pinned dependency. Builds remain local."""
@@ -482,4 +532,4 @@ def cad_tools(folder, approve, activity, guard=False):
         except Exception as exc:
             return {'error': str(getattr(exc, 'detail', exc))}
 
-    return FunctionToolset([blender_render, cad_api_reference, cad_read, cad_inspect, cad_build, cad_set_parameters, cad_export, cad_revisions, cad_restore, cad_source_package, cad_import_package, cad_find_parts, cad_import_catalog_part], sequential=True)
+    return FunctionToolset([gated(blender_render), cad_api_reference, gated(cad_read), gated(cad_inspect), gated(cad_build), gated(cad_set_parameters), gated(cad_export), gated(cad_revisions), gated(cad_restore), gated(cad_source_package), cad_import_package, cad_find_parts, cad_import_catalog_part], sequential=True)

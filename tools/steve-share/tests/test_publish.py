@@ -156,6 +156,79 @@ class PublishGateTests(unittest.TestCase):
             publish.publish(self.project, self.tmp / 'b', snapshot='gate')
         self.assertNotIn('Mounting holes', str(ctx.exception))
 
+
+@unittest.skipUnless(BUILT, 'the sample plate has no built kernel outputs; run tools/steve-docs/make_sample.py')
+class ModelClassPublishTests(unittest.TestCase):
+    """The model's own class (steve_desktop/doc_class.py) gates its STEP and GLB in a share."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.project = copy_sample(self.tmp)       # a model from before the gate: no class key, so public
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def set_class(self, level):
+        from steve_desktop import doc_class
+        doc_class.write_class(self.project / 'project.steve', level)
+
+    def pending(self):
+        import json
+        path = self.project / 'project.steve'
+        state = json.loads(path.read_text())
+        state['classification'] = 'pending'
+        path.write_text(json.dumps(state))
+
+    def gone(self, name):
+        self.assertFalse((self.tmp / name).exists(), 'no 3D output may be written for a refused model')
+
+    def test_a_model_from_before_the_gate_still_shares_publicly(self):
+        info = publish.publish(self.project, self.tmp / 'old', snapshot='cls')
+        self.assertTrue((self.tmp / 'old' / 'public' / 'model.step').is_file())
+        self.assertTrue((self.tmp / 'old' / 'public' / 'model.glb').is_file())
+        self.assertIn('comp-plate', info['nodes'])
+
+    def test_public_model_is_allowed_publicly_and_privately(self):
+        self.set_class('public')
+        publish.publish(self.project, self.tmp / 'a', snapshot='cls')
+        publish.publish(self.project, self.tmp / 'b', snapshot='cls', destination='private', profile='access-site')
+        self.assertTrue((self.tmp / 'a' / 'public' / 'model.step').is_file() and (self.tmp / 'b' / 'public' / 'model.glb').is_file())
+
+    def test_internal_model_is_not_in_a_public_share_but_is_in_a_private_one(self):
+        self.set_class('internal')
+        with self.assertRaises(publish.DocsError) as ctx:
+            publish.publish(self.project, self.tmp / 'pub', snapshot='cls')
+        self.assertIn('internal', str(ctx.exception))
+        self.gone('pub')
+        publish.publish(self.project, self.tmp / 'priv', snapshot='cls', destination='private', profile='access-site')
+        self.assertTrue((self.tmp / 'priv' / 'public' / 'model.step').is_file())
+
+    def test_confidential_model_is_in_no_share_and_never_through_grok(self):
+        self.set_class('confidential')
+        for name, kwargs in (('pub', {}), ('priv', {'destination': 'private', 'profile': 'access-site'}),
+                             ('grok', {'destination': 'private', 'profile': 'box-only', 'actor': 'grok'})):
+            with self.assertRaises(publish.DocsError, msg=name):
+                publish.publish(self.project, self.tmp / name, snapshot='cls', **kwargs)
+            self.gone(name)
+
+    def test_a_new_model_nobody_has_classified_is_in_no_share(self):
+        self.pending()
+        for name, kwargs in (('pub', {}), ('priv', {'destination': 'private', 'profile': 'access-site'})):
+            with self.assertRaises(publish.DocsError) as ctx:
+                publish.publish(self.project, self.tmp / name, snapshot='cls', **kwargs)
+            self.assertIn('has not been given a class', str(ctx.exception))
+            self.gone(name)
+
+    def test_an_odd_class_value_is_closed(self):
+        import json
+        path = self.project / 'project.steve'
+        state = json.loads(path.read_text())
+        state['classification'] = 'Public'
+        path.write_text(json.dumps(state))
+        with self.assertRaises(publish.DocsError):
+            publish.publish(self.project, self.tmp / 'odd', snapshot='cls')
+        self.gone('odd')
+
 if __name__ == '__main__':
     unittest.main()
 

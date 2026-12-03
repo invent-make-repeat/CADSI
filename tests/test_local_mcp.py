@@ -25,6 +25,10 @@ class LocalMCPTests(unittest.TestCase):
                     server.close()
                     self.fail('Local CAD HTTP server did not start')
                 time.sleep(.01)
+            # A model is closed to Grok until the person gives it a class (doc_class.py): save one and choose public first.
+            saved=server.create_document(bracket())
+            server.context['document_id']=saved['id']
+            server.project_for(saved['id']).set_classification('public')
             async def check():
                 async with httpx.AsyncClient(base_url=server.url,headers={'X-Steve-Session':server.token},trust_env=False,timeout=20) as desktop:
                     self.assertFalse((await desktop.get('/v1/local/mcp-server')).json()['running'])

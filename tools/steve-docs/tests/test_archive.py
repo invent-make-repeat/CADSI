@@ -152,5 +152,49 @@ class ArchiveTests(unittest.TestCase):
         self.assertIn('6061-T6 aluminium', (self.root / 'public-site' / 'comp-plate.html').read_text())
 
 
+class ModelClassArchiveTests(unittest.TestCase):
+    """The model's own class gates the CAD part of an archive (steve_desktop/doc_class.py)."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        from helpers import copy_sample
+        self.project = copy_sample(self.root)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def set_class(self, level):
+        from steve_desktop import doc_class
+        doc_class.write_class(self.project / 'project.steve', level)
+
+    def test_a_model_from_before_the_gate_exports_as_before(self):
+        export_archive(self.project, self.root / 'old.zip')
+        self.assertTrue((self.root / 'old.zip').is_file())
+
+    def test_public_and_internal_by_profile(self):
+        self.set_class('public')
+        export_archive(self.project, self.root / 'a.zip')
+        self.set_class('internal')
+        with self.assertRaises(DocsError):
+            export_archive(self.project, self.root / 'b.zip')                       # the public default
+        export_archive(self.project, self.root / 'c.zip', profile='access-site')
+        self.assertFalse((self.root / 'b.zip').exists())
+        self.assertTrue((self.root / 'c.zip').is_file())
+
+    def test_confidential_and_unclassified_are_refused_everywhere_but_the_owners_own_box(self):
+        for level in ('confidential', 'pending'):
+            path = self.project / 'project.steve'
+            state = json.loads(path.read_text())
+            state['classification'] = level
+            path.write_text(json.dumps(state))
+            for profile in ('share-coworker', 'access-site'):
+                with self.assertRaises(DocsError, msg=f'{level} {profile}'):
+                    export_archive(self.project, self.root / f'{level}-{profile}.zip', profile=profile)
+                self.assertFalse((self.root / f'{level}-{profile}.zip').exists())
+            export_archive(self.project, self.root / f'{level}-box.zip', profile='box-only')
+            self.assertTrue((self.root / f'{level}-box.zip').is_file())
+
+
 if __name__ == '__main__':
     unittest.main()

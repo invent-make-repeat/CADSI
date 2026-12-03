@@ -106,6 +106,7 @@ def publish(project, out, *, name=None, snapshot=None, slug=None, run=None, dest
     profile = policy.resolve_destination(actor, destination, profile)
     project = Path(project).resolve()
     out = Path(out).resolve()
+    policy.require_model(project, profile)     # the model's own class, before any 3D output exists
     ctx = docs.load(project, profile=profile)
     revision = ctx.facts.revision.id
     rev_folder = project / 'revisions' / revision
