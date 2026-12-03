@@ -266,3 +266,12 @@ circle "Rules pass"). `error` and `warning` keep their meaning; `info` and any o
 written and count as info, never an error (`checks.severity_level`). A rules file the profile may not see (class, default
 confidential) produces nothing. The in-app tree maps `fails` to its contradicted marker and `warns` to unchecked; a separate rule marker
 there is not built.
+
+## Parameter families (0029)
+
+A dataset with `values.common`, `values.sizes` (S1–S7) and `values.hands` (LH/RH, with a numeric `hand` flag) generates one
+`params.py` of numeric overrides per variant: `python -m steve_docs family PROJECT DATASET OUT [--base params.py]`. Only numeric
+scalars go into `params.py` (all STEVE reads there); strings and enums stay data-side in `family.json`. A missing cell, a name set
+in two places, an invalid name, or (with `--base`) an override the base does not define is an error. The dataset's class decides
+who may generate (`--profile`, default the owner's box-only); nothing is written into a STEVE document. Mirrored placement and native
+design tables are not built.

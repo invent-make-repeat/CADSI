@@ -8,6 +8,7 @@
     python -m steve_docs export-tree PROJECT OUT [--profile NAME] [--check]   (explicit sync; never on save)
     python -m steve_docs export  PROJECT ARCHIVE.zip [--exclude-redacted] [--profile NAME]
     python -m steve_docs import-md rules|queue FILE PROJECT --parent ID [--classification LEVEL] [--apply]   (dry run unless --apply)
+    python -m steve_docs family  PROJECT DATASET OUT [--base params.py] [--profile NAME]   (variant params.py overrides)
     python -m steve_docs import  ARCHIVE.zip STEVE_DATA_FOLDER [DOCS_DEST]   (scratch folders only)
 """
 from __future__ import annotations
@@ -47,6 +48,7 @@ def main(argv=None):
     p = sub.add_parser('export'); p.add_argument('project'); p.add_argument('archive'); p.add_argument('--exclude-redacted', action='store_true'); p.add_argument('--profile', default='share-coworker')
     p = sub.add_parser('export-tree'); p.add_argument('project'); p.add_argument('out'); p.add_argument('--profile', default='share-coworker'); p.add_argument('--check', action='store_true')
     p = sub.add_parser('import-md'); p.add_argument('kind', choices=('rules', 'queue')); p.add_argument('file'); p.add_argument('project'); p.add_argument('--parent', required=True); p.add_argument('--classification', default='confidential'); p.add_argument('--apply', action='store_true')
+    p = sub.add_parser('family'); p.add_argument('project'); p.add_argument('dataset'); p.add_argument('out'); p.add_argument('--base'); p.add_argument('--profile', default='box-only')
     p = sub.add_parser('import'); p.add_argument('archive'); p.add_argument('steve_data'); p.add_argument('docs_dest', nargs='?')
     args = parser.parse_args(argv)
     from . import build as b
@@ -83,6 +85,9 @@ def main(argv=None):
             from .importer import import_md
             print(json.dumps(import_md(args.kind, args.file, args.project, parent=args.parent,
                                        classification=args.classification, apply=args.apply), indent=2))
+        elif args.cmd == 'family':
+            from .family import generate
+            print(json.dumps(generate(args.project, args.dataset, args.out, args.base, args.profile), indent=2))
         elif args.cmd == 'import':
             from .archive import import_archive
             from steve_desktop.cad_server import LocalCadServer
