@@ -28,8 +28,11 @@ class ShareRouteTests(unittest.TestCase):
         os.environ.pop(self.deploy.ENV_TOKEN, None)
         self.platform = patch.object(self.deploy.sys, 'platform', 'linux')   # no Keychain lookups in tests
         self.platform.start()
+        self.probe = patch.object(cad_share, 'PROBE', lambda url: 'login')    # no network: the share site asks for a sign-in
+        self.probe.start()
 
     def tearDown(self):
+        self.probe.stop()
         self.platform.stop()
         self.env.stop()
         self.client.close()
@@ -53,7 +56,7 @@ class ShareRouteTests(unittest.TestCase):
         self.assertIn('Cloudflare Pages / Edit', state['setup'])
         self.assertNotIn('security add-generic-password', state['setup'])
         with patch.object(self.deploy, 'deploy') as sent:
-            reply = self.client.post(f'/v1/documents/{identifier}/share/publish')
+            reply = self.client.post(f'/v1/documents/{identifier}/share/publish', json={'level': 'internal'})
         self.assertEqual(reply.status_code, 412)
         self.assertIn('Cloud Storage', reply.json()['detail'])
         self.assertNotIn('security add-generic-password', reply.json()['detail'])
@@ -61,7 +64,7 @@ class ShareRouteTests(unittest.TestCase):
 
     def test_project_without_docs_is_refused_in_plain_words(self):
         os.environ[self.deploy.ENV_TOKEN] = TOKEN
-        reply = self.client.post(f'/v1/documents/{self.document(False)}/share/publish')
+        reply = self.client.post(f'/v1/documents/{self.document(False)}/share/publish', json={'level': 'internal'})
         self.assertEqual(reply.status_code, 422)
         self.assertIn('no docs', reply.json()['detail'])
 
@@ -70,6 +73,8 @@ class ShareRouteTests(unittest.TestCase):
         os.environ[self.deploy.ENV_TOKEN] = TOKEN
         identifier = self.document()
         folder = self.server.project_for(identifier).folder
+        from steve_desktop.doc_class import write_class
+        write_class(folder / 'project.steve', 'internal')   # already Internal, so sharing it as Internal changes nothing
         before = {p: p.read_bytes() for p in folder.rglob('*') if p.is_file()}
         seen = {}
 
@@ -78,7 +83,7 @@ class ShareRouteTests(unittest.TestCase):
             seen['token'], seen['slug'] = token, slug
             return {'id': 'dep-1', 'url': self.deploy.design_url(self.deploy.config(), slug)}
         with patch.object(self.deploy, 'deploy', fake_deploy):
-            reply = self.client.post(f'/v1/documents/{identifier}/share/publish')
+            reply = self.client.post(f'/v1/documents/{identifier}/share/publish', json={'level': 'internal'})
         self.assertEqual(reply.status_code, 200, reply.text)
         last = reply.json()['last']
         self.assertRegex(last['url'], r'^https://steve-share\.pages\.dev/d/plate-[0-9a-f]{6}/$')
@@ -103,7 +108,7 @@ class ShareRouteTests(unittest.TestCase):
         def broken(args):
             raise RuntimeError('kernel down')
         with patch.object(self.publish, 'kernel_runner', broken), patch.object(self.deploy, 'deploy') as sent:
-            reply = self.client.post(f'/v1/documents/{identifier}/share/publish')
+            reply = self.client.post(f'/v1/documents/{identifier}/share/publish', json={'level': 'internal'})
         self.assertEqual(reply.status_code, 422)
         detail = reply.json()['detail']
         self.assertIn('could not be prepared for sharing', detail)
@@ -118,7 +123,7 @@ class ShareRouteTests(unittest.TestCase):
         def refuse(*a, **k):
             raise self.deploy.ShareError('Could not reach Cloudflare. Check the internet connection and try again.')
         with patch.object(self.deploy, 'deploy', refuse):
-            reply = self.client.post(f'/v1/documents/{identifier}/share/publish')
+            reply = self.client.post(f'/v1/documents/{identifier}/share/publish', json={'level': 'internal'})
         self.assertEqual(reply.status_code, 502)
         self.assertEqual(reply.json()['detail'], 'Could not reach Cloudflare. Check the internet connection and try again.')
         self.assertIsNone(self.client.get(f'/v1/documents/{identifier}/share').json()['last'])
@@ -379,8 +384,11 @@ class ShareAddressTests(unittest.TestCase):
         self.client = TestClient(self.server.app, headers={'X-Steve-Session': self.server.token})
         self.publish, self.deploy = cad_share.tools()
         self.doc = self.server.create_document({'name': 'Plate', 'kind': 'part', 'code': CODE, 'files': {}, 'links': {}})['id']
+        self.probe = patch.object(cad_share, 'PROBE', lambda url: 'login')
+        self.probe.start()
 
     def tearDown(self):
+        self.probe.stop()
         self.client.close()
         self.server.close()
         self.temp.cleanup()
@@ -439,10 +447,189 @@ class ShareAddressTests(unittest.TestCase):
         self.addCleanup(os.environ.pop, self.deploy.ENV_TOKEN, None)
         self.put(domain='cadsi.studio', path='d/plate')
         with patch.object(self.deploy, 'deploy') as sent:
-            reply = self.client.post(f'/v1/documents/{self.doc}/share/publish')
+            reply = self.client.post(f'/v1/documents/{self.doc}/share/publish', json={'level': 'internal'})
         self.assertEqual(reply.status_code, 422)   # no docs folder here: refused before anything is sent. The classification gate itself is in publish.py, untouched.
         sent.assert_not_called()
 
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class SignInProbeTests(unittest.TestCase):
+    """The unauthenticated check, against a real local HTTP server: no redirect is followed, nothing is signed in."""
+
+    @classmethod
+    def setUpClass(cls):
+        import http.server, threading
+        routes = {'/open': (200, None), '/access': (302, 'https://team.cloudflareaccess.com/cdn-cgi/access/login/site?x=1'),
+                  '/elsewhere': (302, 'https://example.com/welcome'), '/denied': (401, None), '/forbidden': (403, None),
+                  '/gone': (404, None), '/broken': (500, None)}
+        cls.hits = []
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                cls.hits.append((self.path, self.headers.get('Cookie'), self.headers.get('Authorization')))
+                code, location = routes.get(self.path, (404, None))
+                self.send_response(code)
+                if location:
+                    self.send_header('Location', location)
+                self.end_headers()
+
+            def log_message(self, *args):
+                pass
+        cls.httpd = http.server.HTTPServer(('127.0.0.1', 0), Handler)
+        cls.base = f'http://127.0.0.1:{cls.httpd.server_port}'
+        threading.Thread(target=cls.httpd.serve_forever, daemon=True).start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.httpd.shutdown()
+
+    def test_each_answer_is_read_the_safe_way(self):
+        expect = {'/open': 'open', '/access': 'login', '/denied': 'login', '/forbidden': 'login', '/gone': 'missing',
+                  '/elsewhere': 'unknown', '/broken': 'unknown'}
+        for path, want in expect.items():
+            self.assertEqual(cad_share.probe(self.base + path, timeout=5), want, path)
+        self.assertEqual(cad_share.probe('http://127.0.0.1:9/', timeout=2), 'unknown')
+        # no redirect followed (example.com never asked), and no credential ever sent
+        self.assertTrue(all(cookie is None and auth is None for _, cookie, auth in self.hits))
+
+    def test_status_and_level_rules_only_fail_safe(self):
+        def status(front, own):
+            with patch.object(cad_share, 'PROBE', lambda url: front if url == 'S' else own):
+                return cad_share.sign_in_status('S', 'P')
+        self.assertEqual(status('login', 'login'), 'required')
+        self.assertEqual(status('open', 'open'), 'none')
+        self.assertEqual(status('open', 'missing'), 'none')
+        for front, own in (('login', 'open'), ('open', 'login'), ('login', 'missing'), ('unknown', 'login'), ('open', 'unknown'), ('missing', 'missing')):
+            self.assertEqual(status(front, own), 'unknown', (front, own))
+        ok = lambda level, s: cad_share.level_check(level, s, 'https://steve-share.pages.dev/')['ok']
+        self.assertEqual((ok('internal', 'required'), ok('internal', 'none'), ok('internal', 'unknown')), (True, False, False))
+        self.assertEqual((ok('public', 'none'), ok('public', 'required'), ok('public', 'unknown')), (True, False, False))
+
+
+class ShareLevelTests(unittest.TestCase):
+    """Share asks for Internal or Public; each is checked against the live share address before anything is sent."""
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.server = LocalCadServer(Path(self.temp.name) / 'data')
+        self.client = TestClient(self.server.app, headers={'X-Steve-Session': self.server.token})
+        self.publish, self.deploy = cad_share.tools()
+        self.env = patch.dict(os.environ, {self.deploy.ENV_TOKEN: TOKEN})
+        self.env.start()
+        self.answer = 'login'
+        self.probe = patch.object(cad_share, 'PROBE', lambda url: self.answer)
+        self.probe.start()
+        self.doc = self.server.create_document({'name': 'Plate', 'kind': 'part', 'code': CODE, 'files': {}, 'links': {}})['id']
+        (self.server.project_for(self.doc).folder / 'docs').mkdir(exist_ok=True)
+        self.sent = []
+
+        def fake_publish(project, out, **kw):
+            self.sent.append(('publish', kw.get('destination'), kw.get('profile')))
+            Path(out, 'public').mkdir(parents=True)
+            return {'snapshot': 's', 'revision': 'r'}
+
+        def fake_deploy(out, token, **kw):
+            self.sent.append(('deploy',))
+            return {'id': 'dep', 'url': self.deploy.design_url(self.deploy.config(), kw['slug'])}
+        self.patches = [patch.object(self.publish, 'publish', fake_publish), patch.object(self.deploy, 'deploy', fake_deploy)]
+        for item in self.patches:
+            item.start()
+
+    def tearDown(self):
+        for item in self.patches:
+            item.stop()
+        self.probe.stop()
+        self.env.stop()
+        self.client.close()
+        self.server.close()
+        self.temp.cleanup()
+
+    def klass(self):
+        return self.client.get(f'/v1/documents/{self.doc}/classification').json()
+
+    def set_class(self, level):
+        from steve_desktop.doc_class import write_class
+        write_class(self.server.project_for(self.doc).folder / 'project.steve', level)
+
+    def share(self, level=None):
+        return self.client.post(f'/v1/documents/{self.doc}/share/publish', json={} if level is None else {'level': level})
+
+    def test_no_level_or_confidential_is_never_shared(self):
+        for body in (None, 'confidential', 'pending', 'secret'):
+            reply = self.share(body)
+            self.assertEqual(reply.status_code, 422, body)
+            self.assertIn('Internal or Public', reply.json()['detail'])
+        self.assertEqual(self.sent, [])
+        self.assertTrue(self.klass()['pending'])   # a new model is still unclassified, so still closed
+
+    def test_internal_goes_only_behind_a_sign_in_and_is_published_privately(self):
+        self.answer = 'open'
+        reply = self.share('internal')
+        self.assertEqual(reply.status_code, 409)
+        self.assertIn('opens without signing in', reply.json()['detail'])
+        self.assertEqual(self.sent, [])
+        self.assertTrue(self.klass()['pending'])   # refused: the class is not changed either
+        self.answer = 'login'
+        reply = self.share('internal')
+        self.assertEqual(reply.status_code, 200, reply.text)
+        self.assertEqual(self.sent, [('publish', 'private', 'access-site'), ('deploy',)])
+        self.assertEqual(reply.json()['last']['level'], 'internal')
+        self.assertEqual(self.klass()['classification'], 'internal')   # Share was the person's choice of class
+
+    def test_public_needs_an_address_with_no_sign_in(self):
+        self.set_class('public')
+        reply = self.share('public')
+        self.assertEqual(reply.status_code, 409)
+        self.assertIn('can’t hold a Public share', reply.json()['detail'])
+        self.assertEqual(self.sent, [])
+        self.answer = 'open'
+        self.assertEqual(self.share('public').status_code, 200)
+        self.assertEqual(self.sent[0], ('publish', 'public', None))
+
+    def test_a_check_that_cannot_answer_blocks_both(self):
+        self.answer = 'unknown'
+        for level in ('internal', 'public'):
+            reply = self.share(level)
+            self.assertEqual(reply.status_code, 409)
+            self.assertIn('couldn’t check', reply.json()['detail'])
+        self.assertEqual(self.sent, [])
+
+    def test_share_state_says_what_each_level_would_do(self):
+        state = self.client.get(f'/v1/documents/{self.doc}/share').json()
+        self.assertEqual(state['destination']['sign_in'], 'required')
+        self.assertTrue(state['destination']['site'].startswith(self.deploy.config()['url']))
+        self.assertNotIn('cadsi.studio', state['destination']['url'])   # the recorded address is not the live one
+        self.assertTrue(state['levels']['internal']['ok'])
+        self.assertFalse(state['levels']['public']['ok'])
+        self.assertTrue(state['classification']['pending'])
+
+    def change(self, level):
+        return self.client.put(f'/v1/documents/{self.doc}/classification', json={'classification': level})
+
+    def test_class_change_between_internal_and_public_checks_the_share_address(self):
+        self.set_class('internal')
+        self.answer = 'login'
+        reply = self.change('public')
+        self.assertEqual(reply.status_code, 409)
+        self.assertIn('stays Internal', reply.json()['detail'])
+        self.assertEqual(self.klass()['classification'], 'internal')
+        self.answer = 'open'
+        self.assertEqual(self.change('public').status_code, 200)
+        # Public → Internal: refused while the share address opens without a sign-in, allowed once it asks for one
+        reply = self.change('internal')
+        self.assertEqual(reply.status_code, 409)
+        self.assertIn('stays Public', reply.json()['detail'])
+        self.answer = 'unknown'
+        self.assertEqual(self.change('internal').status_code, 409)
+        self.answer = 'login'
+        self.assertEqual(self.change('internal').status_code, 200)
+        self.assertEqual(self.klass()['classification'], 'internal')
+
+    def test_other_class_changes_are_not_held_up_by_the_check(self):
+        self.answer = 'unknown'
+        for level in ('confidential', 'internal', 'confidential', 'public', 'confidential'):
+            self.assertEqual(self.change(level).status_code, 200, level)
+        self.assertEqual(self.sent, [])

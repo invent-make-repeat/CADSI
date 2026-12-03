@@ -8,7 +8,7 @@ import { CheckCircle2, Copy, Share2, TriangleAlert } from 'lucide-react';
 import { Button, Dialog } from '@/ui';
 import { set, toast, useApp } from '@/state/store';
 import { openSettings } from '@/settings/registry';
-import { ADDRESS_NOTE, CLOUD_STORAGE_SECTION, SHARE_DOMAINS, addressLink, checkSharePath, lastPublished, loadShare, needsCloudSetup, publishBlocker, publishShare, saveShareAddress, usePublish } from '@/state/publishShare';
+import { ADDRESS_NOTE, CLOUD_STORAGE_SECTION, SHARE_CHOICES, classChangeNote, initialLevel, type ShareLevel, SHARE_DOMAINS, addressLink, checkSharePath, lastPublished, loadShare, needsCloudSetup, publishBlocker, publishShare, saveShareAddress, usePublish } from '@/state/publishShare';
 
 const box = { display: 'flex', flexDirection: 'column', gap: 10 } as const;
 const note = (color: string) => ({ display: 'flex', gap: 8, alignItems: 'flex-start', padding: '8px 10px', borderRadius: 6, border: `1px solid ${color}`, background: 'rgba(127,127,127,.08)', fontSize: 13, lineHeight: 1.45, whiteSpace: 'pre-wrap' } as const);
@@ -37,6 +37,11 @@ export default function PublishShareDialog({ open }: { open: boolean }) {
   const blocker = publishBlocker(info);
   const last = info?.last ?? null;
   const url = last?.url ?? info?.link ?? '';
+  // Share is the permission upgrade: Internal or Public, chosen here. Each is allowed only if the live address passes its sign-in check.
+  const [level, setLevel] = useState<ShareLevel | null>(null);
+  useEffect(() => { setLevel(initialLevel(info)); }, [info?.classification?.classification, info?.classification?.pending, info?.levels?.internal?.ok, info?.levels?.public?.ok]);
+  const levelOk = !!level && !!info?.levels?.[level]?.ok;
+  const changeNote = classChangeNote(info, level);
   const copy = () => { void navigator.clipboard.writeText(url).then(() => toast('success', 'Share link copied.')).catch(() => toast('warning', 'Could not copy. Select the link and copy it.')); };
   return (
     <Dialog open={open} onOpenChange={(value) => { if (!value && phase !== 'publishing') set({ dialog: null }); }} title="Share a read-only snapshot"
@@ -48,6 +53,26 @@ export default function PublishShareDialog({ open }: { open: boolean }) {
             <dt style={{ opacity: 0.7 }}>Snapshot</dt><dd style={{ margin: 0 }} data-testid="snapshot">{info ? `${info.name}${info.revision ? ` · revision ${info.revision}` : ''}` : loading ? 'Loading…' : '—'}</dd>
             <dt style={{ opacity: 0.7 }}>Published</dt><dd style={{ margin: 0 }} data-testid="published">{info ? lastPublished(last) : '—'}</dd>
           </dl>
+        )}
+        {documentId && info && !blocker && (
+          <fieldset style={{ border: '1px solid rgba(127,127,127,.35)', borderRadius: 6, padding: '8px 10px', margin: 0, display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13 }} id="publish-level" disabled={phase === 'publishing'}>
+            <legend style={{ padding: '0 4px', opacity: 0.8 }}>Share as</legend>
+            {SHARE_CHOICES.map((choice) => {
+              const check = info.levels?.[choice.id];
+              return (
+                <label key={choice.id} style={{ display: 'flex', gap: 8, alignItems: 'flex-start', opacity: check?.ok ? 1 : 0.75 }}>
+                  <input type="radio" name="publish-level" value={choice.id} checked={level === choice.id} disabled={!check?.ok} onChange={() => setLevel(choice.id)} id={`publish-level-${choice.id}`} style={{ marginTop: 3 }} />
+                  <span><b>{choice.label}</b> · {choice.detail}
+                    {check && <span style={{ display: 'flex', gap: 6, alignItems: 'flex-start', marginTop: 2, opacity: 0.85 }} data-testid={`level-check-${choice.id}`}>
+                      {check.ok ? <CheckCircle2 size={13} aria-hidden style={{ flex: 'none', marginTop: 2, color: BLUE }} /> : <TriangleAlert size={13} aria-hidden style={{ flex: 'none', marginTop: 2, color: ORANGE }} />}
+                      {check.ok ? 'Checked: ' : 'Not available: '}{check.reason}</span>}
+                  </span>
+                </label>
+              );
+            })}
+            <span style={{ opacity: 0.8 }}>Confidential models, and models with no class chosen, aren’t shared until you pick Internal or Public here.</span>
+            {changeNote && <span role="status" id="publish-class-change" style={{ fontWeight: 600 }}>{changeNote}</span>}
+          </fieldset>
         )}
         {documentId && info && (
           <fieldset style={{ border: '1px solid rgba(127,127,127,.35)', borderRadius: 6, padding: '8px 10px', margin: 0, display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13 }} id="publish-address" disabled={phase === 'publishing'}>
@@ -86,7 +111,7 @@ export default function PublishShareDialog({ open }: { open: boolean }) {
         {last && phase !== 'publishing' && phase !== 'error' && (
           <div style={note(BLUE)} role="status" id="publish-done">
             <CheckCircle2 size={16} aria-hidden style={{ flex: 'none', marginTop: 2 }} />
-            <span style={{ minWidth: 0 }}>{phase === 'done' ? 'Published. ' : ''}This design's link (people sign in with the email you allow); publishing again replaces only this design:
+            <span style={{ minWidth: 0 }}>{phase === 'done' ? 'Published. ' : ''}This design's link{last.level === 'public' ? ' (no sign-in)' : last.level === 'internal' ? ' (people sign in with the email you allow)' : ''}; publishing again replaces only this design:
               <span style={{ display: 'flex', gap: 6, alignItems: 'center', marginTop: 6 }}>
                 <input readOnly value={url} aria-label="Share link" onFocus={(e) => e.currentTarget.select()} style={{ flex: 1, minWidth: 0, font: 'inherit', padding: '4px 6px' }} />
                 <Button size="sm" icon={<Copy />} id="copy-share-link" onClick={copy}>Copy</Button>
@@ -96,7 +121,7 @@ export default function PublishShareDialog({ open }: { open: boolean }) {
         )}
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
           <Button onClick={() => set({ dialog: null })} disabled={phase === 'publishing'}>Close</Button>
-          <Button variant="primary" id="publish-share-go" disabled={!documentId || !!blocker || phase === 'publishing' || loading} onClick={() => documentId && void publishShare(documentId)}>
+          <Button variant="primary" id="publish-share-go" disabled={!documentId || !!blocker || phase === 'publishing' || loading || !levelOk} onClick={() => documentId && level && void publishShare(documentId, level)}>
             {phase === 'publishing' ? 'Publishing…' : last ? 'Publish again' : 'Publish'}
           </Button>
         </div>

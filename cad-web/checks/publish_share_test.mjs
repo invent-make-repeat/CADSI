@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { CLOUD_STORAGE_SECTION, lastPublished, needsCloudSetup, publishBlocker } from '../src/state/publishShareText.ts';
+import { CLOUD_STORAGE_SECTION, SHARE_CHOICES, classChangeNote, initialLevel, lastPublished, needsCloudSetup, publishBlocker } from '../src/state/publishShareText.ts';
 
 const info = (over = {}) => ({ name: 'Plate', docs: true, available: true, last: null, credential: true, setup: null, ...over });
 
@@ -51,4 +51,29 @@ test('a path is lower-case parts of letters, numbers and hyphens, and keeps CAD 
 test('the dialog says plainly that nothing is hosted at the address yet', () => {
   assert.match(ADDRESS_NOTE, /doesn’t host shares at this address yet/);
   assert.match(ADDRESS_NOTE, /link below/);
+});
+
+test('Share asks Internal or Public; no class or Confidential never starts on a choice', () => {
+  assert.deepEqual(SHARE_CHOICES.map((c) => c.id), ['internal', 'public']);
+  const levels = { internal: { ok: true, reason: 'asks people to sign in' }, public: { ok: false, reason: 'asks people to sign in' } };
+  const as = (classification, pending = false, legacy = false) => info({ classification: { classification, pending, legacy }, levels });
+  assert.equal(initialLevel(as('confidential', true)), null);       // no class chosen yet
+  assert.equal(initialLevel(as('public', false, true)), null);      // legacy model: the person chooses
+  assert.equal(initialLevel(as('confidential')), null);
+  assert.equal(initialLevel(as('internal')), 'internal');
+  assert.equal(initialLevel(as('public')), null);                   // Public is not allowed right now
+  assert.equal(initialLevel(info()), null);
+  assert.match(classChangeNote(as('confidential', true), 'internal'), /no class chosen yet.*Internal/);
+  assert.match(classChangeNote(as('confidential'), 'internal'), /from Confidential to Internal/);
+  assert.equal(classChangeNote(as('internal'), 'internal'), null);
+});
+
+test('the dialog only publishes a chosen level the live check allows', () => {
+  const dialog = readFileSync(new URL('../src/dialogs/PublishShareDialog.tsx', import.meta.url), 'utf8');
+  assert.match(dialog, /type="radio" name="publish-level"/);
+  assert.match(dialog, /disabled=\{!check\?\.ok\}/);
+  assert.match(dialog, /!levelOk\}/);
+  assert.match(dialog, /publishShare\(documentId, level\)/);
+  const share = readFileSync(new URL('../src/state/publishShare.ts', import.meta.url), 'utf8');
+  assert.match(share, /JSON\.stringify\(\{ level \}\)/);
 });

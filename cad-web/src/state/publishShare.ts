@@ -6,9 +6,9 @@
 import { create } from 'zustand';
 import { api } from '@/lib/api';
 
-export type { PublishRecord, ShareInfo, PublishPhase } from './publishShareText';
-export { lastPublished, publishBlocker, needsCloudSetup, CLOUD_STORAGE_SECTION, SHARE_DOMAINS, checkSharePath, addressLink, ADDRESS_NOTE } from './publishShareText';
-import type { ShareInfo, PublishPhase } from './publishShareText';
+export type { PublishRecord, ShareInfo, PublishPhase, ShareLevel } from './publishShareText';
+export { lastPublished, publishBlocker, needsCloudSetup, CLOUD_STORAGE_SECTION, SHARE_DOMAINS, checkSharePath, addressLink, ADDRESS_NOTE, SHARE_CHOICES, initialLevel, classChangeNote } from './publishShareText';
+import type { ShareInfo, PublishPhase, ShareLevel } from './publishShareText';
 interface PublishState { documentId: string | null; info: ShareInfo | null; phase: PublishPhase; error: string; loading: boolean }
 
 export const usePublish = create<PublishState>(() => ({ documentId: null, info: null, phase: 'idle', error: '', loading: false }));
@@ -35,10 +35,10 @@ export async function saveShareAddress(documentId: string, domain: string, path:
   }
 }
 
-export async function publishShare(documentId: string) {
+export async function publishShare(documentId: string, level: ShareLevel) {
   usePublish.setState({ phase: 'publishing', error: '' });
   try {
-    const info = await api<ShareInfo>(`/v1/documents/${documentId}/share/publish`, { method: 'POST' });
+    const info = await api<ShareInfo>(`/v1/documents/${documentId}/share/publish`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ level }) });
     usePublish.setState({ info, phase: 'done' });
   } catch (error) {
     // The server's message is already plain language; keep the setup steps visible by refreshing the state too.

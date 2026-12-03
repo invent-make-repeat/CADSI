@@ -18,6 +18,11 @@ def install(server):
         """The person's choice from the class prompt. Only public, internal or confidential are accepted."""
         with server.lock:
             project = server.project_for(identifier)
+            # Internal ↔ Public checks the live share address first (cad_share.class_change_problem).
+            from steve_desktop.cad_share import class_change_problem
+            problem = class_change_problem(server, identifier, project.classification(), body.get('classification'))
+            if problem:
+                raise HTTPException(409, problem)
             try:
                 return project.set_classification(body.get('classification'))
             except ValueError as exc:
