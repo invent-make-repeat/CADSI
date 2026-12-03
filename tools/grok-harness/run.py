@@ -23,7 +23,7 @@ import tempfile
 from pathlib import Path
 
 from import_results import normalize
-from registry import HISTORY, ROOT, append_results, cases_matching, load_cases, recorded_at
+from registry import HISTORY, result_record, ROOT, append_results, cases_matching, load_cases, recorded_at
 
 SUITE = ROOT / 'suite.py'
 DOCS_REGRESS = ROOT.parent / 'steve-docs' / 'regress.py'
@@ -54,10 +54,13 @@ def main(argv=None):
     batch = args.batch or recorded_at().replace(':', '').replace('-', '')[:15]
     grok = [c for c in cases if c.runner == 'grok']
     offline = [c for c in cases if c.runner == 'steve-docs']
+    replies = [c for c in cases if c.runner == 'reply']
     print('batch', batch)
     records = []
     if offline:
         records += run_docs(offline, args, batch)
+    if replies:
+        records += run_reply(replies, args, batch)
     if grok:
         records += run_grok(grok, args, batch)
     if args.dry_run:
@@ -86,6 +89,17 @@ def run_docs(cases, args, batch):
     rows = [json.loads(l) for l in raw_path.read_text(encoding='utf-8').splitlines() if l.strip()]
     raw_path.unlink(missing_ok=True)
     return rows
+
+
+def run_reply(cases, args, batch):
+    """Offline: reply_check.py self-test (prompt rules plus known good and bad replies). No model call."""
+    print('reply cases', ','.join(c.id for c in cases))
+    if args.dry_run:
+        return []
+    passed = subprocess.run([sys.executable, str(ROOT / 'reply_check.py')], cwd=str(ROOT)).returncode == 0
+    return [result_record(c.id, passed=passed, checks={k['id']: passed for k in c.checks}, app_update=args.app_update,
+                          commit=args.commit, provider='offline', batch=batch, run=n)
+            for c in cases for n in range(args.times)]
 
 
 def run_grok(cases, args, batch):

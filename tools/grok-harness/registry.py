@@ -25,7 +25,7 @@ ID_RE = re.compile(r'^[a-z][a-z0-9_]{0,79}$')
 SCHEMA = 1
 # Who runs a case: 'grok' cases go through suite.py and the model; 'steve-docs' cases are
 # offline checks of the /docs prototype (tools/steve-docs/regress.py) and never call a model.
-RUNNERS = ('grok', 'steve-docs')
+RUNNERS = ('grok', 'steve-docs', 'reply')
 
 # A starting-part name in a case file maps to a fixture source file.
 FIXTURES = {

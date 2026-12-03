@@ -27,6 +27,20 @@ DETROIT = ZoneInfo('America/Detroit')
 HERE = Path(__file__).resolve().parent
 
 
+class ReplyBrief(unittest.TestCase):
+    def test_edit_reply_case_is_registered_and_rejects_the_flagged_reply(self):
+        import reply_check
+        case = registry.load_cases()['edit_reply_brief']
+        self.assertEqual(case.runner, 'reply')
+        flagged = ('Done. The plate is now 11 mm thick. New revision 3f9a1c7e2b40 built, '
+                   'volume changed from 21600 mm3 to 39600 mm3.')
+        self.assertTrue(reply_check.check_reply(flagged))
+        self.assertTrue(reply_check.check_reply('Done. Revision 3f9a1c7e2b40.'))
+        self.assertTrue(reply_check.check_reply('One. Two. Three sentences here.'))
+        self.assertEqual(reply_check.check_reply('Done. The plate is now 11 mm thick.'), [])
+        self.assertEqual(reply_check.self_test(), [])
+
+
 class Seeding(unittest.TestCase):
     def test_every_seeded_case_loads_and_ids_match_file_names(self):
         cases = registry.load_cases()
@@ -47,7 +61,7 @@ class Seeding(unittest.TestCase):
                 self.assertIn(case.fixture, registry.FIXTURES)
                 self.assertTrue(case.fixture_code.strip())
             else:
-                self.assertEqual(case.runner, 'steve-docs')
+                self.assertIn(case.runner, ('steve-docs', 'reply'))
 
     def test_manual_countersink_and_screws_cases_keep_their_prompts(self):
         cases = registry.load_cases()

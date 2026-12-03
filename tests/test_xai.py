@@ -390,6 +390,8 @@ class XaiTests(unittest.TestCase):
                 self.assertIn('advisory', built['edit_warning'])
         for word in ('front=-Y', 'y=-3', 'toward the back\" means y=+5', 'ONE new hole', 'keep ALL existing code lines', 'edit_warning', 'null topology_ref', 'cskHole(diameter, cskDiameter, cskAngle)', 'OVERRIDES the keep-everything rule', 'do not refuse', '.vertices("<Y")', 'pushPoints', 'buried', 'adds holes and removes nothing', 'nothing was removed', 'Seat the underside of the head', 'makeCompound', 'vertices(">X")', 'STEP File could not be loaded', 'shank UNDER the head'):
             self.assertIn(word, runtime.XAI_CAD_NOTE)
+        for word in ('REPLY STYLE', 'one or two short plain sentences', 'Done. The plate is now 11 mm thick.', 'revision ids, hashes', 'only if the user asks'):
+            self.assertIn(word, runtime.XAI_CAD_NOTE)
         with patch('steve_desktop.cad_live.project_for_tools', return_value=object()):
             notes = cad_tools(self.temp.name, lambda *args: True, lambda *_: None).tools['cad_api_reference'].function('Model')['notes']
         self.assertIn('front=-Y', notes)

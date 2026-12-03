@@ -157,6 +157,16 @@ def toolsets_for(settings, approve, activity):
     return result
 
 
+REPLY_STYLE = (
+    'REPLY STYLE (applies to your final chat message after a CAD edit; the checks above are for you, not for the user): '
+    'reply in one or two short plain sentences that confirm what changed, for example "Done. The plate is now 11 mm thick." '
+    'Do the verification silently. Never put revision ids, hashes, build ids, volume or area figures or their changes, Z spans, '
+    'bounding boxes, face or edge counts, file names, or lists of internals in the reply, and no headings, bullets or tables. '
+    'Keep that detail available and give it only if the user asks for it (for example "what exactly changed", "show the numbers"). '
+    'If the edit failed or you need an answer from the user, say what is needed in one or two short sentences. '
+    'If you made an assumption that affects the result (for example a shank diameter), state it in a few words.')
+
+
 XAI_CAD_NOTE = (
     '\nCAD editing rules: keep the document in its existing style and change only what was asked; do not rewrite '
     'plain CadQuery (import cadquery as cq) into the steve Model API. To countersink or counterbore existing holes, '
@@ -198,7 +208,8 @@ XAI_CAD_NOTE = (
     'then result = cq.Compound.makeCompound([result.val(), head.union(shank).val(), ...]). '
     'Catalog screws point along +Z, so rotate 180 degrees about X before placing them. After building, cad_inspect must show at least three solids (the plate plus two screws), '
     'head tops around z=+7, shank tips around z=-9, and circles or planes at z=+1 under each head. If the heads sit on the top face (z=+3) or the screw lives entirely below the plate, fix the placement and rebuild. '
-    'Never claim the screws were added without that evidence.')
+    'Never claim the screws were added without that evidence. '
+    + REPLY_STYLE)
 
 
 CHANGE_INTENT = re.compile(r"\b(remove|delete|drop|get rid|erase|eliminate|without|fill in|fill up|move|shift|relocate|reposition|resize|enlarge|shrink|replace|swap|instead|change|modify|widen|narrow|bigger|smaller|larger|reduce|increase|decrease|scale|rebuild|redo|start over|from scratch)\b", re.I)
