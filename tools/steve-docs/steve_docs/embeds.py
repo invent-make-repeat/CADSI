@@ -7,6 +7,7 @@ the build guarantees. Blocks carry IDs only; the data stays in docs/data.
 from __future__ import annotations
 
 import html
+import re
 
 from .errors import DocsError
 from .refs import RedactedRef, fmt_number
@@ -113,7 +114,14 @@ def illumination_view(ctx, spec, block):
         if ds.is_redacted(f'cases.{case}.{key}'):
             raise RedactedRef(f'illumination-view field {key} is redacted', ctx.path, block.line)
         rows.append((key, fmt_number(value)))
-    return {'dataset': ds.id, 'case': case}, _table(['Result', 'Value'], rows)
+    data = {'dataset': ds.id, 'case': case}
+    view = spec.get('view')
+    if view is not None:
+        # 0030: the live viewer is named by reference only (docs/embeds/<view>/); the share site mounts it, nothing else does.
+        if not isinstance(view, str) or not re.fullmatch(r'[a-z][a-z0-9-]{0,40}', view):
+            raise DocsError(f'illumination-view view {view!r} must be a lowercase name such as illumination-v1', ctx.path, block.line)
+        data['view'] = view
+    return data, _table(['Result', 'Value'], rows)
 
 
 TYPES = {

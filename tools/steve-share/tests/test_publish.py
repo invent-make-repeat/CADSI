@@ -452,3 +452,56 @@ class TreeSyncTests(unittest.TestCase):
             self.assertEqual(manifest['profile'], 'share-coworker')
             self.assertNotIn('internal-cost-basis', (tree / 'manifest.json').read_text())
             self.assertFalse((tree / 'nodes' / 'internal-cost-basis.md').exists())
+
+
+@unittest.skipUnless(BUILT, 'the sample plate has no built kernel outputs; run tools/steve-docs/make_sample.py')
+class EmbedMountTests(unittest.TestCase):
+    """0030: a live viewer is mounted only in the share, only when its own class allows, and the static table always stays."""
+
+    def setUp(self):
+        from helpers import edit, node_path
+        self.tmp = Path(tempfile.mkdtemp())
+        self.project = copy_sample(self.tmp)
+        (self.project / 'docs' / 'data' / 'illum.yaml').write_text('id: illum\nvalues:\n  cases:\n    A: {lux: 300}\n')
+        edit(node_path(self.project, 'study-hole-size'), 'caption: Candidate diameters\n```\n',
+             'caption: Candidate diameters\n```\n\n```steve-embed\ntype: illumination-view\ndataset: illum\ncase: A\nview: illumination-v1\n```\n')
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def viewer(self, classification, extra=None):
+        d = self.project / 'docs' / 'embeds' / 'illumination-v1'
+        d.mkdir(parents=True)
+        (d / 'embed.yaml').write_text(f'classification: {classification}\nentry: index.js\n')
+        (d / 'index.js').write_text('export default function (el) { el.dataset.live = "yes"; }\n')
+        (d / 'secret.txt').write_text('not an allowed type')
+        for name in extra or ():
+            (d / name).write_text('x')
+
+    def test_mounted_when_the_class_allows_and_never_the_wrong_files(self):
+        self.viewer('public')
+        info = publish.publish(self.project, self.tmp / 'out', snapshot='e1')
+        pub = self.tmp / 'out' / 'public'
+        self.assertEqual(info['embeds'], ['illumination-v1'])
+        self.assertTrue((pub / 'embeds' / 'illumination-v1' / 'index.js').is_file())
+        self.assertFalse((pub / 'embeds' / 'illumination-v1' / 'secret.txt').exists())
+        self.assertIn('embed-mount.js', (pub / 'docs' / 'study-hole-size.html').read_text())
+        self.assertNotIn('embed-mount.js', (pub / 'docs' / 'comp-plate.html').read_text())
+        self.assertIn('<table>', (pub / 'docs' / 'study-hole-size.html').read_text())
+
+    def test_not_mounted_when_its_class_is_above_the_share(self):
+        self.viewer('internal')
+        info = publish.publish(self.project, self.tmp / 'out', snapshot='e2')      # public destination
+        self.assertEqual(info['embeds'], [])
+        self.assertFalse((self.tmp / 'out' / 'public' / 'embeds').exists())
+        self.assertNotIn('embed-mount.js', (self.tmp / 'out' / 'public' / 'docs' / 'study-hole-size.html').read_text())
+        private = publish.publish(self.project, self.tmp / 'out2', snapshot='e3', destination='private', profile='access-site')
+        self.assertEqual(private['embeds'], ['illumination-v1'])
+
+    def test_unclassified_or_missing_viewers_fail_closed_and_the_page_keeps_its_table(self):
+        info = publish.publish(self.project, self.tmp / 'out', snapshot='e4')      # no viewer folder at all
+        self.assertEqual(info['embeds'], [])
+        self.viewer('confidential')
+        self.assertEqual(publish.publish(self.project, self.tmp / 'out3', snapshot='e5', destination='private', profile='access-site')['embeds'], [])
+        (self.project / 'docs' / 'embeds' / 'illumination-v1' / 'embed.yaml').write_text('classification: bogus\nentry: index.js\n')    # unknown class ranks confidential
+        self.assertEqual(publish.publish(self.project, self.tmp / 'out4', snapshot='e6')['embeds'], [])

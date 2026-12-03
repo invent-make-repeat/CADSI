@@ -275,3 +275,12 @@ scalars go into `params.py` (all STEVE reads there); strings and enums stay data
 in two places, an invalid name, or (with `--base`) an override the base does not define is an error. The dataset's class decides
 who may generate (`--profile`, default the owner's box-only); nothing is written into a STEVE document. Mirrored placement and native
 design tables are not built.
+
+## Live viewer embed (0030, share site only)
+
+An `illumination-view` embed may add `view: <name>`; the page gets `data-view` and keeps its static table (the docs build and
+the in-app view never run a script). `tools/steve-share/embed_mount.py` mounts it only when publishing: if
+`docs/embeds/<name>/embed.yaml` (`classification`, `entry: index.js`) exists and its class passes `visible()` for the share's profile,
+its `.js .css .json .glb .png .svg .woff2` files (5 MB in all, no symlinks) are copied to `public/embeds/<name>/` and the pages that use it load
+`embed-mount.js`. Missing, unclassified or too-high-class viewers are skipped and the table stays. The viewer itself (the pod's
+illumination bundle) is not in this repo.

@@ -23,6 +23,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
 REPO = HERE.parents[1]
 for extra in (REPO / 'tools' / 'steve-docs', REPO / 'src', REPO / 'vendor'):
     if str(extra) not in sys.path:
@@ -129,6 +131,8 @@ def publish(project, out, *, name=None, snapshot=None, slug=None, run=None, dest
         nodes = {n: s for n, s in summary.items() if n in pages}   # a node without a built page is redacted
         for n in nodes.values():
             n.setdefault('note', '')
+        from embed_mount import mount as mount_embeds
+        embeds = mount_embeds(project, public, ctx)
         # D6: publishing also syncs the docs tree to the destination, under the same profile and the same gate
         # (steve_docs.export_tree uses load/visible); it rides in public/ so there is no second upload path.
         from steve_docs.export_tree import export_tree
@@ -159,7 +163,7 @@ def publish(project, out, *, name=None, snapshot=None, slug=None, run=None, dest
         if staging.exists():
             shutil.rmtree(staging)
         shutil.rmtree(scratch, ignore_errors=True)
-    return {'snapshot': snapshot, 'revision': revision, 'tree': True, 'out': str(out), 'nodes': sorted(nodes), 'faces': len(data['faces'])}
+    return {'snapshot': snapshot, 'revision': revision, 'tree': True, 'embeds': embeds['views'], 'out': str(out), 'nodes': sorted(nodes), 'faces': len(data['faces'])}
 
 
 def scan(folder: Path, ctx) -> list:
