@@ -55,19 +55,6 @@ The published 3D and docs pages follow the CADSI app’s look. They are review o
 - Later docs-index, backlinks, and connector work from the private roadmap is not built.
 - Several app UI follow-ups are queued and not started: smoother document switching.
 
-## Download
-
-Prebuilt releases are published at https://dl.cadsi.studio. You don't need to build
-from source to use Steve:
-
-- Windows 10 and 11 (64-bit): the installer, `https://dl.cadsi.studio/windows/Steve-Setup-<version>-windows-x64.exe`
-- Linux (x86-64): the AppImage, `https://dl.cadsi.studio/linux/Steve-<version>-linux-x86_64.AppImage`
-
-The current version is in each platform's `latest.json`
-(https://dl.cadsi.studio/windows/latest.json, https://dl.cadsi.studio/linux/latest.json).
-Signed in to Steve Studio, the account menu's **Steve desktop** lists the same downloads.
-Installed copies update themselves from the same place.
-
 ## Development on Windows
 
 Use Python 3.13 and Node.js with npm. Create a virtual environment, install
