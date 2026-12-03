@@ -539,4 +539,5 @@ def cad_tools(folder, approve, activity, guard=False):
         except Exception as exc:
             return {'error': str(getattr(exc, 'detail', exc))}
 
-    return FunctionToolset([gated(blender_render), cad_api_reference, gated(cad_read), gated(cad_inspect), gated(cad_build), gated(cad_set_parameters), gated(cad_export), gated(cad_revisions), gated(cad_restore), gated(cad_source_package), cad_import_package, cad_find_parts, cad_import_catalog_part], sequential=True)
+    from steve_desktop.docs_tools import docs_tools
+    return FunctionToolset([*docs_tools(folder, project), gated(blender_render), cad_api_reference, gated(cad_read), gated(cad_inspect), gated(cad_build), gated(cad_set_parameters), gated(cad_export), gated(cad_revisions), gated(cad_restore), gated(cad_source_package), cad_import_package, cad_find_parts, cad_import_catalog_part], sequential=True)

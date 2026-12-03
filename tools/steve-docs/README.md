@@ -213,3 +213,13 @@ link to a node that does not exist is a hard error naming the file and line. `ab
 written into the Markdown. `python -m steve_docs index PROJECT` writes `docs/.index.json` for the owner's folder
 (profile `box-only` unless `--profile` says otherwise). Under any profile, hidden nodes are absent from the index and links
 to them are only counted (`hidden_links`). Archives skip dotfiles, so `.index.json` never travels in a `.steve.zip`.
+
+## Read-only connector tools (0023)
+
+`steve_docs/connector.py` backs four tools that Grok and the local MCP bridge get with the CAD tools
+(`src/steve_desktop/docs_tools.py`): `docs_list` (filter by type, tag or meta), `docs_get` (front matter, resolved Markdown,
+links, backlinks, pin), `docs_query` (`where` over type/tag/status/class/`meta.<key>`, text search, `document_id: all`) and
+`docs_status` (counts; stale, contradicted and unchecked lists with `stale_because`). Every read is under the
+`connector-grok` profile (public and internal, D3), and the model's own class must allow Grok too. A hidden node reads the same
+as a missing one. A docs tree that does not build returns a generic error, because build messages can name hidden nodes.
+There are no write tools.
