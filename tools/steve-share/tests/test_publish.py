@@ -102,6 +102,55 @@ class PublishTests(unittest.TestCase):
 
 
 
+def hexes(css):
+    import re
+    return [tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) for h in re.findall(r'#([0-9a-fA-F]{6})\b', css)]
+
+
+@unittest.skipUnless(BUILT, 'the sample plate has no built kernel outputs; run tools/steve-docs/make_sample.py')
+class AppLookTests(unittest.TestCase):
+    """The published viewer and docs wear the app's look and are review only."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp()
+        cls.out = Path(cls.tmp) / 'share'
+        publish.publish(SAMPLE, cls.out, name='Docs sample plate', snapshot='look-test', destination='private', profile='access-site')
+        cls.public = cls.out / 'public'
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def test_layout_is_the_apps_and_it_says_review_only(self):
+        html = (self.public / 'index.html').read_text()
+        for marker in ('class="topbar"', 'id="browser"', 'id="inspector"', 'class="status"', 'Review only', 'id="docs-list"'):
+            self.assertIn(marker, html)
+        css = (self.public / 'viewer.css').read_text()
+        for token in ('--bg-1:#121518', '--vp-top:#2a3136', 'Inter Variable', '--topbar-h:40px'):
+            self.assertIn(token, css)
+        self.assertTrue((self.public / 'fonts' / 'inter-latin.woff2').is_file())
+        self.assertIn('Review only', (self.public / 'docs' / 'index.html').read_text() + (self.public / 'docs' / 'docs-sample-plate.html').read_text())
+
+    def test_nothing_in_it_edits_or_chats(self):
+        html = (self.public / 'index.html').read_text().lower()
+        for text in ('<textarea', 'file &gt; new', 'classif', 'grok', 'contenteditable', 'method="post"'):
+            self.assertNotIn(text, html)
+        self.assertNotIn(b'fetch(\'/', (self.public / 'viewer.js').read_bytes().replace(b'"', b"'"))
+
+    def test_the_chosen_profile_is_shown_and_hidden_nodes_stay_hidden(self):
+        data = json.loads((self.public / 'viewer-data.json').read_text())
+        self.assertEqual((data['profile'], data['profile_label']), ('access-site', 'Internal'))
+        self.assertEqual(sorted(data['nodes']), sorted(p.stem for p in (self.public / 'docs').glob('*.html') if p.stem != 'index'))
+
+    def test_palette_never_separates_states_by_red_against_green(self):
+        docs_css = (self.public / 'docs' / 'style.css').read_text()
+        for css in ((self.public / 'viewer.css').read_text(), docs_css):
+            for r, g, b in hexes(css):
+                self.assertFalse(r > g + 90 and r > b + 90, f'red-dominant colour {(r, g, b)}')
+                self.assertFalse(g > r + 60 and g > b + 60, f'green-dominant colour {(r, g, b)}')
+
+
 @unittest.skipUnless(BUILT, 'the sample plate has no built kernel outputs; run tools/steve-docs/make_sample.py')
 class PublishGateTests(unittest.TestCase):
     """The classification gate on the share path (steve_docs.policy)."""

@@ -4,18 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>__TITLE__ - read-only share</title>
+<title>__TITLE__ - review only</title>
 <link rel="stylesheet" href="viewer.css">
 </head>
 <body>
-<header>
+<header class="topbar">
+  <svg class="logo" viewBox="0 0 80 80" width="22" height="22" aria-hidden="true"><rect x="1" y="1" width="78" height="78" rx="25" fill="#1c3733" stroke="#3e6960"/><path d="M57 25H31a7.5 7.5 0 0 0 0 15h18a7.5 7.5 0 0 1 0 15H23" fill="none" stroke="#addec7" stroke-width="5" stroke-linecap="round"/><circle cx="57" cy="25" r="3" fill="#e1bb88"/></svg>
+  <span class="wordmark">STEVE</span>
   <strong id="title">__TITLE__</strong>
   <span class="chip" id="snapshot"></span>
+  <span class="chip" id="profile" title="What this published view is allowed to show"></span>
+  <span class="chip ro" title="This published view cannot change the design">&#9673; Review only</span>
   <span class="grow"></span>
   <a class="btn" href="docs/index.html" target="_blank" rel="noopener">Docs</a>
   <a class="btn" id="step" href="model.step" download>Download STEP</a>
 </header>
 <main>
+  <aside id="browser" aria-label="Browser">
+    <div class="panelhead caps">Browser</div>
+    <section id="parts"><h2>Parts &amp; features</h2>
+      <div class="row"><input id="tree-filter" type="search" placeholder="Filter" aria-label="Filter parts and features"><button id="show-all">Show all</button></div>
+      <ul id="tree"></ul></section>
+    <section id="docs-tree"><h2>Docs</h2><ul id="docs-list"></ul></section>
+  </aside>
   <section id="stage">
     <canvas id="view" tabindex="0" aria-label="3D model. Drag to orbit, scroll to zoom, right-drag to pan."></canvas>
     <div id="labels"></div>
@@ -34,19 +45,17 @@
       <button id="shot" title="Save a picture of the current view">&#128247; Image</button>
       <button id="link" title="Copy a link to this exact view">&#128279; View link</button>
       <button id="full" title="Full screen">&#9974;</button>
-      <button id="panel" aria-pressed="true" title="Show or hide the side panel">&#9776;</button>
+      <button id="panel" aria-pressed="true" title="Show or hide the inspector">&#9776;</button>
     </div>
-    <div id="hint" class="muted"></div>
-  </section>
-  <aside>
+    </section>
+  <aside id="inspector" aria-label="Inspector">
+    <div class="panelhead caps">Inspector</div>
     <section id="selection"><h2>Selection</h2><div id="sel-body" class="muted">Click a face of the model.</div></section>
     <section id="measure"><h2>Measure</h2><div id="measure-body" class="muted">Pick Distance or Edge in the toolbar.</div></section>
     <section id="sections"><h2>Section cuts</h2><div id="section-body"></div></section>
-    <section id="parts"><h2>Parts &amp; features</h2>
-      <div class="row"><input id="tree-filter" type="search" placeholder="Filter" aria-label="Filter parts and features"><button id="show-all">Show all</button></div>
-      <ul id="tree"></ul></section>
-  </aside>
+</aside>
 </main>
+<footer class="status"><span id="hint" class="muted"></span><span class="grow"></span><span class="muted">Published view &middot; nothing here can be edited</span></footer>
 <script src="viewer.js"></script>
 </body>
 </html>

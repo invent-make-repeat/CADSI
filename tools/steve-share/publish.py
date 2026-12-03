@@ -59,7 +59,10 @@ def face_nodes(topology_faces, nodes):
     return out
 
 
-def viewer_data(topology, nodes, snapshot, title, revision, geometry_hash):
+PROFILE_LABELS = {'share-coworker': 'Public', 'access-site': 'Internal', 'box-only': 'Owner only', 'connector-grok': 'Internal'}
+
+
+def viewer_data(topology, nodes, snapshot, title, revision, geometry_hash, profile=None):
     mesh = topology['meshes']['0']
     faces = [{'ref': f.get('ref'), 'type': f['type'], 'area': f['area'], 'radius': f.get('radius'), 'center': f.get('center'),
               'normal': f.get('normal'), 'axis': f.get('axis'), 'bodies': f.get('bodies') or []} for f in mesh['faces']]
@@ -69,7 +72,7 @@ def viewer_data(topology, nodes, snapshot, title, revision, geometry_hash):
               'radius': e.get('radius'), 'center': e.get('center')} for e in mesh['edges']]
     shown = {n: {k: s.get(k) for k in ('title', 'type', 'parent', 'fields', 'sentence', 'note', 'status', 'anchors')}
              for n, s in nodes.items()}
-    return {'snapshot': snapshot, 'title': title, 'revision': revision, 'geometry_hash': geometry_hash, 'units': topology.get('units', 'mm'),
+    return {'snapshot': snapshot, 'title': title, 'revision': revision, 'profile': profile, 'profile_label': PROFILE_LABELS.get(profile, ''), 'geometry_hash': geometry_hash, 'units': topology.get('units', 'mm'),
             'faces': faces, 'edges': edges, 'nodes': shown}
 
 
@@ -128,11 +131,12 @@ def publish(project, out, *, name=None, snapshot=None, slug=None, run=None, dest
             n.setdefault('note', '')
         source = ensure_outputs(rev_folder, scratch, run)
         topology = json.loads((source / 'topology.json').read_text(encoding='utf-8'))
-        data = viewer_data(topology, nodes, snapshot, title, revision, report['geometry_hash'])
+        data = viewer_data(topology, nodes, snapshot, title, revision, report['geometry_hash'], profile)
         shutil.copyfile(source / 'preview.glb', public / 'model.glb')
         step_export(source, public / 'model.step')
         for f in ('index.html', 'viewer.js', 'viewer.css'):
             shutil.copyfile(HERE / 'viewer' / f, public / f)
+        shutil.copytree(HERE / 'viewer' / 'fonts', public / 'fonts')   # Inter (SIL OFL), so the viewer reads as the app does
         index = (public / 'index.html').read_text(encoding='utf-8').replace('__TITLE__', title.replace('<', '&lt;'))
         (public / 'index.html').write_text(index, encoding='utf-8')
         (public / 'viewer-data.json').write_text(json.dumps(data, separators=(',', ':')), encoding='utf-8')

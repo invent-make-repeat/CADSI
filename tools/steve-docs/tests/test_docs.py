@@ -316,7 +316,7 @@ class EmbedAndMarkerTests(unittest.TestCase):
         """In-app view adds html.embed; the page nav stays, the summary column does not, and the content uses the width."""
         self.assertIn('html.embed aside.summary{display:none}', CSS)
         self.assertNotIn('html.embed nav', CSS)
-        self.assertIn('html.embed .layout{grid-template-columns:240px minmax(0,1fr)}', CSS)
+        self.assertIn('html.embed .layout{grid-template-columns:264px minmax(0,1fr)}', CSS)
         with TempProject() as t:
             docs.build(t.project, t.out)
             page = (t.out / 'feat-holes.html').read_text(encoding='utf-8')

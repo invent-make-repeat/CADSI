@@ -10,10 +10,9 @@ const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.crea
 
 const state = { groups: [], hidden: new Set(), isolated: null, planes: [{ on: false, flip: false, v: 0 }, { on: false, flip: false, v: 0 }, { on: false, flip: false, v: 0 }], bbox: null, xray: false, data: null, tool: 'select', faces: [], selected: -1, hover: -1, measure: [], edge: null };
 const canvas = $('view');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, alpha: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x101820);
 const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 5000);
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = false;
@@ -181,7 +180,8 @@ function setView(id) {
 const LIGHTS = { studio: [1.6, 2.2, 0x101820], soft: [2.2, 1.0, 0x16212c], bright: [2.4, 3.0, 0xf4f6f8], dark: [0.9, 1.8, 0x0a0f15] };
 function setLight() {
   const L = LIGHTS[$('light').value] || LIGHTS.studio, k = Number($('light-k').value);
-  hemi.intensity = L[0] * k; sun.intensity = L[1] * k; scene.background = new THREE.Color(L[2]);
+  hemi.intensity = L[0] * k; sun.intensity = L[1] * k;
+  document.body.dataset.light = $('light').value;   // the backdrop gradient is CSS, as in the app's viewport
   document.body.classList.toggle('light-scene', L[2] === 0xf4f6f8);
 }
 function setXray(on) {
@@ -256,6 +256,13 @@ function buildTree() {
     if (kids.children.length) ul.append(el('li', {}, el('div', { className: 'node' }, el('b', { textContent: `Body: ${g.name}` })), kids));
   }
 }
+function buildDocsList() {
+  const nodes = state.data.nodes, kids = (p) => Object.keys(nodes).filter((n) => (nodes[n].parent || null) === p).sort((a, b) => nodes[a].title.localeCompare(nodes[b].title));
+  const roots = Object.keys(nodes).filter((n) => !nodes[n].parent || !nodes[nodes[n].parent]);
+  const row = (id) => el('li', {}, el('div', { className: 'node' }, el('span', { className: 'mark', textContent: (STATUS[nodes[id].status] || '\u25CB').slice(0, 1), title: STATUS[nodes[id].status] || '' }),
+    el('a', { className: 'name', href: `docs/${encodeURIComponent(id)}.html`, target: '_blank', rel: 'noopener', textContent: nodes[id].title })), ...(kids(id).length ? [el('ul', {}, ...kids(id).map(row))] : []));
+  $('docs-list').replaceChildren(...roots.sort().map(row));
+}
 function viewState() {
   const to = (v) => { const c = cadPoint(v.clone()); return c.toArray().map((n) => Math.round(n * 100) / 100); };
   return { p: to(camera.position), t: to(controls.target), h: [...state.hidden], s: state.planes.map((p) => [p.on ? 1 : 0, p.flip ? 1 : 0, Math.round(p.v * 100) / 100]), x: state.xray ? 1 : 0, l: [$('light').value, $('light-k').value] };
@@ -282,14 +289,17 @@ function wireViewer() {
     try { await navigator.clipboard.writeText(location.href); $('hint').textContent = 'View link copied.'; } catch { $('hint').textContent = 'View link is in the address bar.'; }
   };
   $('full').onclick = () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); };
-  $('panel').onclick = () => { const on = document.querySelector('aside').classList.toggle('hidden'); $('panel').setAttribute('aria-pressed', String(!on)); resize(); };
+  $('panel').onclick = () => { const on = $('inspector').classList.toggle('hidden'); $('panel').setAttribute('aria-pressed', String(!on)); resize(); };
 }
 
 // ---- start ----
 async function start() {
   state.data = await (await fetch('viewer-data.json', { cache: 'no-store' })).json();
   $('snapshot').textContent = `snapshot ${state.data.snapshot}`;
-  document.title = `${state.data.title} - read-only share`;
+  document.title = `${state.data.title} - review only`;
+  $('profile').textContent = state.data.profile_label || '';
+  $('profile').hidden = !state.data.profile_label;
+  buildDocsList();
   const gltf = await new GLTFLoader().loadAsync('model.glb');
   state.root = gltf.scene; scene.add(gltf.scene);
   const meshes = []; gltf.scene.traverse((o) => { if (o.isMesh) meshes.push(o); });

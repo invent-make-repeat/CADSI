@@ -11,6 +11,15 @@ What coworkers get: spin and click the 3D model (a clicked face shows the docs n
 the full docs pages, Distance (two points), Edge (length, or diameter for a circular edge such as a hole), and a STEP download. Colors are colorblind-safe (blue, orange, yellow, purple) and every state also has a
 shape or a label.
 
+## Look: the same as STEVE Desktop, review only
+
+The viewer and the docs pages use the app's design tokens (graphite surfaces, Inter, the 40 px top bar, a left browser with the
+parts and docs trees, the viewport gradient, a right inspector, the status bar). The top bar says **Review only** and shows
+the profile the share was published with (Public or Internal); there is no save, File menu, class change or Grok chat, and
+the pages never call an API. Hidden nodes are absent from the trees, the docs list and the pages (the 0022 gate decides before
+anything is written). Colour is the blue/orange/yellow/purple set plus shapes and labels, never red against green. Not matched
+on purpose: the ribbon, timeline, parameters, sketch and edit tools, the ViewCube and bottom view pill, and the light theme.
+
 ## Output
 
     OUT/public/            what Pages serves: index.html, viewer.js/css, model.glb, model.step, viewer-data.json, docs/
