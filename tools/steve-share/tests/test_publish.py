@@ -183,6 +183,21 @@ class SectionCutLookTests(unittest.TestCase):
         self.assertIn('i === 1 ? !flip : flip', src)
         self.assertIn('n[i] = keepsPositive(i, p.flip) ? 1 : -1;', src)
 
+    def test_viewer_drags_the_plane_and_arrow_like_the_slider(self):
+        """Dragging the section plane or its arrow sets the same slider the Position control uses; no second handle."""
+        src = (SHARE / 'viewer' / 'src' / 'main.js').read_text()
+        bundled = (SHARE / 'viewer' / 'viewer.js').read_text()
+        self.assertIn("from './sectionDrag.js'", src)
+        self.assertIn('function sectionAt(event)', src)
+        self.assertIn("sl.dispatchEvent(new Event('input'))", src)   # the drag goes through the slider's own handler
+        self.assertIn('controls.enabled = false', src)               # a press on the plane or arrow never orbits
+        self.assertIn('stopImmediatePropagation', src)
+        self.assertIn('keepsPositive(i, p.flip) ? -1 : 1', src)      # the grab line follows the arrow, STE-14's Y meaning
+        self.assertEqual(src.count('new THREE.ConeGeometry'), 1)     # still one arrow, not a second handle
+        self.assertIn('arrowTip', src)
+        for needle in ('stopImmediatePropagation', 'grabbing', 'releasePointerCapture'):
+            self.assertIn(needle, bundled)   # the committed bundle was rebuilt with the drag
+
 
 @unittest.skipUnless(BUILT, 'the sample plate has no built kernel outputs; run tools/steve-docs/make_sample.py')
 class AppLookTests(unittest.TestCase):

@@ -46,3 +46,30 @@ export function defaultSectionFlip(axis: Axis, direction?: THREE.Vector3): boole
   if (axis === 'y' || !direction) return false;
   return direction.getComponent(AXIS_INDEX[axis]) < 0;
 }
+
+/** The arrow's tip, 1.2 handles from the plane toward the removed half (the side the viewer looks from). */
+export function sectionArrowTip(center: THREE.Vector3, axis: THREE.Vector3, axisName: Axis, flip: boolean, handle: number): THREE.Vector3 {
+  const toward = sectionKeepsPositive(axisName, flip) ? -1 : 1;
+  return center.clone().addScaledVector(axis, toward * handle * 1.2);
+}
+
+/** Parameter along the axis line (through origin) closest to the pointer ray, or null when the ray runs along the axis.
+ *  The origin must stay fixed during a drag, or each step undoes the last one. */
+export function rayAxisParameter(ray: THREE.Ray, origin: THREE.Vector3, axis: THREE.Vector3): number | null {
+  const w0 = ray.origin.clone().sub(origin);
+  const b = ray.direction.dot(axis);
+  const denominator = 1 - b * b;
+  if (denominator < 1e-4) return null;
+  return (w0.dot(axis) - b * w0.dot(ray.direction)) / denominator;
+}
+
+/** Pixels from a point to the segment a-b. */
+export function distanceToSegment2d(p: [number, number], a: [number, number], b: [number, number]): number {
+  const dx = b[0] - a[0], dy = b[1] - a[1];
+  const length2 = dx * dx + dy * dy;
+  const t = length2 > 0 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / length2)) : 0;
+  return Math.hypot(p[0] - (a[0] + t * dx), p[1] - (a[1] + t * dy));
+}
+
+/** How close (px) a press must be to the arrow's line to grab it. */
+export const ARROW_GRAB_PIXELS = 10;

@@ -46,12 +46,12 @@ The published 3D and docs pages follow the CADSI app’s look. They are review o
 - Docs stay in the same tab. There is no separate Docs button in the top bar, because docs are in the browser tree and the inspector.
 - Download STEP looks like the app’s Export button.
 - Full Screen and Restore sit in the top bar, immediately left of STEP, and Esc leaves full screen.
-- Section cuts draw the app’s plane outline, arrow, and hatched cap. Review has X/Y/Z sliders and Flip, with no drag handle.
+- Section cuts draw the app’s plane outline, arrow, and hatched cap. Review has X/Y/Z sliders and Flip, and dragging the plane or its arrow moves the cut the same as the slider.
 - A Y section cut with Flip unchecked keeps the back of the part (+Y), so the cap faces a Front or isometric viewer. Checking Flip keeps the front. X and Z still remove the half toward the camera.
 
 ## Not in this tree
 - Later docs-index, backlinks, and connector work from the private roadmap is not built.
-- Several app UI follow-ups are queued and not started: smoother document switching, snap close and collapse on side panels, dragging the section arrow to move the cut, and hiding the model-edit toolbar while in docs (with the published viewer matching the app).
+- Several app UI follow-ups are queued and not started: smoother document switching, snap close and collapse on side panels, and hiding the model-edit toolbar while in docs (with the published viewer matching the app).
 
 ## Download
 
