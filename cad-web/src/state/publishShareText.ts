@@ -1,5 +1,7 @@
 /** Words and types for the Share dialog; no imports, so they can be tested alone. */
 export interface PublishRecord { published_at: string; snapshot: string; revision: string; url: string }
+/** The domain and path chosen for a share. `live` is false: choosing binds nothing, and nothing serves the address yet. */
+export interface ShareAddress { domain: string; path: string; url: string; chosen: boolean; live: boolean }
 export interface ShareInfo {
   name: string;
   docs: boolean;
@@ -11,6 +13,9 @@ export interface ShareInfo {
   credential: boolean;
   /** How to set up the Cloudflare token, in words, when none is found. */
   setup: string | null;
+  /** The domains a share can be given: a fixed list (cadsi.studio only), never read from Cloudflare. */
+  domains?: string[];
+  address?: ShareAddress;
 }
 export type PublishPhase = 'idle' | 'publishing' | 'done' | 'error';
 
@@ -38,3 +43,26 @@ export function needsCloudSetup(info: ShareInfo | null): boolean {
   return !!info && info.available && !info.credential;
 }
 
+
+/** The one domain a share can be given. The server holds the same list; the account's other domains are never offered. */
+export const SHARE_DOMAINS: readonly string[] = ['cadsi.studio'];
+const RESERVED = new Set(['api', 'v1', 'auth', 'oauth', 'login', 'logout', 'assets', 'cdn-cgi', 'dl', 'www', 'admin', 'static']);
+
+/** A path as it would be saved (lower case, no slashes at the ends), or the reason it can't be. Mirrors the server's check. */
+export function checkSharePath(raw: string): { path: string; error: null } | { path: null; error: string } {
+  const text = raw.trim().replace(/^\/+|\/+$/g, '').toLowerCase();
+  if (!text) return { path: null, error: 'Enter a path for the share, for example d/my-design.' };
+  if (text.length > 80) return { path: null, error: 'Keep the path under 80 characters.' };
+  const parts = text.split('/');
+  if (parts.length > 4 || parts.some((part) => !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(part))) {
+    return { path: null, error: 'Use lower-case letters, numbers and hyphens, with / between up to four parts. No dots, spaces or empty parts.' };
+  }
+  if (RESERVED.has(parts[0])) return { path: null, error: `“${parts[0]}” is kept for CAD SI itself. Start the path with something else.` };
+  return { path: parts.join('/'), error: null };
+}
+
+/** What the address would be, as a link. */
+export const addressLink = (domain: string, path: string) => `https://${domain}/${path}/`;
+
+/** The sentence under the address: saying plainly that nothing is hosted there yet and which link works today. */
+export const ADDRESS_NOTE = 'Your choice is saved with this design. CAD SI doesn’t host shares at this address yet, so the link below, from the last publish, is the one that works today.';

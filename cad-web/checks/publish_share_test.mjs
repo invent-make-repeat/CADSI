@@ -26,3 +26,29 @@ test('share sends people to the Cloud Storage settings card when Cloudflare is n
   assert.equal(needsCloudSetup(info({ credential: false })), true);
   assert.equal(needsCloudSetup(info({ available: false, credential: false })), false);
 });
+
+import { readFileSync } from 'node:fs';
+import { ADDRESS_NOTE, SHARE_DOMAINS, addressLink, checkSharePath } from '../src/state/publishShareText.ts';
+
+test('the publish picker offers only cadsi.studio, from a fixed list', () => {
+  assert.deepEqual([...SHARE_DOMAINS], ['cadsi.studio']);
+  const dialog = readFileSync(new URL('../src/dialogs/PublishShareDialog.tsx', import.meta.url), 'utf8');
+  assert.match(dialog, /SHARE_DOMAINS\.map\(/);
+  // no zone is listed from Cloudflare: the picker never asks the account
+  for (const name of ['grevenstuk', 'mowbot', 'sculley', 'api.cloudflare.com', '/zones']) {
+    assert.doesNotMatch(dialog + readFileSync(new URL('../src/state/publishShare.ts', import.meta.url), 'utf8'), new RegExp(name));
+  }
+});
+
+test('a path is lower-case parts of letters, numbers and hyphens, and keeps CAD SI’s own paths free', () => {
+  assert.deepEqual(checkSharePath(' /D/My-Plate/ '), { path: 'd/my-plate', error: null });
+  assert.equal(addressLink('cadsi.studio', 'd/my-plate'), 'https://cadsi.studio/d/my-plate/');
+  for (const bad of ['', '   ', '/', 'a b', 'a.b', 'a//b', '../x', 'a/../b', '-a', 'a-', 'x?y=1', 'a/b/c/d/e', 'a'.repeat(81), 'api', 'api/x', 'login', 'cdn-cgi/trace', 'www', 'dl/x']) {
+    assert.notEqual(checkSharePath(bad).error, null, JSON.stringify(bad));
+  }
+});
+
+test('the dialog says plainly that nothing is hosted at the address yet', () => {
+  assert.match(ADDRESS_NOTE, /doesn’t host shares at this address yet/);
+  assert.match(ADDRESS_NOTE, /link below/);
+});

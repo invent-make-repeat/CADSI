@@ -370,5 +370,79 @@ class CloudStorageSettingsTests(unittest.TestCase):
 
 
 
+class ShareAddressTests(unittest.TestCase):
+    """The domain and path chosen for a share: cadsi.studio only, recorded, never bound or sent to Cloudflare."""
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.server = LocalCadServer(Path(self.temp.name) / 'data')
+        self.client = TestClient(self.server.app, headers={'X-Steve-Session': self.server.token})
+        self.publish, self.deploy = cad_share.tools()
+        self.doc = self.server.create_document({'name': 'Plate', 'kind': 'part', 'code': CODE, 'files': {}, 'links': {}})['id']
+
+    def tearDown(self):
+        self.client.close()
+        self.server.close()
+        self.temp.cleanup()
+
+    def put(self, **body):
+        return self.client.put(f'/v1/documents/{self.doc}/share/address', json=body)
+
+    def test_only_cadsi_studio_is_offered_and_nothing_asks_cloudflare(self):
+        self.assertEqual(cad_share.SHARE_DOMAINS, ('cadsi.studio',))
+        with patch.object(self.deploy, 'request') as sent, patch('urllib.request.urlopen') as net:
+            state = self.client.get(f'/v1/documents/{self.doc}/share').json()
+            for other in ('grevenstuk.us', 'mowbot.care', 'mowbotcare.com', 'mowbotcare.net', 'mowbotcare.org', 'sculley.cc', 'steve-share.pages.dev', 'www.cadsi.studio', 'dl.cadsi.studio', 'cadsi.studio.evil.com'):
+                reply = self.put(domain=other, path='d/plate')
+                self.assertEqual(reply.status_code, 422, other)
+                self.assertIn('Only cadsi.studio', reply.json()['detail'])
+            self.assertEqual(self.put(domain='cadsi.studio', path='d/plate').status_code, 200)
+        sent.assert_not_called()
+        net.assert_not_called()
+        self.assertEqual(state['domains'], ['cadsi.studio'])
+
+    def test_the_default_address_is_cadsi_studio_with_the_designs_own_path_and_is_not_live(self):
+        address = self.client.get(f'/v1/documents/{self.doc}/share').json()['address']
+        self.assertEqual(address['domain'], 'cadsi.studio')
+        self.assertTrue(address['path'].startswith('d/plate-'))
+        self.assertEqual(address['url'], f"https://cadsi.studio/{address['path']}/")
+        self.assertFalse(address['chosen'])
+        self.assertFalse(address['live'])
+
+    def test_a_chosen_path_is_normalised_saved_and_still_not_live(self):
+        reply = self.put(domain='CadSI.Studio', path=' /Team/My-Plate/ ')
+        self.assertEqual(reply.status_code, 200)
+        address = reply.json()['address']
+        self.assertEqual((address['domain'], address['path'], address['chosen'], address['live']), ('cadsi.studio', 'team/my-plate', True, False))
+        again = self.client.get(f'/v1/documents/{self.doc}/share').json()['address']
+        self.assertEqual(again['url'], 'https://cadsi.studio/team/my-plate/')
+        # the publish link is untouched: still the Pages site
+        self.assertTrue(self.client.get(f'/v1/documents/{self.doc}/share').json()['link'].startswith(self.deploy.config()['url']))
+
+    def test_bad_paths_are_refused_in_words(self):
+        for bad in ('', '   ', 'a b', 'a.b', 'a//b', '../x', '-a', 'a/b/c/d/e', 'x' * 81, 'api', 'api/x', 'login', 'cdn-cgi/trace', 'dl/x', 'www'):
+            reply = self.put(domain='cadsi.studio', path=bad)
+            self.assertEqual(reply.status_code, 422, bad)
+            self.assertTrue(reply.json()['detail'])
+
+    def test_choosing_an_address_publishes_nothing_and_binds_nothing(self):
+        with patch.object(self.deploy, 'deploy') as sent, patch.object(self.deploy, 'request') as api:
+            self.assertEqual(self.put(domain='cadsi.studio', path='d/plate').status_code, 200)
+        sent.assert_not_called()
+        api.assert_not_called()
+        source = Path(cad_share.__file__).read_text(encoding='utf-8')
+        for word in ('/zones', 'custom_domain', 'dns_records', 'workers/', 'accounts/'):
+            self.assertNotIn(f"'{word}", source)
+
+    def test_a_publish_that_is_refused_is_still_refused_with_an_address_chosen(self):
+        os.environ[self.deploy.ENV_TOKEN] = TOKEN
+        self.addCleanup(os.environ.pop, self.deploy.ENV_TOKEN, None)
+        self.put(domain='cadsi.studio', path='d/plate')
+        with patch.object(self.deploy, 'deploy') as sent:
+            reply = self.client.post(f'/v1/documents/{self.doc}/share/publish')
+        self.assertEqual(reply.status_code, 422)   # no docs folder here: refused before anything is sent. The classification gate itself is in publish.py, untouched.
+        sent.assert_not_called()
+
+
 if __name__ == '__main__':
     unittest.main()

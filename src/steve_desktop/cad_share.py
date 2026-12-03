@@ -8,6 +8,7 @@ not returned or logged here.
 """
 import json
 import os
+import re
 import sys
 import tempfile
 import threading
@@ -18,6 +19,42 @@ from steve_desktop.vault import Vault
 
 LOCK = threading.Lock()
 TOKEN_FIELD = 'share_cloudflare_token'
+
+# The only address a share can be given. This is a fixed list, never read from the Cloudflare account: the account
+# has other zones and they are not offered. Recording a choice binds nothing: the apex is the CAD kernel Worker, so
+# live hosting of a path here waits for the hosted app. Publishing still goes to the Pages site in share.config.json.
+SHARE_DOMAINS = ('cadsi.studio',)
+# Paths the Worker, Cloudflare or the download host use, so a share never claims them.
+RESERVED_FIRST_SEGMENTS = frozenset({'api', 'v1', 'auth', 'oauth', 'login', 'logout', 'assets', 'cdn-cgi', 'dl', 'www', 'admin', 'static'})
+PATH_LIMIT = 80
+
+
+def default_path(slug: str) -> str:
+    """Where a design would sit by default: the same /d/<slug> its link has inside the share site."""
+    return f'd/{slug}'
+
+
+def normalize_address(domain, path) -> dict:
+    """{'domain', 'path'} for a share address, or ValueError in words for the person. Only SHARE_DOMAINS are accepted;
+    the path is lower-case letters, digits and hyphens in up to four segments, with no dots, queries or '..'."""
+    chosen = str(domain or '').strip().lower().rstrip('.')
+    if chosen not in SHARE_DOMAINS:
+        raise ValueError('Only cadsi.studio can be chosen for a share.')
+    text = str(path or '').strip().strip('/').lower()
+    if not text:
+        raise ValueError('Enter a path for the share, for example d/my-design.')
+    if len(text) > PATH_LIMIT:
+        raise ValueError(f'Keep the path under {PATH_LIMIT} characters.')
+    parts = text.split('/')
+    if len(parts) > 4 or any(not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', part) for part in parts):
+        raise ValueError('Use lower-case letters, numbers and hyphens, with / between up to four parts. No dots, spaces or empty parts.')
+    if parts[0] in RESERVED_FIRST_SEGMENTS:
+        raise ValueError(f'“{parts[0]}” is kept for CAD SI itself. Start the path with something else.')
+    return {'domain': chosen, 'path': '/'.join(parts)}
+
+
+def address_url(address: dict) -> str:
+    return f"https://{address['domain']}/{address['path']}/"
 
 
 def share_vault(server):
@@ -123,11 +160,27 @@ def install(server):
         found = tools()
         return found[1].slugify(title(document_id), document_id)
 
+    def address_path(document_id):
+        return server.folder / 'cache' / 'share' / f'{document_id}.address.json'
+
+    def address_of(document_id):
+        """The chosen address (saved, or the default), with where it would be and that nothing serves it there yet."""
+        try:
+            saved = normalize_address(**json.loads(address_path(document_id).read_text(encoding='utf-8')))
+            chosen = True
+        except (OSError, ValueError, TypeError):
+            saved, chosen = None, False
+        if saved is None:
+            saved = {'domain': SHARE_DOMAINS[0], 'path': default_path(slug_of(document_id)) if tools() else default_path('design')}
+        # live is always False: choosing an address binds nothing (the Worker owns the apex).
+        return {**saved, 'url': address_url(saved), 'chosen': chosen, 'live': False}
+
     def state(document_id):
         project = server.project_for(document_id).folder
         found = tools()
         has_docs = (project / 'docs').is_dir()
-        info = {'name': title(document_id), 'docs': has_docs, 'available': found is not None, 'last': last(document_id), 'credential': False, 'setup': None}
+        info = {'name': title(document_id), 'docs': has_docs, 'available': found is not None, 'last': last(document_id), 'credential': False, 'setup': None,
+                'domains': list(SHARE_DOMAINS), 'address': address_of(document_id)}
         if found:
             _, deploy = found
             info['credential'] = deploy.credential_present(stored=stored_token(share_vault(server)))
@@ -142,6 +195,22 @@ def install(server):
 
     @app.get('/v1/documents/{document_id}/share')
     def share_state(document_id: str):
+        return state(document_id)
+
+    @app.put('/v1/documents/{document_id}/share/address')
+    async def share_address(document_id: str, request: Request):
+        """Record the domain and path chosen for this share. Nothing is bound, deployed or sent to Cloudflare."""
+        server.project_for(document_id)
+        body = await request.json()
+        if not isinstance(body, dict):
+            raise HTTPException(422, 'Choose a domain and enter a path.')
+        try:
+            chosen = normalize_address(body.get('domain'), body.get('path'))
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from None
+        path = address_path(document_id)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(chosen, indent=2), encoding='utf-8')
         return state(document_id)
 
     @app.post('/v1/documents/{document_id}/share/publish')
@@ -177,6 +246,10 @@ def install(server):
             LOCK.release()
         record = {'published_at': datetime.now(timezone.utc).isoformat(timespec='seconds'), 'snapshot': info['snapshot'],
                   'revision': info['revision'], 'url': result['url'], 'deployment': result.get('id')}
+        # Remembered with the publish for later; the link above is still the Pages one.
+        chosen = address_of(document_id)
+        if chosen['chosen']:
+            record['address'] = {'domain': chosen['domain'], 'path': chosen['path'], 'live': False}
         path = record_path(document_id)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(record, indent=2), encoding='utf-8')

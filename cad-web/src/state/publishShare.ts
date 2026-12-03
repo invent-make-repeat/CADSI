@@ -7,7 +7,7 @@ import { create } from 'zustand';
 import { api } from '@/lib/api';
 
 export type { PublishRecord, ShareInfo, PublishPhase } from './publishShareText';
-export { lastPublished, publishBlocker, needsCloudSetup, CLOUD_STORAGE_SECTION } from './publishShareText';
+export { lastPublished, publishBlocker, needsCloudSetup, CLOUD_STORAGE_SECTION, SHARE_DOMAINS, checkSharePath, addressLink, ADDRESS_NOTE } from './publishShareText';
 import type { ShareInfo, PublishPhase } from './publishShareText';
 interface PublishState { documentId: string | null; info: ShareInfo | null; phase: PublishPhase; error: string; loading: boolean }
 
@@ -21,6 +21,17 @@ export async function loadShare(documentId: string | null) {
     if (usePublish.getState().documentId === documentId) usePublish.setState({ info, loading: false });
   } catch (error) {
     usePublish.setState({ loading: false, phase: 'error', error: (error as Error).message });
+  }
+}
+
+/** Records the domain and path chosen for this share on the server. Nothing is published, bound or sent to Cloudflare. */
+export async function saveShareAddress(documentId: string, domain: string, path: string): Promise<string | null> {
+  try {
+    const info = await api<ShareInfo>(`/v1/documents/${documentId}/share/address`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ domain, path }) });
+    if (usePublish.getState().documentId === documentId) usePublish.setState({ info });
+    return null;
+  } catch (error) {
+    return (error as Error).message;
   }
 }
 
