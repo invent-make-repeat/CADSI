@@ -13,7 +13,7 @@ import ExplodeToolPanel from '@/motion/ExplodeToolPanel';
 import { createPlane, draftPlane } from '@/workspaces/design/planeTool';
 import { nextPlaneName } from '@/lib/construction';
 import { measure, pickLabel } from './measure';
-import { sectionPlane } from './SectionLayer';
+import { defaultSectionFlip, sectionPlane } from './sectionCut';
 import { holdsSections, nextSectionName, saveSectionView, sectionNameProblem, sectionViews, useSectionEdit } from './sectionViews';
 import motionStyles from '@/motion/Motion.module.css';
 import JointPanel from '@/motion/JointPanel';
@@ -86,7 +86,7 @@ function SectionPanel() {
         </>} />}>
       <div className={styles.panelRow}>
         <span className={styles.panelLabel}>Plane normal</span>
-        <Segmented value={section.axis} onChange={(axis) => update({ axis })} options={(['x', 'y', 'z'] as Axis[]).map((axis) => ({ value: axis, label: <span style={{ color: AXIS_COLORS[axis], fontWeight: 700 }}>{axis.toUpperCase()}</span> }))} />
+        <Segmented value={section.axis} onChange={(axis) => update(axis === 'y' ? { axis, flip: defaultSectionFlip(axis) } : { axis })} options={(['x', 'y', 'z'] as Axis[]).map((axis) => ({ value: axis, label: <span style={{ color: AXIS_COLORS[axis], fontWeight: 700 }}>{axis.toUpperCase()}</span> }))} />
       </div>
       <div className={styles.panelRow}>
         <span className={styles.panelLabel}>Offset</span>

@@ -4,7 +4,7 @@ import { Html } from '@react-three/drei';
 import * as THREE from 'three';
 import { get, useApp, type Study } from '@/state/store';
 import { viewer } from '@/viewport/viewer';
-import { sectionPlane } from '@/viewport/SectionLayer';
+import { sectionPlane } from '@/viewport/sectionCut';
 import type { ModelRuntime } from '@/viewport/model';
 import { simulationApi, terminal, visibleFields, type ResultManifest, type Run } from './api';
 import { AMBER, FAIL, GREEN, INSIDE, MESH, NEUTRAL, paletteTexture, vertexColors, type Palette, type ScaleKind } from './colormap';

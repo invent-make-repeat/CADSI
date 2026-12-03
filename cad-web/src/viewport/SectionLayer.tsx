@@ -2,25 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useThree } from '@react-three/fiber';
 import { Line } from '@react-three/drei';
 import * as THREE from 'three';
-import { get, set, useApp, viewportTheme, type SectionState } from '@/state/store';
+import { get, set, useApp, viewportTheme } from '@/state/store';
 import { viewer } from './viewer';
 import { perFrame } from './dragStep';
+import { sectionPlane } from './sectionCut';
+
+export { sectionPlane } from './sectionCut';
 
 const AXES = { x: new THREE.Vector3(1, 0, 0), y: new THREE.Vector3(0, 1, 0), z: new THREE.Vector3(0, 0, 1) };
-
-export function sectionPlane(section: SectionState, box: THREE.Box3): { plane: THREE.Plane; position: number } {
-  const axis = AXES[section.axis];
-  const min = box.min.dot(axis), max = box.max.dot(axis);
-  // Stay a hair inside the extremes so the cap never z-fights with an end face. A saved section is at its own
-  // millimetres, so it stays put when the geometry changes; one outside the model still cuts where it was saved.
-  const inset = (max - min) * 0.0005;
-  const position = section.at != null
-    ? (section.at >= min && section.at <= max ? THREE.MathUtils.clamp(section.at, min + inset, max - inset) : section.at)
-    : THREE.MathUtils.lerp(min, max, THREE.MathUtils.clamp(section.offset, 0.0005, 0.9995));
-  // Clipping keeps the side where the signed distance is positive.
-  const normal = axis.clone().multiplyScalar(section.flip ? 1 : -1);
-  return { plane: new THREE.Plane(normal, section.flip ? -position : position), position };
-}
 
 const capVertex = /* glsl */ `
   varying vec3 vWorld;

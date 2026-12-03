@@ -24,6 +24,7 @@ import { closeTab, cycleTab, openTab } from '@/state/tabs';
 import { autoInspect } from '@/state/layout';
 import { chooseStepFile } from '@/state/imports';
 import { easeInOutCubic, tween, viewer } from '@/viewport/viewer';
+import { defaultSectionFlip, sectionAxisFromView } from '@/viewport/sectionCut';
 import { togglePresentation, usePresent } from '@/present/state';
 import { simulateCommands, simulateRibbon } from '@/workspaces/simulate/commands';
 import { sketchCommands, SKETCH_RIBBON } from '@/sketch/commands';
@@ -467,11 +468,11 @@ function openPlaneTool(mode: 'offset' | 'midplane' | 'points') {
 
 export function toggleSection() {
   if (get().section.enabled) { set((state) => ({ section: { ...state.section, enabled: false } })); return; }
-  // Open on the plane facing the camera, with the near half removed so the cap looks at the viewer.
-  // Near-ties (e.g. the isometric view) prefer Z, then Y.
+  // Open on the plane facing the camera. X and Z remove the near half so the cap looks at the viewer.
+  // A Y cut keeps the front of the part (-Y) by default; Flip side still shows the back.
   const direction = viewer.cameraDirection();
-  const axisIndex = [2, 1, 0].reduce((best, index) => (Math.abs(direction.getComponent(index)) > Math.abs(direction.getComponent(best)) + 1e-3 ? index : best));
-  set((state) => ({ section: { ...state.section, enabled: true, axis: (['x', 'y', 'z'] as const)[axisIndex], flip: direction.getComponent(axisIndex) < 0, saved: null, at: null } }));
+  const axis = sectionAxisFromView(direction);
+  set((state) => ({ section: { ...state.section, enabled: true, axis, flip: defaultSectionFlip(axis, direction), saved: null, at: null } }));
 }
 
 function cycleStyle() {
