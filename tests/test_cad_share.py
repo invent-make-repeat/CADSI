@@ -1,0 +1,160 @@
+import json
+import os
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+from fastapi.testclient import TestClient
+from steve_desktop import cad_share
+from steve_desktop.cad_server import LocalCadServer
+
+REPO = Path(__file__).resolve().parents[1]
+SAMPLE = REPO / 'tools' / 'steve-docs' / 'sample' / 'plate-project'
+CODE = 'from steve import Model\nmodel = Model()\nmodel.box("plate", 80, 50, 6)\nresult = model.result()\n'
+TOKEN = 'cf-test-token-SHOULD-NEVER-APPEAR'
+
+
+class ShareRouteTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.server = LocalCadServer(Path(self.temp.name) / 'data')
+        self.client = TestClient(self.server.app, headers={'X-Steve-Session': self.server.token})
+        self.publish, self.deploy = cad_share.tools()
+        self.env = patch.dict(os.environ, {}, clear=False)
+        self.env.start()
+        os.environ.pop(self.deploy.ENV_TOKEN, None)
+        self.platform = patch.object(self.deploy.sys, 'platform', 'linux')   # no Keychain lookups in tests
+        self.platform.start()
+
+    def tearDown(self):
+        self.platform.stop()
+        self.env.stop()
+        self.client.close()
+        self.server.close()
+        self.temp.cleanup()
+
+    def document(self, docs=True):
+        doc = self.server.create_document({'name': 'Plate', 'kind': 'part', 'code': CODE, 'files': {}, 'links': {}})
+        folder = self.server.project_for(doc['id']).folder
+        if docs:
+            shutil.rmtree(folder)
+            shutil.copytree(SAMPLE, folder, ignore=shutil.ignore_patterns('.cache', '__pycache__'))
+        return doc['id']
+
+    def test_missing_credential_says_how_to_set_it_up_and_publishes_nothing(self):
+        identifier = self.document()
+        state = self.client.get(f'/v1/documents/{identifier}/share').json()
+        self.assertFalse(state['credential'])
+        self.assertIn('security add-generic-password', state['setup'])
+        self.assertIn('Cloudflare Pages > Edit', state['setup'])
+        with patch.object(self.deploy, 'deploy') as sent:
+            reply = self.client.post(f'/v1/documents/{identifier}/share/publish')
+        self.assertEqual(reply.status_code, 412)
+        self.assertIn('security add-generic-password', reply.json()['detail'])
+        sent.assert_not_called()
+
+    def test_project_without_docs_is_refused_in_plain_words(self):
+        os.environ[self.deploy.ENV_TOKEN] = TOKEN
+        reply = self.client.post(f'/v1/documents/{self.document(False)}/share/publish')
+        self.assertEqual(reply.status_code, 422)
+        self.assertIn('no docs', reply.json()['detail'])
+
+    def test_publish_records_the_last_publish_and_leaves_the_project_alone(self):
+        os.environ[self.deploy.ENV_TOKEN] = TOKEN
+        identifier = self.document()
+        folder = self.server.project_for(identifier).folder
+        before = {p: p.read_bytes() for p in folder.rglob('*') if p.is_file()}
+        seen = {}
+
+        def fake_deploy(out, token, cfg=None, call=None):
+            seen['files'] = sorted(p.relative_to(out).as_posix() for p in Path(out).rglob('*') if p.is_file())
+            seen['token'] = token
+            return {'id': 'dep-1', 'url': 'https://dep-1.example'}
+        with patch.object(self.deploy, 'deploy', fake_deploy):
+            reply = self.client.post(f'/v1/documents/{identifier}/share/publish')
+        self.assertEqual(reply.status_code, 200, reply.text)
+        last = reply.json()['last']
+        self.assertEqual(last['url'], 'https://steve-share.pages.dev/')
+        self.assertRegex(last['snapshot'], r'^afef1684f074-\d{8}-\d{4}$')
+        self.assertEqual(seen['token'], TOKEN)
+        self.assertIn('public/model.step', seen['files'])
+        self.assertEqual(self.client.get(f'/v1/documents/{identifier}/share').json()['last'], last)
+        self.assertEqual(before, {p: p.read_bytes() for p in folder.rglob('*') if p.is_file()}, 'project files changed')
+        self.assertNotIn(TOKEN, reply.text)
+        for path in Path(self.temp.name).rglob('*'):
+            if path.is_file():
+                self.assertNotIn(TOKEN.encode(), path.read_bytes(), f'token written to {path.name}')
+
+    def test_cloudflare_failure_is_plain_and_records_nothing(self):
+        os.environ[self.deploy.ENV_TOKEN] = TOKEN
+        identifier = self.document()
+        def refuse(*a, **k):
+            raise self.deploy.ShareError('Could not reach Cloudflare. Check the internet connection and try again.')
+        with patch.object(self.deploy, 'deploy', refuse):
+            reply = self.client.post(f'/v1/documents/{identifier}/share/publish')
+        self.assertEqual(reply.status_code, 502)
+        self.assertEqual(reply.json()['detail'], 'Could not reach Cloudflare. Check the internet connection and try again.')
+        self.assertIsNone(self.client.get(f'/v1/documents/{identifier}/share').json()['last'])
+
+
+class DeployTests(unittest.TestCase):
+    def setUp(self):
+        self.publish, self.deploy = cad_share.tools()
+
+    def test_token_comes_from_environment_then_keychain_and_never_elsewhere(self):
+        deploy = self.deploy
+        self.assertEqual(deploy.find_token(environ={deploy.ENV_TOKEN: ' abc '}, platform='darwin'), 'abc')
+        self.assertIsNone(deploy.find_token(environ={}, platform='linux'))
+
+        class Done:
+            returncode, stdout = 0, 'from-keychain\n'
+        calls = []
+        def run(cmd, **kw):
+            calls.append(cmd)
+            return Done
+        self.assertEqual(deploy.find_token(run=run, environ={}, platform='darwin'), 'from-keychain')
+        self.assertEqual(calls[0][:3], ['security', 'find-generic-password', '-s'])
+        self.assertNotIn('-w' + 'x', calls[0])
+
+    def test_deploy_sends_files_worker_and_routes_and_keeps_the_token_in_headers_only(self):
+        out = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, out, ignore_errors=True)
+        (out / 'public').mkdir()
+        (out / 'public' / 'index.html').write_text('<p>hi</p>')
+        (out / 'public' / '_headers').write_text('/*\n  X-Robots-Tag: noindex\n')
+        sent = []
+        def call(method, path, token, body=None, ctype='application/json'):
+            sent.append((method, path, token, body))
+            if path.endswith('/upload-token'):
+                return {'result': {'jwt': 'upload-jwt'}}
+            if path.endswith('check-missing'):
+                return {'result': body['hashes']}
+            if path.endswith('/deployments'):
+                return {'result': {'id': 'd1', 'url': 'https://d1.steve-share.pages.dev'}}
+            return {'result': {}}
+        result = self.deploy.deploy(out, TOKEN, {'account_id': 'acct', 'project': 'proj'}, call=call)
+        self.assertEqual(result, {'id': 'd1', 'url': 'https://d1.steve-share.pages.dev'})
+        paths = [p for _, p, _, _ in sent]
+        self.assertEqual(paths[0], '/accounts/acct/pages/projects/proj/upload-token')
+        self.assertEqual(paths[-1], '/accounts/acct/pages/projects/proj/deployments')
+        self.assertEqual([t for _, p, t, _ in sent if p.startswith('/pages/assets')], ['upload-jwt'] * 3)
+        body = sent[-1][3]
+        for needle in (b'name="manifest"', b'"/index.html"', b'name="_worker.bundle"', b'"include": ["/api/*"]', b'main_module', b'name="_headers"'):
+            self.assertIn(needle, body)
+        self.assertTrue(all(TOKEN.encode() not in (b if isinstance(b, bytes) else json.dumps(b).encode()) for _, _, _, b in sent if b is not None))
+
+    def test_http_failures_become_plain_messages(self):
+        import urllib.error
+        def opener(code):
+            def fail(req, timeout=None):
+                raise urllib.error.HTTPError(req.full_url, code, 'x', {}, None)
+            return fail
+        with self.assertRaisesRegex(self.deploy.ShareError, 'did not accept the token'):
+            self.deploy.request('GET', '/x', TOKEN, urlopen=opener(403))
+        with self.assertRaisesRegex(self.deploy.ShareError, 'Could not reach Cloudflare'):
+            self.deploy.request('GET', '/x', TOKEN, urlopen=lambda *a, **k: (_ for _ in ()).throw(OSError()))
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -5,7 +5,7 @@ import { openDesktop } from '@/localDesktop';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useIsPresent, useReducedMotion } from 'motion/react';
 import { DropdownMenu } from 'radix-ui';
-import { Bolt, Box, Bug, ChevronDown, CircleHelp, Copy, Download, FolderInput, Hand, Factory, FolderOpen, Import, Inbox, Layers3, Library, Lightbulb, LogOut, Maximize2, MessageSquare, Minimize2, Monitor, Moon, Package, Plug, Save, Search, Settings, Shapes, Sparkles, Store, Sun, User, Users, Workflow, X } from 'lucide-react';
+import { Bolt, Box, Bug, ChevronDown, CircleHelp, Copy, Download, FolderInput, Hand, Factory, FolderOpen, Import, Inbox, Layers3, Library, Lightbulb, LogOut, Maximize2, MessageSquare, Minimize2, Monitor, Moon, Package, Plug, Save, Search, Settings, Shapes, Share2, Sparkles, Store, Sun, User, Users, Workflow, X } from 'lucide-react';
 import { openDocs, openWhatsNew } from '@/lib/docs';
 import { usePendingRuns, watchPendingRuns } from '@/lib/pendingRuns';
 import { openRmfgOrders, ordersSummary, useRmfgOrders } from '@/lib/rmfgOrders';
@@ -111,6 +111,7 @@ function FileMenu() {
           <MenuItem icon={<FolderInput size={15} />} disabled={!movable} onSelect={() => openCopyDialog(true)}>Move to…</MenuItem>
         </>}
         <MenuSeparator />
+        <MenuItem icon={<Share2 size={15} />} onSelect={() => set({ dialog: 'publish-share' })}>Share…</MenuItem>
         <ExportMenuItems label="Export" />
         {HOSTED_SERVICES && <MenuItem icon={<Workflow size={15} />} onSelect={() => runCommand('app.runAction')}>Run an action…</MenuItem>}
         <MenuSeparator />
@@ -668,6 +669,9 @@ export default function TopBar() {
             {fullscreen ? <Minimize2 /> : <Maximize2 />}
           </IconButton>
         )}
+        <Tip label="Share a read-only snapshot" description="Publish this design for coworkers to view, measure and comment on.">
+          <Button id="share-button" variant="secondary" icon={<Share2 />} aria-label="Share" onClick={() => set({ dialog: 'publish-share' })}>Share</Button>
+        </Tip>
         <QuickButton fallback={<ExportButton />} />
         <IconButton label="Settings" shortcut={`${modKey}+,`} description="Everything you can change about STEVE Studio." onClick={() => openSettings()} id="settings-button" className={styles.settingsButton}>
           <Settings />

@@ -16,6 +16,7 @@ import StandardPartsDialog from './StandardPartsDialog';
 import McMasterDialog from './McMasterDialog';
 import BugReportDialog from './BugReportDialog';
 import ReportsDialog from './ReportsDialog';
+import PublishShareDialog from './PublishShareDialog';
 import ShareDialog, { pendingShare } from './ShareDialog';
 import CarbonDialog from './CarbonDialog';
 import RmfgDialog from './RmfgDialog';
@@ -51,6 +52,7 @@ export default function Dialogs() {
       <BugReportDialog open={dialog === 'bug'} />
       <ReportsDialog open={dialog === 'reports'} />
       <ShareDialog open={dialog === 'share'} />
+      <PublishShareDialog open={dialog === 'publish-share'} />
       <CarbonDialog open={dialog === 'carbon'} />
       <RmfgDialog open={dialog === 'rmfg'} />
       <RunActionDialog open={dialog === 'runAction'} />

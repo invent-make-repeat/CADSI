@@ -44,3 +44,18 @@ Unit tests: `python -m unittest discover -s tests` in this folder.
 
 `viewer/viewer.js` is built from `viewer/src/main.js` and three.js (MIT) with `build-viewer.sh` and committed, so
 publishing needs no Node.
+
+## Publishing from STEVE (Share button, File > Share…)
+
+The dialog calls `POST /v1/documents/<id>/share/publish` (src/steve_desktop/cad_share.py), which runs `publish.py` and
+then `deploy.py` (Cloudflare Pages direct-upload API; no wrangler needed). The last publish (time, snapshot, link) is
+kept in the app's cache folder (`cache/share/<id>.json`), never in the project.
+
+**Cloudflare token.** Never in the repo, a patch, a log or chat. Create an API token with exactly one permission,
+**Account > Cloudflare Pages > Edit**, limited to the one account (no other permission, no zone access). Store it on the Mac:
+
+    security add-generic-password -s steve-share-cloudflare -a steve -w     # paste the token at the prompt
+
+or set `STEVE_SHARE_CF_TOKEN` before starting STEVE. The account id, Pages project and link are in `share.config.json`
+(ids, not secrets; `STEVE_SHARE_ACCOUNT_ID` and `STEVE_SHARE_PROJECT` override them). The Pages project, its D1
+binding and the Access application are set up once and are not touched by a publish.
