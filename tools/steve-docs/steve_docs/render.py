@@ -58,7 +58,7 @@ section.sec{margin:22px 0}section.sec h2{font-size:14px;border-bottom:1px solid 
 .human{border-left:4px solid var(--purple);background:var(--raised);padding:8px 12px;margin:10px 0;border-radius:0 6px 6px 0}
 .human .meta{font-size:11px;color:var(--muted);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 aside.summary{background:var(--panel);border-left:1px solid var(--line);padding:16px}aside.summary h3{margin:0 0 8px;font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
-aside.summary dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:0 0 12px}aside.summary dt{color:var(--muted)}aside.summary dd{margin:0;font-weight:600}
+aside.summary ul.because{margin:0 0 12px;padding-left:18px;color:var(--soft)}aside.summary dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:0 0 12px}aside.summary dt{color:var(--muted)}aside.summary dd{margin:0;font-weight:600}
 .mark{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;white-space:nowrap}.mark svg{width:14px;height:14px;stroke:#0c0e10;stroke-width:1.2}
 .mark.blue svg{fill:var(--blue)}.mark.orange svg{fill:var(--orange)}.mark.yellow svg{fill:var(--yellow)}.mark.purple svg{fill:var(--purple)}
 figure.embed{margin:12px 0;background:var(--raised);border:1px solid var(--line);border-radius:6px;padding:10px}figure.embed figcaption{font-weight:600;margin-bottom:6px}
@@ -100,6 +100,14 @@ def nav(nodes, root, here):
     return f'<nav class="tree" data-gate="nav"><ul>{item(root.id)}</ul></nav>'
 
 
+def because(pin):
+    """Why a stale node is stale (0027): the anchors whose geometry changed, as text with the stale marker's shape."""
+    items = pin.get('stale_because') or []
+    if not items:
+        return ''
+    return ('<h3>Stale because</h3><ul class="because">' + ''.join(f'<li>{html.escape(i["reason"])}</li>' for i in items) + '</ul>')
+
+
 def page(ctx, node, report):
     r = ctx.resolver
     link = lambda n: f'<a href="{n.id}.html">{html.escape(n.title)}</a>'
@@ -136,7 +144,7 @@ def page(ctx, node, report):
     pin = report['pins'][node.id]
     aside = (f'<aside class="summary" data-layer="summary"><h3>Summary</h3>'
              f'<p>{mark(pin["status"])}</p><p>{html.escape(summary["sentence"])}</p><dl>{fields}</dl>'
-             f'<h3>Pin</h3><dl><dt>Pinned</dt><dd>{html.escape(pin["pinned_revision"] or "none")}</dd>'
+             f'{because(pin)}<h3>Pin</h3><dl><dt>Pinned</dt><dd>{html.escape(pin["pinned_revision"] or "none")}</dd>'
              f'<dt>Current</dt><dd>{html.escape(ctx.facts.revision.id)}</dd><dt>Hash</dt><dd>{html.escape(pin["hash"])}</dd></dl>'
              f'{legend()}</aside>')
     rev = ctx.facts.revision

@@ -149,6 +149,8 @@ _TEMPLATE_CACHE = {}
 def request_for(node, section_spec, resolver, nodes, statements=True):
     keys = []
     for anchor in node.anchors:
+        if anchor.startswith('doc:'):
+            continue   # another document's anchor: nothing to cite from this revision
         if anchor == 'design':
             keys += [k for k in resolver.facts.values if k.startswith('geom.')]
             for fid in resolver.facts.feature_ids:

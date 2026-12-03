@@ -19,6 +19,8 @@ export interface DocsNode {
   /** Pin state against the current revision: current, moved, stale or unpinned. */
   pin?: string;
   pinned_revision?: string | null;
+  /** Why a stale node is stale: the anchors whose geometry changed (0027). */
+  stale_because?: { anchor: string | null; reason: string }[];
   /** What the node documents: `design`, `body:<id>` or `feature:<id>`. */
   anchors?: string[];
   sentence: string;

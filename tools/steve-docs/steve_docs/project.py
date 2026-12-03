@@ -20,6 +20,8 @@ from .errors import DocsError
 
 DETROIT = ZoneInfo('America/Detroit')
 REVISION_RE = re.compile(r'^[0-9a-f]{12}$')
+# doc:<document_id>@<revision>/<anchor>: an anchor in another document, pinned at the revision the author linked.
+DOC_REF = re.compile(r'^doc:([A-Za-z0-9][A-Za-z0-9._-]{0,79})@([0-9a-f]{12})/(design|body:[A-Za-z0-9_.-]+|feature:[A-Za-z0-9_.-]+)$')
 
 # Positional argument names for STEVE Model calls, so {{plate.length}} reads well.
 ARG_NAMES = {
@@ -113,6 +115,23 @@ class Project:
             raise DocsError(f'revision {identifier} is missing {Path(exc.filename).name}', folder) from None
         return Revision(identifier, entry.get('parent'), entry.get('message', ''), entry.get('time', ''),
                         document, geometry, parse_features(document))
+
+
+def parse_doc_ref(ref: str):
+    """(document_id, revision, anchor) for a well-formed doc: reference, else None."""
+    m = DOC_REF.match(ref) if isinstance(ref, str) else None
+    return m.groups() if m else None
+
+
+def foreign_project(project: 'Project', document_id: str, path=None) -> 'Project':
+    """Another document, found beside this one (STEVE keeps every document in a sibling folder named by its id).
+    Read only. No library index: a missing folder is a hard error, never a silent skip."""
+    folder = (project.folder.parent / document_id).resolve()
+    if folder.parent != project.folder.parent or folder == project.folder:
+        raise DocsError(f'doc: reference names {document_id!r}, which is not another document beside this one', path, 1)
+    if not (folder / 'project.steve').is_file():
+        raise DocsError(f'doc: reference names document {document_id!r}, which is not found beside this project', path, 1)
+    return Project(folder)
 
 
 def parse_features(document) -> list:

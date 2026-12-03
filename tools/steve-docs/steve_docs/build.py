@@ -15,7 +15,7 @@ from .data import load_datasets
 from .errors import DocsError, DocsErrors
 from .nodes import load_templates, load_tree
 from .policy import PolicyError, SAFE_DEFAULT_PROFILE, apply_profile, banned_literals, cost_violations, load_policy
-from .pinning import node_hash, pin_status, write_pin
+from .pinning import node_hash, pin_report, write_pin
 from .project import Facts, Project
 from .prose import FakeWriter, prose_status, regenerate, request_for
 from .refs import RedactedRef, Resolver, fmt_number
@@ -79,8 +79,7 @@ def analyse(ctx: Context) -> dict:
         if node.redacted:
             report['redacted_nodes'].append(node.id)
         try:
-            status, digest = pin_status(node, ctx.facts, ctx.datasets)
-            report['pins'][node.id] = {'status': status, 'hash': digest, 'pinned_revision': node.pin.get('revision')}
+            report['pins'][node.id] = pin_report(node, ctx.facts, ctx.datasets, ctx.project)
         except DocsError as exc:
             errors.append(exc)
         try:
@@ -244,7 +243,7 @@ def pin(project_folder, ids=None) -> list:
     for node in ctx.nodes.values():
         if ids and node.id not in ids:
             continue
-        digest = node_hash(node, ctx.facts, ctx.datasets)
+        digest = node_hash(node, ctx.facts, ctx.datasets, ctx.project)
         if node.pin.get('revision') == ctx.facts.revision.id and node.pin.get('geometry_hash') == digest:
             continue
         write_pin(node, ctx.facts.revision.id, digest)
