@@ -38,12 +38,18 @@ export default function Dialogs() {
   // Back from signing in again to confirm a share: reopen it on the design it was for.
   const resumeShare = useApp((state) => { const pending = pendingShare(); return !!pending && state.doc.saved?.id === pending.document_id; });
   useEffect(() => { if (resumeShare) useApp.setState({ dialog: 'share' }); }, [resumeShare]);
-  // A model saved for the first time (or opened still unclassified) asks for its class before it is treated as classified.
+  // A new unsaved model (File > New) and a newly saved copy or import that is still pending both ask for a class.
   const savedId = useApp((state) => state.doc.saved?.id ?? null);
+  const unsavedNew = useApp((state) => state.doc.open && !state.doc.saved);
   useEffect(() => {
+    if (unsavedNew) {
+      const held = useApp.getState().doc.classification;
+      if ((held === 'pending' || !held) && !useApp.getState().dialog) useApp.setState({ dialog: 'classify' });
+      return;
+    }
     if (!savedId) return;
     void loadClass(savedId).then((info) => { if (needsClass(info) && !useApp.getState().dialog) useApp.setState({ dialog: 'classify' }); });
-  }, [savedId]);
+  }, [savedId, unsavedNew]);
   return (
     <>
       <BlenderRenders open={dialog === 'blender-renders'} />

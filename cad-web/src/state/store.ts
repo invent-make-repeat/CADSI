@@ -78,6 +78,8 @@ export interface DocState {
   /** Designs: linked designs and parts, pinned. */
   links: Record<string, LinkRef>;
   savedSnapshot: string | null;
+  /** Chosen at File > New and held until first save: public, internal, confidential, or pending. A saved model’s class lives on the server. */
+  classification?: 'public' | 'internal' | 'confidential' | 'pending';
 }
 
 /** `offset` is 0..1 across the model's bounds (the slider and the draggable plane). A saved section view shown from the

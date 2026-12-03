@@ -104,14 +104,21 @@ class LocalCadServer:
         return existing
 
     def create_document(self, body):
+        from steve_desktop.doc_class import LEVELS, PENDING
         validate(body)
+        body = {k: v for k, v in body.items() if k != 'classification'}  # Grok (or any client) cannot set the class this way
         identifier = str(uuid.uuid4())
         doc = {**body, 'id': identifier, 'revision': 1, 'created_at': now(), 'updated_at': now(),
                'preview_build_id': self.matching_preview(body, body.get('preview_build_id')),
                'message': (body.get('message') or '').strip() or None,
                'files': body.get('files', {}), 'links': body.get('links', {}),
                'folder_id': None, 'folder_path': None, 'branch_count': 0}
-        CadProject.create(self.folder / 'documents' / identifier, body['name'])
+        # First save of the unsaved open model: use the class chosen at File > New. A copy, import or other new
+        # document (the session already has a saved document_id) starts pending, and STEVE asks again.
+        unsaved = not self.context.get('document_id')
+        chosen = self.context.get('classification') if unsaved else None
+        level = chosen if chosen in (*LEVELS, PENDING) else PENDING
+        CadProject.create(self.folder / 'documents' / identifier, body['name'], classification=level)
         self.state['documents'][identifier] = doc
         self.state['active'] = identifier
         self.save()
@@ -550,11 +557,43 @@ class LocalCadServer:
                     doc = body.get('document')
                     if doc is not None:
                         validate(doc)
+                    # Classification is never taken from this body (Grok must not set it). A new unsaved_key means a
+                    # different new model: start pending until the person chooses in STEVE.
+                    previous_key = self.context.get('unsaved_key')
+                    previous_class = self.context.get('classification')
                     context = {k: body.get(k) for k in ('document', 'document_id', 'build_id', 'selection')}
+                    unsaved_key = body.get('unsaved_key')
+                    if unsaved_key:
+                        context['unsaved_key'] = unsaved_key
+                    if unsaved_key and unsaved_key != previous_key:
+                        context['classification'] = 'pending'
+                    elif previous_class is not None:
+                        context['classification'] = previous_class
                     if context != self.context:
                         self.context = context
                         atomic_json(self.session_path, self.context)
                 return {'pending': copy.deepcopy(self.pending)}
+
+        @app.get('/v1/local/classification')
+        def unsaved_classification():
+            """The class of the unsaved open model, chosen at File > New and held until first save."""
+            from steve_desktop.doc_class import describe, session_state
+            with self.lock:
+                return describe(session_state(self.context))
+
+        @app.put('/v1/local/classification')
+        def set_unsaved_classification(body: dict):
+            """The person's choice for the unsaved open model. Only public, internal, confidential or pending."""
+            from steve_desktop.doc_class import KEY, LEVELS, PENDING, describe
+            level = body.get('classification')
+            if level not in (*LEVELS, PENDING):
+                raise HTTPException(422, 'Choose public, internal or confidential.')
+            with self.lock:
+                self.context[KEY] = level
+                if body.get('unsaved_key'):
+                    self.context['unsaved_key'] = body['unsaved_key']
+                atomic_json(self.session_path, self.context)
+                return describe({KEY: level})
 
         @app.post('/v1/local/desktop/{action}')
         def desktop_action(action: str):

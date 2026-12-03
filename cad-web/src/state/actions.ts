@@ -170,7 +170,7 @@ export function clearWorkspace() {
 export function newDocument(kind: Kind = 'part', name?: string) {
   clearWorkspace();
   set(displayDefaults());
-  patchDoc({ open: true, kind, name: name ?? `Untitled ${kind}`, savedSnapshot: null,
+  patchDoc({ open: true, kind, name: name ?? `Untitled ${kind}`, savedSnapshot: null, classification: 'pending',
     ...(kind === 'design' ? { code: DESIGN_FILES[MAIN], files: { ...DESIGN_FILES }, activeFile: MAIN, links: {} }
       : kind === 'shop' ? { code: SHOP_FILES[MAIN], files: { ...SHOP_FILES }, activeFile: MAIN, links: {} }
       // A circuit starts as a small board that builds clean, so every view shows something real at once.
@@ -183,6 +183,8 @@ export function newDocument(kind: Kind = 'part', name?: string) {
   setUrl('new=1');
   saveDraft();
   retitle();
+  // Ask for the class now, not at first save, so Grok can help build from the start once a class is chosen.
+  void import('./documentClass').then(({ showPendingPrompt }) => showPendingPrompt());
 }
 
 /** Runs an action that replaces the open design, asking first when there are unsaved edits. */
@@ -1623,10 +1625,12 @@ function restoreStash(stash: DocStash) {
 }
 
 /** Recreates an unsaved document (one with no server id) from its tab. */
-export async function reopenUnsaved(stash: DocStash, previewBuildId: string | null, pose: CameraPose | null) {
+export async function reopenUnsaved(stash: DocStash, previewBuildId: string | null, pose: CameraPose | null, classification?: 'public' | 'internal' | 'confidential' | 'pending') {
   clearWorkspace();
   const gen = generation;
-  patchDoc({ open: true, kind: stash.kind, name: stash.name, code: '', savedSnapshot: null });
+  const held = classification ?? 'pending';
+  patchDoc({ open: true, kind: stash.kind, name: stash.name, code: '', savedSnapshot: null, classification: held });
+  void import('./documentClass').then(({ setUnsavedClass }) => setUnsavedClass(held));
   if (previewBuildId) {
     try {
       const build = await Api.build(previewBuildId);

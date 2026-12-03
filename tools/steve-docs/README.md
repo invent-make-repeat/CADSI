@@ -185,7 +185,10 @@ archive. `publish()` and `export_archive()` check it before writing anything.
 | `public` / `internal` / `confidential` | the person's choice, made in STEVE's class dialog (or File > Model class…) |
 | anything else, or an unreadable project.steve | confidential |
 
-Every model created from now on is written as `pending`. There is no silent default: STEVE opens the class dialog
-(blue ○ public, orange ◐ internal, purple ● confidential, each with words) when a new model is first saved. A new
-model that is not saved yet has no class and is closed to Grok. `internal` reaches Grok and a private share
-(`access-site`), never a public share. `confidential` reaches neither; only `box-only` (the owner's own machine) sees it.
+Every model created from now on starts as `pending`. There is no silent default: STEVE opens the class dialog
+(blue ○ public, orange ◐ internal, purple ● confidential, each with words) at File > New (and the other new-model
+paths), not at first save. If the person chooses a class, it is held in the session so Grok's CAD tools can use the
+model at that class immediately, and is written into `project.steve` on first save. If they dismiss the prompt or
+pick Ask me later, the model stays pending and closed. Grok cannot set or change the class. `internal` reaches Grok
+and a private share (`access-site`), never a public share. `confidential` reaches neither; only `box-only` (the
+owner's own machine) sees it.

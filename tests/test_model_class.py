@@ -171,8 +171,66 @@ class LiveTests(unittest.TestCase):
 
     def test_an_unsaved_new_model_is_closed_to_grok(self):
         self.server.context.pop('document_id', None)
+        self.server.context.pop('classification', None)
         self.assertTrue(refused(call(self.tools, 'cad_read')))
         self.assertTrue(refused(call(self.tools, 'cad_export')))
+
+    def test_class_chosen_at_new_is_available_to_grok_before_save(self):
+        self.server.context.pop('document_id', None)
+        self.server.context['document'] = {'name': 'Plate', 'kind': 'part', 'code': CODE, 'files': {}, 'links': {}}
+        for level in ('internal', 'public'):
+            info = self.client.put('/v1/local/classification', json={'classification': level, 'unsaved_key': 'new:test'}).json()
+            self.assertEqual(info, {'classification': level, 'pending': False, 'legacy': False}, level)
+            self.assertFalse(refused(call(self.tools, 'cad_read')), level)
+            self.assertFalse(refused(call(self.tools, 'cad_revisions')), level)
+            self.assertFalse(refused(call(self.tools, 'cad_inspect')), level)  # may error on no build, but not the class gate
+
+    def test_ask_me_later_keeps_the_unsaved_model_closed(self):
+        self.server.context.pop('document_id', None)
+        self.client.put('/v1/local/classification', json={'classification': 'public'})
+        self.assertFalse(refused(call(self.tools, 'cad_read')))
+        self.client.put('/v1/local/classification', json={'classification': 'pending'})
+        self.assertTrue(refused(call(self.tools, 'cad_read')))
+        self.assertIn('has not been given a class', call(self.tools, 'cad_read')['error'])
+
+    def test_class_persists_to_project_steve_on_first_save(self):
+        self.server.context.pop('document_id', None)
+        self.client.put('/v1/local/classification', json={'classification': 'internal'})
+        created = self.client.post('/v1/documents', json={'name': 'Plate', 'kind': 'part', 'code': CODE, 'files': {}, 'links': {}}).json()
+        self.assertEqual(self.client.get(f"/v1/documents/{created['id']}/classification").json(),
+                         {'classification': 'internal', 'pending': False, 'legacy': False})
+        state = json.loads((self.server.project_for(created['id']).folder / 'project.steve').read_text())
+        self.assertEqual(state['classification'], 'internal')
+
+    def test_a_copy_does_not_take_the_open_models_class_and_starts_pending(self):
+        identifier = self.new_model()
+        self.client.put(f'/v1/documents/{identifier}/classification', json={'classification': 'public'})
+        self.server.context['classification'] = 'public'   # leftover from an unsaved session must not apply
+        copy = self.server.create_document({'name': 'Plate copy', 'kind': 'part', 'code': CODE, 'files': {}, 'links': {}})
+        self.assertEqual(self.server.project_for(copy['id']).classification(),
+                         {'classification': 'confidential', 'pending': True, 'legacy': False})
+
+    def test_grok_cannot_set_or_guess_the_class(self):
+        self.assertFalse(any('class' in name for name in self.tools.tools), self.tools.tools.keys())
+        self.server.context.pop('document_id', None)
+        self.client.put('/v1/local/classification', json={'classification': 'pending'})
+        # A create body and a context sync must not be able to raise the class.
+        created = self.client.post('/v1/documents', json={'name': 'Plate', 'kind': 'part', 'code': CODE, 'files': {}, 'links': {},
+                                                         'classification': 'public'}).json()
+        self.assertTrue(self.client.get(f"/v1/documents/{created['id']}/classification").json()['pending'])
+        self.server.context.pop('document_id', None)
+        self.client.put('/v1/local/classification', json={'classification': 'pending', 'unsaved_key': 'new:a'})
+        self.client.post('/v1/local/context', json={'document': {'name': 'Plate', 'kind': 'part', 'code': CODE, 'files': {}, 'links': {}},
+                                                   'document_id': None, 'build_id': None, 'selection': [],
+                                                   'classification': 'public', 'unsaved_key': 'new:a'})
+        self.assertTrue(self.client.get('/v1/local/classification').json()['pending'])
+        self.assertTrue(refused(call(self.tools, 'cad_read')))
+        # cad_read must not reveal the class once one is chosen
+        self.client.put('/v1/local/classification', json={'classification': 'internal', 'unsaved_key': 'new:a'})
+        result = call(self.tools, 'cad_read')
+        self.assertFalse(refused(result))
+        self.assertNotIn('classification', json.dumps(result))
+        self.assertNotIn('internal', json.dumps(result))
 
     def test_a_model_from_before_the_gate_is_public_through_the_route(self):
         identifier = self.new_model()

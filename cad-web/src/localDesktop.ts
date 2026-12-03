@@ -35,7 +35,9 @@ async function postLocalDocument(): Promise<void> {
     const state = get();
     const response = await fetch('/v1/local/context', { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ document: document(), document_id: state.doc.saved?.id, build_id: state.displayed?.id,
-        selection: viewer.model ? selectionContext(viewer.model, state.selection) : [], ack }) });
+        selection: viewer.model ? selectionContext(viewer.model, state.selection) : [], ack,
+        // Identifies this unsaved tab so a new File > New starts pending; the class itself is never sent here.
+        unsaved_key: state.doc.saved || !state.doc.open ? null : state.activeTab }) });
     if (!response.ok) return;
     const { pending } = await response.json() as { pending: { version: number; expected: unknown; document: CadDocument; build: Build } | null };
     if (pending && pending.version !== ack) {

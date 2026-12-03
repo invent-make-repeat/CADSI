@@ -1,7 +1,7 @@
 /**
- * Choose a 3D model's class. Opens by itself when a new model is saved for the first time (it is pending until you
- * answer, and closed to Grok, shares and exports), and from File > Model class… to change it later.
- * Palette: blue, orange, purple, each with its own shape and words.
+ * Choose a 3D model's class. Opens when a new model is created (File > New and the other new-model paths), and from
+ * File > Model class… to change it later. A choice on an unsaved model is held in the session so Grok can use it at
+ * once, and is written into the model on first save. Palette: blue, orange, purple, each with its own shape and words.
  */
 import { useEffect } from 'react';
 import { ShieldCheck, TriangleAlert } from 'lucide-react';
@@ -13,18 +13,20 @@ const ORANGE = '#e69f00';
 
 export default function ClassifyDialog({ open }: { open: boolean }) {
   const documentId = useApp((state) => state.doc.saved?.id ?? null);
+  const openDoc = useApp((state) => state.doc.open);
   const { info, saving, error } = useModelClass();
   useEffect(() => { if (open) void loadClass(documentId); }, [open, documentId]);
   const pending = needsClass(info);
-  const pick = async (level: (typeof CLASS_CHOICES)[number]['id']) => { if (documentId && await chooseClass(documentId, level)) set({ dialog: null }); };
+  const canChoose = openDoc || !!documentId;
+  const pick = async (level: (typeof CLASS_CHOICES)[number]['id']) => { if (canChoose && await chooseClass(documentId, level)) set({ dialog: null }); };
   return (
     <Dialog open={open} onOpenChange={(value) => { if (!value && !saving) set({ dialog: null }); }} title="Choose this model's class"
       description="Who may see this model: Grok in the chat panel, and anyone you share or export it to. Only you can change it." icon={<ShieldCheck size={20} />} width={560}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }} id="classify-model">
-        {!documentId && <div role="alert" style={{ display: 'flex', gap: 8, padding: '8px 10px', borderRadius: 6, border: `1px solid ${ORANGE}`, fontSize: 13 }}><TriangleAlert size={16} aria-hidden /> Save the model first, then choose its class.</div>}
+        {!canChoose && <div role="alert" style={{ display: 'flex', gap: 8, padding: '8px 10px', borderRadius: 6, border: `1px solid ${ORANGE}`, fontSize: 13 }}><TriangleAlert size={16} aria-hidden /> Open or start a model, then choose its class.</div>}
         {pending && <div role="status" id="classify-pending" style={{ display: 'flex', gap: 8, padding: '8px 10px', borderRadius: 6, border: `1px solid ${ORANGE}`, fontSize: 13, lineHeight: 1.45 }}><TriangleAlert size={16} aria-hidden style={{ flex: 'none', marginTop: 2 }} /><span>{pendingNote(info)}</span></div>}
         {CLASS_CHOICES.map((choice) => (
-          <button key={choice.id} type="button" data-class={choice.id} disabled={!documentId || saving} onClick={() => void pick(choice.id)} aria-pressed={info?.classification === choice.id && !pending}
+          <button key={choice.id} type="button" data-class={choice.id} disabled={!canChoose || saving} onClick={() => void pick(choice.id)} aria-pressed={info?.classification === choice.id && !pending}
             style={{ display: 'flex', gap: 12, alignItems: 'flex-start', textAlign: 'left', padding: '10px 12px', borderRadius: 8, cursor: 'pointer', font: 'inherit', color: 'inherit', background: 'rgba(127,127,127,.08)',
               border: `2px solid ${choice.color}`, outline: info?.classification === choice.id && !pending ? `2px solid ${choice.color}` : 'none', outlineOffset: 2 }}>
             <span aria-hidden style={{ color: choice.color, fontSize: 22, lineHeight: 1 }}>{choice.shape}</span>

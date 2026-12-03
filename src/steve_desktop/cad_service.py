@@ -53,14 +53,16 @@ class CadProject:
             self.lock = _locks.setdefault(str(self.folder).casefold(), threading.RLock())
 
     @classmethod
-    def create(cls, folder, name='Untitled design'):
+    def create(cls, folder, name='Untitled design', classification=None):
         project = cls(folder)
         project.folder.mkdir(parents=True, exist_ok=True)
         if project.path.exists():
             raise ValueError('This folder already contains a Steve project.')
         (project.folder / 'revisions').mkdir(exist_ok=True)
-        # A new model is unclassified until the person chooses (doc_class.py): closed to Grok, shares and exports.
-        atomic_json(project.path, {'schema': 1, 'name': name, 'revisions': [], 'cursor': -1, 'classification': 'pending'})
+        from steve_desktop.doc_class import LEVELS, PENDING
+        # A new model is pending until the person chooses, unless they already did (File > New) and this is the first save.
+        level = classification if classification in (*LEVELS, PENDING) else PENDING
+        atomic_json(project.path, {'schema': 1, 'name': name, 'revisions': [], 'cursor': -1, 'classification': level})
         return project
 
     def classification(self):
@@ -337,15 +339,20 @@ def edit_warning(before, after):
 def model_gate(project):
     """None when Grok may use the open model, else the plain-words refusal. Read fresh on every call, so a class the
     person changes in STEVE applies to the very next tool call. See doc_class.py for the rules (no key = public,
-    pending/unknown/unreadable = closed). A live project with no saved document is a new model: pending."""
+    pending/unknown/unreadable = closed). An unsaved new model uses the class chosen at File > New, held in the
+    session (not in the CAD document, and not settable by Grok)."""
     from steve_desktop import doc_class
     server = getattr(project, 'server', None)
     if server is not None:
         identifier = server.context.get('document_id')
-        folder = server.folder / 'documents' / identifier if identifier else None
+        saved = identifier and identifier in server.state.get('documents', {})
+        if saved:
+            state = doc_class.read_state(server.folder / 'documents' / identifier)
+        else:
+            state = doc_class.session_state(server.context)
     else:
         folder = getattr(project, 'folder', None)
-    state = doc_class.read_state(folder) if folder else {doc_class.KEY: doc_class.PENDING}
+        state = doc_class.read_state(folder) if folder else {doc_class.KEY: doc_class.PENDING}
     if state is not None and doc_class.allows(doc_class.document_class(state), 'connector-grok'):
         return None
     return {'error': doc_class.refusal(state), 'last_good_model_preserved': True}

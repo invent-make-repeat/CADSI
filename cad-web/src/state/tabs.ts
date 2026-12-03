@@ -22,6 +22,8 @@ export interface DocTab {
   stash: DocStash | null;
   pose: CameraPose | null;
   previewBuildId: string | null;
+  /** For an unsaved tab: the class chosen at File > New (pending until chosen). */
+  classification?: 'public' | 'internal' | 'confidential' | 'pending';
 }
 
 const STORAGE_KEY = 'steve-tabs';
@@ -36,7 +38,7 @@ const updateTab = (key: string, patch: Partial<DocTab>) => set((state) => ({ tab
 function stashActive() {
   const key = get().activeTab;
   if (!key || !get().doc.open) return;
-  updateTab(key, { stash: takeStash(), pose: viewer.capturePose(), previewBuildId: get().displayed?.id ?? null, dirty: hasUnsavedWork() });
+  updateTab(key, { stash: takeStash(), pose: viewer.capturePose(), previewBuildId: get().displayed?.id ?? null, dirty: hasUnsavedWork(), classification: get().doc.classification });
 }
 
 const uid = () => `${Date.now().toString(36)}-${counter++}`;
@@ -56,7 +58,7 @@ async function load(tab: DocTab): Promise<boolean> {
   try {
     if (tab.id) missing = await openDocument(tab.id, tab.branch, { pose: tab.pose, stash: tab.stash }) === 'missing';
     else if (tab.buildId && !tab.stash) await openBuild(tab.buildId);
-    else await reopenUnsaved(tab.stash ?? { code: '', name: tab.name, kind: tab.kind }, tab.previewBuildId, tab.pose);
+    else await reopenUnsaved(tab.stash ?? { code: '', name: tab.name, kind: tab.kind }, tab.previewBuildId, tab.pose, tab.classification);
   } finally {
     // Left before it opened: the tab keeps its unsaved edits for next time.
     if (run === loads) {
@@ -134,7 +136,7 @@ export function openTab(target: { id: string; branch?: string } | { buildId: str
     return;
   }
   const key = `new:${Date.now().toString(36)}${counter++}`;
-  set((state) => ({ tabs: [...state.tabs, placeholder(key, { kind: target.kind, name: target.name ?? 'Untitled' })], activeTab: key }));
+  set((state) => ({ tabs: [...state.tabs, placeholder(key, { kind: target.kind, name: target.name ?? 'Untitled', classification: 'pending' })], activeTab: key }));
   ++loads;
   switching = true;
   newDocument(target.kind, target.name);
@@ -229,7 +231,7 @@ export function syncActiveTab() {
   if (!state.doc.open || switching) return;
   const id = state.doc.saved?.id ?? null;
   const desired = id ? docKey(id, state.doc.branch) : null;
-  const fields = { id, branch: state.doc.branch, name: state.doc.name.trim() || 'Untitled', kind: state.doc.kind, dirty: hasUnsavedWork(state), buildId: id ? null : state.displayed?.id ?? null };
+  const fields = { id, branch: state.doc.branch, name: state.doc.name.trim() || 'Untitled', kind: state.doc.kind, dirty: hasUnsavedWork(state), buildId: id ? null : state.displayed?.id ?? null, classification: state.doc.classification };
   let active = state.tabs.find((tab) => tab.key === state.activeTab);
   // A saved document's tab never turns into an unsaved one: that is a different document.
   if (!id && active?.id) active = undefined;
@@ -255,7 +257,7 @@ export function syncActiveTab() {
     active = get().tabs.find((tab) => tab.key === key);
   }
   const current = get().tabs.find((tab) => tab.key === active!.key)!;
-  if (current.name !== fields.name || current.kind !== fields.kind || current.dirty !== fields.dirty || current.id !== fields.id || current.branch !== fields.branch || current.buildId !== fields.buildId) updateTab(current.key, fields);
+  if (current.name !== fields.name || current.kind !== fields.kind || current.dirty !== fields.dirty || current.id !== fields.id || current.branch !== fields.branch || current.buildId !== fields.buildId || current.classification !== fields.classification) updateTab(current.key, fields);
 }
 
 /** Reopens the previously active tab; false when there is nothing to resume (or its design no longer exists). */

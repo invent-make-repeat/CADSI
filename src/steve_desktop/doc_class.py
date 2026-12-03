@@ -81,6 +81,15 @@ def refusal(state) -> str:
     return 'This model is not available to Grok: its class does not allow it. Only the person can change that in STEVE.'
 
 
+def session_state(context) -> dict:
+    """The unsaved model's class, from the session. Missing, or anything other than a real level or pending, is
+    pending (closed). This is not the legacy-public rule: that applies only to a project.steve with no key."""
+    if not isinstance(context, dict):
+        return {KEY: PENDING}
+    value = context.get(KEY, PENDING)
+    return {KEY: value if value in (*LEVELS, PENDING) else PENDING}
+
+
 def write_class(path, level):
     """Set the class in project.steve, keeping every other key. Atomic. Only a real level may be written."""
     if level not in LEVELS:
