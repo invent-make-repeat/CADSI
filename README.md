@@ -1,19 +1,57 @@
 # Steve
 
-> **Private fork.** This checkout is for personal use. It is not an official STEVE
-> release and is not affiliated with the trademark owner. The STEVE name and logo
-> remain trademarks of their owner. This fork adds an xAI (Grok) provider next to
-> the existing ChatGPT subscription sign-in. Grok uses **Sign in with xAI** only
-> (Settings → STEVE → xAI (Grok); OAuth device-code flow, needs an eligible Grok
-> subscription). The sign-in tokens are stored only in the encrypted vault and are
-> never shown or logged. There is no API-key option; an xAI API key saved by an
-> older build is ignored and removed on the next sign-in or sign-out.
+> **Unofficial fork** of [stevecad/steve](https://github.com/stevecad/steve), for personal use.
+> It is not an official STEVE release and is not affiliated with the trademark owner.
+> The STEVE name and logo remain trademarks of their owner.
+>
+> This tree is public `main` plus the changes below. It is not a clean upstream
+> contribution. Do not open these changes as a pull request against stevecad/steve
+> unless they have been split out on purpose.
 
 Local desktop CAD with the Studio-compatible modeling runtime, a PySide6 desktop
 host, and an assistant powered by Pydantic AI. CAD builds run on this machine.
 
 This is pre-release software. Known coverage limits remain documented; not every
 CAD operation is certified. See `CONTRIBUTING.md` to set up a development environment.
+
+## What this fork adds
+
+### Sign in with xAI (Grok)
+- Grok sits beside the existing ChatGPT subscription sign-in.
+- The only credential is **Sign in with xAI** (Settings, then STEVE, then xAI (Grok)). There is no API-key option. An xAI API key saved by an older build is ignored and removed on the next sign-in or sign-out.
+- Sign-in tokens are stored only in the encrypted vault. They are never shown or logged.
+- After a CAD edit, Grok’s chat reply stays to one or two short sentences, with no revision ids or document data.
+- Context packs can be added to the assistant panel from a catalog.
+- Developer tools: a Grok CAD-edit regression harness and a durable regression registry, including a socket-screw-in-counterbore case.
+
+### Docs in the app
+- The project’s `/docs` tree shows in the browser, and its pages render inside STEVE.
+- The Inspector shows a Docs section for the selected feature, body, or component.
+- Docs IDs are more relaxed. There is a record node type with metadata, tags, and classification.
+
+### Classification
+- Classes are public, internal, and confidential. If a class is missing, access is denied.
+- Build, share, export, and Grok all go through this check. Cost data is refused.
+- Models that already existed are treated as public. A new model stays pending until you pick a class, including at File > New, so Grok can help from the start.
+
+### Share a read-only snapshot
+- Share, or File > Share, publishes a read-only snapshot of one design to Cloudflare Pages. Each design gets its own stable link.
+- Setup is a Cloudflare Pages token pasted into Settings, under Cloud Storage / Server. The token is stored in the encrypted vault and is never shown again. Share points you to that page when Cloudflare is not set up.
+- Comments are not included in the published snapshot.
+- Missing 3D outputs are rebuilt at publish time. Error messages do not include file paths.
+- The Share dialog has Copy only. There is no Open button.
+
+### Published review viewer
+The published 3D and docs pages follow the STEVE app’s look. They are review only, so they don’t show edit features that don’t exist there.
+- Docs stay in the same tab. There is no separate Docs button in the top bar, because docs are in the browser tree and the inspector.
+- Download STEP looks like the app’s Export button.
+- Full Screen and Restore sit in the top bar, immediately left of STEP, and Esc leaves full screen.
+- Section cuts draw the app’s plane outline, arrow, and hatched cap. Review has X/Y/Z sliders and Flip, with no drag handle.
+- Choosing Y for a section cut currently defaults to one side of the part. That default is still being corrected.
+
+## Not in this tree
+- Later docs-index, backlinks, and connector work from the private roadmap is not built.
+- Several app UI follow-ups are queued and not started: smoother document switching, snap close and collapse on side panels, correcting the Y section Flip, dragging the section arrow to move the cut, and hiding the model-edit toolbar while in docs (with the published viewer matching the app).
 
 ## Download
 
