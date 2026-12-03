@@ -284,3 +284,12 @@ the in-app view never run a script). `tools/steve-share/embed_mount.py` mounts i
 its `.js .css .json .glb .png .svg .woff2` files (5 MB in all, no symlinks) are copied to `public/embeds/<name>/` and the pages that use it load
 `embed-mount.js`. Missing, unclassified or too-high-class viewers are skipped and the table stays. The viewer itself (the pod's
 illumination bundle) is not in this repo.
+
+## q-workflow (0031)
+
+`python -m steve_docs q list|start|review|done|requeue PROJECT [Q-ID] [--note TEXT]` moves a Q record's `meta.status` through
+queued, run, for-review, done (a stopped run or a rejected review goes back to queued; done is final). **Hold:** while any Q
+record is in `run`, `start` is refused and `list` names it; adding queued items is never held. Each start writes a run-log record
+`RUN-<q id>-<n>` (meta.kind `run-log`, numbered, never dated in the id), later moves append timestamped lines, and the log
+copies the item's class so it is never more visible. A `docs/.q.lock` file stops two changes at once. These are explicit local commands;
+the Grok tools only read (`docs_status` reports the queue by state and the hold). The in-app tree has no q controls yet.

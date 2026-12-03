@@ -9,6 +9,7 @@
     python -m steve_docs export  PROJECT ARCHIVE.zip [--exclude-redacted] [--profile NAME]
     python -m steve_docs import-md rules|queue FILE PROJECT --parent ID [--classification LEVEL] [--apply]   (dry run unless --apply)
     python -m steve_docs family  PROJECT DATASET OUT [--base params.py] [--profile NAME]   (variant params.py overrides)
+    python -m steve_docs q list|start|review|done|requeue PROJECT [Q-ID] [--note TEXT]   (q-workflow, local)
     python -m steve_docs import  ARCHIVE.zip STEVE_DATA_FOLDER [DOCS_DEST]   (scratch folders only)
 """
 from __future__ import annotations
@@ -49,6 +50,7 @@ def main(argv=None):
     p = sub.add_parser('export-tree'); p.add_argument('project'); p.add_argument('out'); p.add_argument('--profile', default='share-coworker'); p.add_argument('--check', action='store_true')
     p = sub.add_parser('import-md'); p.add_argument('kind', choices=('rules', 'queue')); p.add_argument('file'); p.add_argument('project'); p.add_argument('--parent', required=True); p.add_argument('--classification', default='confidential'); p.add_argument('--apply', action='store_true')
     p = sub.add_parser('family'); p.add_argument('project'); p.add_argument('dataset'); p.add_argument('out'); p.add_argument('--base'); p.add_argument('--profile', default='box-only')
+    p = sub.add_parser('q'); p.add_argument('action', choices=('list', 'start', 'review', 'done', 'requeue')); p.add_argument('project'); p.add_argument('id', nargs='?'); p.add_argument('--note', default='')
     p = sub.add_parser('import'); p.add_argument('archive'); p.add_argument('steve_data'); p.add_argument('docs_dest', nargs='?')
     args = parser.parse_args(argv)
     from . import build as b
@@ -88,6 +90,14 @@ def main(argv=None):
         elif args.cmd == 'family':
             from .family import generate
             print(json.dumps(generate(args.project, args.dataset, args.out, args.base, args.profile), indent=2))
+        elif args.cmd == 'q':
+            from . import qflow
+            if args.action == 'list':
+                print(json.dumps(qflow.listing(args.project), indent=2))
+            else:
+                if not args.id:
+                    raise DocsError('name the Q id')
+                print(json.dumps(qflow.move(args.project, args.action, args.id, args.note), indent=2))
         elif args.cmd == 'import':
             from .archive import import_archive
             from steve_desktop.cad_server import LocalCadServer

@@ -129,7 +129,11 @@ def docs_status(project_folder) -> dict:
             if st == 'stale':
                 item['because'] = report['pins'][nid].get('stale_because', [])
             lists[st].append(item)
+    queue = {}
+    for nid, entry in report['index']['nodes'].items():
+        if nid.startswith('Q-') and entry['meta'].get('status'):
+            queue.setdefault(entry['meta']['status'], []).append(nid)
     diag = report.get('diagnostics', [])
-    return {'revision': report['revision'], 'counts': counts, **lists, 'external': report.get('external', []),
+    return {'revision': report['revision'], 'counts': counts, **lists, 'queue': {'by_state': queue, 'hold': bool(queue.get('run'))}, 'external': report.get('external', []),
             'rules': {'run': len(diag), 'failing': [d for d in diag if d['status'] in ('fail', 'error')],
                       'not_run': [d['rule'] for d in diag if d['status'] == 'not-run']}}
