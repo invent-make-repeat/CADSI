@@ -145,6 +145,14 @@ class DeployTests(unittest.TestCase):
         self.assertIn('read its docs and notes, measure and download STEP', text)
         self.assertNotIn('comment', text.lower())
 
+    def test_dialog_copies_the_link_and_does_not_open_a_browser(self):
+        text = (REPO / 'cad-web' / 'src' / 'dialogs' / 'PublishShareDialog.tsx').read_text(encoding='utf-8')
+        self.assertIn('id="copy-share-link"', text)
+        self.assertIn('navigator.clipboard.writeText', text)
+        self.assertNotIn('window.open', text)
+        self.assertNotIn('>Open<', text)
+        self.assertNotIn('ExternalLink', text)
+
     def test_deploy_sends_only_static_files_and_keeps_the_token_in_headers_only(self):
         out = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, out, ignore_errors=True)

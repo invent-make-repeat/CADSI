@@ -4,7 +4,7 @@
  * Palette: blue for done, orange for problems, each with a shape and words (never colour alone).
  */
 import { useEffect } from 'react';
-import { CheckCircle2, Copy, ExternalLink, Share2, TriangleAlert } from 'lucide-react';
+import { CheckCircle2, Copy, Share2, TriangleAlert } from 'lucide-react';
 import { Button, Dialog } from '@/ui';
 import { set, toast, useApp } from '@/state/store';
 import { lastPublished, loadShare, publishBlocker, publishShare, usePublish } from '@/state/publishShare';
@@ -43,7 +43,6 @@ export default function PublishShareDialog({ open }: { open: boolean }) {
               <span style={{ display: 'flex', gap: 6, alignItems: 'center', marginTop: 6 }}>
                 <input readOnly value={url} aria-label="Share link" onFocus={(e) => e.currentTarget.select()} style={{ flex: 1, minWidth: 0, font: 'inherit', padding: '4px 6px' }} />
                 <Button size="sm" icon={<Copy />} id="copy-share-link" onClick={copy}>Copy</Button>
-                <Button size="sm" icon={<ExternalLink />} onClick={() => window.open(url, '_blank', 'noopener')}>Open</Button>
               </span>
             </span>
           </div>
