@@ -211,8 +211,11 @@ function sectionTheme() {
     hatch: new THREE.Color(dark ? '#7a3510' : '#b4500f'),
   };
 }
+// Flip off keeps the negative-axis side, except Y: Flip's meaning is swapped so unchecked keeps +Y (the back).
+// From Front / isometric, that removes the half toward the camera so the cap faces the viewer.
+function keepsPositive(i, flip) { return i === 1 ? !flip : flip; }
 function clipPlaneFor(i, p) {
-  const n = [0, 0, 0]; n[i] = p.flip ? 1 : -1;   // flip off keeps the negative-axis side (for Y, the front of the part)
+  const n = [0, 0, 0]; n[i] = keepsPositive(i, p.flip) ? 1 : -1;
   const at = [0, 0, 0]; at[i] = p.v;
   return new THREE.Plane().setFromNormalAndCoplanarPoint(cadDir(...n), cadDir(...at));
 }
@@ -287,7 +290,7 @@ function updateSectionVisuals() {
     }
     sectionHandles.add(frameGroup);
 
-    const toward = state.planes[i].flip ? -1 : 1;
+    const toward = keepsPositive(i, state.planes[i].flip) ? -1 : 1;
     const arrow = new THREE.Group();
     arrow.position.copy(frame.center); arrow.quaternion.copy(frame.quaternion);
     arrow.rotateX(toward > 0 ? Math.PI / 2 : -Math.PI / 2);

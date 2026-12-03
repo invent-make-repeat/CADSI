@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { get, set, useApp, viewportTheme } from '@/state/store';
 import { viewer } from './viewer';
 import { perFrame } from './dragStep';
-import { sectionPlane } from './sectionCut';
+import { sectionKeepsPositive, sectionPlane } from './sectionCut';
 
 export { sectionPlane } from './sectionCut';
 
@@ -232,7 +232,7 @@ export default function SectionLayer() {
   const accent = theme === 'dark' ? '#8fdcc0' : '#1f9a73';
   const active = hot || dragging;
   // The handle points into the removed half, the side the viewer is looking from.
-  const toward = section.flip ? -1 : 1;
+  const toward = sectionKeepsPositive(section.axis, section.flip) ? -1 : 1;
   const cap = (
     <mesh material={capMaterial} renderOrder={21} onUpdate={(mesh) => { mesh.raycast = () => {}; }}>
       <planeGeometry args={[frame.span, frame.span]} />

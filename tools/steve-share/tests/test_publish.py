@@ -177,10 +177,11 @@ class SectionCutLookTests(unittest.TestCase):
         self.assertIn('CylinderGeometry', src)
         self.assertIn('function renderScene', src)
         self.assertIn('renderer.clippingPlanes = []', src)
-        # The Y cut still keeps the front of the part until Flip is checked.
+        # Y Flip is swapped like the app: unchecked keeps +Y (the back) so the cap faces a Front or isometric viewer.
         self.assertIn('planes: [{ on: false, flip: false, v: 0 }, { on: false, flip: false, v: 0 }, { on: false, flip: false, v: 0 }]', src)
-        self.assertIn('n[i] = p.flip ? 1 : -1;', src)
-        self.assertIn('for Y, the front of the part', src)
+        self.assertIn('function keepsPositive(i, flip)', src)
+        self.assertIn('i === 1 ? !flip : flip', src)
+        self.assertIn('n[i] = keepsPositive(i, p.flip) ? 1 : -1;', src)
 
 
 @unittest.skipUnless(BUILT, 'the sample plate has no built kernel outputs; run tools/steve-docs/make_sample.py')

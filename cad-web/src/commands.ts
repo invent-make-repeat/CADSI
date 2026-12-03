@@ -469,7 +469,7 @@ function openPlaneTool(mode: 'offset' | 'midplane' | 'points') {
 export function toggleSection() {
   if (get().section.enabled) { set((state) => ({ section: { ...state.section, enabled: false } })); return; }
   // Open on the plane facing the camera. X and Z remove the near half so the cap looks at the viewer.
-  // A Y cut keeps the front of the part (-Y) by default; Flip side still shows the back.
+  // A Y cut starts with Flip off, which keeps the back (+Y) so the cap faces a Front or isometric viewer.
   const direction = viewer.cameraDirection();
   const axis = sectionAxisFromView(direction);
   set((state) => ({ section: { ...state.section, enabled: true, axis, flip: defaultSectionFlip(axis, direction), saved: null, at: null } }));
