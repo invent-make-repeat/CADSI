@@ -1,4 +1,4 @@
-# Contributing to Steve
+# Contributing to CADSI
 
 Thank you for helping. Contributions are accepted under the Apache License 2.0
 (see `LICENSE`); by submitting a change you agree it may be distributed under it.

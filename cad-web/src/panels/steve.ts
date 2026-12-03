@@ -1,5 +1,5 @@
 /**
- * What the right pane's STEVE and History tabs and Settings → STEVE share: model choices, the open conversation
+ * What the right pane's CADSI and History tabs and Settings → CADSI share: model choices, the open conversation
  * (remembered in this browser), unsent drafts per conversation, and a conversation picked in History
  * for the chat to open. Only one of those tabs is mounted at a time, so this lives outside them.
  */
@@ -28,7 +28,7 @@ const PROVIDERS: Record<string, string> = { anthropic: 'Anthropic', openai: 'Ope
 export const providerName = (id?: string | null) => (id && PROVIDERS[id]) || id || '';
 /** Why keys can't be added or used right now, when key storage isn't ready. */
 export const STORAGE_NOTE: Partial<Record<KeyStorage, string>> = {
-  sealed: 'Key storage is locked after a server restart. Your saved keys are safe; STEVE can use them again once an administrator unlocks it.',
+  sealed: 'Key storage is locked after a server restart. Your saved keys are safe; CADSI can use them again once an administrator unlocks it.',
   unavailable: 'Key storage isn’t reachable right now, so keys can’t be added or used. Try again shortly.',
   not_configured: 'Key storage isn’t set up on this server yet, so keys can’t be saved.',
 };
@@ -77,5 +77,5 @@ export const drafts = new Map<string, string>();
 /** `prefill`: a question written elsewhere for the composer; `autoSend`: the same text, sent as soon as it shows. */
 export const useSteve = create<{ opening: Conversation | 'new' | null; prefill: string | null; autoSend: string | null }>(() => ({ opening: null, prefill: null, autoSend: null }));
 
-/** Ask STEVE in the STEVE tab, straight away (e.g. "Explain this code" from the editor). */
+/** Ask CADSI in the CADSI tab, straight away (e.g. "Explain this code" from the editor). */
 export function askSteveNow(text: string) { useSteve.setState({ prefill: text, autoSend: text }); }

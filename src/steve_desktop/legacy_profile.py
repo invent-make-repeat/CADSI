@@ -10,7 +10,7 @@ ARCHIVE_FORMATS = ('steve.project', 'stevelocal.project')
 
 def migrate_profile(base):
     base = Path(base).resolve()
-    # Steve may also host other applications/runtimes; CAD owns only this child.
+    # CADSI may also host other applications/runtimes; CAD owns only this child.
     target = base / 'Steve' / 'CAD'
     markers = ('credentials.dpapi', 'chats.dpapi', 'mcp-settings.dpapi', 'agent-settings.dpapi', 'cad/catalog.json')
     if any((target / name).exists() for name in markers):
@@ -21,18 +21,18 @@ def migrate_profile(base):
         return target
     # Copy first: keep the original intact if interruption or a locked file aborts.
     # No deletion of the old profile is needed to switch the application name.
-    staging = Path(tempfile.mkdtemp(prefix='Steve-migration-',dir=base))
+    staging = Path(tempfile.mkdtemp(prefix='CADSI-migration-',dir=base))
     if (source / 'instance.lock').exists():
         from PySide6.QtCore import QLockFile
         lock = QLockFile(str(source / 'instance.lock'))
         if not lock.tryLock(100):
-            raise RuntimeError('Close the previous Steve application before migrating your profile.')
+            raise RuntimeError('Close the previous CADSI application before migrating your profile.')
         lock.unlock()
     shutil.copytree(source, staging, dirs_exist_ok=True, ignore=shutil.ignore_patterns('instance.lock'))
     migrate_memory(staging / 'memory.sqlite3')
     if target.exists():
         if any(target.iterdir()):
-            raise RuntimeError('The Steve profile folder already contains files. Both profiles have been preserved.')
+            raise RuntimeError('The CADSI profile folder already contains files. Both profiles have been preserved.')
         target.rmdir()
     target.parent.mkdir(exist_ok=True)
     staging.rename(target)

@@ -1,5 +1,5 @@
 /**
- * Choose a machine body from a saved STEVE part or design: the document, its revision (the latest by default; the
+ * Choose a machine body from a saved CADSI part or design: the document, its revision (the latest by default; the
  * machine pins exactly that one) and one solid body in it.
  */
 import { useEffect, useMemo, useState } from 'react';

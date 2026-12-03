@@ -1,9 +1,9 @@
 /**
- * Settings → Connectors: software you run on your own network that offers STEVE actions (print, load a program, run a
+ * Settings → Connectors: software you run on your own network that offers CADSI actions (print, load a program, run a
  * local simulation, look up stock…) and reports events (app/connectors.py, app/connector_runs.py). Pair with a one-time
  * code, confirm by key fingerprint, then allow each action: who may run it, whose runs wait for you (or run at once:
  * auto-approval), and for programs
- * the machine it is. Runs waiting for you and recent runs are here too. STEVE never connects into your network.
+ * the machine it is. Runs waiting for you and recent runs are here too. CADSI never connects into your network.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, Copy, Play, Plug2, TriangleAlert } from 'lucide-react';
@@ -152,7 +152,7 @@ function ActionGrant({ action, machines, onDone, hasPanel }: { action: Connector
             {takesDocuments && choice.panel !== 'no' && !forced && (
               <label className={own.scope} data-panel-documents>
                 <input type="checkbox" checked={panelDocuments} onChange={() => setPanelDocuments(!panelDocuments)} />
-                <span>Its panel may send the document open in STEVE without asking, when you click a button in it. Any other
+                <span>Its panel may send the document open in CADSI without asking, when you click a button in it. Any other
                   document, or a run you didn’t click, still asks you.</span></label>
             )}
             {action.needs_person && (
@@ -220,7 +220,7 @@ function ChangeGroup({ changes, onUndo }: { changes: SetupChange[]; onUndo: (cha
       {changes.map((change) => (
         <div key={change.id} className={own.change} data-change={change.op} data-undone={change.undone_at || undefined}>
           <span>{(CHANGE[change.op] ?? (() => change.op))(change)}</span>
-          <span className={own.changeWhen}>{change.by === 'assistant' ? 'STEVE · ' : change.by === 'connector' ? 'by the connector · ' : ''}{change.undone_at ? `undone ${short(change.undone_at)}` : short(change.at)}</span>
+          <span className={own.changeWhen}>{change.by === 'assistant' ? 'CADSI · ' : change.by === 'connector' ? 'by the connector · ' : ''}{change.undone_at ? `undone ${short(change.undone_at)}` : short(change.at)}</span>
           {change.undoable ? <Button size="sm" variant="ghost" onClick={() => onUndo(change)}>Undo</Button> : <span />}
         </div>
       ))}
@@ -251,7 +251,7 @@ function Automatic({ overview, onChange }: { overview: ConnectorsOverview; onCha
     await act(() => Actions.undoAll());
   };
   return (
-    <Card title="Automatic mode" id="connectors-automatic" description="The STEVE assistant and your AI agents set connectors up for you: pair them, allow their actions and publish their panels.">
+    <Card title="Automatic mode" id="connectors-automatic" description="The CADSI assistant and your AI agents set connectors up for you: pair them, allow their actions and publish their panels.">
       <Row label="Let AI set up my connectors" hint="Actions a connector says need a person still wait for you on every run. API keys and other apps still need your OK here.">
         <Switch checked={on} label="Let AI set up my connectors"
                 onCheckedChange={(value) => void act(async () => {
@@ -355,7 +355,7 @@ export default function ConnectorsSection() {
             </Card>
           )}
           <Automatic overview={overview} onChange={() => { void load(); refreshPanels(); }} />
-          <Card title="Connectors" id="connectors-list" description="Software you run on your own network that offers STEVE actions: print a part, load a program on a machine, run a simulation on your own hardware, check stock, anything it’s written to do. It always connects out to STEVE; STEVE never connects into your network. You allow each action.">
+          <Card title="Connectors" id="connectors-list" description="Software you run on your own network that offers CADSI actions: print a part, load a program on a machine, run a simulation on your own hardware, check stock, anything it’s written to do. It always connects out to CADSI; CADSI never connects into your network. You allow each action.">
             <Pair onDone={() => void load()} used={codeUsed} onCode={(until) => { setCodeUntil(until); setPendingAtCode(pendingIds); }} />
             {!inUse.length && <p className={own.empty}>No connectors in use.</p>}
             {inUse.map(connectorRow)}

@@ -1,7 +1,7 @@
 /**
  * McMaster-Carr, the way vibecad's McMasterInsert does it: the person browses www.mcmaster.com in its own window
  * (the site refuses frames and has no open API), downloads a part's 3-D STEP, and drops the file here. Nothing in
- * STEVE contacts mcmaster.com. Part-number parsing follows vibecad (PART_NUMBER_RE / FILENAME_PN_RE); the server
+ * CADSI contacts mcmaster.com. Part-number parsing follows vibecad (PART_NUMBER_RE / FILENAME_PN_RE); the server
  * (app/vendor_parts.py) applies the same rules and is the source of truth.
  */
 import { create } from 'zustand';
@@ -54,7 +54,7 @@ export function receiveMcmasterFile(file: File) {
 
 /**
  * Opens (or reuses, by window name) McMaster-Carr in its own window beside the studio. The person's own browser keeps
- * their McMaster login and cookies; STEVE never reads that window. Only www.mcmaster.com pages open (mcmasterUrl).
+ * their McMaster login and cookies; CADSI never reads that window. Only www.mcmaster.com pages open (mcmasterUrl).
  */
 export function openMcmaster(url: string = CATALOG_URL): Window | null {
   const width = Math.round(Math.min(1180, Math.max(720, screen.availWidth * 0.46)));

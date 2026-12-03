@@ -2,7 +2,7 @@
  * Reading a CSV for the import's column mapping: its header and a few sample rows, and a first guess at what each
  * column is (the server parses and converts the actual content; nothing here changes a value).
  *
- * Guesses: a STEVE export's columns are field names with JSON cells (plus `@provenance` and `@archived`); a vendor
+ * Guesses: a CADSI export's columns are field names with JSON cells (plus `@provenance` and `@archived`); a vendor
  * sheet's headers are matched to fields by name or label, with units read from the header ("Diameter (in)").
  */
 import type { Kind } from '../api';
@@ -11,7 +11,7 @@ import type { Blank, CsvColumn, Encoding, SourceUnits } from './api';
 
 export type Delimiter = ',' | ';' | '\t';
 
-/** Columns only a STEVE export has: the record kind and format version, its sources and archive state. */
+/** Columns only a CADSI export has: the record kind and format version, its sources and archive state. */
 export const STEVE_COLUMNS = ['kind', 'version', '@provenance', '@archived'];
 
 /** RFC 4180 fields: quoted fields may hold the delimiter, doubled quotes and line breaks. */
@@ -113,14 +113,14 @@ export function encodingFor(schema: Schema): Encoding {
   return 'json';
 }
 
-/** A first mapping for each header (the person reviews it). `steve`: the file is a STEVE export (JSON cells). */
+/** A first mapping for each header (the person reviews it). `steve`: the file is a CADSI export (JSON cells). */
 export function guessColumns(headers: string[], options: FieldOption[]): { columns: (CsvColumn | null)[]; steve: boolean } {
   const steve = headers.includes('@archived') || headers.includes('@provenance');
   const used = new Set<string>();
   const columns = headers.map((header): CsvColumn | null => {
     if (header === '@provenance' || header === '@archived') return { column: header, field: header, encoding: 'json', units: 'native', blank: 'omit' };
     const exact = options.find((option) => option.path === header);
-    // A STEVE export also carries the record's kind and format version.
+    // A CADSI export also carries the record's kind and format version.
     if (steve) return exact || STEVE_COLUMNS.includes(header) ? { column: header, field: header, encoding: 'json', units: 'native', blank: 'omit' } : null;
     const key = norm(header);
     const match = exact ?? options.find((option) => !used.has(option.path) && (norm(option.path.replace(/_(mm3_min|m_min|mm_min|mm|rad|kg|rpm)$/, '')) === key || norm(option.label) === key))

@@ -205,7 +205,7 @@ def wait_for_parent(pid, timeout=180, identity=None):
         except ProcessLookupError:return
         try:
             if not select.select([fd], [], [], timeout)[0]:
-                raise TimeoutError('Steve is still running; the update remains staged.')
+                raise TimeoutError('CADSI is still running; the update remains staged.')
         finally:os.close(fd)
         return
     # Some standalone Python builds lack pidfd_open. Linux start ticks protect
@@ -213,7 +213,7 @@ def wait_for_parent(pid, timeout=180, identity=None):
     deadline=time.monotonic()+timeout
     while process_identity(pid)==current:
         if time.monotonic()>=deadline:
-            raise TimeoutError('Steve is still running; the update remains staged.')
+            raise TimeoutError('CADSI is still running; the update remains staged.')
         time.sleep(.1)
 
 
@@ -242,7 +242,7 @@ def activate(profile, directory, parent_pid, parent_identity=None, restart=None)
     """Invoked by a detached copy of the verified candidate runtime.
 
     `restart` is the stable launcher to start again once the new version is active; a failed or deferred
-    activation never reopens Steve.
+    activation never reopens CADSI.
     """
     from PySide6.QtCore import QLockFile
     profile = Path(profile).resolve()
@@ -254,7 +254,7 @@ def activate(profile, directory, parent_pid, parent_identity=None, restart=None)
     lock = QLockFile(str(profile / 'instance.lock'))
     lock.setStaleLockTime(0)
     if not lock.tryLock(1000):
-        write_report(profile, status='deferred', error='Steve reopened; the update remains staged.')
+        write_report(profile, status='deferred', error='CADSI reopened; the update remains staged.')
         return 0
     bundle = None
     installed = False
@@ -299,13 +299,13 @@ def activate(profile, directory, parent_pid, parent_identity=None, restart=None)
         return 1
     finally:
         lock.unlock()
-        # After the profile lock is released, or the reopened Steve would find it held.
+        # After the profile lock is released, or the reopened CADSI would find it held.
         if installed and restart:
             try:
                 reopen(restart)
             except OSError as exc:
                 try:write_report(profile, status='installed', version=bundle['manifest']['version'],
-                                 error='Steve could not be reopened: ' + str(exc))
+                                 error='CADSI could not be reopened: ' + str(exc))
                 except OSError:pass
 
 

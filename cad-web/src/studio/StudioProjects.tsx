@@ -49,7 +49,7 @@ export default function StudioProjects() {
         {!projects.length&&<p className={styles.note}>No matching CAD projects in this workspace.</p>}
       </Section>
       <Section title="Available on this machine" description="Refresh checks for changes without rebuilding geometry. A changed Studio snapshot arrives as a new local copy, keeping your existing copy and edits intact.">
-        <label className={styles.studioProject}><input type="checkbox" checked={state.automatic} disabled={sending} onChange={e=>void run('automatic',{enabled:e.target.checked})}/><span><strong>Keep downloaded projects up to date</strong><small>Check every five minutes while Steve is open. Sign-in is never opened in the background.</small></span></label>
+        <label className={styles.studioProject}><input type="checkbox" checked={state.automatic} disabled={sending} onChange={e=>void run('automatic',{enabled:e.target.checked})}/><span><strong>Keep downloaded projects up to date</strong><small>Check every five minutes while CADSI is open. Sign-in is never opened in the background.</small></span></label>
         <Button disabled={busy||!copies.length} onClick={()=>void run('refresh',{workspace:state.workspace})}><RefreshCw size={15}/>Refresh downloaded projects</Button>
         {copies.map(c=><div className={styles.studioProject} key={c.remote_id}>
           <span><strong>{c.name}</strong><small>Studio revision {c.revision} · {c.status}</small></span>

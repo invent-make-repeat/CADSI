@@ -1,4 +1,4 @@
-/* The shop and Steve's catalogue in the Manufacturing library (shop/ShopPage.tsx): cards for machines, tables for tool
+/* The shop and CADSI's catalogue in the Manufacturing library (shop/ShopPage.tsx): cards for machines, tables for tool
    setups, the shop's code. One pane next to the library's nav. */
 /* align-items: start: a card that opens its form grows alone; the others keep their height. */
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); align-items: start; gap: 10px; margin-bottom: 16px; }

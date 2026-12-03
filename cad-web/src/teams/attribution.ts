@@ -1,11 +1,11 @@
 /**
  * Who did something, as people read it (docs/TEAMS.md "Attribution"): the server records each save, branch, merge and
- * comment with the person and how they acted (`via`): the web app, an AI client over MCP, an API key, an app, STEVE.
+ * comment with the person and how they acted (`via`): the web app, an AI client over MCP, an API key, an app, CADSI.
  * No ids: a name and a way.
  */
 export interface Who { name: string; via: string; note?: string }
 
-/** "Alice", "Alice via Claude (MCP)", "Alice via STEVE", "API key ci", "app Bridge". */
+/** "Alice", "Alice via Claude (MCP)", "Alice via CADSI", "API key ci", "app Bridge". */
 export function whoLabel(who: Who | null | undefined): string {
   if (!who?.name) return '';
   const via = (who.via ?? '').trim();

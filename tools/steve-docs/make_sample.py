@@ -1,11 +1,11 @@
-"""Build the sample STEVE project with STEVE's own CadProject (real kernel, real on-disk format).
+"""Build the sample CADSI project with CADSI's own CadProject (real kernel, real on-disk format).
 
     python make_sample.py sample/plate-project            # create revision 1 if the folder has none
     python make_sample.py DEST --diameter 8 --message ... # add a revision with a new hole diameter
 
-Needs a Python with CadQuery and STEVE's runtime deps, and the fork's src/ and vendor/
+Needs a Python with CadQuery and CADSI's runtime deps, and the fork's src/ and vendor/
 on sys.path (see README: the box venv at /workspace/steve-docs/venv has both).
-It only calls STEVE's public CadProject API; it never edits STEVE code. Docs are untouched.
+It only calls CADSI's public CadProject API; it never edits CADSI code. Docs are untouched.
 """
 from __future__ import annotations
 

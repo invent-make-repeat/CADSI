@@ -2,7 +2,7 @@ from pathlib import Path
 import argparse,hashlib,json,os,subprocess,sys,types
 from PyInstaller.archive.readers import CArchiveReader
 source=Path(__file__).resolve().parents[1]
-parser=argparse.ArgumentParser(description='Verify a frozen Steve package against this checkout.')
+parser=argparse.ArgumentParser(description='Verify a frozen CADSI package against this checkout.')
 parser.add_argument('package',type=Path)
 parser.add_argument('--evidence',type=Path,default=source/'build/verification')
 args=parser.parse_args()

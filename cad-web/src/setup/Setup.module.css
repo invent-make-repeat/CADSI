@@ -1,4 +1,4 @@
-/* Set up with STEVE: the assistant beside a library form (laid out by Manufacture.module.css), and the provenance marks
+/* Set up with CADSI: the assistant beside a library form (laid out by Manufacture.module.css), and the provenance marks
    on drafted fields. */
 
 .toggle {
@@ -69,7 +69,7 @@
 .stepsSummary svg { transition: transform var(--t-fast); }
 .stepsSummary[aria-expanded='true'] svg { transform: rotate(90deg); }
 
-/* STEVE's question: what he needs from the person before drafting. */
+/* CADSI's question: what he needs from the person before drafting. */
 .question { padding: 8px 10px; border-radius: 8px; border-left: 2px solid var(--ws); background: color-mix(in srgb, var(--ws) 7%, var(--bg-2)); color: var(--text-1); font-size: var(--fs-sm); line-height: 1.55; overflow-wrap: anywhere; user-select: text; }
 .prose { color: var(--text-1); font-size: var(--fs-sm); line-height: 1.6; overflow-wrap: anywhere; user-select: text; }
 .prose :global(p) { margin: 0 0 6px; }

@@ -64,7 +64,7 @@ export function FeedsPanel({ record }: { record: LibraryRecord }) {
       <small className={styles.muted}>
         The highest settings within the preset’s limits{cutter?.name ? ` (cutter: ${cutter.name}, revision ${snapshot!.cutter.revision})` : ''}, rounded down.
         {preset.maximum_material_removal_rate_mm3_min ? ` The removal-rate limit (${format(preset.maximum_material_removal_rate_mm3_min)} mm³/min) depends on the actual cut, so it’s checked on the program, not here.` : ''}
-        {result.missing.length ? ` Can’t use ${result.missing.join(', ')}.` : ''} Limits, not recommendations: Steve checks every posted feed move against them.
+        {result.missing.length ? ` Can’t use ${result.missing.join(', ')}.` : ''} Limits, not recommendations: CADSI checks every posted feed move against them.
       </small>
     </section>
   );
@@ -90,7 +90,7 @@ export function CutterPresets({ record }: { record: LibraryRecord }) {
     return (
       <section className={styles.cutterPresets} id="cutter-presets" aria-label="Cutting presets for this cutter">
         <div className={styles.empty} data-preset-empty>
-          <span>No cutting presets for this cutter yet. A preset states the speeds and feeds it may run at in a stock material; Steve checks programs against it.</span>
+          <span>No cutting presets for this cutter yet. A preset states the speeds and feeds it may run at in a stock material; CADSI checks programs against it.</span>
           {RECORD_FORMS && <Button size="sm" icon={<Plus />} data-new-preset onClick={() => newPresetFor({ cutter: cutterPin })}>New preset</Button>}
         </div>
       </section>
@@ -115,7 +115,7 @@ export function CutterPresets({ record }: { record: LibraryRecord }) {
       <PresetPicker cutter={cutterPin} material={materialPin} operation={operation} onApply={setApplied} applyLabel="Show settings" />
       {applied && (
         <div className={styles.applied} data-applied>
-          Set the operation to {applied.rpm !== null ? `${format(applied.rpm)} rpm` : 'its own speed'}{applied.feed !== null ? ` and ${format(applied.feed)} mm/min` : ''}, with this preset selected so Steve checks it.
+          Set the operation to {applied.rpm !== null ? `${format(applied.rpm)} rpm` : 'its own speed'}{applied.feed !== null ? ` and ${format(applied.feed)} mm/min` : ''}, with this preset selected so CADSI checks it.
         </div>
       )}
     </section>

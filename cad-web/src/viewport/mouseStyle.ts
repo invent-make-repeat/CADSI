@@ -17,7 +17,7 @@ const NO_KEYS: Keys = { ctrlKey: false, metaKey: false, shiftKey: false };
 
 export const MOUSE_STYLES: { value: MouseStyle; label: string; summary: string; mouse: [string, string][] }[] = [
   {
-    value: 'steve', label: 'STEVE', summary: 'Left-drag orbits, middle or right-drag pans, the wheel zooms.',
+    value: 'steve', label: 'CADSI', summary: 'Left-drag orbits, middle or right-drag pans, the wheel zooms.',
     mouse: [['Orbit', 'Left drag'], ['Pan', 'Right or middle drag'], ['Zoom to cursor', 'Scroll']],
   },
   {
@@ -78,7 +78,7 @@ export function setSketchNavigation(controls: CameraControls | null, on: boolean
 }
 
 /**
- * The style's plain buttons for three's OrbitControls (the preview viewers); STEVE's keeps the previews' own mapping.
+ * The style's plain buttons for three's OrbitControls (the preview viewers); CADSI's keeps the previews' own mapping.
  * OrbitControls turns a pan into an orbit (and an orbit into a pan) while Ctrl, ⌘ or Shift is held, which gives Fusion's
  * Shift+middle orbit, SOLIDWORKS' Ctrl+middle pan and Onshape's Ctrl+right pan.
  */

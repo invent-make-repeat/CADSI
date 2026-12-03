@@ -59,7 +59,7 @@ export function studyAnalysis(kind: Study['type']): AnalysisType {
 
 /** Finite-volume studies: first-order polyhedral meshes. */
 export const finiteVolume = (kind: Study['type']) => kind === 'flow' || kind === 'cht' || kind === 'compressible' || kind === 'openfoam_case';
-/** Studies whose input is the person's (or their AI's) own solver case: STEVE meshes and runs it. */
+/** Studies whose input is the person's (or their AI's) own solver case: CADSI meshes and runs it. */
 export const modelWritten = (study: Pick<Study, 'type'> | undefined) => study?.type === 'openfoam_case' || study?.type === 'calculix_deck';
 
 /** Local time stepping needs far more iterations than the backend default (2000) to settle a compressible steady flow. */
@@ -104,6 +104,6 @@ export const CASE_START: Record<string, string> = {
   'system/controlDict': 'FoamFile { version 2.0; format ascii; class dictionary; object controlDict; }\n\napplication simpleFoam;\n'
     + 'startFrom startTime;\nstartTime 0;\nstopAt endTime;\nendTime 1000;\ndeltaT 1;\nwriteControl timeStep;\nwriteInterval 100;\n',
 };
-/** A new CalculiX deck starts by including STEVE's mesh. */
-export const DECK_START = '** mesh.inp (written by STEVE, SI units: m): *NODE, *ELEMENT in ELSET EALL and one ELSET per body,\n'
+/** A new CalculiX deck starts by including CADSI's mesh. */
+export const DECK_START = '** mesh.inp (written by CADSI, SI units: m): *NODE, *ELEMENT in ELSET EALL and one ELSET per body,\n'
   + '** and an NSET and element-face *SURFACE for each named face group, both called by its name.\n*INCLUDE, INPUT=mesh.inp\n';

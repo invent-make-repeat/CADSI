@@ -1,6 +1,6 @@
 """Read-only docs tools for Grok and the local MCP bridge (roadmap 0023): docs_list, docs_get, docs_query, docs_status.
 
-Each call names a document in the STEVE data folder. The model's own class must allow connector-grok (doc_class), and
+Each call names a document in the CADSI data folder. The model's own class must allow connector-grok (doc_class), and
 the docs tree is read under the connector-grok profile (public and internal, never confidential; steve_docs.policy).
 A hidden node reads exactly like a missing one. Errors never repeat the docs build's messages, because those can name
 hidden nodes. There are no write tools.
@@ -16,7 +16,7 @@ DOC_ID = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$')
 PROFILE = 'connector-grok'
 # Profiles a tool may export under: none above internal, so nothing confidential reaches Grok or its exports (D3).
 EXPORT_PROFILES = ('connector-grok', 'access-site', 'share-coworker')
-ROOTS_FILE = 'docs-roots.json'     # {"name": "/abs/folder"} in the STEVE library folder: the owner's named roots, never in a project
+ROOTS_FILE = 'docs-roots.json'     # {"name": "/abs/folder"} in the CADSI library folder: the owner's named roots, never in a project
 OUT_NAME = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$')
 
 
@@ -38,10 +38,10 @@ def data_folder(folder, project=None) -> Path:
 
 def _document(base: Path, document_id: str):
     if not isinstance(document_id, str) or not DOC_ID.match(document_id) or '..' in document_id:
-        return None, {'error': 'Name a document id from this STEVE library.'}
+        return None, {'error': 'Name a document id from this CADSI library.'}
     folder = base / 'documents' / document_id
     if not (folder / 'project.steve').is_file():
-        return None, {'error': f'No document {document_id!r} in this STEVE library.'}
+        return None, {'error': f'No document {document_id!r} in this CADSI library.'}
     state = doc_class.read_state(folder)
     if state is None or not doc_class.allows(doc_class.document_class(state), PROFILE):
         return None, {'error': doc_class.refusal(state)}
@@ -59,7 +59,7 @@ def _call(base, document_id, name, *args, **kwargs):
     except ImportError:
         return {'error': 'The steve-docs tools are not part of this install.'}
     except ValueError:      # DocsError / DocsErrors: the message may name hidden nodes, so it stays local
-        return {'error': 'The docs for this document do not build; open them in STEVE to see the problems.'}
+        return {'error': 'The docs for this document do not build; open them in CADSI to see the problems.'}
     return {'document_id': document_id, **result}
 
 
@@ -90,13 +90,13 @@ def _export(base, document_id, profile, out=None, root=None):
             return {'document_id': document_id, 'manifest': manifest}
         top = named_root(base, root) if isinstance(root, str) and OUT_NAME.match(root) else None
         if top is None:
-            return {'error': 'Name a configured root (docs-roots.json in the STEVE library); no path is accepted.'}
+            return {'error': 'Name a configured root (docs-roots.json in the CADSI library); no path is accepted.'}
         target = top / 'docs-tree' / document_id / out
         result = tree.export_tree(folder, target, profile)
     except ImportError:
         return {'error': 'The steve-docs tools are not part of this install.'}
     except ValueError:
-        return {'error': 'The docs for this document cannot be exported; open them in STEVE to see the problems.'}
+        return {'error': 'The docs for this document cannot be exported; open them in CADSI to see the problems.'}
     return {'document_id': document_id, 'written': result['written'], 'folder': f'{root}:docs-tree/{document_id}/{out}',
             'manifest': result['manifest']}
 
@@ -131,7 +131,7 @@ def docs_tools(folder, project=None) -> list:
         return _export(base, document_id, profile)
 
     def docs_export_tree(document_id: str, root: str, out: str, profile: str = PROFILE) -> dict:
-        """Write the export tree for a profile (at most internal) into the STEVE library's exports/docs-tree/<document>/<out> folder and return its manifest. Never touches the docs themselves."""
+        """Write the export tree for a profile (at most internal) into the CADSI library's exports/docs-tree/<document>/<out> folder and return its manifest. Never touches the docs themselves."""
         return _export(base, document_id, profile, out, root)
 
     return [docs_list, docs_get, docs_query, docs_status, docs_export_plan, docs_export_tree]

@@ -5,7 +5,7 @@
  * Deleting needs a sign-in within the last few minutes: the provider's own sign-in confirms it's really the person.
  * After that sign-in the app opens this again and asks "Continue deleting?" (never deletes by itself); the remembered
  * request lasts PENDING_MINUTES.
- * When STEVE has deleted everything, the person confirms deleting their sign-in account with the provider itself.
+ * When CADSI has deleted everything, the person confirms deleting their sign-in account with the provider itself.
  */
 import { useCallback, useEffect, useState } from 'react';
 import { Button, Spinner } from '@/ui';
@@ -84,7 +84,7 @@ export function ExportData({ disabled, onDays }: { disabled?: boolean; onDays?: 
   );
 }
 
-/** "Delete my account": type DELETE, sign in again, then STEVE deletes everything and the sign-in account goes last. */
+/** "Delete my account": type DELETE, sign in again, then CADSI deletes everything and the sign-in account goes last. */
 export function DeleteAccount({ onDeleting }: { onDeleting?: (deleting: boolean) => void }) {
   const [error, setError] = useState<string | null>(null);
   const [typed, setTyped] = useState('');
@@ -128,7 +128,7 @@ export function DeleteAccount({ onDeleting }: { onDeleting?: (deleting: boolean)
       ))}
       {deletion.status === 'done' ? (
         <>
-          <Note>Your STEVE data is deleted; its files and history follow within minutes. Last step: confirm deleting your sign-in account on the next page.</Note>
+          <Note>Your CADSI data is deleted; its files and history follow within minutes. Last step: confirm deleting your sign-in account on the next page.</Note>
           <div className={own.actions}><Button variant="danger" onClick={finish}>Continue</Button></div>
         </>
       ) : <Note>This takes a few minutes. You can close this window: it carries on without you.</Note>}

@@ -64,7 +64,7 @@ def web_url(value, host: str | None = None) -> str | None:
     return value.strip()
 
 def compact(item: dict) -> dict:
-    """What a person or STEVE needs to choose a part: identity, the dimensions that matter, a picture and a link."""
+    """What a person or CADSI needs to choose a part: identity, the dimensions that matter, a picture and a link."""
     attributes = item.get("attributes") or {}
     key = {name: attributes[name] for name in KEY_ATTRIBUTES if name in attributes}
     for name, value in attributes.items():  # Then any other short facts, up to eight in all.

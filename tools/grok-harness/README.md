@@ -30,7 +30,7 @@ default "one solid" check, then run it (below). Ids are lowercase letters, digit
 
 ### Run cases
 
-Live runs need a Mac with **Sign in with xAI** already done in STEVE. Quit STEVE first: the
+Live runs need a Mac with **Sign in with xAI** already done in CADSI. Quit CADSI first: the
 harness reads the access token from the app's encrypted vault and a refresh would rotate it.
 The runner never prints the token. Results contain no tokens, no source, and no model claims.
 
@@ -53,7 +53,7 @@ call a model, so they are safe on the box:
     python run.py --id docs_build,docs_redaction --docs-python /workspace/steve-docs/venv/bin/python
 
 `--all` will also include them. They do not need a vault or the CAD app. The
-docs Python should have the /docs deps and STEVE's `src/` and `vendor/` on
+docs Python should have the /docs deps and CADSI's `src/` and `vendor/` on
 `sys.path` (the box venv already does). See `tools/steve-docs/README.md`.
 
 `suite.py` is still the underlying geometry runner (same Grok geometry cases, plus the /docs cases above). You can also call it directly:
@@ -89,7 +89,7 @@ timestamp are skipped. Source code and claims are not copied.
 
 ### Tests (box-safe)
 
-The registry and summary tests do not need STEVE, a vault, or a model:
+The registry and summary tests do not need CADSI, a vault, or a model:
 
     python -m unittest test_registry.py
 

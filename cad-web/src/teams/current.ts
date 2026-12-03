@@ -66,7 +66,7 @@ export function applyTeamParam() {
 
 const sameOrigin = (url: URL, origin: string) => url.origin === origin;
 
-/** Whether a request to `url` is one of STEVE's own API requests (same origin, /v1/…): the ones that name a workspace. */
+/** Whether a request to `url` is one of CADSI's own API requests (same origin, /v1/…): the ones that name a workspace. */
 export function isApi(url: string, origin = typeof location === 'undefined' ? 'http://localhost' : location.origin): boolean {
   try {
     const parsed = new URL(url, origin);

@@ -2,7 +2,7 @@
  * Example library records, created through the normal library API so pins and revisions are real:
  * - Codex's reference mill and tooling (examples/manufacturing/machine-library.json, tool-library.json);
  * - Codex's example LinuxCNC post (examples/manufacturing/linuxcnc_linear.post.js);
- * - STEVE's built-in milling posts (Siemens 808D in Siemens and ISO mode, Centroid CNC12, LinuxCNC), from the server exactly as it runs them.
+ * - CADSI's built-in milling posts (Siemens 808D in Siemens and ISO mode, Centroid CNC12, LinuxCNC), from the server exactly as it runs them.
  * Copies live beside this file because the web bundle can't read the repository's examples/ folder.
  * These are reference fixtures, not qualified physical equipment.
  */
@@ -16,7 +16,7 @@ export type ExampleSet = 'mill' | 'post' | 'builtin';
 export const EXAMPLE_SETS: { id: ExampleSet; label: string; description: string }[] = [
   { id: 'mill', label: 'Reference mill and tools', description: '3-axis mill with a LinuxCNC controller (stationary M6 tool changes) and a tool setup: T1 6 mm end mill, T2 8 mm end mill, T3 6 mm 118° drill, T4 6 mm 90° V-bit, T5 6 mm ball end mill, each in a BT30 holder. Ready to face, contour (with tabs), pocket (helical entry, rest machining), slot, bore, drill, engrave, chamfer and finish 3D surfaces (parallel, waterline). Plus a 6061-T6 material and an example cutting preset for T1 (estimates, not recommended cutting data).' },
   { id: 'post', label: 'LinuxCNC example post', description: 'A user-authored post for straight 3-axis motion (generated output, not verified).' },
-  { id: 'builtin', label: 'Built-in posts', description: 'STEVE’s own milling posts for Siemens SINUMERIK 808D (Siemens mode and ISO mode), Centroid CNC12 and LinuxCNC, exactly as it runs them. Duplicate one to make your own: its output is still checked when it targets the same controller.' },
+  { id: 'builtin', label: 'Built-in posts', description: 'CADSI’s own milling posts for Siemens SINUMERIK 808D (Siemens mode and ISO mode), Centroid CNC12 and LinuxCNC, exactly as it runs them. Duplicate one to make your own: its output is still checked when it targets the same controller.' },
 ];
 
 /** A definition without its null fields: the server fills those defaults (a null firmware version is stored as "unknown"). */
@@ -103,7 +103,7 @@ export async function importExamples(set: ExampleSet): Promise<LibraryRecord[]> 
   } else if (set === 'builtin') {
     for (const post of await mfg<Record<string, unknown>[]>('/builtin-posts')) {
       await add(withoutNulls({ ...post, kind: 'post_processor', name: `${post.name as string} (built-in)`,
-        description: `${(post.description as string) || 'STEVE’s built-in post.'} A copy of the post STEVE runs for this controller; duplicate it to make your own.` }));
+        description: `${(post.description as string) || 'CADSI’s built-in post.'} A copy of the post CADSI runs for this controller; duplicate it to make your own.` }));
     }
   } else {
     await add({

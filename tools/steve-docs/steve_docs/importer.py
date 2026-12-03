@@ -11,7 +11,7 @@ Without --apply nothing is written: the dry-run report lists what would be creat
   * mentions of an imported id in the text become [[ID]] links; the round-trip check turns them back and compares
   * markdown headings inside a body are rewritten to bold lines (records have their own ## sections)
   * classification defaults to confidential (fail closed); the importer never copies a source into the repo
-Existing nodes are never overwritten. Importing real pod files into the STEVE data folder is the owner's step, not a test's.
+Existing nodes are never overwritten. Importing real pod files into the CADSI data folder is the owner's step, not a test's.
 """
 from __future__ import annotations
 

@@ -1,8 +1,8 @@
-"""Export and import: STEVE's own project archive, plus a docs/ folder with its own manifest.
+"""Export and import: CADSI's own project archive, plus a docs/ folder with its own manifest.
 
-The CAD part is written by STEVE's unmodified steve_desktop.cad_archive.create_archive
+The CAD part is written by CADSI's unmodified steve_desktop.cad_archive.create_archive
 (format steve.project, manifest steve-project.json). The docs tree is appended as
-docs/... entries with docs/docs-manifest.json. STEVE's read_archive only reads the
+docs/... entries with docs/docs-manifest.json. CADSI's read_archive only reads the
 files its manifest lists, so it ignores docs/; a docs-aware import restores both.
 """
 from __future__ import annotations
@@ -114,7 +114,7 @@ def _docs_files(docs: Path, exclude_redacted: bool, profile: str = SAFE_DEFAULT_
 
 
 def export_archive(project_folder, out_path, *, exclude_redacted=False, server=None, profile=SAFE_DEFAULT_PROFILE) -> dict:
-    """Write a STEVE project archive with docs/ appended. Returns a short summary."""
+    """Write a CADSI project archive with docs/ appended. Returns a short summary."""
     from steve_desktop.cad_archive import MANIFEST, create_archive, safe_path
     project = Project(project_folder)
     policy_require_model(project.folder, profile)
@@ -147,7 +147,7 @@ def export_archive(project_folder, out_path, *, exclude_redacted=False, server=N
         names = src.namelist()
         clash = [n for n in names if n.startswith(DOCS_PREFIX)]
         if clash:
-            raise DocsError(f'the STEVE archive already has {clash[0]}; a source file under docs/ would collide')
+            raise DocsError(f'the CADSI archive already has {clash[0]}; a source file under docs/ would collide')
         for name in names:
             dst.writestr(src.getinfo(name), src.read(name))
         for rel, data in sorted(files.items()):
@@ -190,19 +190,19 @@ def read_docs(raw: bytes) -> tuple[dict, dict]:
 
 
 def import_archive(raw: bytes, server, docs_dest=None) -> dict:
-    """Docs-aware import: STEVE's unmodified restore_archive for CAD, then the docs tree.
+    """Docs-aware import: CADSI's unmodified restore_archive for CAD, then the docs tree.
 
     By default the docs land beside the restored document's own project folder,
     <steve data>/documents/<document id>/docs, which is where project.steve lives
-    once STEVE builds it.
+    once CADSI builds it.
     """
     from steve_desktop.cad_archive import restore_archive
-    manifest, files = read_docs(raw)  # verify docs before touching STEVE's catalog
+    manifest, files = read_docs(raw)  # verify docs before touching CADSI's catalog
     result = restore_archive(server, raw)
     root_id = (result.get('root') or {}).get('id')
     if docs_dest is None:
         if not root_id:
-            raise DocsError('STEVE did not report the restored document id; pass a docs destination')
+            raise DocsError('CADSI did not report the restored document id; pass a docs destination')
         docs_dest = Path(server.folder) / 'documents' / root_id / 'docs'
     dest = Path(docs_dest)
     written = []

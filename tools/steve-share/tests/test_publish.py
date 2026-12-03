@@ -381,7 +381,7 @@ if __name__ == '__main__':
 
 class RebuildTests(unittest.TestCase):
     """A project revision without kernel outputs (an archive import, or a design only ever built in the app) is rebuilt
-    by STEVE's kernel into a scratch folder; the project itself is never written."""
+    by CADSI's kernel into a scratch folder; the project itself is never written."""
 
     def setUp(self):
         self.tmp = tempfile.mkdtemp()

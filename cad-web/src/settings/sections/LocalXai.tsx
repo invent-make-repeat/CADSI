@@ -49,7 +49,7 @@ export default function LocalXai() {
   const waiting = !!oauth?.busy;
   const connected = !!oauth?.signed_in;
   const headline = oauth ? TITLES[oauth.state] ?? oauth.state : 'Checking sign-in';
-  return <Card title="xAI (Grok)" id="local-xai-account" description="Sign in with your xAI account (SuperGrok or X Premium+) to use Grok in Steve, the same way as ChatGPT. The sign-in is stored encrypted on this device.">
+  return <Card title="xAI (Grok)" id="local-xai-account" description="Sign in with your xAI account (SuperGrok or X Premium+) to use Grok in CADSI, the same way as ChatGPT. The sign-in is stored encrypted on this device.">
     <div className={account.status} role="status" data-provider="xai" data-configured={connected || undefined}>
       <span className={account.dot} data-connected={connected || undefined} />
       <strong>{headline}{connected && oauth?.email ? ` as ${oauth.email}` : ''}</strong>
@@ -69,7 +69,7 @@ export default function LocalXai() {
       <Button icon={<RefreshCw />} disabled={busy || waiting || !connected} onClick={() => void refresh()}>Refresh models</Button>
       {connected && <Button icon={<LogOut />} disabled={busy || waiting} onClick={() => void signOut()}>Sign out</Button>}
     </div>
-    <p className={account.note}>Signing in needs an eligible Grok subscription. If xAI does not approve it, or your plan is not allowed to use Grok through Steve, sign in with another account or upgrade the plan.</p>
+    <p className={account.note}>Signing in needs an eligible Grok subscription. If xAI does not approve it, or your plan is not allowed to use Grok through CADSI, sign in with another account or upgrade the plan.</p>
     {error && <p className={account.error} role="alert">{error}</p>}
   </Card>;
 }

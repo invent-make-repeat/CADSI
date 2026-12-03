@@ -1,6 +1,6 @@
 /**
  * The phone shell: the model gets the screen. A slim top bar says what's open; five buttons under the
- * model reach everything else in sheets: the panels, the view, the open tool or Play, STEVE, and Tools (the desktop
+ * model reach everything else in sheets: the panels, the view, the open tool or Play, CADSI, and Tools (the desktop
  * ribbon and every command). It mounts the same Viewport, panels, dialogs and stores as the desktop shell
  * (shell/App.tsx), which still boots the app; only the chrome is different.
  */

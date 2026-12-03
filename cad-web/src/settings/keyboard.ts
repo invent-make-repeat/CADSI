@@ -1,5 +1,5 @@
 /** Preset equivalents from Autodesk Fusion's shortcut reference and SOLIDWORKS Design Help.
- * Unsupported source-app actions are deliberately not assigned to unrelated Steve commands. */
+ * Unsupported source-app actions are deliberately not assigned to unrelated CADSI commands. */
 export type KeyboardPreset = 'steve' | 'fusion' | 'solidworks';
 export type Bindings = Record<string, string[]>;
 export const PRESETS: Record<KeyboardPreset, Bindings> = {

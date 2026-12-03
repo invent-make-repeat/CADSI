@@ -84,7 +84,7 @@ export function useDraftImages(onError: (message: string) => void) {
 
   const add = useCallback((files: { blob: Blob; name: string }[]) => {
     const images = files.filter(({ blob }) => isImage(blob));
-    if (!images.length) { if (files.length) onError('STEVE can look at PNG, JPEG, WebP or GIF images.'); return; }
+    if (!images.length) { if (files.length) onError('CADSI can look at PNG, JPEG, WebP or GIF images.'); return; }
     const room = MAX_IMAGES - live.current.length;
     if (room <= 0) { onError(`Up to ${MAX_IMAGES} images per message.`); return; }
     if (images.length > room) onError(`Up to ${MAX_IMAGES} images per message; added the first ${room}.`);

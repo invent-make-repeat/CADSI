@@ -1,5 +1,5 @@
 /**
- * "Report a bug" and "Request a feature" in Steve desktop: the local server forwards the report to STEVE Studio
+ * "Report a bug" and "Request a feature" in CADSI desktop: the local server forwards the report to STEVE Studio
  * (/api/v1/desktop-feedback, the person's own sign-in with the feedback:write permission), which alone stores it.
  * The entry points (the Feedback menu next to MCP, command palette, error toasts, the Source pane's diagnostics) show
  * whenever reporting is possible, including when the person still has to sign in to STEVE (the dialog says so).
@@ -16,7 +16,7 @@ export type FeedbackKind = 'bug' | 'feature';
 export type FeedbackBlock = 'sign_in_required' | 'consent_required' | 'not_offered' | 'unsupported_platform' | 'unavailable' | 'busy' | 'disabled' | null;
 
 interface FeedbackState {
-  /** The entry points show: reports can be sent, or can be once the person signs in to STEVE. */
+  /** The entry points show: reports can be sent, or can be once the person signs in to CADSI. */
   enabled: boolean;
   /** Reports can be sent now. */
   canSend: boolean;
@@ -169,7 +169,7 @@ export function statusWords(report: Pick<MyReport, 'kind' | 'status'> & { fixed_
   const feature = report.kind === 'feature';
   const release = report.fixed_in;
   switch (report.status) {
-    case 'fixed': return feature ? `Added${release ? ` in Steve ${release}` : ''}. It arrives with an update.` : `Fixed${release ? ` in Steve ${release}` : ''}. The fix arrives with an update.`;
+    case 'fixed': return feature ? `Added${release ? ` in CADSI ${release}` : ''}. It arrives with an update.` : `Fixed${release ? ` in CADSI ${release}` : ''}. The fix arrives with an update.`;
     case 'declined': return feature ? 'Not planned for now. Thanks for the idea.' : 'Closed without a change.';
     case 'duplicate': return 'Already known: the team tracks it with an earlier report.';
     case 'in_progress': return feature ? 'The team is working on it.' : 'The team is working on a fix.';

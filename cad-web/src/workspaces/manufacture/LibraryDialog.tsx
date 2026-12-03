@@ -226,20 +226,20 @@ export default function LibraryDialog({ open }: { open: boolean }) {
   const [json, setJson] = useState('');
   const [historyItems, setHistory] = useState<LibraryRecord[] | null>(null);
   const [viewing, setViewing] = useState<LibraryRecord | null>(null);
-  // Set up with STEVE: the pane and the kinds it can draft.
+  // Set up with CADSI: the pane and the kinds it can draft.
   const [assisting, setAssisting] = useState(false);
-  // The kinds STEVE drafts; null when the server couldn't say (no key yet, or a stored model it no longer offers): then
+  // The kinds CADSI drafts; null when the server couldn't say (no key yet, or a stored model it no longer offers): then
   // it's offered anyway and its panel shows why it can't start, or the models to pick from.
   const [setupKinds, setSetupKinds] = useState<Set<string> | null>(new Set());
-  // While editing: where each field's value came from (saved claims, STEVE's draft, the person's own), saved with it.
+  // While editing: where each field's value came from (saved claims, CADSI's draft, the person's own), saved with it.
   const [sources, setSources] = useState<SourceSession | null>(null);
-  // Set up with STEVE, several records at once (setupBundle.ts): the drafts, which one the form shows, and save state.
+  // Set up with CADSI, several records at once (setupBundle.ts): the drafts, which one the form shows, and save state.
   const [bundle, setBundle] = useState<BundleState | null>(null);
   const bundleRef = useRef<BundleState | null>(null);
   const [savingAll, setSavingAll] = useState(false);
-  // The last bundle, all saved: its card stays in STEVE's pane.
+  // The last bundle, all saved: its card stays in CADSI's pane.
   const [doneBundle, setDoneBundle] = useState<BundleState | null>(null);
-  // STEVE's pane keeps its conversation until the person opens another record, starts a new one or closes it.
+  // CADSI's pane keeps its conversation until the person opens another record, starts a new one or closes it.
   const [assistSession, setAssistSession] = useState(0);
   // A model or controller defined from the Machine form: the machine's draft to go back to, with the new record pinned.
   const [parent, setParent] = useState<{ kind: Kind; draft: Record<string, unknown>; field: string; base: LibraryRecord | null } | null>(null);
@@ -248,9 +248,9 @@ export default function LibraryDialog({ open }: { open: boolean }) {
 
   useEffect(() => { if (open) { void loadLibrary(); openApi().then(setApi).catch((error) => report(error, 'Library')); } }, [open]);
   useEffect(() => { if (open) setupOptions().then((options) => setSetupKinds(new Set(Object.keys(options.kinds)))).catch(() => setSetupKinds(null)); }, [open]);
-  // Dialects Steve can post and verify (the output interpreters the backend advertises); others come from the library.
+  // Dialects CADSI can post and verify (the output interpreters the backend advertises); others come from the library.
   const [executable, setExecutable] = useState<string[]>([]);
-  // The operations Steve runs and the cutter types each takes (a preset's operation choices).
+  // The operations CADSI runs and the cutter types each takes (a preset's operation choices).
   const [operations, setOperations] = useState<OperationCapability[]>([]);
   useEffect(() => {
     if (!open) return;
@@ -459,7 +459,7 @@ export default function LibraryDialog({ open }: { open: boolean }) {
   const fromPart = (target: ToolKind) => startFromPart(target);
   const newItems = (item: Kind) => (item === 'rotary_cutter' || item === 'tool_holder'
     ? [<MenuItem key={item} onSelect={() => startNew(item)} hint="Diameters and lengths you enter">{KIND_LABELS[item].one} (parametric)</MenuItem>,
-      <MenuItem key={`${item}-part`} icon={<Crosshair size={14} />} onSelect={() => fromPart(item)} hint="A saved STEVE part or imported vendor STEP; pick its frames">{KIND_LABELS[item].one} from part…</MenuItem>]
+      <MenuItem key={`${item}-part`} icon={<Crosshair size={14} />} onSelect={() => fromPart(item)} hint="A saved CADSI part or imported vendor STEP; pick its frames">{KIND_LABELS[item].one} from part…</MenuItem>]
     : [<MenuItem key={item} onSelect={() => startNew(item)}>{KIND_LABELS[item].one}</MenuItem>]);
   /** From the Machine form: define a model or controller, then come back to the machine with it pinned. */
   const define = (target: Kind, field: string) => {
@@ -549,12 +549,12 @@ export default function LibraryDialog({ open }: { open: boolean }) {
       <MenuContent>{GROUPS.map((group, index) => [index > 0 ? <MenuSeparator key={`sep-${group.title}`} /> : null, ...group.kinds.flatMap(newItems)])}</MenuContent>
     </Menu>
   ) : kind === 'machine_instance' ? (
-    // A machine: STEVE drafts its model, controller and the machine from a model number or spec sheet (the person
+    // A machine: CADSI drafts its model, controller and the machine from a model number or spec sheet (the person
     // reviews and saves), or the person fills in the form.
     <Menu>
       <MenuTrigger asChild><Button size="sm" icon={<Plus />} id="new-record" disabled={!api}>New machine</Button></MenuTrigger>
       <MenuContent>
-        {drafts('machine_instance') && <MenuItem onSelect={() => { startNew('machine_instance'); setTimeout(() => setAssisting(true)); }} hint="From the model number or spec sheet: you review and save">Set up with STEVE</MenuItem>}
+        {drafts('machine_instance') && <MenuItem onSelect={() => { startNew('machine_instance'); setTimeout(() => setAssisting(true)); }} hint="From the model number or spec sheet: you review and save">Set up with CADSI</MenuItem>}
         <MenuItem onSelect={() => startNew('machine_instance')} hint="Pick its model and controller, then its serial and options">Add manually</MenuItem>
       </MenuContent>
     </Menu>
@@ -571,13 +571,13 @@ export default function LibraryDialog({ open }: { open: boolean }) {
 
   return (
     <SectionedDialog open={open} onOpenChange={(value) => { if (!value) close(); }} icon={<Wrench size={18} />} title="Manufacturing library"
-      description="Your machines, controllers and tools as code, Steve’s catalogue to start from, and the library records your shop writes. Saved programs keep what they were made with."
+      description="Your machines, controllers and tools as code, CADSI’s catalogue to start from, and the library records your shop writes. Saved programs keep what they were made with."
       id="mfg-library" className={styles.library} navLabel="Library kinds" active={page ?? 'all'} onSelect={(item) => useMfg.setState({ libraryKind: item as LibraryView })}
       rootAttrs={page ? { 'data-page': page } : { 'data-assist': assist || undefined, 'data-editing': (editing && !assist) || undefined }} detailOpen={!page && !!(shown || creating)}
       nav={[
         { items: [
           { id: 'shop', label: 'Your shop', icon: <Factory size={14} />, attrs: { 'data-page': 'shop' } },
-          { id: 'catalogue', label: 'Steve’s catalogue', icon: <BookOpen size={14} />, attrs: { 'data-page': 'catalogue' } },
+          { id: 'catalogue', label: 'CADSI’s catalogue', icon: <BookOpen size={14} />, attrs: { 'data-page': 'catalogue' } },
         ] },
         // The records, one entry: their kind is a filter inside the view (less to read than a list of every kind).
         { items: [{ id: 'all', label: 'All records', count: records.filter((record) => !record.archived).length, attrs: { 'data-kind': 'all' } }] },
@@ -588,7 +588,7 @@ export default function LibraryDialog({ open }: { open: boolean }) {
           <Menu>
             <MenuTrigger asChild><Button size="sm" icon={<ArrowDownUp />} id="library-transfer">{RECORD_FORMS ? 'Import / export' : 'Export'}</Button></MenuTrigger>
             <MenuContent>
-              {RECORD_FORMS && <MenuItem icon={<Upload size={14} />} onSelect={() => useTransfer.setState({ mode: 'import' })} hint="A STEVE library file or a vendor spreadsheet, reviewed before it’s saved">Import…</MenuItem>}
+              {RECORD_FORMS && <MenuItem icon={<Upload size={14} />} onSelect={() => useTransfer.setState({ mode: 'import' })} hint="A CADSI library file or a vendor spreadsheet, reviewed before it’s saved">Import…</MenuItem>}
               <MenuItem icon={<Download size={14} />} onSelect={() => useTransfer.setState({ mode: 'export' })} hint="The selected record, this list or everything, as a library file or spreadsheet">Export…</MenuItem>
             </MenuContent>
           </Menu>
@@ -634,8 +634,8 @@ export default function LibraryDialog({ open }: { open: boolean }) {
                 {parent && creating && <Button size="sm" id="back-to-machine" onClick={() => backToParent(null)}>Back to the machine</Button>}
                 {canAssist && (
                   <button type="button" className={setupStyles.toggle} id="setup-toggle" aria-pressed={assist} onClick={toggleAssist}
-                    title={assist ? 'Close STEVE' : 'STEVE researches it and fills the form as a draft; you review and save'}>
-                    <span className={setupStyles.steveMark}>S</span>Set up with STEVE
+                    title={assist ? 'Close CADSI' : 'CADSI researches it and fills the form as a draft; you review and save'}>
+                    <span className={setupStyles.steveMark}>S</span>Set up with CADSI
                   </button>
                 )}
             </>
@@ -713,7 +713,7 @@ export default function LibraryDialog({ open }: { open: boolean }) {
                 )}
                 {tab === 'source' && value && (
                   <>
-                    <p className={styles.muted} style={{ marginBottom: 8 }}>A post translates Steve’s canonical motion into a machine’s NC files (format <code>steve_javascript_v1</code>). It never runs in the browser or on save; it runs in an isolated container when a CNC job is posted, and its output is reported as generated, not verified.</p>
+                    <p className={styles.muted} style={{ marginBottom: 8 }}>A post translates CADSI’s canonical motion into a machine’s NC files (format <code>steve_javascript_v1</code>). It never runs in the browser or on save; it runs in an isolated container when a CNC job is posted, and its output is reported as generated, not verified.</p>
                     <CodeArea value={String(value.source ?? '')} readOnly={readOnly} label="Post source" onChange={(text) => setDraft({ ...(draft ?? value), source: text })} />
                   </>
                 )}

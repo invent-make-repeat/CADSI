@@ -1,6 +1,6 @@
 /**
  * The Motion tab's tools other than joints, in one right-hand panel: Gears & links (gear mesh, rack and
- * pinion, belt, any coupling), Motor (a drive), Pose and Animation. Each writes the same Python STEVE writes
+ * pinion, belt, any coupling), Motor (a drive), Pose and Animation. Each writes the same Python CADSI writes
  * (`design.couple`, `design.drive`, `design.pose`, `design.animation`) into main.py and rebuilds.
  */
 import { create } from 'zustand';

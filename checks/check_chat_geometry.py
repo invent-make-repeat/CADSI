@@ -39,7 +39,7 @@ temp = tempfile.TemporaryDirectory(prefix='steve-chat-check-')
 window = Window(Service(Vault(Path(temp.name) / 'auth.dpapi')))
 server = window.cad_panel.server
 window.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
-window.setWindowTitle('Steve — Chat geometry regression verification')
+window.setWindowTitle('CADSI — Chat geometry regression verification')
 window.resize(1440, 900)
 window.show_result([ModelChoice(slug='test', display_name='Offline verification', visibility='list')])
 window.show()
@@ -134,7 +134,7 @@ try:
         return window.__fetch(...args);
       };""")
     wait(lambda: js('window.__heldContext'), 'periodic context write in flight')
-    new_code = doc['code'] + '\n# Draft must reach Steve without building or saving.\n'
+    new_code = doc['code'] + '\n# Draft must reach CADSI without building or saving.\n'
     js('steve.actions.setCode(' + json.dumps(new_code) + ')')
     js('setTimeout(() => window.__releaseContext(), 600)')
     check_send('Edited draft: fresh context despite in-flight sync', 'ctrl')

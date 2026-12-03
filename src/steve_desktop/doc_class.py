@@ -1,19 +1,19 @@
 """Document-level class for 3D models: public, internal or confidential, kept in the document's project.steve.
 
-    "classification": "public" | "internal" | "confidential"   chosen by the person, in STEVE
+    "classification": "public" | "internal" | "confidential"   chosen by the person, in CADSI
     "classification": "pending"                                 a new model nobody has classified yet
     (no key)                                                     a model made before the gate existed
 
 Rules, the same fail-closed rules as the docs gate (tools/steve-docs/steve_docs/policy.py, which imports from here):
   * A model with no "classification" key predates the gate and is PUBLIC. That was Darrin's call on 2026-12-03:
     every model that exists today is public, so nothing he already has changes behaviour. Nothing writes the key
-    for these models; deleting the key from a new model would make it public, so the key is only written by STEVE.
-  * Every model created from now on is written as "pending". STEVE asks the person to choose public, internal or
+    for these models; deleting the key from a new model would make it public, so the key is only written by CADSI.
+  * Every model created from now on is written as "pending". CADSI asks the person to choose public, internal or
     confidential; until they do, a pending model counts as CONFIDENTIAL: Grok's CAD tools, shares, archives and
     publishes all refuse it. There is no silent default of either kind.
   * A value that is not exactly one of the three levels counts as confidential, and so does a project.steve that
     cannot be read.
-  * Only a person sets the class (set_class, behind STEVE's own HTTP API). No Grok tool can read or change it.
+  * Only a person sets the class (set_class, behind CADSI's own HTTP API). No Grok tool can read or change it.
 """
 from __future__ import annotations
 
@@ -77,8 +77,8 @@ def describe(state) -> dict:
 def refusal(state) -> str:
     """Plain words for Grok's tool result. Says what to do, never what the model holds."""
     if is_pending(state):
-        return 'This model has not been given a class yet. Ask the person to choose public, internal or confidential for it in STEVE.'
-    return 'This model is not available to Grok: its class does not allow it. Only the person can change that in STEVE.'
+        return 'This model has not been given a class yet. Ask the person to choose public, internal or confidential for it in CADSI.'
+    return 'This model is not available to Grok: its class does not allow it. Only the person can change that in CADSI.'
 
 
 def session_state(context) -> dict:

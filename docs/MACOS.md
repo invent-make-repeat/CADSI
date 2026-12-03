@@ -91,7 +91,7 @@ packages. Install Blender.app yourself.
 - No `.app` bundle. You run `python -m steve_desktop` from the checkout.
 - No code signing and no notarization.
 - No Mac update feed. `supports_portable_updates()` is false on `macos-arm64`,
-  so Steve does not download or install updates. Update by pulling this
+  so CADSI does not download or install updates. Update by pulling this
   checkout and rebuilding the frontend when it changes. Windows and Linux feeds
   are unchanged.
 - Desktop features that need a platform id, including Studio bug reports, send

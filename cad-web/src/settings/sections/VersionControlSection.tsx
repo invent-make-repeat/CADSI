@@ -1,7 +1,7 @@
 /**
  * Settings → Version control (app/git_sync.py, app/git_auth.py): the workspace's documents kept in the person's own git
  * repositories, both ways. Each connection is one repository and branch covering one document, a folder or everything;
- * a document syncs with one repository at most. STEVE signs in with its GitHub App or a GitLab sign-in (when the
+ * a document syncs with one repository at most. CADSI signs in with its GitHub App or a GitLab sign-in (when the
  * server has them), an access token, or a deploy key it makes for the repository. Secrets are sent once and kept
  * encrypted: a token shows only its last four characters, a key only its public half.
  */
@@ -80,7 +80,7 @@ function CopyValue({ value, label }: { value: string; label: string }) {
   );
 }
 
-/** Connecting a repository: where it is, how STEVE signs in, and what it covers (checked for overlaps as it's chosen). */
+/** Connecting a repository: where it is, how CADSI signs in, and what it covers (checked for overlaps as it's chosen). */
 function Connect({ start, providers, onDone }: { start: Start; providers: Providers; onDone: () => void }) {
   const appFor = (host: Provider) => (host === 'github' && providers.github_app) || (host === 'gitlab' && providers.gitlab_oauth);
   const [provider, setProvider] = useState<Provider>(start.provider);
@@ -162,8 +162,8 @@ function Connect({ start, providers, onDone }: { start: Start; providers: Provid
         ? <div className={own.actions}>
             <Button variant="primary" icon={busy ? <Spinner size={12} /> : <GitBranch size={14} />} disabled={busy} onClick={() => void signInWithHost()} id="git-sign-in">
               {provider === 'github' ? 'Connect GitHub' : 'Connect GitLab'}</Button>
-            <Note>{provider === 'github' ? 'Install STEVE on the repositories it should sync: it gets those, and only their contents.'
-              : 'STEVE asks GitLab for access to your repositories, nothing else.'}</Note>
+            <Note>{provider === 'github' ? 'Install CADSI on the repositories it should sync: it gets those, and only their contents.'
+              : 'CADSI asks GitLab for access to your repositories, nothing else.'}</Note>
           </div>
         : <div>
             <span className={own.label}>Repository</span>
@@ -176,7 +176,7 @@ function Connect({ start, providers, onDone }: { start: Start; providers: Provid
               </div>
             </div>
             <Note>{mine.length === 1 ? `Signed in as ${signIn.account}. ` : ''}Missing one? <a href="#" onClick={(event) => { event.preventDefault(); void signInWithHost(); }}>
-              {provider === 'github' ? 'Give STEVE access on GitHub' : 'Sign in to GitLab again'}</a>. <a href="#" id="git-forget" onClick={(event) => { event.preventDefault(); void forget(signIn); }}>
+              {provider === 'github' ? 'Give CADSI access on GitHub' : 'Sign in to GitLab again'}</a>. <a href="#" id="git-forget" onClick={(event) => { event.preventDefault(); void forget(signIn); }}>
               Forget this sign-in</a>.</Note>
           </div>)}
       {method !== 'app' && (
@@ -204,13 +204,13 @@ function Connect({ start, providers, onDone }: { start: Start; providers: Provid
         <div>
           <span className={own.label}>Access token</span>
           <input className={own.input} type="password" autoComplete="off" value={token} onChange={(event) => setToken(event.target.value)} aria-label="Access token" id="git-token" />
-          <Note>{host.help}{host.link && <> <a href={host.link} target="_blank" rel="noreferrer">Create one</a>.</>} STEVE keeps it encrypted and sends it only to this repository.</Note>
+          <Note>{host.help}{host.link && <> <a href={host.link} target="_blank" rel="noreferrer">Create one</a>.</>} CADSI keeps it encrypted and sends it only to this repository.</Note>
         </div>
       )}
       {method === 'ssh' && (!key
         ? <div className={own.actions}>
             <Button icon={busy ? <Spinner size={12} /> : undefined} disabled={!url.trim() || busy} onClick={() => void makeKey()} id="git-make-key">Make a deploy key</Button>
-            <Note>STEVE makes a key for this repository only and keeps its private half encrypted.</Note>
+            <Note>CADSI makes a key for this repository only and keeps its private half encrypted.</Note>
           </div>
         : <div className={own.secret} id="git-deploy-key">
             <p>Add this key to the repository as a deploy key <b>with write access</b>{deployKeyPage(key) && <> (<a href={deployKeyPage(key)!} target="_blank" rel="noreferrer">open its deploy keys</a>)</>}, then connect.</p>
@@ -254,7 +254,7 @@ function Webhook({ repository, onClose }: { repository: Repository; onClose: () 
   if (!hook) return <Spinner size={12} />;
   return (
     <div className={own.secret} id="git-webhook">
-      <p>Add a webhook to the repository so STEVE syncs as soon as you push: this address, this secret, push events only{repository.provider === 'github' ? ', content type application/json' : ''}.</p>
+      <p>Add a webhook to the repository so CADSI syncs as soon as you push: this address, this secret, push events only{repository.provider === 'github' ? ', content type application/json' : ''}.</p>
       <CopyValue value={hook.url} label="Webhook address" />
       <CopyValue value={hook.secret} label="Webhook secret" />
       <div className={own.actions}>
@@ -314,7 +314,7 @@ function RepositoryRow({ repository, onChange }: { repository: Repository; onCha
         <Button size="sm" variant="ghost" onClick={() => void act(() => api(`/v1/git/repositories/${repository.id}`, json('PATCH', { paused: repository.status !== 'paused' })))}>
           {repository.status === 'paused' ? 'Resume' : 'Pause'}</Button>
         <Button size="sm" variant="ghost" onClick={() => void (async () => {
-          if (await askConfirm({ title: `Disconnect ${short(repository.url)}?`, detail: 'STEVE stops syncing and forgets how it signed in. The repository and your documents stay as they are.',
+          if (await askConfirm({ title: `Disconnect ${short(repository.url)}?`, detail: 'CADSI stops syncing and forgets how it signed in. The repository and your documents stay as they are.',
                                  action: 'Disconnect' })) await act(() => api(`/v1/git/repositories/${repository.id}`, { method: 'DELETE' }));
         })()}>Disconnect</Button>
       </div>

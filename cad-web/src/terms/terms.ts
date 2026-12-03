@@ -1,5 +1,5 @@
 /**
- * STEVE's terms (app/terms.py): the "Before you start" page a person agrees to before the app opens, and the one-time
+ * CADSI's terms (app/terms.py): the "Before you start" page a person agrees to before the app opens, and the one-time
  * acknowledgements before a risky step (the first program to a machine, automatic mode, an AI buying without asking).
  */
 import { api, ApiError, json } from '@/lib/api';

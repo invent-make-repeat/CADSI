@@ -215,7 +215,7 @@ export function reauthenticate(): boolean {
 }
 
 /**
- * After STEVE has deleted the account's data (Settings → Account): the identity provider's own account deletion
+ * After CADSI has deleted the account's data (Settings → Account): the identity provider's own account deletion
  * (Keycloak's application-initiated action delete_account), where the person confirms once more. False in dev mode
  * (no provider). The app never holds the power to delete sign-in accounts itself.
  */

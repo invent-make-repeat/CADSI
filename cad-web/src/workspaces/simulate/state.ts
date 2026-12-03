@@ -294,7 +294,7 @@ export function admitFaces(study: Study, refs: string[]): boolean {
 export function qualifiedReference(pick: Pick): string {
   if (pick.kind !== 'face') throw new Error('Choose a named face in the viewport.');
   const reference = viewer.model?.topologyFor(pick.mesh)?.faces[pick.index]?.ref;
-  if (!reference) throw new Error('This face has no persistent name. Rebuild a STEVE modeling design before assigning this boundary.');
+  if (!reference) throw new Error('This face has no persistent name. Rebuild a CADSI modeling design before assigning this boundary.');
   return `${instanceFor(pick)}:${reference}`;
 }
 
@@ -617,8 +617,8 @@ export async function resolveCurrent(study: Study) {
 }
 
 /**
- * A question for STEVE about the showing result: the study (by name and id), what it analysed, its headline
- * numbers as the solver reported them, and what an engineer wants to know next. STEVE reads the study itself.
+ * A question for CADSI about the showing result: the study (by name and id), what it analysed, its headline
+ * numbers as the solver reported them, and what an engineer wants to know next. CADSI reads the study itself.
  */
 export function resultQuestion(study: Study, manifest: ResultManifest): string {
   const state = get();
@@ -768,7 +768,7 @@ export function selectResult(field: string) {
   useSimulation.setState({ field });
 }
 
-/** Opens STEVE with a question about the showing result, ready to send (or edit). */
+/** Opens CADSI with a question about the showing result, ready to send (or edit). */
 export function askSteve(study: Study) {
   const manifest = useSimulation.getState().result?.manifest;
   if (!manifest) return;

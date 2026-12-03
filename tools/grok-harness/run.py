@@ -6,7 +6,7 @@
 
 This is a thin wrapper around suite.py, which scores built geometry on a throwaway
 copy of the CAD folder. It needs a Mac with Sign in with xAI already done, and
-STEVE should be quit first so two processes do not refresh the token together.
+CADSI should be quit first so two processes do not refresh the token together.
 It never prints the token. It does not run here on the box (no vault, no CAD app).
 
 Cases with `runner: steve-docs` are offline checks of the /docs prototype. They run

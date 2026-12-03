@@ -1,1 +1,1 @@
-"""Steve desktop application; separate from the vendored steve CAD API."""
+"""CADSI desktop application; separate from the vendored steve CAD API."""

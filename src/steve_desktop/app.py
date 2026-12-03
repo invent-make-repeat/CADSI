@@ -112,7 +112,7 @@ class Window(QWidget, Interface):
         self.service = service
         self.worker = None
         self.closing = False
-        self.setWindowTitle('Steve')
+        self.setWindowTitle('CADSI')
         self.setWindowIcon(app_icon())
         self.resize(1640, 980)
         self.setMinimumSize(1180, 720)
@@ -321,7 +321,7 @@ def main():
         if sys.platform=='linux':
             from steve_desktop.linux_updates import notify_ready
             notify_ready()
-        QMessageBox.information(None, 'Steve', 'Steve or its previous version is already open.')
+        QMessageBox.information(None, 'CADSI', 'CADSI or its previous version is already open.')
         return 0
     if os.name=='nt':
         from steve_desktop.windows_updates import on_startup

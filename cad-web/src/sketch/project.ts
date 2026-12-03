@@ -167,7 +167,7 @@ function pickForAnyRef(ref: string): Pick | null {
   return null;
 }
 
-/** A projection's shapes from its reference alone (code STEVE wrote, or a sketch reopened without build data). */
+/** A projection's shapes from its reference alone (code CADSI wrote, or a sketch reopened without build data). */
 export function resolveRef(ref: string, plane: SketchPlane, doc: ModelDoc, planeOf: (feature: ModelFeature) => SketchPlane | null): Shape[] | null {
   const [head, ...rest] = ref.split('.');
   const feature = doc.features.find((f) => f.kind === 'sketch' && f.id === head);

@@ -1,7 +1,7 @@
 /**
  * The consent dialog of OAuth apps (app/oauth_api.py): /oauth/authorize sends the browser here as /#oauth?<request>;
  * main.tsx keeps the request across sign-in (sessionStorage), and this asks the person, once signed in, whether the
- * app may act in their workspace with the scopes it asks for. STEVE checks the request again on every call.
+ * app may act in their workspace with the scopes it asks for. CADSI checks the request again on every call.
  */
 import { useEffect, useState } from 'react';
 import { ShieldCheck, TriangleAlert } from 'lucide-react';
@@ -43,7 +43,7 @@ export default function OAuthConsent() {
   useEffect(() => {
     if (!request) return;
     api<Described>(`/v1/oauth/request?${request.toString()}`).then(setDescribed, (failure) => {
-      // A request STEVE refuses can't be completed: never keep it to reopen after a reload or a sign-in.
+      // A request CADSI refuses can't be completed: never keep it to reopen after a reload or a sign-in.
       try { sessionStorage.removeItem(OAUTH_REQUEST); } catch { /* nothing kept */ }
       setError(failure instanceof Error ? failure.message : String(failure));
     });
@@ -85,7 +85,7 @@ export default function OAuthConsent() {
         <div style={{ display: 'grid', gap: 12 }}>
           {!described.app.own && !described.app.verified && (
             <p role="note" data-new-app style={{ color: 'var(--warning)', display: 'flex', gap: 6, lineHeight: 1.5 }}><TriangleAlert size={14} style={{ flex: 'none', marginTop: 3 }} />
-              {described.app.new ? 'This app is new' : 'STEVE hasn’t verified this app'}: made by {described.app.developer} on{' '}
+              {described.app.new ? 'This app is new' : 'CADSI hasn’t verified this app'}: made by {described.app.developer} on{' '}
               {new Date(described.app.created_at).toLocaleDateString(undefined, { dateStyle: 'medium' })}. Allow it only if you know and trust who made it.
               It can do what’s listed below with your designs until you disconnect it (Settings → Connected apps).</p>
           )}

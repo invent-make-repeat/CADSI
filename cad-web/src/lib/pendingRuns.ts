@@ -1,5 +1,5 @@
 /**
- * Connector runs waiting for this person's confirmation (asked by the STEVE assistant, an AI agent, an API key or an
+ * Connector runs waiting for this person's confirmation (asked by the CADSI assistant, an AI agent, an API key or an
  * app; app/connector_runs.py), and calls to outside MCP servers' tools that wait the same way (app/mcp_servers.py):
  * one shared, lightly polled list, so the top bar, the assistant panel and the Run an action dialog all show the same
  * ones, and a new one is announced once.

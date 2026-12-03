@@ -172,7 +172,7 @@ class StudioConnection:
                 handler.send_header('Content-Type', 'text/plain; charset=utf-8')
                 handler.send_header('Cache-Control', 'no-store')
                 handler.end_headers()
-                handler.wfile.write(b'Return to Steve to finish connecting.' if valid else b'Invalid sign-in callback.')
+                handler.wfile.write(b'Return to CADSI to finish connecting.' if valid else b'Invalid sign-in callback.')
 
         with ThreadingHTTPServer(('127.0.0.1', 0), Callback) as listener:
             listener.timeout = .25

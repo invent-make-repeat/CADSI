@@ -1,5 +1,5 @@
 /**
- * Settings → All integrations: every integration STEVE has (settings/registry.ts sections with `integration`), each a
+ * Settings → All integrations: every integration CADSI has (settings/registry.ts sections with `integration`), each a
  * card with what it does and where it stands, opening its own page. The nav lists only the ones in use, so Settings
  * stays short however many integrations there are.
  */

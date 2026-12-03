@@ -1,4 +1,4 @@
-"""Transactional local CAD projects, shared by the desktop and Steve's tools."""
+"""Transactional local CAD projects, shared by the desktop and CADSI's tools."""
 
 from steve_desktop.paths import RESOURCE_ROOT
 import asyncio
@@ -57,7 +57,7 @@ class CadProject:
         project = cls(folder)
         project.folder.mkdir(parents=True, exist_ok=True)
         if project.path.exists():
-            raise ValueError('This folder already contains a Steve project.')
+            raise ValueError('This folder already contains a CADSI project.')
         (project.folder / 'revisions').mkdir(exist_ok=True)
         from steve_desktop.doc_class import LEVELS, PENDING
         # A new model is pending until the person chooses, unless they already did (File > New) and this is the first save.
@@ -79,7 +79,7 @@ class CadProject:
     def state(self):
         state = json.loads(self.path.read_text(encoding='utf-8'))
         if state.get('schema') != 1:
-            raise ValueError('Unsupported Steve project version.')
+            raise ValueError('Unsupported CADSI project version.')
         return state
 
     def current(self):
@@ -338,7 +338,7 @@ def edit_warning(before, after):
 
 def model_gate(project):
     """None when Grok may use the open model, else the plain-words refusal. Read fresh on every call, so a class the
-    person changes in STEVE applies to the very next tool call. See doc_class.py for the rules (no key = public,
+    person changes in CADSI applies to the very next tool call. See doc_class.py for the rules (no key = public,
     pending/unknown/unreadable = closed). An unsaved new model uses the class chosen at File > New, held in the
     session (not in the CAD document, and not settable by Grok)."""
     from steve_desktop import doc_class
@@ -407,7 +407,7 @@ def cad_tools(folder, approve, activity, guard=False):
         except ValueError as exc:
             return {'error': str(exc)}
 
-    async def cad_build(document: dict, expected_revision: str | None = None, message: str = 'Steve updated the model') -> dict:
+    async def cad_build(document: dict, expected_revision: str | None = None, message: str = 'CADSI updated the model') -> dict:
         """Build Studio-compatible CAD or Blender Python source (kind part, design or blender; code/files/links). Preserves the last good scene on failure."""
         if guard and not state['taken']:
             # Remember the model as it was before the first edit of this chat, to catch features that vanish.
@@ -437,7 +437,7 @@ def cad_tools(folder, approve, activity, guard=False):
     async def blender_render(view: str = 'camera', animation: bool = False) -> dict:
         """Render the active Blender scene locally. Views: camera, isometric, top, front, right. Animation renders the scene's frame range and returns MP4 plus .blend. Returns local artifact paths; never uses a cloud renderer."""
         if not hasattr(project, 'server'):
-            return {'error': 'Open the Blender scene in Steve first.'}
+            return {'error': 'Open the Blender scene in CADSI first.'}
         if view not in ('camera', 'isometric', 'top', 'front', 'right'):
             return {'error': 'Choose camera, isometric, top, front or right.'}
         def render(cancel=None):
@@ -501,7 +501,7 @@ def cad_tools(folder, approve, activity, guard=False):
             for doc in result.get('documents', [])[1:]:
                 folder = server.folder / 'documents' / str(doc.get('document_id'))
                 if not doc_class.visible_folder(folder, 'connector-grok'):
-                    return {'error': 'A model linked by this one is not available to Grok. Only the person can change its class in STEVE.'}
+                    return {'error': 'A model linked by this one is not available to Grok. Only the person can change its class in CADSI.'}
         return result
 
     async def cad_import_package(documents: list[dict]) -> dict:

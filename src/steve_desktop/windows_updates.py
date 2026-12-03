@@ -70,7 +70,7 @@ def on_startup(profile, app):
     if not config.get('automatic',True) and not config.get('apply_requested',False):return False
     from PySide6.QtWidgets import QProgressDialog
     dialog=QProgressDialog('Verifying the downloaded update…',None,0,0)
-    dialog.setWindowTitle('Steve update');dialog.setMinimumDuration(0);dialog.show();app.processEvents()
+    dialog.setWindowTitle('CADSI update');dialog.setMinimumDuration(0);dialog.show();app.processEvents()
     try:
         candidate=pending(profile,app.processEvents)
         if candidate:

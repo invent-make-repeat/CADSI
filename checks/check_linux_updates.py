@@ -30,7 +30,7 @@ ROOT=Path(__file__).resolve().parents[1]
 def tls_files(root):
     now=datetime.now(timezone.utc)
     ca_key=ec.generate_private_key(ec.SECP256R1())
-    ca_name=x509.Name([x509.NameAttribute(NameOID.COMMON_NAME,'Steve disposable update test CA')])
+    ca_name=x509.Name([x509.NameAttribute(NameOID.COMMON_NAME,'CADSI disposable update test CA')])
     ca=(x509.CertificateBuilder().subject_name(ca_name).issuer_name(ca_name).public_key(ca_key.public_key())
         .serial_number(x509.random_serial_number()).not_valid_before(now-timedelta(days=1)).not_valid_after(now+timedelta(days=1))
         .add_extension(x509.BasicConstraints(ca=True,path_length=0),critical=True)

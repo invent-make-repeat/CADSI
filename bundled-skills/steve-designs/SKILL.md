@@ -4,9 +4,9 @@ description: >-
   Multi-component designs: params.py, one Component per file, placing instances, cross-component references, links to saved parts at a pinned revision, patterns, BOM, and fit checks (interference and clearance between instances, intended contacts, comparison with the previous revision). Load before any design (kind "design"), before checking whether a new or changed part fits its neighbours, and before building or migrating a large assembly (size limits, naming rules).
 ---
 
-## Steve execution rules
+## CADSI execution rules
 
-This skill adapts Steve Studio's CAD guidance for Steve running locally. The modeling
+This skill adapts Steve Studio's CAD guidance for CADSI running locally. The modeling
 examples below describe the shared CAD runtime. These local execution rules take
 precedence over upstream service workflows and tool names in that reference.
 

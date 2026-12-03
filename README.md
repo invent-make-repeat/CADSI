@@ -1,6 +1,6 @@
-# Steve
+# CADSI
 
-> **Unofficial fork** of [stevecad/steve](https://github.com/stevecad/steve), for personal use.
+> **CADSI** (Computer Aided Design Super Intelligence) is an unofficial independent fork of [stevecad/steve](https://github.com/stevecad/steve), for personal use.
 > It is not an official STEVE release and is not affiliated with the trademark owner.
 > The STEVE name and logo remain trademarks of their owner.
 >
@@ -18,14 +18,14 @@ CAD operation is certified. See `CONTRIBUTING.md` to set up a development enviro
 
 ### Sign in with xAI (Grok)
 - Grok sits beside the existing ChatGPT subscription sign-in.
-- The only credential is **Sign in with xAI** (Settings, then STEVE, then xAI (Grok)). There is no API-key option. An xAI API key saved by an older build is ignored and removed on the next sign-in or sign-out.
+- The only credential is **Sign in with xAI** (Settings, then CADSI, then xAI (Grok)). There is no API-key option. An xAI API key saved by an older build is ignored and removed on the next sign-in or sign-out.
 - Sign-in tokens are stored only in the encrypted vault. They are never shown or logged.
 - After a CAD edit, Grok’s chat reply stays to one or two short sentences, with no revision ids or document data.
 - Context packs can be added to the assistant panel from a catalog.
 - Developer tools: a Grok CAD-edit regression harness and a durable regression registry, including a socket-screw-in-counterbore case.
 
 ### Docs in the app
-- The project’s `/docs` tree shows in the browser, and its pages render inside STEVE.
+- The project’s `/docs` tree shows in the browser, and its pages render inside CADSI.
 - The Inspector shows a Docs section for the selected feature, body, or component.
 - Docs IDs are more relaxed. There is a record node type with metadata, tags, and classification.
 
@@ -42,7 +42,7 @@ CAD operation is certified. See `CONTRIBUTING.md` to set up a development enviro
 - The Share dialog has Copy only. There is no Open button.
 
 ### Published review viewer
-The published 3D and docs pages follow the STEVE app’s look. They are review only, so they don’t show edit features that don’t exist there.
+The published 3D and docs pages follow the CADSI app’s look. They are review only, so they don’t show edit features that don’t exist there.
 - Docs stay in the same tab. There is no separate Docs button in the top bar, because docs are in the browser tree and the inspector.
 - Download STEP looks like the app’s Export button.
 - Full Screen and Restore sit in the top bar, immediately left of STEP, and Esc leaves full screen.
@@ -164,9 +164,9 @@ The export menu offers **Render scene**, `.blend`, images and source packages.
 Render scene provides camera PNGs, inspection views and animation output when the
 source has an animated camera. **Open in Blender** saves a full native scene and
 launches the local editor without rendering an animation. Saving source never starts
-a background render. Changes in that editor do not rewrite Steve's Python
+a background render. Changes in that editor do not rewrite CADSI's Python
 source. Rendering currently uses CPU Cycles, matching Studio's runtime. Local jobs
-have no hosted build deadline or video-resolution cap; resource use follows Steve's
+have no hosted build deadline or video-resolution cap; resource use follows CADSI's
 CPU setting. Scripts run with the user's permissions, not inside an OS sandbox.
 
 Acceptance checks use temporary profiles: `checks/check_local_blender.py`,
@@ -177,7 +177,7 @@ A frozen application can verify its actual bundled runtime with
 
 ## License
 
-Steve is licensed under the Apache License 2.0; see [LICENSE](LICENSE) and
+CADSI is licensed under the Apache License 2.0; see [LICENSE](LICENSE) and
 [NOTICE](NOTICE). Third-party components keep their own licenses, listed in
 [THIRD-PARTY-LICENSES](THIRD-PARTY-LICENSES) and beside vendored code in `vendor/`.
 

@@ -230,7 +230,7 @@ export async function saveDocument(message?: string): Promise<boolean> {
     set({ busy: false });
     phase('failed', 'Save failed');
     const conflict = error instanceof ApiError && error.status === 409 && !/keeps its type|kind_change/.test(`${error.code} ${error.message}`);
-    // Saved meanwhile by STEVE or another window: offer to combine, keep, or take the latest (never a dead end).
+    // Saved meanwhile by CADSI or another window: offer to combine, keep, or take the latest (never a dead end).
     if (conflict) set({ dialog: 'conflict' });
     else toast('danger', 'Couldn’t save', `${(error as Error).message} Your edits are still here.`);
     return false;
@@ -405,7 +405,7 @@ export async function updateModel(options: { quiet?: boolean; force?: boolean } 
     // The canvas shows its empty state; a build would only fail with "no geometry yet".
     ++generation;
     if (state.displayed) clearModel();
-    else if (!options.quiet) toast('info', 'Nothing to generate yet', state.doc.kind === 'design' ? 'Add a component, link a saved part, or ask STEVE.' : state.doc.kind === 'shop' ? 'Add a machine, controller or tool to the shop (shop.add), or ask STEVE.' : 'Sketch and extrude, add a primitive, write CadQuery, or ask STEVE.');
+    else if (!options.quiet) toast('info', 'Nothing to generate yet', state.doc.kind === 'design' ? 'Add a component, link a saved part, or ask CADSI.' : state.doc.kind === 'shop' ? 'Add a machine, controller or tool to the shop (shop.add), or ask CADSI.' : 'Sketch and extrude, add a primitive, write CadQuery, or ask CADSI.');
     return;
   }
   const gen = ++generation;
@@ -1044,7 +1044,7 @@ export async function openInBlender() {
   if (!build?.artifacts.blend) return;
   try {
     await api('/v1/local/blender/open', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({build_id:build.id})});
-    toast('success','Opened in Blender','Edit the exported scene in Blender. Native edits do not rewrite Steve’s Python source.');
+    toast('success','Opened in Blender','Edit the exported scene in Blender. Native edits do not rewrite CADSI’s Python source.');
   } catch(error) {toast('warning','Could not open Blender',(error as Error).message);}
 }
 
@@ -1083,7 +1083,7 @@ export async function exportDrawing(format: 'open' | 'zip' | 'pdf') {
       return;
     }
     toast('danger', 'No drawing to export', drawings?.error
-      ?? 'This model has no drawing yet. Add a sheet in the Drawing tab, or ask STEVE for one (“make an ISO A3 drawing of this with a parts list”).');
+      ?? 'This model has no drawing yet. Add a sheet in the Drawing tab, or ask CADSI for one (“make an ISO A3 drawing of this with a parts list”).');
     return;
   }
   const overflow = build.metadata?.drawings?.sheets.find((sheet) => sheet.overflow)?.overflow;
@@ -1188,7 +1188,7 @@ export async function exportProductDrawings() {
   } else {
     toast(result.steps.length ? 'warning' : 'danger', result.sheets.length ? 'The sheets couldn’t be printed' : 'No drawing sheets to print',
       `${result.steps.length ? `Downloaded ${files} in a zip. ` : ''}${notes
-        || (result.sheets.length ? 'Try again, or download each document’s sheets (Export → Drawings).' : 'Add a sheet in the Drawing tab of each document, or ask STEVE for one.')}`);
+        || (result.sheets.length ? 'Try again, or download each document’s sheets (Export → Drawings).' : 'Add a sheet in the Drawing tab of each document, or ask CADSI for one.')}`);
   }
 }
 
@@ -1222,7 +1222,7 @@ async function applyShopBuild(build: Build | null = get().displayed) {
 
 /**
  * After saving with preview geometry, builds the full model in the background and attaches it
- * to the saved revision (thumbnails, STEP and STEVE's views need it). Nothing changes if the
+ * to the saved revision (thumbnails, STEP and CADSI's views need it). Nothing changes if the
  * design moved on meanwhile.
  */
 async function promoteSaved() {

@@ -8,8 +8,8 @@ CAD profiles stay in `%LOCALAPPDATA%/Steve/CAD`. Uninstall preserves profiles,
 credentials, documents, memory, and workspace files. Existing legacy profiles
 are copied on first launch, with the originals retained for recovery.
 
-Setup refuses to replace a running copy at the destination. Save and close Steve
-first. Silent installation never force-closes Steve. The installation folder
+Setup refuses to replace a running copy at the destination. Save and close CADSI
+first. Silent installation never force-closes CADSI. The installation folder
 must be named `Steve` for automatic updates to work.
 
 Build the desktop with `tools/build.ps1`, then compile with Inno Setup 7:

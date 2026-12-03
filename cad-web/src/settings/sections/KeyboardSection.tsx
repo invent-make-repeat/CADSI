@@ -24,13 +24,13 @@ export default function KeyboardSection() {
     void updateSetting('keyboard.overrides', next); setPending(null); setRecording(null);
   };
   return <SettingsPage section={settingsSections().find(s => s.id === 'keyboard')!}>
-    <Card title="Keyboard preset" description="Steve stays the default. Switching presets clears custom bindings; mouse navigation is configured separately.">
+    <Card title="Keyboard preset" description="CADSI stays the default. Switching presets clears custom bindings; mouse navigation is configured separately.">
       <ChoiceCards<KeyboardPreset> label="Keyboard preset" value={preset} options={[
-        { value: 'steve', label: 'Steve', description: 'Original Steve shortcuts' },
+        { value: 'steve', label: 'CADSI', description: 'Original CADSI shortcuts' },
         { value: 'fusion', label: 'Fusion', description: 'E extrude · F fillet · I measure' },
         { value: 'solidworks', label: 'SOLIDWORKS', description: 'F fit · Ctrl+B rebuild · Ctrl+1–7 views' },
       ]} onChange={id => { setPending(null); setRecording(null); void updateSettings({ 'keyboard.preset': id, 'keyboard.overrides': {} }); }} />
-      <Note>Presets map supported equivalents. S opens Steve’s command palette in Fusion and SOLIDWORKS presets. Other Steve shortcuts remain unless they conflict. Unsupported commands from those apps are not emulated.</Note>
+      <Note>Presets map supported equivalents. S opens CADSI’s command palette in Fusion and SOLIDWORKS presets. Other CADSI shortcuts remain unless they conflict. Unsupported commands from those apps are not emulated.</Note>
     </Card>
     <Card title="Customize commands" description="Click a binding, then press your shortcut. Escape cancels recording. Clear unassigns it. Changes save on this machine."
       actions={<Button onClick={() => { setPending(null); void updateSetting('keyboard.overrides', {}); }}>Reset custom bindings</Button>}>

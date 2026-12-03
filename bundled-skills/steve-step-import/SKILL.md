@@ -4,9 +4,9 @@ description: >-
   Imported STEP geometry: import_step, file-order face names (import_1.face(n)), adding features to imported bodies, and selector references that survive renumbered faces. Load when a part contains import_step or the person wants to change an imported file, or when a feature on numbered faces (import_1.face(n), model.add's code_1.face(n)) broke after an upstream change. Also load before bringing many parts or a whole assembly in from another CAD system.
 ---
 
-## Steve execution rules
+## CADSI execution rules
 
-This skill adapts Steve Studio's CAD guidance for Steve running locally. The modeling
+This skill adapts Steve Studio's CAD guidance for CADSI running locally. The modeling
 examples below describe the shared CAD runtime. These local execution rules take
 precedence over upstream service workflows and tool names in that reference.
 
@@ -48,9 +48,9 @@ model.import_step("import_1", "3f2a…(sha256)", name="Bracket", op="new", solid
 ```
 
 - `list_imports` shows the STEP files uploaded to this workspace and `insert_import` places one into a part or
-  design. An agent outside STEVE uploads a file from its machine (or one it converted, e.g. from a mesh) with
+  design. An agent outside CADSI uploads a file from its machine (or one it converted, e.g. from a mesh) with
   `request_upload(filename, size_bytes, sha256)` and runs the command it returns: a one-time ticket for that exact
-  file. STEVE in the app asks the person to upload it (File → Import…, or drop it on the window). Never upload
+  file. CADSI in the app asks the person to upload it (File → Import…, or drop it on the window). Never upload
   through a browser.
 - `op="new"` (the default) adds one body per solid: `import_1` for one solid, `import_1_1`,
   `import_1_2`, … for several.

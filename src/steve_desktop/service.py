@@ -113,7 +113,7 @@ class Service:
                 self.send_header('Content-Type', 'text/plain; charset=utf-8')
                 self.send_header('Cache-Control', 'no-store')
                 self.end_headers()
-                self.wfile.write(b'Return to Steve to see the sign-in result. You may close this tab.')
+                self.wfile.write(b'Return to CADSI to see the sign-in result. You may close this tab.')
 
             def log_message(self, *_):
                 pass
@@ -123,7 +123,7 @@ class Service:
             server.timeout = 0.25
             saved = data.get('credentials', {})
             flow = OpenAIChatGPTOAuthFlow(
-                app_name='Steve', host_id=data['host_id'],
+                app_name='CADSI', host_id=data['host_id'],
                 client_id=data.get('client_id'), id_token_hint=saved.get('id_token'),
                 redirect_uri=f'http://127.0.0.1:{server.server_port}/auth/callback',
             )

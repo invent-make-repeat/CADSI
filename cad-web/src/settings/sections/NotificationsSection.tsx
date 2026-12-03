@@ -1,5 +1,5 @@
 /**
- * Settings → Notifications: what STEVE tells you about while you work.
+ * Settings → Notifications: what CADSI tells you about while you work.
  */
 import { Switch } from '@/ui';
 import { settingsSections } from '../registry';

@@ -134,7 +134,7 @@ function SetupTab({ draft }: { draft: ProgramDraft }) {
   const size = setup.stockMax.map((value, axis) => value - setup.stockMin[axis]);
   const programId = useCam((state) => state.editor?.programId ?? null);
   const record = useMfg((state) => state.programs.find((item) => item.id === programId));
-  // Each machine with its controller, and whether Steve posts for it (a built-in post reads its G-code).
+  // Each machine with its controller, and whether CADSI posts for it (a built-in post reads its G-code).
   const controllerOf = (machineRecord: LibraryRecord) => records.find((item) => item.id === (machineRecord.definition.controller as Pin | undefined)?.id)?.definition as { name?: string; dialect?: string } | undefined;
   const machineHint = (machineRecord: LibraryRecord) => {
     const fitted = controllerOf(machineRecord);
@@ -192,7 +192,7 @@ function SetupTab({ draft }: { draft: ProgramDraft }) {
           <RecordChoice ariaLabel="Machine" value={setup.machine} records={machines} none="Choose a machine…" hint={machineHint}
             onChange={(record) => { patch({ machine: record ? pinOf(record) : null, post: null }, ['machine', 'tooling']); void loadMachine(); }} />
         </Row>
-        {!machines.length && <p className={styles.note}>No machines in your shop yet. <button type="button" className={styles.quick} style={{ display: 'inline' }} onClick={() => openLibrary('catalogue')}>Add yours from Steve’s catalogue</button>.</p>}
+        {!machines.length && <p className={styles.note}>No machines in your shop yet. <button type="button" className={styles.quick} style={{ display: 'inline' }} onClick={() => openLibrary('catalogue')}>Add yours from CADSI’s catalogue</button>.</p>}
         {machine && (
           <div className={styles.spec} id="cam-machine-spec">
             <span><b>{model?.name}</b></span>
@@ -215,7 +215,7 @@ function SetupTab({ draft }: { draft: ProgramDraft }) {
         )}
         {controller && !builtIn && !posts.length && (
           <p className={styles.hint} data-tone="warn" id="cam-no-post">
-            {controller.name ?? 'This controller'} is saved only: plan and simulate here; posting waits until Steve supports its G-code.{' '}
+            {controller.name ?? 'This controller'} is saved only: plan and simulate here; posting waits until CADSI supports its G-code.{' '}
             <button type="button" className={styles.quick} style={{ display: 'inline' }} onClick={() => openLibrary('shop')}>Change the controller in your shop</button>
             {' '}or{' '}
             <button type="button" className={styles.quick} style={{ display: 'inline' }} onClick={() => openLibrary('post_processor')}>add a post</button>.

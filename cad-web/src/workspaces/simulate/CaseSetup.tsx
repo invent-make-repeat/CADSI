@@ -15,8 +15,8 @@ const commandsText = (commands: string[][] | undefined) => (commands ?? []).map(
 const commandsOf = (text: string) => text.split('\n').map((line) => line.trim().split(/\s+/).filter(Boolean)).filter((line) => line.length);
 
 /**
- * A model-written case's own input (openfoam_case, calculix_deck): the person, or STEVE for them, writes the OpenFOAM
- * case or the CalculiX deck here; STEVE meshes the design, names the faces after the study's named face groups, and
+ * A model-written case's own input (openfoam_case, calculix_deck): the person, or CADSI for them, writes the OpenFOAM
+ * case or the CalculiX deck here; CADSI meshes the design, names the faces after the study's named face groups, and
  * runs it. What the input says is solved as written.
  */
 export default function CaseSetup({ study }: { study: Study }) {
@@ -51,8 +51,8 @@ export default function CaseSetup({ study }: { study: Study }) {
 
   return <Section title={foam ? 'OpenFOAM case' : 'CalculiX deck'}><div className={styles.stack}>
     <span className={styles.muted}>{foam
-      ? 'STEVE meshes the design, names each boundary patch after a named face group (every outer face needs one) and runs the case as written. Code, system calls and paths outside the case are refused.'
-      : 'STEVE meshes the design into mesh.inp (SI units: metres) with a node set and a surface per named face group; the deck includes it and says the rest.'}</span>
+      ? 'CADSI meshes the design, names each boundary patch after a named face group (every outer face needs one) and runs the case as written. Code, system calls and paths outside the case are refused.'
+      : 'CADSI meshes the design into mesh.inp (SI units: metres) with a node set and a surface per named face group; the deck includes it and says the rest.'}</span>
     {foam && <label className={sim.row}>Application <input className={sim.text} aria-label="OpenFOAM application" value={definition.analysis.case?.application ?? ''}
       onChange={(event) => setCase({ application: event.target.value.trim() })} spellCheck={false} /></label>}
     {!foam && <label className={sim.row}>Bodies <select aria-label="How bodies meet" value={definition.analysis.deck?.bodies ?? 'conformal'}

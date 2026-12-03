@@ -1,6 +1,6 @@
 /**
  * Automatic generation: when the source changes and the geometry on screen no longer matches it, the model rebuilds by
- * itself after a short pause, wherever the change came from (the editor, a sketch, the tree, a tool, STEVE). Nobody has
+ * itself after a short pause, wherever the change came from (the editor, a sketch, the tree, a tool, CADSI). Nobody has
  * to "generate". The Source pane's Live switch (Settings → Code editor) turns it off for heavy models; then Update (Ctrl+Enter) builds.
  */
 import { useFeatureDialog } from '@/modeling/dialog';

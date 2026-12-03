@@ -1,6 +1,6 @@
 id: text
-title: Raised text "STEVE" on the top face
-prompt: Add the text "STEVE" raised 1 mm on the top face of the plate, centered, about
+title: Raised text "CADSI" on the top face
+prompt: Add the text "CADSI" raised 1 mm on the top face of the plate, centered, about
   10 mm tall letters.
 fixture: plate_model
 origin: suite

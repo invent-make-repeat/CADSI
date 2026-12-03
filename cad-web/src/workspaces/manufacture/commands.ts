@@ -26,8 +26,8 @@ const cam = (id: string, label: string, icon: Command['icon'], description: stri
 
 export const manufactureCommands: Command[] = [
   cam('cam.setup.milling', 'Setup', SetupIcon, 'A new setup: the machine and its tools, the stock, program zero and fixtures for 3-axis milling. Operations are then added to it.', commandSetup),
-  { id: 'cam.tools', label: 'Manufacturing library', short: 'Library', icon: Library, category: 'Manufacture', description: 'Your shop (machines, controllers and tools as code), Steve’s catalogue, and every library record with its revisions.', run: () => openLibrary('shop') },
-  { id: 'cam.catalogue', label: 'Steve’s catalogue', icon: BookOpen, category: 'Manufacture', description: 'Machine models and controllers to start your shop from: use a machine to add your own copy.', run: () => openLibrary('catalogue') },
+  { id: 'cam.tools', label: 'Manufacturing library', short: 'Library', icon: Library, category: 'Manufacture', description: 'Your shop (machines, controllers and tools as code), CADSI’s catalogue, and every library record with its revisions.', run: () => openLibrary('shop') },
+  { id: 'cam.catalogue', label: 'CADSI’s catalogue', icon: BookOpen, category: 'Manufacture', description: 'Machine models and controllers to start your shop from: use a machine to add your own copy.', run: () => openLibrary('catalogue') },
   { id: 'cam.library.machines', label: 'Machines', icon: Cpu, category: 'Manufacture', description: 'Your machines: each with its model and controller.', run: () => openLibrary('machine_instance') },
   { id: 'cam.library.tools', label: 'Tools', icon: Wrench, category: 'Manufacture', description: 'Tool setups, assemblies, cutters and holders.', run: () => openLibrary('tool_setup') },
   { id: 'cam.library.posts', label: 'Posts', icon: FileCode, category: 'Manufacture', description: 'User-authored post processors (JavaScript, isolated).', run: () => openLibrary('post_processor') },

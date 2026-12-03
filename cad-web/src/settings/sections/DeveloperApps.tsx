@@ -14,7 +14,7 @@ import { askConfirm, askText } from '@/ui/confirm';
 interface App { id: string; name: string; description: string; homepage: string; redirect_uris: string[]; scopes: string[]; confidential: boolean; status: string; review_note: string; verified: boolean; developer_name: string; created_at: string }
 interface Scope { name: string; description: string; sensitive: boolean }
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
-const STATUS: Record<string, string> = { private: 'Anyone can connect it', in_review: 'Anyone can connect it', approved: 'Verified by STEVE: anyone can connect it', rejected: 'Stopped by STEVE: only this workspace', suspended: 'Suspended by STEVE' };
+const STATUS: Record<string, string> = { private: 'Anyone can connect it', in_review: 'Anyone can connect it', approved: 'Verified by CADSI: anyone can connect it', rejected: 'Stopped by CADSI: only this workspace', suspended: 'Suspended by CADSI' };
 
 interface Counts { requests: number; client_errors: number; server_errors: number }
 interface Usage { people: number; last_used_at: string | null; windows: Record<'24h' | '7d' | '30d', Counts> }
@@ -45,7 +45,7 @@ function Shown({ label, value, secret = true, onDone }: { label: string; value: 
   const [copied, setCopied] = useState(false);
   return (
     <div className={own.secret} role="status">
-      <p>{secret ? <><b>Copy the {label} now.</b> It isn’t shown again; STEVE keeps only a fingerprint of it.</>
+      <p>{secret ? <><b>Copy the {label} now.</b> It isn’t shown again; CADSI keeps only a fingerprint of it.</>
         : <><b>This is the app’s {label}.</b> It isn’t secret: a public client has no secret and uses PKCE alone. You can always see it here.</>}</p>
       <div className={own.secretValue}>
         <code>{value}</code>
@@ -97,7 +97,7 @@ export function DeveloperApps({ invited }: { invited: boolean }) {
     setSecret({ label: 'new client secret', value: made.client_secret, secret: true });
   });
   return (
-    <Card title="Apps" id="developers-apps" description="Software other people connect to their own STEVE workspace (OAuth 2.1 with PKCE). It acts with the scopes each person allows, until they disconnect it.">
+    <Card title="Apps" id="developers-apps" description="Software other people connect to their own CADSI workspace (OAuth 2.1 with PKCE). It acts with the scopes each person allows, until they disconnect it.">
       {secret && <Shown label={secret.label} value={secret.value} secret={secret.secret} onDone={() => setSecret(null)} />}
       {invited && !open && <div className={own.actions} style={{ paddingBottom: 12 }}><Button onClick={() => { setEditing(null); setForm({ name: '', description: '', homepage: '', redirects: '', scopes: ['designs:read'], confidential: true }); setOpen(true); }} id="developers-new-app">Register an app</Button></div>}
       {open && (
@@ -116,7 +116,7 @@ export function DeveloperApps({ invited }: { invited: boolean }) {
           </div>
           {editing ? (
             <p className={own.empty} style={{ padding: 0 }}>{editing.confidential ? 'A confidential client (it has a secret).' : 'A public client (PKCE only, no secret).'}
-              {editing.verified ? ' Changing its name, redirect URIs or scopes ends its verification by STEVE.' : ''} Scopes you add reach only people who connect it from now on; scopes you take away stop at once.</p>
+              {editing.verified ? ' Changing its name, redirect URIs or scopes ends its verification by CADSI.' : ''} Scopes you add reach only people who connect it from now on; scopes you take away stop at once.</p>
           ) : (
             <label className={own.scope}><input type="checkbox" checked={!form.confidential} onChange={() => setForm({ ...form, confidential: !form.confidential })} />
               <span>It runs on people’s own computers or phones, so it can’t keep a secret (a public client: PKCE only)</span></label>

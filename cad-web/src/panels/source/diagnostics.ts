@@ -11,7 +11,7 @@ export interface SourceDiagnostic {
   endColumn?: number;
   message: string;
   severity: 'error' | 'warning' | 'info';
-  /** One action offered with the message (e.g. Fix with STEVE): a button inline and in the lint tooltip. */
+  /** One action offered with the message (e.g. Fix with CADSI): a button inline and in the lint tooltip. */
   action?: { label: string; run: () => void };
 }
 

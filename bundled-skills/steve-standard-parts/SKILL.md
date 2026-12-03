@@ -4,9 +4,9 @@ description: >-
   Off-the-shelf parts (bearings, screws, nuts, washers, motors, connectors, pulleys, gears, extrusions, electronics) from the step.parts catalog (find_standard_parts, insert_standard_part) and McMaster-Carr parts the user downloaded (list_mcmaster_parts, insert_mcmaster_part), and declared fasteners (design.fasten: screw fit, hole sizes, thread engagement, bottoming, walls, screwdriver access in assembly order, BOM). Load before modelling any bought-in part, when a placeholder should become the real one, and before joining parts with screws or checking them.
 ---
 
-## Steve execution rules
+## CADSI execution rules
 
-This skill adapts Steve Studio's CAD guidance for Steve running locally. The modeling
+This skill adapts Steve Studio's CAD guidance for CADSI running locally. The modeling
 examples below describe the shared CAD runtime. These local execution rules take
 precedence over upstream service workflows and tool names in that reference.
 
@@ -132,7 +132,7 @@ to swap it in later.
 ## McMaster-Carr parts
 
 McMaster-Carr has no open API and its site is the user's to browse, so **you never download from
-McMaster**. The user downloads a part's 3-D STEP in their own browser and drops it into STEVE
+McMaster**. The user downloads a part's 3-D STEP in their own browser and drops it into CADSI
 (Parts → McMaster-Carr); it is then checked and kept by part number for reuse.
 
 - When the user names a McMaster part number (`91251A540`) or asks for "the McMaster one", call
@@ -140,7 +140,7 @@ McMaster**. The user downloads a part's 3-D STEP in their own browser and drops 
 - **In the list:** `insert_mcmaster_part(document_id, revision, part_number, at=…)`. It works like
   `insert_standard_part`: an import in a part, a component `mcmaster_<number>` in a design.
 - **Not in the list:** give the user the product page, `https://www.mcmaster.com/<part number>`, and
-  ask them to download the 3-D STEP and drop it into STEVE. Then stop and wait for them. Don't model a
+  ask them to download the 3-D STEP and drop it into CADSI. Then stop and wait for them. Don't model a
   look-alike in its place unless they ask for a placeholder.
 - Never say you downloaded, fetched or looked up a McMaster part, and never invent part numbers. If
   the user wants a suggestion, describe what to search for on McMaster (type, size, material).

@@ -1,5 +1,5 @@
 /**
- * STEVE in the editor: a small action bar over a selection (Explain · Change… · Fix), an inline prompt
+ * CADSI in the editor: a small action bar over a selection (Explain · Change… · Fix), an inline prompt
  * (Ctrl/Cmd+K) at the cursor, and Explain's one-shot popover. The panel does the work; these only collect what and
  * where, and show the answer.
  */
@@ -14,7 +14,7 @@ export interface Range { from: number; to: number }
 export interface SteveHandlers {
   /** Streams an explanation of `range` into `sink`, outside the conversation; returns a function that stops it. */
   explain(range: Range, code: string, sink: ExplainSink): () => void;
-  /** Hands the question and STEVE's explanation to the chat composer, to carry on there. */
+  /** Hands the question and CADSI's explanation to the chat composer, to carry on there. */
   continueInChat(range: Range, code: string, explanation: string): void;
   change(instruction: string, range: Range): void;
   fix(range: Range, message: string): void;
@@ -75,8 +75,8 @@ export function steveInline(handlers: () => SteveHandlers | undefined): Extensio
           dom.dataset.stevePrompt = '';
           const mark = el('span', 'cm-steve-mark', 'S');
           const input = el('input', 'cm-steve-input');
-          input.placeholder = range.to > range.from ? 'Ask STEVE to change the selected code…' : 'Ask STEVE to change the code here…';
-          input.setAttribute('aria-label', 'Ask STEVE to change the code');
+          input.placeholder = range.to > range.from ? 'Ask CADSI to change the selected code…' : 'Ask CADSI to change the code here…';
+          input.setAttribute('aria-label', 'Ask CADSI to change the code');
           const hint = el('span', 'cm-steve-hint', '↵ send · Esc');
           input.onkeydown = (event) => {
             if (event.key === 'Enter' && input.value.trim()) {
@@ -171,14 +171,14 @@ export function promptAt(view: EditorView, range: Range) {
   view.dispatch({ effects: openPrompt.of(range) });
 }
 
-/** Explain's popover: STEVE's answer streams in; Stop, Copy, Continue in chat; Esc, × or a click outside closes. */
+/** Explain's popover: CADSI's answer streams in; Stop, Copy, Continue in chat; Esc, × or a click outside closes. */
 function explainPopover(view: EditorView, open: Explaining, handlers: () => SteveHandlers | undefined) {
   const code = view.state.doc.toString();
   const first = view.state.doc.lineAt(open.range.from).number, last = view.state.doc.lineAt(Math.max(open.range.from, open.range.to - 1)).number;
   const dom = el('div', 'cm-steve-explain');
   dom.dataset.steveExplain = 'streaming';
   dom.setAttribute('role', 'dialog');
-  dom.setAttribute('aria-label', 'STEVE’s explanation');
+  dom.setAttribute('aria-label', 'CADSI’s explanation');
   const close = () => { view.dispatch({ effects: openExplain.of(null) }); view.focus(); };
   const button = (label: string, action: string, onClick: () => void) => {
     const node = el('button', 'cm-steve-explain-button', label);
@@ -197,7 +197,7 @@ function explainPopover(view: EditorView, open: Explaining, handlers: () => Stev
     el('span', 'cm-steve-explain-where', first === last ? `line ${first}` : `lines ${first}–${last}`), closeButton);
   const body = el('div', 'cm-steve-explain-body');
   body.setAttribute('aria-live', 'polite');
-  body.append(el('p', 'cm-steve-explain-wait', 'STEVE is reading the code…'));
+  body.append(el('p', 'cm-steve-explain-wait', 'CADSI is reading the code…'));
   const status = el('span', 'cm-steve-explain-status', 'Explaining…');
   let text = '';
   let stopStream: () => void = () => {};
@@ -223,7 +223,7 @@ function explainPopover(view: EditorView, open: Explaining, handlers: () => Stev
       body.querySelectorAll('a').forEach((link) => { link.target = '_blank'; link.rel = 'noopener noreferrer'; });
       copy.disabled = chat.disabled = false;
     },
-    done() { finish('STEVE'); },
+    done() { finish('CADSI'); },
     error(message) {
       text = message;
       body.replaceChildren(el('p', 'cm-steve-explain-error', message));
@@ -235,7 +235,7 @@ function explainPopover(view: EditorView, open: Explaining, handlers: () => Stev
   };
   const handler = handlers();
   if (handler) stopStream = handler.explain(open.range, code, sink);
-  else sink.error('STEVE isn’t available in this editor.');
+  else sink.error('CADSI isn’t available in this editor.');
 
   const outside = (event: MouseEvent) => { if (!dom.contains(event.target as Node)) close(); };
   // Esc closes the explanation wherever focus is (the editor, a button, the page), and only the explanation: caught

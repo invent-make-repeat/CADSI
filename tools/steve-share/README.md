@@ -1,6 +1,6 @@
-# STEVE share (prototype)
+# CADSI share (prototype)
 
-A read-only, published snapshot of one STEVE design, for coworkers. A share is a static folder for
+A read-only, published snapshot of one CADSI design, for coworkers. A share is a static folder for
 Cloudflare Pages (no Function, no database). It changes only when you publish, and nothing in it can edit the design.
 
     python tools/steve-share/publish.py PROJECT_FOLDER OUT_FOLDER --name "Docs sample plate"
@@ -11,7 +11,7 @@ What coworkers get: spin and click the 3D model (a clicked face shows the docs n
 the full docs pages, Distance (two points), Edge (length, or diameter for a circular edge such as a hole), and a STEP download. Colors are colorblind-safe (blue, orange, yellow, purple) and every state also has a
 shape or a label.
 
-## Look: the same as STEVE Desktop, review only
+## Look: the same as CADSI Desktop, review only
 
 The viewer and the docs pages use the app's design tokens (graphite surfaces, Inter, the 40 px top bar, a left browser with the
 parts and docs trees, the viewport gradient, a right inspector, the status bar). The top bar says **Review only** and shows
@@ -48,7 +48,7 @@ Unit tests: `python -m unittest discover -s tests` in this folder.
 `viewer/viewer.js` is built from `viewer/src/main.js` and three.js (MIT) with `build-viewer.sh` and committed, so
 publishing needs no Node.
 
-## Publishing from STEVE (Share button, File > Share…)
+## Publishing from CADSI (Share button, File > Share…)
 
 The dialog calls `POST /v1/documents/<id>/share/publish` (src/steve_desktop/cad_share.py), which runs `publish.py` and
 then `deploy.py` (Cloudflare Pages direct-upload API; no wrangler needed). The last publish (time, snapshot, link) is

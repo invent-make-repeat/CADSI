@@ -1,6 +1,6 @@
 /**
  * Linked documents move on while a design is open (someone saves the part in another tab, or
- * STEVE does). The design keeps its pinned revisions; this notices newer ones so the Links group
+ * CADSI does). The design keeps its pinned revisions; this notices newer ones so the Links group
  * shows the update and a notice offers it. Checks when the window comes back into focus, when the
  * design's tab becomes active, and every 30 s while it stays open.
  */

@@ -61,7 +61,7 @@ class LocalCadServer:
         self.token = secrets.token_urlsafe(32)
         self.executor = ThreadPoolExecutor(max_workers=max(1, os.cpu_count() or 1), thread_name_prefix='local-cad')
         self.cancellations = {}
-        self.app = FastAPI(title='Steve CAD', docs_url=None, redoc_url=None)
+        self.app = FastAPI(title='CADSI CAD', docs_url=None, redoc_url=None)
         self.routes()
         from steve_desktop.cad_worker import WORKER
         WORKER.configure(self.state['settings'].get('local.cpu_percent', 80))
@@ -114,7 +114,7 @@ class LocalCadServer:
                'files': body.get('files', {}), 'links': body.get('links', {}),
                'folder_id': None, 'folder_path': None, 'branch_count': 0}
         # First save of the unsaved open model: use the class chosen at File > New. A copy, import or other new
-        # document (the session already has a saved document_id) starts pending, and STEVE asks again.
+        # document (the session already has a saved document_id) starts pending, and CADSI asks again.
         unsaved = not self.context.get('document_id')
         chosen = self.context.get('classification') if unsaved else None
         level = chosen if chosen in (*LEVELS, PENDING) else PENDING
@@ -558,7 +558,7 @@ class LocalCadServer:
                     if doc is not None:
                         validate(doc)
                     # Classification is never taken from this body (Grok must not set it). A new unsaved_key means a
-                    # different new model: start pending until the person chooses in STEVE.
+                    # different new model: start pending until the person chooses in CADSI.
                     previous_key = self.context.get('unsaved_key')
                     previous_class = self.context.get('classification')
                     context = {k: body.get(k) for k in ('document', 'document_id', 'build_id', 'selection')}

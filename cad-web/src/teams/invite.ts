@@ -1,5 +1,5 @@
 /**
- * Invitation links (docs/TEAMS.md "Invitations"): `https://<STEVE>/#team-invite=<code>`. The code rides in the fragment,
+ * Invitation links (docs/TEAMS.md "Invitations"): `https://<CADSI>/#team-invite=<code>`. The code rides in the fragment,
  * which browsers never send to a server. On load the app takes it out of the address at once; it waits in this tab's
  * sessionStorage only across a sign-in, and leaves it the moment the invitation dialog reads it (then it's in memory
  * only). Never in localStorage, a log or a request's address.

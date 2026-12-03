@@ -59,7 +59,7 @@ export interface SetupDraft {
   /** Where the work origin (the design origin) sits on the machine, in machine millimetres. */
   origin: Vec3;
   /**
-   * The saved setup leaves its place on the machine out (a program STEVE or code wrote): the run places it at the
+   * The saved setup leaves its place on the machine out (a program CADSI or code wrote): the run places it at the
    * middle of the machine's travel, `origin` only shows that, and saving keeps it out. Editing the place makes it the person's.
    */
   placedByRun: boolean;
@@ -345,7 +345,7 @@ export function faceToRefs(pick: Pick): { body: BodyRef; floor: FloorRef | null;
   if (!face) return null;
   if (face.bodies.length !== 1 || face.surface) return null;
   const body = { instance: face.instance, body: face.bodies[0] };
-  if (!face.ref) return { body, floor: null, reason: 'This face has no persistent name. Rebuild a STEVE modeling design to pick it.' };
+  if (!face.ref) return { body, floor: null, reason: 'This face has no persistent name. Rebuild a CADSI modeling design to pick it.' };
   if (face.type !== 'plane' || !face.normal || face.normal.z < 1 - 1e-6 || !face.origin) return { body, floor: null, reason: 'A pocket floor is an upward-facing flat face.' };
   return { body, floor: { ...body, face: face.ref, z: face.origin.z, area: face.area } };
 }
@@ -355,7 +355,7 @@ function holeOfEntry(face: FaceEntry): HoleRef | string {
   if (face.bodies.length !== 1) return 'Pick a face of one body.';
   if (face.surface) return SURFACE_PICK;
   if (face.type !== 'cylinder') return 'A hole wall is a cylindrical face.';
-  if (!face.ref) return 'This face has no persistent name. Rebuild a STEVE modeling design to pick it.';
+  if (!face.ref) return 'This face has no persistent name. Rebuild a CADSI modeling design to pick it.';
   const model = viewer.model;
   const info = face.mesh.userData.face as FaceInfo;
   const topo = model?.topologyFor(info.meshIndex)?.faces[info.faceIndex];
@@ -377,7 +377,7 @@ export function holeOf(pick: Pick): HoleRef | string {
 // ── Contours ─────────────────────────────────────────────────────────────
 
 const horizontal = (normal: THREE.Vector3 | null) => !!normal && Math.abs(Math.abs(normal.z) - 1) <= 1e-6;
-const UNNAMED = 'This has no persistent name. Rebuild a STEVE modeling design to pick it.';
+const UNNAMED = 'This has no persistent name. Rebuild a CADSI modeling design to pick it.';
 
 /** A clicked face → a contour face (a horizontal flat face: its boundaries are followed), or why it can't be one. */
 export function contourFaceOf(pick: Pick): ContourFaceRef | string {

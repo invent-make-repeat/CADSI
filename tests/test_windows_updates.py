@@ -59,6 +59,6 @@ class StagedWindowsUpdates(unittest.TestCase):
                     with patch('steve_desktop.local_updates.httpx.Client',side_effect=lambda **kw:client(transport=httpx.MockTransport(lambda request:httpx.Response(200,json=manifest)),**kw)):
                         updater.check()
                     self.assertFalse(updater.update_error)
-                    self.assertEqual(updater.message,'Steve is up to date.')
+                    self.assertEqual(updater.message,'CADSI is up to date.')
                     self.assertFalse(report.exists())
                 finally:updater.close()

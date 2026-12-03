@@ -52,7 +52,7 @@ export interface SourceEditorProps {
   onCursor?: (offset: number | null) => void;
   /** Alt+drag on a number literal (scrubbing) starts and ends. */
   onScrub?: ScrubHandlers;
-  /** STEVE in the editor: the selection bar and the Ctrl/Cmd+K prompt. */
+  /** CADSI in the editor: the selection bar and the Ctrl/Cmd+K prompt. */
   steve?: SteveHandlers;
   /** Ctrl/Cmd+click on a name; true when it was handled. */
   onDefinition?: (word: string) => boolean;

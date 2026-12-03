@@ -21,8 +21,8 @@ export const STUDY_TYPES: Record<Study['type'], { label: string; description: st
   flow: { label: 'Fluid flow', description: 'Steady or transient incompressible flow, laminar or turbulent, through a modeled fluid volume.' },
   cht: { label: 'Conjugate heat transfer', description: 'Steady heat transfer between a fluid, laminar or turbulent, and adjoining solids.' },
   compressible: { label: 'Compressible flow', description: 'Steady or transient ideal-gas flow with shocks: Mach number, thrust and specific impulse of nozzles and jets.' },
-  openfoam_case: { label: 'OpenFOAM case', description: 'Your own OpenFOAM case (any solver) on STEVE’s mesh and compute.' },
-  calculix_deck: { label: 'CalculiX deck', description: 'Your own CalculiX input deck (any procedure) on STEVE’s mesh and compute.' },
+  openfoam_case: { label: 'OpenFOAM case', description: 'Your own OpenFOAM case (any solver) on CADSI’s mesh and compute.' },
+  calculix_deck: { label: 'CalculiX deck', description: 'Your own CalculiX input deck (any procedure) on CADSI’s mesh and compute.' },
 };
 
 /** The New study menus (ribbon and the browser's Studies group), in order; the server's capabilities still decide at creation. */

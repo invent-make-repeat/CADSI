@@ -1,6 +1,6 @@
 /**
  * A new circuit: an empty board, already set up for the fab house (docs/ELECTRONICS.md, "Readiness"): 1.6 mm, pad
- * clearance and standard vias. Parts come from the person (Place, Shift+A) or from STEVE; nothing is made up for them.
+ * clearance and standard vias. Parts come from the person (Place, Shift+A) or from CADSI; nothing is made up for them.
  */
 export const CIRCUIT_TEMPLATE = `export default () => (
   <board width="30mm" height="20mm" thickness="1.6mm" minTraceToPadEdgeClearance="0.15mm" pcbStyle={{ viaHoleDiameter: "0.3mm", viaPadDiameter: "0.6mm" }}>

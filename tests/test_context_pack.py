@@ -135,12 +135,12 @@ class ParsingAndLoading(PackBase):
         for bad in ('../x', 'a/b', '', 'A', None):
             with self.assertRaises(ValueError):
                 self.packs.path(bad)
-        (self.packs.directory / 'steve.md').write_text(pack_text(bot='steve', name='Steve'), encoding='utf-8')
+        (self.packs.directory / 'steve.md').write_text(pack_text(bot='steve', name='CADSI'), encoding='utf-8')
         (self.packs.directory / '.hidden.md').write_text('x', encoding='utf-8')
         (self.packs.directory / 'notes.txt').write_text('x', encoding='utf-8')
         self.assertEqual(self.packs.known(), ['bot', 'steve'])
         names = {item['id']: item['name'] for item in self.packs.overview('steve')['bots']}
-        self.assertEqual(names, {'bot': 'Bot', 'steve': 'Steve'})
+        self.assertEqual(names, {'bot': 'Bot', 'steve': 'CADSI'})
 
     def test_versions_compare_sensibly(self):
         self.assertTrue(is_newer('1.10', '1.2'))
@@ -353,7 +353,7 @@ class WindowTests(PackBase):
 
     def test_the_picker_selection_chooses_the_pack(self):
         self.file.write_text(pack_text('1', body=f'Bot notes {MARKER}'), encoding='utf-8')
-        (self.packs.directory / 'steve.md').write_text(pack_text('3', bot='steve', name='Steve', body='Steve notes'), encoding='utf-8')
+        (self.packs.directory / 'steve.md').write_text(pack_text('3', bot='steve', name='CADSI', body='CADSI notes'), encoding='utf-8')
         server = self.window.cad_panel.server
         seen = []
 
@@ -372,7 +372,7 @@ class WindowTests(PackBase):
         self.assertEqual([item['id'] for item in listing.json()['bots']], ['bot', 'steve'])
         self.assertEqual(chosen.json()['selected'], 'steve')
         self.assertEqual(refused.status_code, 422)
-        self.assertIn('Steve notes', self.run_message('xai', 'Hi')[0][1])
+        self.assertIn('CADSI notes', self.run_message('xai', 'Hi')[0][1])
         self.assertNotIn('Bot notes', self.run_message('xai', 'Hi')[0][1])
 
     def api(self, *calls):
@@ -393,8 +393,8 @@ class WindowTests(PackBase):
 
     def seed_catalog(self):
         (self.packs.directory / 'available').mkdir(exist_ok=True)
-        (self.packs.directory / 'available' / 'steve.md').write_text(pack_text('3', body='Steve notes', bot='steve', name='Steve'), encoding='utf-8')
-        (self.packs.directory / 'catalog.json').write_text(json.dumps({'bots': [{'id': 'steve', 'name': 'Steve', 'description': 'Test.', 'version': '3', 'pack': 'steve.md'}]}), encoding='utf-8')
+        (self.packs.directory / 'available' / 'steve.md').write_text(pack_text('3', body='CADSI notes', bot='steve', name='CADSI'), encoding='utf-8')
+        (self.packs.directory / 'catalog.json').write_text(json.dumps({'bots': [{'id': 'steve', 'name': 'CADSI', 'description': 'Test.', 'version': '3', 'pack': 'steve.md'}]}), encoding='utf-8')
 
     def test_add_and_remove_a_bot_through_the_panel_routes_with_bot_as_the_fallback(self):
         self.file.write_text(pack_text('1', body=f'Bot notes {MARKER}'), encoding='utf-8')
@@ -408,7 +408,7 @@ class WindowTests(PackBase):
         self.assertEqual(again.status_code, 200)
         self.assertEqual((unknown.status_code, as_bot.status_code), (422, 422))
         sent = self.run_message('xai', 'Hi')[0][1]
-        self.assertIn('Steve notes', sent)
+        self.assertIn('CADSI notes', sent)
         self.assertNotIn('Bot notes', sent)
         refused, removed, gone = self.api(('POST', '/remove', {'bot': 'bot'}), ('POST', '/remove', {'bot': 'steve'}), ('POST', '/remove', {'bot': '../x'}))
         self.assertEqual(refused.status_code, 422)

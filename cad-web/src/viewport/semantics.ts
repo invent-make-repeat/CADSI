@@ -6,7 +6,7 @@ import { lengthNum, type Units } from '@/lib/format';
 
 /**
  * Turns a raw B-rep pick into engineering vocabulary ("Ø6.6 mm hole, one of 4") shared by
- * the hover readout, the Inspector and the context STEVE receives. All positions are in the
+ * the hover readout, the Inspector and the context CADSI receives. All positions are in the
  * document frame (mm, Z-up) unless labelled as the part's own frame.
  */
 export interface Semantics {
@@ -238,7 +238,7 @@ function describeEdge(model: ModelRuntime, pick: EntityPick, topology: TopologyM
 }
 
 /** Semantic description of any pick, falling back gracefully when the build has no topology. `units` sets the headline's
- *  (what a person reads); the description and geometry stay mm for STEVE. */
+ *  (what a person reads); the description and geometry stay mm for CADSI. */
 export function analyze(model: ModelRuntime, pick: Pick, units: Units = 'mm'): Semantics {
   const node = model.tree[pick.node];
   const owner = node ? (node.type === 'body' ? `${model.tree[model.rootId]?.name ?? 'the part'} (${node.name})` : `component “${node.name}”`) : 'the model';

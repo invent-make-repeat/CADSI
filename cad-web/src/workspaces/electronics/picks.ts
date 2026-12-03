@@ -1,6 +1,6 @@
 /**
  * What a click picked in a circuit besides whole parts: a pin, a pad, a trace, a net, a via, a hole, the board or a net
- * label. Each pick keeps the Circuit JSON ids it came from and says what it is the way people, and STEVE, read it:
+ * label. Each pick keeps the Circuit JSON ids it came from and says what it is the way people, and CADSI, read it:
  *
  *   pin U1.VCC (pin 8) · net V3_3 · also R1.pin1, C1.pin1
  *   trace R1.pin2 → C1.pin1 · net VOUT · 0.4 mm · top
@@ -32,7 +32,7 @@ export interface CircuitPick {
   layer?: string;
 }
 
-/** What STEVE is told about a pick: `selection_detail` entries (app/assistant.py SelectedEntity). */
+/** What CADSI is told about a pick: `selection_detail` entries (app/assistant.py SelectedEntity). */
 export interface PickContext {
   kind: 'component' | 'port' | 'net' | 'trace' | 'via' | 'hole' | 'board';
   description: string;
@@ -178,7 +178,7 @@ export function boardPick(index: CircuitIndex): CircuitPick | null {
   return { kind: 'board', key: 'board', ids: { pcb_board_id: String(board.pcb_board_id) }, label: 'board' };
 }
 
-/* ───────────── what a pick says, for STEVE and the inspector ───────────── */
+/* ───────────── what a pick says, for CADSI and the inspector ───────────── */
 
 /** Copper geometry of a trace on the board: widths, layers and length (mm), from its routed segments. */
 export function traceCopper(index: CircuitIndex, pick: CircuitPick): { widths: number[]; layers: string[]; length: number; vias: number } | null {
@@ -208,7 +208,7 @@ function others(model: CircuitModel, pick: CircuitPick) {
   return net ? net.ports.filter((port) => port.id !== own).map(portText) : [];
 }
 
-/** Whether the board is routed, for STEVE: "routed 46/46", "not routed yet: the ratsnest, 0 of 46 connections with copper". */
+/** Whether the board is routed, for CADSI: "routed 46/46", "not routed yet: the ratsnest, 0 of 46 connections with copper". */
 export function routingText(routing: CircuitRouting | null | undefined): string | null {
   if (!routing?.status || routing.status === 'none') return null;
   const total = routing.connections ?? 0, done = routing.connections_routed ?? 0;
@@ -218,7 +218,7 @@ export function routingText(routing: CircuitRouting | null | undefined): string 
   return `not routed yet: the ratsnest, ${done} of ${total} connections with copper`;
 }
 
-/** The pick as STEVE gets it: what it is, its net, its size and where it sits (and, for the board, whether it's routed). */
+/** The pick as CADSI gets it: what it is, its net, its size and where it sits (and, for the board, whether it's routed). */
 export function pickContext(pick: CircuitPick, model: CircuitModel, json: CircuitElement[], routing?: CircuitRouting | null): PickContext {
   const index = circuitIndex(json);
   const net = netByKey(model, pick.net);

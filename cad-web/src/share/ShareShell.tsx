@@ -1,5 +1,5 @@
 /**
- * The share page's chrome, built from the app's own pieces so a shared design looks and works like STEVE itself.
+ * The share page's chrome, built from the app's own pieces so a shared design looks and works like CADSI itself.
  * Desktops and tablets get the app's layout (docs/UI_LAYOUT.md): a slim top bar, the parts in a Browser on the left
  * (shell/TreeRow), the canvas in the centre and an Inspector in a Dock on the right, both collapsing to rails. Phones
  * (phone/detect.ts) get the phone shell's: the model fills the screen, thumb-sized buttons under it open sheets
@@ -184,7 +184,7 @@ function TopBar({ info }: { info: Info | null }) {
     <header className={top.topbar}>
       <a className={top.brand} href="/" rel="noopener" aria-label="STEVE Studio">
         <img src={mark} alt="" />
-        <span className={top.wordmark}>STEVE</span>
+        <span className={top.wordmark}>CADSI</span>
       </a>
       <span className={top.divider} />
       <div className={top.title}>

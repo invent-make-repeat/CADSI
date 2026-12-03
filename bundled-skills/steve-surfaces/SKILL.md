@@ -3,13 +3,13 @@ name: steve-surfaces
 description: >-
   Sweeps, lofts and surfaces in a part: sweep options (frenet, binormal, guide curves, extra sections), loft options
   (ruled, continuity between its own sections, smoothing, degree), surface bodies from boundaries (fill,
-  boundary_surface), turning surfaces into solids (thicken, solidify), and the continuity STEVE can and can't give.
+  boundary_surface), turning surfaces into solids (thicken, solidify), and the continuity CADSI can and can't give.
   Load before writing or changing a sweep, a loft, a fill or boundary surface, or a thicken or solidify.
 ---
 
-## Steve execution rules
+## CADSI execution rules
 
-This skill adapts Steve Studio's CAD guidance for Steve running locally. The modeling
+This skill adapts Steve Studio's CAD guidance for CADSI running locally. The modeling
 examples below describe the shared CAD runtime. These local execution rules take
 precedence over upstream service workflows and tool names in that reference.
 

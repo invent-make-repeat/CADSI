@@ -32,7 +32,7 @@ export default function LocalAccount() {
     finally { setSending(false); }
   };
   const locked = sending || !!account?.busy || !!account?.agent_busy;
-  return <Card title="ChatGPT account" id="local-openai-account" description="Use your ChatGPT subscription with Steve. Sign-in opens the OpenAI authorization page in your browser.">
+  return <Card title="ChatGPT account" id="local-openai-account" description="Use your ChatGPT subscription with CADSI. Sign-in opens the OpenAI authorization page in your browser.">
     <div className={styles.status} role="status">
       <span className={styles.dot} data-connected={account?.connected || undefined} />
       <strong>{account?.busy ? (account.action === 'login' ? 'Waiting for browser sign-in' : 'Updating account') : account?.connected ? 'Connected' : 'Not connected'}</strong>

@@ -1,6 +1,6 @@
 /**
  * The phone's ribbon: five thumb-reach buttons under the model. Browser, View, one that follows the context (the open
- * tool's options; Play/Pause when the design moves; else the Inspector), STEVE, and Tools: the whole desktop ribbon
+ * tool's options; Play/Pause when the design moves; else the Inspector), CADSI, and Tools: the whole desktop ribbon
  * of the moment and every other command (CommandSheets.tsx). In landscape it stands on the right as a rail.
  */
 import { Eye, LayoutGrid, ListTree, MessageSquare, MoreHorizontal, Pause, Play, SlidersHorizontal, X } from 'lucide-react';
@@ -55,7 +55,7 @@ export default function PhoneActionBar() {
         onClick={() => set(browser ? { browserOpen: false } : { browserOpen: true, leftTab: 'model' })} />
       <BarButton id="phone-view-button" label="View" active={sheet === 'view'} icon={<Eye size={22} strokeWidth={1.6} />} onClick={() => openSheet(sheet === 'view' ? null : 'view')} />
       <Primary />
-      <BarButton id="phone-steve-button" label="STEVE" active={assistant} icon={<MessageSquare size={22} strokeWidth={1.6} />} onClick={() => runCommand('create.assistant')} />
+      <BarButton id="phone-steve-button" label="CADSI" active={assistant} icon={<MessageSquare size={22} strokeWidth={1.6} />} onClick={() => runCommand('create.assistant')} />
       <BarButton id="phone-tools-button" label="Tools" active={sheet === 'tools'} icon={<LayoutGrid size={22} strokeWidth={1.6} />} onClick={() => openSheet(sheet === 'tools' ? null : 'tools')} />
     </nav>
   );

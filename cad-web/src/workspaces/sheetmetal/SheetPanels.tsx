@@ -131,7 +131,7 @@ const ICONS = { error: CircleAlert, warning: TriangleAlert, info: Info } as cons
 const measured = (d: Diagnostic) => (d.measured !== null && d.measured !== undefined
   ? `${num(d.measured, 3)}${d.units ? ` ${d.units}` : ''}${d.limit !== null && d.limit !== undefined ? ` (limit ${num(d.limit, 3)}${d.units ? ` ${d.units}` : ''})` : ''}` : '');
 
-/** A rule whose numbers someone guessed (STEVE marks its own picks `Estimate by STEVE…`). */
+/** A rule whose numbers someone guessed (CADSI marks its own picks `Estimate by CADSI…`). */
 export const isEstimate = (source: string | null | undefined) => !!source && /\bestimat/i.test(source);
 
 /** What the flat pattern's development rests on, when that isn't shop data. */

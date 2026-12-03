@@ -1,4 +1,4 @@
-/** A small "copy this message" button for errors people paste into a bug report or to STEVE. Works over plain HTTP. */
+/** A small "copy this message" button for errors people paste into a bug report or to CADSI. Works over plain HTTP. */
 import { useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 import { copyText } from '@/lib/clipboard';

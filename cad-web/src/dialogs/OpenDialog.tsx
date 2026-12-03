@@ -1272,7 +1272,7 @@ function Browser({ mode }: { mode: BrowseMode }) {
           <div>{sampleList.slice(0, 4).map((sample) => <button key={sample.id} type="button" onClick={() => { close(); void openReferenceModel(sample.id); }}><Sparkles size={12} />{sample.name}</button>)}</div>
         </div>
       )}>
-        Everything you save, and what STEVE makes for you, appears here with a preview of the model.
+        Everything you save, and what CADSI makes for you, appears here with a preview of the model.
       </Message>
     );
   } else if (!visible.length && here !== null && !searching && kind === 'all') {

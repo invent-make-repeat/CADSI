@@ -43,7 +43,7 @@ const SUPPLY = /^(VCC|VDD|VIN|VBUS|VBAT|VSYS|VREF|AVCC|AVDD|DVCC|DVDD|VCCIO|VDDI
 export const isGroundNet = (name: string) => GROUND.test(name);
 export const isPowerNet = (name: string) => GROUND.test(name) || SUPPLY.test(name);
 
-/** The board settings STEVE designs to, merged into the board's own (pcbStyle keeps its other entries). */
+/** The board settings CADSI designs to, merged into the board's own (pcbStyle keeps its other entries). */
 export function applyFabReadyBoard(code: string): EditResult {
   const index = indexFor(code);
   if (index.board === null) throw new EditError('not_found', 'There’s no <board> in the code.');

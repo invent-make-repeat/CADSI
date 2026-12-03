@@ -47,11 +47,11 @@ button.groupHead:hover { background: var(--bg-3); border-radius: 8px; }
 .addRow .input { max-width: 180px; }
 
 /* ── Library dialog ──────────────────────────────────────────── */
-/* Kinds | record table | details (preview, key facts, tabs). Editing widens the details; STEVE takes a fourth column. */
+/* Kinds | record table | details (preview, key facts, tabs). Editing widens the details; CADSI takes a fourth column. */
 .library { position: relative; display: grid; grid-template-columns: 196px minmax(0, 1fr) clamp(400px, 34%, 620px); flex: 1; min-height: 420px; margin: -4px -4px 0; border-top: 1px solid var(--line-1); }
 .library[data-editing] { grid-template-columns: 196px minmax(280px, 1fr) minmax(540px, 52%); }
 .library[data-assist] { grid-template-columns: 196px minmax(240px, 0.8fr) minmax(440px, 1.25fr) minmax(340px, 400px); }
-/* Your shop and Steve's catalogue: one page next to the nav. */
+/* Your shop and CADSI's catalogue: one page next to the nav. */
 .library[data-page] { grid-template-columns: 196px minmax(0, 1fr); }
 
 /* The record table */
@@ -196,7 +196,7 @@ button.groupHead:hover { background: var(--bg-3); border-radius: 8px; }
 @media (max-width: 1099px) {
   .library, .library[data-editing] { grid-template-columns: 168px minmax(0, 0.85fr) minmax(0, 1.25fr); }
   .library[data-page] { grid-template-columns: 168px minmax(0, 1fr); }
-  /* STEVE sits below the form. */
+  /* CADSI sits below the form. */
   .library[data-assist] { grid-template-columns: minmax(200px, 0.75fr) minmax(0, 1.3fr); grid-template-rows: minmax(0, 1fr) minmax(0, 46%); }
   .library[data-assist] > section:first-of-type { grid-row: 1 / -1; }
   .library[data-assist] > aside { grid-column: 2; grid-row: 2; border-left: 0; border-top: 1px solid var(--line-2); }
@@ -208,7 +208,7 @@ button.groupHead:hover { background: var(--bg-3); border-radius: 8px; }
   .library[data-assist] > aside { position: absolute; inset: 45% 0 0; z-index: 3; border-left: 0; border-top: 1px solid var(--line-2); background: var(--bg-2); }
 }
 
-/* Set up with STEVE, several records: what the shown draft links to (saved first, filled in at save). */
+/* Set up with CADSI, several records: what the shown draft links to (saved first, filled in at save). */
 .bundleLinks { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; padding: 8px 10px; border-radius: 8px; border: 1px dashed color-mix(in srgb, var(--ws) 45%, var(--line-2)); background: color-mix(in srgb, var(--ws) 5%, var(--bg-1)); }
 .bundleLink { display: grid; grid-template-columns: minmax(110px, auto) minmax(0, 1fr) auto; align-items: center; gap: 8px; font-size: var(--fs-sm); color: var(--text-2); }
 .bundleLink b { color: var(--text-1); font-weight: 600; }

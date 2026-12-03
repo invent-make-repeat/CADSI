@@ -1,10 +1,10 @@
 ---
 name: steve-blender
 description: >-
-  Blender documents (kind "blender"): Blender Python (bpy) that builds a scene in a fresh headless Blender: organic or sculpted shapes, product shots, and animated presentations of STEVE parts and designs (exploded views, turntables, spinning mechanisms) rendered to video. Linking saved parts and designs into the scene, the write → look → fix loop, reading the scene (read_design detail), looking at it (inspect_model: camera view, frame strips, shading), lighting, materials and camera that look professional, animation recipes, the video render and its time budget. Load before writing, editing or reviewing a Blender document.
+  Blender documents (kind "blender"): Blender Python (bpy) that builds a scene in a fresh headless Blender: organic or sculpted shapes, product shots, and animated presentations of CADSI parts and designs (exploded views, turntables, spinning mechanisms) rendered to video. Linking saved parts and designs into the scene, the write → look → fix loop, reading the scene (read_design detail), looking at it (inspect_model: camera view, frame strips, shading), lighting, materials and camera that look professional, animation recipes, the video render and its time budget. Load before writing, editing or reviewing a Blender document.
 ---
 
-## Steve desktop execution (overrides hosted tool names below)
+## CADSI desktop execution (overrides hosted tool names below)
 
 Use `cad_read` to read the active source/revision. Build or edit Blender documents
 with `cad_build` and `kind: "blender"`, Python `code`, helper `files`, and revision-pinned
@@ -27,12 +27,12 @@ measures what it made and exports its mesh for the viewer. A full build also sav
 renders four inspection views and, when the scene is animated through a camera, **renders the animation to an MP4
 video**. It is worked with the same tools as every other document: there are no Blender-only tools.
 
-| Blender MCP habit | In STEVE |
+| Blender MCP habit | In CADSI |
 |---|---|
 | execute code in Blender | the document *is* the code: `write_design` / `edit_design`, then a build runs it |
 | get scene info | `read_design` (compact), `read_design(detail="scene")`, `read_design(detail="<object>")` |
 | look at the viewport / camera | `inspect_model(view=…, t=…, animation="frames", options={"shading": …})` |
-| import assets | link saved STEVE parts and designs (`from links import gearbox`) |
+| import assets | link saved CADSI parts and designs (`from links import gearbox`) |
 
 Choose the kind by what the person needs:
 
@@ -53,9 +53,9 @@ Choose the kind by what the person needs:
    "where is it, what is it made of, does it move" for any object.
 4. **Render** — `generate_model(document_id, revision)` once the look is right: the full build saves the `.blend`
    file and renders the video (minutes; see "The video"). Its result lists `model.artifacts.animation` and
-   `model.metadata.animation` (frames, fps, seconds, size). Agents outside STEVE get one-time downloads with
+   `model.metadata.animation` (frames, fps, seconds, size). Agents outside CADSI get one-time downloads with
    `download=["animation"]` or `["blend"]`; in the app the video plays in the Inspector. A finished render is
-   kept: generating the same revision again answers with it, even after STEVE's Blender is updated, and only an edit
+   kept: generating the same revision again answers with it, even after CADSI's Blender is updated, and only an edit
    to the scene renders it again. A render started by mistake (the wrong revision) stops once a newer save replaces
    it and nothing waits for it; the person can also stop it with the status bar's Stop button.
 
@@ -70,7 +70,7 @@ running it again.
   `links.py`.
 - **Units: 1 Blender unit = 1 mm**, Z up, exactly as in the CAD workspace. Light falloff, camera clip distances and
   depth of field are in those millimetres too.
-- The scene starts empty (no cube, camera or light) and set up as STEVE renders: **Cycles on the CPU, 16 samples,
+- The scene starts empty (no cube, camera or light) and set up as CADSI renders: **Cycles on the CPU, 16 samples,
   denoised; 1280 × 720; 24 fps; frames 1–250; AgX**. Set your own: `scene.render.resolution_x/y`,
   `scene.cycles.samples`, `scene.render.fps`, `scene.frame_start/frame_end`.
 - Everything the script leaves in the scene that renders is the model. `obj.hide_render = True` leaves an object
@@ -86,7 +86,7 @@ running it again.
 - Nothing comes from outside the code and its links: no image files, HDRIs, fonts beyond Blender's own, or
   downloads. Textures are procedural (noise, voronoi, wave, gradient nodes).
 
-## Linking STEVE parts and designs
+## Linking CADSI parts and designs
 
 A Blender document links saved parts and designs like a design does, pinned to a revision:
 
@@ -146,13 +146,13 @@ Every call returns the measurements, the shot in brief and one picture. Looks re
 
 | Call | Picture |
 |---|---|
-| `inspect_model(id)` | isometric inspection view (orthographic, framed on the scene, STEVE's neutral light) |
+| `inspect_model(id)` | isometric inspection view (orthographic, framed on the scene, CADSI's neutral light) |
 | `view="top" \| "front" \| "right"` | the other inspection views |
 | `view="camera"` | through the scene's own camera, with its lights, world and render settings: the shot as the video frames it |
 | `t=2.5` | at that moment, in seconds from the first frame (with any view) |
 | `animation="frames"` | a strip of 8 frames across the whole range, left to right, top to bottom; `options={"frames": 12}` for 2–16. `look.cells` gives each frame and its t |
 | `options={"shading": "solid"}` | flat studio shading in each material's colour (Workbench): fastest, shows form |
-| `options={"shading": "material"}` | the scene's materials under STEVE's neutral light (the inspection views' default) |
+| `options={"shading": "material"}` | the scene's materials under CADSI's neutral light (the inspection views' default) |
 | `options={"shading": "rendered"}` | the scene's own lights and world (the camera view's default) |
 | `options={"shading": "wireframe"}` | the triangles over a clay surface: density, stray geometry, inside faces |
 
@@ -342,7 +342,7 @@ quick motion studies.
 
 - Each build has the same time and memory budget as CAD builds, no network, and only its own scratch folder.
 - Blender 4.5 LTS with its default add-ons only; no installing packages or add-ons.
-- The inspection views (isometric, top, front, right) use STEVE's own camera and lights; `view="camera"` and the
+- The inspection views (isometric, top, front, right) use CADSI's own camera and lights; `view="camera"` and the
   video use the scene's.
 - The video is H.264 MP4 at most 1920 × 1080, without sound.
 - No STEP export, drawings, simulation, CAM or manufacturability checks: for something to manufacture, model it as a

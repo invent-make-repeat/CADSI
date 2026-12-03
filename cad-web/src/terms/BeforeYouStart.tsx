@@ -1,5 +1,5 @@
 /**
- * "Before you start": the page a person reads and agrees to before STEVE opens (app/terms.py). The words are the
+ * "Before you start": the page a person reads and agrees to before CADSI opens (app/terms.py). The words are the
  * server's, exactly as recorded. Someone who doesn't agree can download their data and delete the account here.
  */
 import { useState } from 'react';
@@ -49,7 +49,7 @@ export default function BeforeYouStart({ terms, onAccepted }: { terms: Terms; on
         </label>
         {error && <p className={css.error} role="alert">{error}</p>}
         <div className={css.actions}>
-          <Button variant="primary" id="terms-accept" disabled={!agreed || busy || deleting} onClick={() => void accept()}>Start using STEVE</Button>
+          <Button variant="primary" id="terms-accept" disabled={!agreed || busy || deleting} onClick={() => void accept()}>Start using CADSI</Button>
         </div>
 
         <div className={css.leave}>

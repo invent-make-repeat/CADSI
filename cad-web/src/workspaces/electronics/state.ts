@@ -236,7 +236,7 @@ function installThreeDSync() {
   }, { equalityFn: (a, b) => a[0] === b[0] && a[1] === b[1] });
 }
 
-/** What a circuit pick is, said for STEVE: `selection_detail` entries (app/assistant.py ChatRequest). */
+/** What a circuit pick is, said for CADSI: `selection_detail` entries (app/assistant.py ChatRequest). */
 export function circuitSelectionContext(): PickContext[] {
   const { model, selection, net, picks, json } = useCircuit.getState();
   if (!model) return [];

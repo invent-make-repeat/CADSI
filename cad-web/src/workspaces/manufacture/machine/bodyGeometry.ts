@@ -1,7 +1,7 @@
 /**
  * Collision bodies' geometry for the machine preview and the forms (docs/MANUFACTURING_MACHINE_SOLIDS.md,
  * docs/MANUFACTURING_MACHINE_MESHES.md):
- * - a CAD body: one solid of a saved STEVE part or design at an exact revision. Its display mesh is that revision's
+ * - a CAD body: one solid of a saved CADSI part or design at an exact revision. Its display mesh is that revision's
  *   full-build body mesh (GET /v1/builds/{id}/body-mesh/{i}), in design coordinates like the pinned body; the
  *   backend's own capture and checks use the retained BRep, never this mesh.
  * - an STL body: the file's bytes, uploaded (content-addressed) to POST /v1/manufacturing/machine-meshes; the upload

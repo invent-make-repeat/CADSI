@@ -1,6 +1,6 @@
 /**
  * The tools AI agents may use over MCP, grouped by workbench (`GET /v1/mcp/tools`), and turning them on and off: the
- * account's `mcp.disabledTools` setting, for STEVE in the app and connected AI tools alike. Tools that start off
+ * account's `mcp.disabledTools` setting, for CADSI in the app and connected AI tools alike. Tools that start off
  * (`default_off`) are turned on in `mcp.enabledTools` instead. Groups whose workspace is off
  * on this server can't be turned on; essential tools (an agent can't do anything useful without them) can't be turned off.
  */
@@ -10,7 +10,7 @@ import { setting, updateSettings } from './store';
 
 export interface McpTool {
   name: string; title?: string | null; description: string; essential: boolean; enabled: boolean;
-  /** What STEVE can't do without it ("build models"): turning it off warns. */
+  /** What CADSI can't do without it ("build models"): turning it off warns. */
   core?: string | null;
   /** Starts off for everyone (a niche tool); turning it on is the person's choice. */
   default_off?: boolean;

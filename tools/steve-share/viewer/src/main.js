@@ -431,7 +431,7 @@ function installFullscreen() {
     if (expand) expand.toggleAttribute('hidden', on);
     if (restore) restore.toggleAttribute('hidden', !on);
     btn.setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen');
-    btn.title = on ? 'Exit full screen. Or press Esc.' : 'Full screen. Fill the screen with STEVE. Esc leaves full screen.';
+    btn.title = on ? 'Exit full screen. Or press Esc.' : 'Full screen. Fill the screen with CADSI. Esc leaves full screen.';
   };
   btn.onclick = () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); };
   document.addEventListener('fullscreenchange', sync);

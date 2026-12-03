@@ -1,6 +1,6 @@
 id: docs_build
 title: Build the sample /docs tree to static HTML
-prompt: Build the documentation for the sample STEVE plate and check the published pages.
+prompt: Build the documentation for the sample CADSI plate and check the published pages.
 origin: BOT-15, 2026-12-02
 runner: steve-docs
 tags:

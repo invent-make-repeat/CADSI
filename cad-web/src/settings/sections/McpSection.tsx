@@ -1,7 +1,7 @@
 /**
- * Settings → MCP: connect an AI tool, and choose which of STEVE's tools agents can use, grouped by workbench.
- * The choice applies to STEVE in the app and to connected AI tools (app/assistant_tools.py, app/mcp_tool_settings.py).
- * Turning off a tool STEVE relies on for core work warns, without stopping anyone.
+ * Settings → MCP: connect an AI tool, and choose which of CADSI's tools agents can use, grouped by workbench.
+ * The choice applies to CADSI in the app and to connected AI tools (app/assistant_tools.py, app/mcp_tool_settings.py).
+ * Turning off a tool CADSI relies on for core work warns, without stopping anyone.
  */
 import { useEffect, useMemo, useState } from 'react';
 import { Box, Check, ChevronRight, CircuitBoard, Factory, FlaskConical, Lock, MessageSquare, Package, Power, RefreshCw, Search, Sparkles, ToggleRight, TriangleAlert, Wrench } from 'lucide-react';
@@ -30,7 +30,7 @@ function Group({ group, query }: { group: McpToolGroup; query: string }) {
   const on = group.tools.filter((tool) => tool.enabled).length;
   const Icon = iconOf(group);
   const toggleable = group.available && group.tools.some((tool) => !tool.essential);
-  // Core tools turned off: STEVE can't do part of its work (said on the group while it's closed).
+  // Core tools turned off: CADSI can't do part of its work (said on the group while it's closed).
   const lost = [...new Set(group.tools.filter((tool) => tool.core && !tool.enabled && group.available).map((tool) => tool.core!))];
   return (
     <div className={styles.group} data-group={group.id} data-open={expanded || undefined} data-on={(group.available && state !== 'off') || undefined} data-available={group.available}>
@@ -55,7 +55,7 @@ function Group({ group, query }: { group: McpToolGroup; query: string }) {
         <ChevronRight size={15} className={styles.chev} onClick={() => setOpen(!open)} />
       </div>
       {lost.length > 0 && !expanded && (
-        <p className={styles.coreWarning} data-core-warning={group.id} role="status"><TriangleAlert size={12} />STEVE won’t be able to {lost.join(' or ')} with these off.</p>
+        <p className={styles.coreWarning} data-core-warning={group.id} role="status"><TriangleAlert size={12} />CADSI won’t be able to {lost.join(' or ')} with these off.</p>
       )}
       {expanded && (
         <div className={styles.tools} id={`mcp-tools-${group.id}`}>
@@ -71,11 +71,11 @@ function Group({ group, query }: { group: McpToolGroup; query: string }) {
                     <span className={styles.badge} data-default-off>Starts off</span>
                   </Tip>
                 )}{tool.only && (
-                  <span className={styles.lock} data-only={tool.only}>{tool.only === 'steve' ? 'STEVE in the app only' : 'Connected AI tools only'}</span>
+                  <span className={styles.lock} data-only={tool.only}>{tool.only === 'steve' ? 'CADSI in the app only' : 'Connected AI tools only'}</span>
                 )}</div>
                 <p>{tool.title && tool.title !== tool.name ? <><b>{tool.title}.</b> </> : null}{tool.description}</p>
                 {tool.core && !tool.enabled && group.available && (
-                  <p className={styles.coreWarning} data-core-warning={tool.name} role="status"><TriangleAlert size={12} />STEVE won’t be able to {tool.core} without this.</p>
+                  <p className={styles.coreWarning} data-core-warning={tool.name} role="status"><TriangleAlert size={12} />CADSI won’t be able to {tool.core} without this.</p>
                 )}
               </div>
               <Switch checked={tool.enabled} disabled={tool.essential || !group.available} onCheckedChange={(next) => void setToolEnabled(tool.name, next)} label={tool.name} />
@@ -91,29 +91,29 @@ function Group({ group, query }: { group: McpToolGroup; query: string }) {
 function Guide() {
   return (
     <ul className={styles.mcpGuide} id="mcp-guide">
-      <li><ToggleRight size={15} /><span>The switches choose which of STEVE’s tools <b>STEVE in the app</b> and your <b>connected AI agents</b> can use. Fewer tools help agents choose well.</span></li>
+      <li><ToggleRight size={15} /><span>The switches choose which of CADSI’s tools <b>CADSI in the app</b> and your <b>connected AI agents</b> can use. Fewer tools help agents choose well.</span></li>
       <li><Power size={14} /><span>Some tools <b>start off</b> and are marked that way. Turn them on to use them.</span></li>
       <li><RefreshCw size={14} /><span>After a change, <b>start a new session</b> in your AI client or reconnect it: clients load the tool list when they connect.</span></li>
     </ul>
   );
 }
 
-/** Where AI clients keep their own say over STEVE's tools (each line from the client's own documentation). */
+/** Where AI clients keep their own say over CADSI's tools (each line from the client's own documentation). */
 function ClientHelp() {
   return (
     <details className={styles.mcpHelp} id="mcp-help">
       <summary><ChevronRight size={14} className={styles.chev} />Not seeing a tool in your AI client?</summary>
       <div className={styles.mcpHelpBody}>
-        <p>STEVE offers the tools that are on here; your AI client decides which ones it loads. Check it’s signed in to this same STEVE account, then:</p>
+        <p>CADSI offers the tools that are on here; your AI client decides which ones it loads. Check it’s signed in to this same CADSI account, then:</p>
         <dl>
           <dt>Codex (CLI, IDE extension, ChatGPT desktop app)</dt>
-          <dd>They share <code>~/.codex/config.toml</code>. If STEVE’s <code>[mcp_servers.&lt;name&gt;]</code> entry has an <code>enabled_tools</code> list, only those tools load: add the tool or remove the list (<code>disabled_tools</code> hides tools too). Type <code>/mcp</code> in Codex, or run <code>codex mcp list</code>, to see its servers.</dd>
+          <dd>They share <code>~/.codex/config.toml</code>. If CADSI’s <code>[mcp_servers.&lt;name&gt;]</code> entry has an <code>enabled_tools</code> list, only those tools load: add the tool or remove the list (<code>disabled_tools</code> hides tools too). Type <code>/mcp</code> in Codex, or run <code>codex mcp list</code>, to see its servers.</dd>
           <dt>Claude (claude.ai and Claude Desktop)</dt>
-          <dd>Turn the STEVE connector on for the chat from <b>+</b> → <b>Connectors</b>. Tools turned off in the chat’s <b>Search and tools</b> menu aren’t used.</dd>
+          <dd>Turn the CADSI connector on for the chat from <b>+</b> → <b>Connectors</b>. Tools turned off in the chat’s <b>Search and tools</b> menu aren’t used.</dd>
           <dt>ChatGPT</dt>
-          <dd>Open the STEVE connection in ChatGPT’s <b>Plugins</b>, select <b>Refresh</b>, then start a new conversation.</dd>
+          <dd>Open the CADSI connection in ChatGPT’s <b>Plugins</b>, select <b>Refresh</b>, then start a new conversation.</dd>
           <dt>Cursor</dt>
-          <dd>Open <b>Customize</b>: STEVE’s server must be on, and the tool listed under <b>Available Tools</b>. If it isn’t, restart Cursor.</dd>
+          <dd>Open <b>Customize</b>: CADSI’s server must be on, and the tool listed under <b>Available Tools</b>. If it isn’t, restart Cursor.</dd>
         </dl>
       </div>
     </details>

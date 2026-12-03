@@ -1,8 +1,8 @@
-"""Demo: make a new STEVE revision of the sample and show what goes stale.
+"""Demo: make a new CADSI revision of the sample and show what goes stale.
 
     python demo_new_revision.py WORK_DIR [--diameter 8] [--out sample-output/rev2]
 
-Copies sample/plate-project to WORK_DIR, builds a new revision with STEVE's own
+Copies sample/plate-project to WORK_DIR, builds a new revision with CADSI's own
 CadProject (holes 6 -> 8 mm), then prints docs status and renders the site. The
 committed sample is not changed.
 """
@@ -34,7 +34,7 @@ def main(argv=None):
     print('before:')
     _print_status(docs.status(work))
     revision = make_sample.build(work, args.diameter, f'Holes to {args.diameter:g} mm')
-    print(f'\nbuilt revision {revision} with STEVE CadProject\nafter:')
+    print(f'\nbuilt revision {revision} with CADSI CadProject\nafter:')
     report = docs.build(work, args.out) if args.out else docs.status(work)
     _print_status(report)
     return 0

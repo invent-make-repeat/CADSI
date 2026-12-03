@@ -1,4 +1,4 @@
-"""STEVE params.py: top-level numeric scalars, `name = value  # unit description`. Read with ast, never executed."""
+"""CADSI params.py: top-level numeric scalars, `name = value  # unit description`. Read with ast, never executed."""
 from __future__ import annotations
 
 import ast
@@ -38,7 +38,7 @@ def parse_params(text: str) -> dict:
 
 
 def document_params(document: dict) -> tuple[str | None, dict]:
-    """(params.py source, parsed) for a STEVE document; (None, {}) when it has no params.py."""
+    """(params.py source, parsed) for a CADSI document; (None, {}) when it has no params.py."""
     files = document.get('files') or {}
     text = files.get('params.py')
     if isinstance(text, dict):

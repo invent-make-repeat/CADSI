@@ -91,7 +91,7 @@ def wait_for_exit(installed, parent, created):
     deadline = time.monotonic() + 30
     while running(installed):
         if time.monotonic() >= deadline:
-            raise RuntimeError('Steve is still running; update was not installed.')
+            raise RuntimeError('CADSI is still running; update was not installed.')
         time.sleep(.2)
 
 
@@ -113,7 +113,7 @@ def activate(installed, candidate, root, progress):
     if backup.exists():
         raise RuntimeError('Previous update backup already exists; recovery required.')
     if running(installed):
-        raise RuntimeError('Steve reopened; update was not installed.')
+        raise RuntimeError('CADSI reopened; update was not installed.')
     progress('Checking the new version…')
     smoke(candidate, root)
     records = installed / 'uninstall'
@@ -126,8 +126,8 @@ def activate(installed, candidate, root, progress):
         inventory(records)
         shutil.copytree(records, target_records)
     if running(installed):
-        raise RuntimeError('Steve reopened; update was not installed.')
-    progress('Installing Steve…')
+        raise RuntimeError('CADSI reopened; update was not installed.')
+    progress('Installing CADSI…')
     installed.rename(backup)
     try:
         candidate.rename(installed)
@@ -162,7 +162,7 @@ def apply(installed, profile, parent, created, restart=False, progress=lambda me
         if not (installed / 'Steve.exe').is_file():
             raise ValueError('Installed executable is missing.')
         os.chdir(root)
-        progress('Waiting for Steve to close…')
+        progress('Waiting for CADSI to close…')
         wait_for_exit(installed, parent, created)
         progress('Verifying the downloaded update…')
         candidate = staged(profile)
@@ -211,7 +211,7 @@ def main():
     icon = Path(getattr(sys, '_MEIPASS', Path(__file__).resolve().parents[2])) / 'assets/steve.ico'
     app.setWindowIcon(QIcon(str(icon)))
     dialog = QProgressDialog('Preparing the update…', None, 0, 0)
-    dialog.setWindowTitle('Updating Steve')
+    dialog.setWindowTitle('Updating CADSI')
     dialog.setWindowFlag(Qt.WindowCloseButtonHint, False)
     dialog.setMinimumSize(440, 130)
     dialog.setMinimumDuration(0)

@@ -1,4 +1,4 @@
-"""Validated, encrypted local image attachments for Steve conversations."""
+"""Validated, encrypted local image attachments for CADSI conversations."""
 import base64
 import io
 import re

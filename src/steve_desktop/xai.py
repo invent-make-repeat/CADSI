@@ -65,9 +65,9 @@ async def bearer(vault) -> str:
 
 def failure_message(action: str, status: int) -> str:
     if status == 401:
-        return 'xAI rejected your sign-in. Open Settings → STEVE and sign in with xAI again.'
+        return 'xAI rejected your sign-in. Open Settings → CADSI and sign in with xAI again.'
     if status == 403:
-        return 'xAI refused this request: your Grok plan is probably not allowed to use Grok through Steve. Upgrade your Grok plan or sign in with another account.'
+        return 'xAI refused this request: your Grok plan is probably not allowed to use Grok through CADSI. Upgrade your Grok plan or sign in with another account.'
     if status == 429:
         return 'xAI says your Grok usage limit is reached (for subscriptions this can be the weekly limit). Try again later.'
     return f'xAI {action} failed (HTTP {status}). Try again later.'

@@ -50,7 +50,7 @@ const WORKSPACES: { id: Workspace; label: string; icon: typeof Box; hint: string
 const kindIcon = (kind: string) => (kind === 'design' ? Layers3 : kind === 'circuit' ? CircuitIcon as unknown as typeof Box : kind === 'shop' ? Factory : kind === 'blender' ? Shapes : Box);
 
 /**
- * The wordmark. In Electronics the T drops out and STEVE reads SEVE, for tscircuit's author Seve Ibarluzea; it comes
+ * The wordmark. In Electronics the T drops out and CADSI reads SEVE, for tscircuit's author Seve Ibarluzea; it comes
  * back on leaving. Reduced motion swaps it without the fall.
  */
 function Wordmark() {
@@ -58,9 +58,9 @@ function Wordmark() {
   const reduced = useReducedMotion();
   const spring = reduced ? { duration: 0 } : { type: 'spring' as const, stiffness: 380, damping: 26 };
   return (
-    <span className={styles.wordmark} aria-label={seve ? 'SEVE' : 'STEVE'} data-seve={seve || undefined} id="wordmark">
-      {/* Always as wide as STEVE: when the T drops out, the space it leaves stays at the end and nothing beside it moves. */}
-      <span aria-hidden="true" className={styles.wordmarkSizer}>STEVE</span>
+    <span className={styles.wordmark} aria-label={seve ? 'SEVE' : 'CADSI'} data-seve={seve || undefined} id="wordmark">
+      {/* Always as wide as CADSI: when the T drops out, the space it leaves stays at the end and nothing beside it moves. */}
+      <span aria-hidden="true" className={styles.wordmarkSizer}>CADSI</span>
       <span aria-hidden="true" className={styles.wordmarkText}>
         S
         <motion.span className={styles.wordmarkT} initial={false}
@@ -445,7 +445,7 @@ function ExportButton() {
   );
 }
 
-/** Feedback, next to MCP: report a bug, request a feature, see "My reports" or "What's new". Only when reports can reach STEVE (feedback/feedback.ts). */
+/** Feedback, next to MCP: report a bug, request a feature, see "My reports" or "What's new". Only when reports can reach CADSI (feedback/feedback.ts). */
 function FeedbackMenu() {
   const reporting = useFeedback((state) => state.enabled);
   const unseen = useFeedback((state) => state.unseen);
@@ -501,7 +501,7 @@ function WaitingRunsButton() {
   useEffect(() => { watchPendingRuns(); }, []);
   if (!count) return null;
   return (
-    <Tip label={`${count} waiting for you`} description="The STEVE assistant, an AI agent, a key or an app asked a connector, an outside MCP server or RMFG to do something. Confirm or cancel it.">
+    <Tip label={`${count} waiting for you`} description="The CADSI assistant, an AI agent, a key or an app asked a connector, an outside MCP server or RMFG to do something. Confirm or cancel it.">
       <button type="button" className={styles.mcp} data-waiting-runs-button
               onClick={() => (runs ? set({ dialog: 'runAction' }) : calls ? openSettings('mcp-servers') : openRmfgOrders())}>
         <Hand size={14} />
@@ -511,7 +511,7 @@ function WaitingRunsButton() {
   );
 }
 
-/** RMFG's quotes, carts and orders still in play (whoever asked: the person, STEVE or an AI agent): shown only while
+/** RMFG's quotes, carts and orders still in play (whoever asked: the person, CADSI or an AI agent): shown only while
  * RMFG is connected and there are some; it opens them all in Order from RMFG. A purchase waiting for the person
  * gives it the attention tone. */
 function RmfgButton() {
@@ -519,7 +519,7 @@ function RmfgButton() {
   if (!orders.length) return null;
   const waiting = orders.some((order) => order.state === 'awaiting_confirmation');
   return (
-    <Tip label={`RMFG: ${ordersSummary(orders)}`} description="Your quotes, carts and orders at RMFG, from you, STEVE or your AI agents. See what's in them and their prices, and buy.">
+    <Tip label={`RMFG: ${ordersSummary(orders)}`} description="Your quotes, carts and orders at RMFG, from you, CADSI or your AI agents. See what's in them and their prices, and buy.">
       <button type="button" className={styles.mcp} data-rmfg-button data-attention={waiting || undefined} onClick={() => openRmfgOrders()}>
         <Package size={14} />
         <span>RMFG · {orders.length}</span>
@@ -547,7 +547,7 @@ function TeamChip() {
 
 /**
  * The person: who's signed in (or the local user of a development server, who never signs in), Settings, the theme,
- * their reports and feedback (as in the Feedback menu, when reports can reach STEVE), and Sign out.
+ * their reports and feedback (as in the Feedback menu, when reports can reach CADSI), and Sign out.
  */
 function AccountAvatar({url,initials}:{url?:string;initials:string}) {
   const [failed,setFailed]=useState<string>();
@@ -580,7 +580,7 @@ function AccountMenu() {
           <span className={styles.accountAvatar} aria-hidden="true"><AccountAvatar url={person?.avatar_url} initials={initials}/></span>
           <div>
             <strong>{name}</strong>
-            <span title={person?.email || person?.id}>{person ? person.email || person.id : dev ? 'Steve · local CAD' : account.email || account.username}</span>
+            <span title={person?.email || person?.id}>{person ? person.email || person.id : dev ? 'CADSI · local CAD' : account.email || account.username}</span>
             {person && <small>Steve Studio · Connected</small>}
             {team ? <small title={`Workspace ${team.workspace}`}>Working in {team.name} · {ROLE_NAMES[team.role]}</small>
               : account?.workspace && <small title={`Workspace ${account.workspace}`}>Workspace <code>{account.workspace.slice(0, 8)}</code>{account.admin && ' · admin'}</small>}
@@ -656,7 +656,7 @@ export default function TopBar() {
         <IconButton label="Documentation" shortcut="F1" description="How-tos, concepts and reference, in a new tab." onClick={() => openDocs()} id="docs-button">
           <CircleHelp />
         </IconButton>
-        <Tip label="MCP servers" description="Connect Steve to your configured MCP tools">
+        <Tip label="MCP servers" description="Connect CADSI to your configured MCP tools">
           <button type="button" className={styles.mcp} onClick={() => void openDesktop('mcp')} data-mcp-button>
             <Plug size={14} />
             <span>MCP</span>
@@ -666,7 +666,7 @@ export default function TopBar() {
         {HOSTED_SERVICES && <WaitingRunsButton />}
         {HOSTED_SERVICES && <FeedbackMenu />}
         {fullscreenAvailable() && (
-          <IconButton label={fullscreen ? 'Exit full screen' : 'Full screen'} description={fullscreen ? 'Or press Esc.' : 'Fill the screen with STEVE. Esc leaves full screen.'} onClick={toggleFullscreen}>
+          <IconButton label={fullscreen ? 'Exit full screen' : 'Full screen'} description={fullscreen ? 'Or press Esc.' : 'Fill the screen with CADSI. Esc leaves full screen.'} onClick={toggleFullscreen}>
             {fullscreen ? <Minimize2 /> : <Maximize2 />}
           </IconButton>
         )}

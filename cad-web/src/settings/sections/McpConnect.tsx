@@ -1,5 +1,5 @@
 /**
- * How to connect an AI tool to STEVE over MCP (Settings → MCP). Every client signs the person in through the
+ * How to connect an AI tool to CADSI over MCP (Settings → MCP). Every client signs the person in through the
  * same Keycloak realm as the web app (app/mcp_auth.py), so it acts as them, in their own workspace.
  */
 import { useState } from 'react';
@@ -48,7 +48,7 @@ function Steps({ client, url }: { client: Client; url: string }) {
     case 'claude-code':
       return (
         <ol className={styles.steps}>
-          <li>Add STEVE in a terminal:<Code text={`claude mcp add --transport http steve ${url}`} /></li>
+          <li>Add CADSI in a terminal:<Code text={`claude mcp add --transport http steve ${url}`} /></li>
           <li>In Claude Code, run <kbd>/mcp</kbd>, choose <b>steve</b> and <b>Authenticate</b>.</li>
           <li>Sign in with Google or X in the browser window that opens, and allow access.</li>
         </ol>
@@ -57,7 +57,7 @@ function Steps({ client, url }: { client: Client; url: string }) {
       return (
         <ol className={styles.steps}>
           <li>In Claude (web or desktop), open <b>Customize → Connectors</b> and choose <b>+ Add → Add custom connector</b>.</li>
-          <li>Name it <b>STEVE</b>, paste the server URL above and choose <b>Add</b>.</li>
+          <li>Name it <b>CADSI</b>, paste the server URL above and choose <b>Add</b>.</li>
           <li>Sign in with Google or X when Claude asks, and allow access.</li>
           <li>On Team and Enterprise plans, an Owner adds it under <b>Organization settings → Connectors</b>; members then choose <b>Connect</b> on it in <b>Customize → Connectors</b>.</li>
         </ol>
@@ -66,14 +66,14 @@ function Steps({ client, url }: { client: Client; url: string }) {
       return (
         <ol className={styles.steps}>
           <li>In ChatGPT, open <b>Plugins</b>, choose <b>+</b> and then <b>Add custom MCP server</b>.</li>
-          <li>Name it <b>STEVE</b>, paste the server URL above, choose <b>OAuth</b> authentication, accept the warning and choose <b>Create as a plugin</b>.</li>
+          <li>Name it <b>CADSI</b>, paste the server URL above, choose <b>OAuth</b> authentication, accept the warning and choose <b>Create as a plugin</b>.</li>
           <li>Install the plugin, sign in with Google or X when ChatGPT asks, and allow access. Type <kbd>@</kbd> in a chat to use it.</li>
         </ol>
       );
     case 'codex':
       return (
         <ol className={styles.steps}>
-          <li>Add STEVE in a terminal:<Code text={`codex mcp add steve --url ${url}`} /></li>
+          <li>Add CADSI in a terminal:<Code text={`codex mcp add steve --url ${url}`} /></li>
           <li>Sign in:<Code text="codex mcp login steve" /></li>
           <li>Sign in with Google or X in the browser window that opens, and allow access.</li>
         </ol>
@@ -81,16 +81,16 @@ function Steps({ client, url }: { client: Client; url: string }) {
     case 'grok':
       return (
         <ol className={styles.steps}>
-          <li>Add STEVE in a terminal:<Code text={`grok mcp add --transport http steve ${url}`} /></li>
+          <li>Add CADSI in a terminal:<Code text={`grok mcp add --transport http steve ${url}`} /></li>
           <li>In Grok Build, run <kbd>/mcps</kbd>, select <b>steve</b> and press <kbd>i</kbd> to authenticate.</li>
-          <li>Sign in with Google or X in the browser window that opens, and allow access. Grok’s own sign-in doesn’t carry over: STEVE asks you once.</li>
+          <li>Sign in with Google or X in the browser window that opens, and allow access. Grok’s own sign-in doesn’t carry over: CADSI asks you once.</li>
         </ol>
       );
     default:
       return (
         <ol className={styles.steps}>
           <li>Any MCP client that supports remote (streamable HTTP) servers with OAuth sign-in works: give it the server URL above.</li>
-          <li>It signs you in through STEVE’s sign-in page (Google or X) and asks you to allow access once.</li>
+          <li>It signs you in through CADSI’s sign-in page (Google or X) and asks you to allow access once.</li>
           <li>If it asks for an OAuth client ID, use <code className={styles.inline}>steve-mcp</code> (no secret).</li>
         </ol>
       );
@@ -114,8 +114,8 @@ export function McpConnect() {
         <Steps client={client} url={url} />
       </section>
       <section className={styles.notes}>
-        <p><b>What it can do:</b> the tools turned on below: list, read, create and edit your designs, generate models and inspect geometry, the same tools STEVE uses.</p>
-        <p><b>Privacy:</b> a connected tool only sees your workspace. Design data it reads goes to that tool’s AI provider under their terms. To disconnect it, remove STEVE from the tool’s own connector list; to limit it, turn tools off below.</p>
+        <p><b>What it can do:</b> the tools turned on below: list, read, create and edit your designs, generate models and inspect geometry, the same tools CADSI uses.</p>
+        <p><b>Privacy:</b> a connected tool only sees your workspace. Design data it reads goes to that tool’s AI provider under their terms. To disconnect it, remove CADSI from the tool’s own connector list; to limit it, turn tools off below.</p>
       </section>
     </div>
   );

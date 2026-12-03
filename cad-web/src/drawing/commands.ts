@@ -1,6 +1,6 @@
 /**
  * The Design workspace's Drawing tab: engineering drawing sheets of the part or design, written as `Drawing(...)` code,
- * the same code STEVE writes. Its ribbon is its tools, one a button (drawing/tools.ts): sheet, views, annotations,
+ * the same code CADSI writes. Its ribbon is its tools, one a button (drawing/tools.ts): sheet, views, annotations,
  * tables, and the sheets' export.
  */
 import { Code2, FilePlus2, FileText, ListOrdered, Maximize, MessageSquare, Scissors, Trash2, Undo2 } from 'lucide-react';
@@ -38,7 +38,7 @@ function tool(kind: ToolKind, description: string, short?: string): Command {
 
 export const drawingCommands: Command[] = [
   { id: 'drawing.tab', label: 'Drawing tab', icon: FileText, category: 'Drawing',
-    description: 'Engineering drawings of this part or design: sheets, views, dimensions, GD&T, tables and title block, with STEVE beside it.',
+    description: 'Engineering drawings of this part or design: sheets, views, dimensions, GD&T, tables and title block, with CADSI beside it.',
     run: () => setDesignTab('drawing'), enabled: needsCad, active: (state) => state.designTab === 'drawing' },
   { id: 'drawing.new', label: 'New sheet', icon: FilePlus2, category: 'Drawing',
     description: 'Add a sheet: choose its standard, size, orientation, template and what it draws, then place its views (or start with the standard ones). Written into the code as Drawing(…).',
@@ -85,8 +85,8 @@ export const drawingCommands: Command[] = [
   { id: 'drawing.fit', label: 'Fit sheet', icon: Maximize, category: 'Drawing', description: 'Show the whole sheet. Scroll to zoom and drag to pan.', run: fitSheet, enabled: needsCad },
   { id: 'drawing.code', label: 'Show drawing code', icon: Code2, category: 'Drawing', description: 'Open the code at the shown sheet’s Drawing(…).',
     run: showSheetCode, enabled: all(needsCad, hasSheet) },
-  { id: 'drawing.ask', label: 'Ask STEVE about the drawing', icon: MessageSquare, category: 'Drawing',
-    description: 'STEVE edits the same Drawing(…) code: “fill the title block”, “add a revision B for the new holes”, “a sheet per component”.',
+  { id: 'drawing.ask', label: 'Ask CADSI about the drawing', icon: MessageSquare, category: 'Drawing',
+    description: 'CADSI edits the same Drawing(…) code: “fill the title block”, “add a revision B for the new holes”, “a sheet per component”.',
     run: askAboutSheet, enabled: needsCad },
 ];
 

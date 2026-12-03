@@ -1,6 +1,6 @@
 /**
- * Reasoning effort (app/assistant_effort.py): how hard STEVE thinks. "auto" leaves it to the model; the levels a model
- * offers come from the server (each model's `efforts`, from its Pydantic AI profile). Settings → STEVE holds the
+ * Reasoning effort (app/assistant_effort.py): how hard CADSI thinks. "auto" leaves it to the model; the levels a model
+ * offers come from the server (each model's `efforts`, from its Pydantic AI profile). Settings → CADSI holds the
  * account's choice; the chat can choose for its next messages, as it does the model.
  */
 import type { AssistantConfig } from '@/lib/api';

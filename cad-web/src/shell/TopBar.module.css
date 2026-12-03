@@ -15,7 +15,7 @@
 /* The invisible full word sets the width; the visible letters (which may lose their T) sit over it, left-aligned. */
 .wordmark > .wordmarkSizer, .wordmark > .wordmarkText { grid-area: 1 / 1; justify-self: start; }
 .wordmarkSizer { visibility: hidden; }
-/* The T that drops out in Electronics (STEVE → SEVE): its box shrinks to nothing while the letter falls away. */
+/* The T that drops out in Electronics (CADSI → SEVE): its box shrinks to nothing while the letter falls away. */
 .wordmarkT { display: inline-block; vertical-align: top; white-space: nowrap; }
 
 .fileMenu {

@@ -1,7 +1,7 @@
 /**
- * Set up with STEVE: a specialist that researches an item (a machine, a controller…) and drafts its library record.
+ * Set up with CADSI: a specialist that researches an item (a machine, a controller…) and drafts its library record.
  * POST /v1/assistant/setup streams NDJSON (app/setup_assistant.py). Nothing is saved by it, and nothing goes into
- * STEVE's chat: the dialog keeps this conversation and sends its earlier turns back with each follow-up.
+ * CADSI's chat: the dialog keeps this conversation and sends its earlier turns back with each follow-up.
  */
 import { isProviderId } from '@/lib/api';
 import { MODEL_KEY, store, stored } from '@/panels/steve';
@@ -43,7 +43,7 @@ export type SetupEvent =
   | { type: 'text'; text: string }
   | ({ type: 'draft' } & SetupDraft)
   | ({ type: 'bundle' } & SetupBundle)
-  /** STEVE needs an answer before drafting (which variant, a value nothing published gives). */
+  /** CADSI needs an answer before drafting (which variant, a value nothing published gives). */
   | { type: 'question'; text: string }
   | { type: 'done'; usage: Record<string, unknown> }
   | { type: 'error'; message: string };
@@ -80,7 +80,7 @@ export class ModelUnavailable extends Error {
   constructor(message: string, public provider: string, public model: string, public offered: { id: string; label: string }[]) { super(message); }
 }
 
-/** Replaces this browser's stored model (STEVE's choice too) with one the server offers. */
+/** Replaces this browser's stored model (CADSI's choice too) with one the server offers. */
 export function chooseModel(provider: string, model: string) {
   store(MODEL_KEY, `${provider}|${model}`);
   options = null;
@@ -92,12 +92,12 @@ function detailOf(value: unknown, status: number): string {
   const message = (detail as { message?: unknown } | null)?.message;
   if (typeof message === 'string') return message;
   if (Array.isArray(detail) && detail.length) return detail.map((item) => (item as { msg?: string }).msg ?? String(item)).join('; ');
-  return `STEVE couldn’t start the setup (HTTP ${status}).`;
+  return `CADSI couldn’t start the setup (HTTP ${status}).`;
 }
 
 let options: Promise<SetupOptions> | null = null;
 let optionsKey = '';
-/** What STEVE can set up, and whether the chosen model can search and read the web (cached per model). */
+/** What CADSI can set up, and whether the chosen model can search and read the web (cached per model). */
 export function setupOptions(): Promise<SetupOptions> {
   const choice = modelChoice();
   const key = `${choice.provider ?? ''}|${choice.model ?? ''}`;
@@ -148,10 +148,10 @@ export async function streamSetup(body: SetupBody, signal: AbortSignal, onEvent:
         if (event.type === 'done' || event.type === 'error') finished = true;
       }
     }
-    if (!finished) onEvent({ type: 'error', message: 'STEVE stopped before finishing. Try again.' });
+    if (!finished) onEvent({ type: 'error', message: 'CADSI stopped before finishing. Try again.' });
   } catch (error) {
     if ((error as Error).name === 'AbortError') return;
-    onEvent({ type: 'error', message: `STEVE couldn’t be reached (${(error as Error).message}).` });
+    onEvent({ type: 'error', message: `CADSI couldn’t be reached (${(error as Error).message}).` });
   }
 }
 
@@ -160,7 +160,7 @@ const valueAt = (data: unknown, path: string): unknown => path.split('.').reduce
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 /**
- * A new draft's provenance, plus the earlier marks on fields the draft left unchanged (STEVE re-cites what it
+ * A new draft's provenance, plus the earlier marks on fields the draft left unchanged (CADSI re-cites what it
  * keeps, but a field it didn't touch keeps its mark either way).
  */
 export function mergeProvenance(previous: Provenance, before: Record<string, unknown> | null, next: SetupDraft): Provenance {

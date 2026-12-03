@@ -1,7 +1,7 @@
 /**
- * Set up with STEVE, beside a library form. The person describes the item; STEVE researches it and fills the form
+ * Set up with CADSI, beside a library form. The person describes the item; CADSI researches it and fills the form
  * as a draft, with marks for each field's pages and for estimates. When the item pins records the library doesn't
- * have (a machine's model and control), STEVE drafts those too: one review card lists them and "Save all" saves
+ * have (a machine's model and control), CADSI drafts those too: one review card lists them and "Save all" saves
  * them together. Nothing is saved until the person saves.
  * This conversation lives here only: closing the pane or switching records ends it, and it never enters the chat.
  */
@@ -28,7 +28,7 @@ interface Turn {
   draft?: SetupDraft;
   /** This turn drafted several records (a bundle); the dialog holds them. */
   bundled?: boolean;
-  /** STEVE asked the person something instead of drafting. */
+  /** CADSI asked the person something instead of drafting. */
   question?: string;
   review?: 'pending' | 'applied' | 'discarded';
   /** The form before this turn's draft, for Discard. */
@@ -43,8 +43,8 @@ export interface SetupAssistantProps {
   provenance: Provenance;
   notes: string | null;
   /**
-   * Fills the form: with STEVE's draft, or with what it held before when a draft is discarded. `pages`: titles and
-   * read times of the pages STEVE cited; `notes`: the record's notes on sources (STEVE's for a draft).
+   * Fills the form: with CADSI's draft, or with what it held before when a draft is discarded. `pages`: titles and
+   * read times of the pages CADSI cited; `notes`: the record's notes on sources (CADSI's for a draft).
    */
   onDraft: (definition: Record<string, unknown>, provenance: Provenance, details: { pages: PageInfo; notes: string | null }) => void;
   /** Several records to set up together (LibraryDialog keeps them, shows each in the form and saves them all). */
@@ -218,7 +218,7 @@ export default function SetupAssistant({ kind, draft, provenance, notes, onDraft
   const field = useRef<HTMLTextAreaElement>(null);
   const latest = useRef({ draft, provenance, notes, onDraft, onBundle, bundleItems });
   latest.current = { draft, provenance, notes, onDraft, onBundle, bundleItems };
-  // Titles and read times of every page STEVE cited in this conversation.
+  // Titles and read times of every page CADSI cited in this conversation.
   const pages = useRef<PageInfo>({});
   const running = turns.some((turn) => turn.state === 'running');
   const about = options?.kinds[kind];
@@ -304,17 +304,17 @@ export default function SetupAssistant({ kind, draft, provenance, notes, onDraft
   const label = about?.label ?? 'record';
 
   return (
-    <aside className={styles.pane} id="setup-assistant" aria-label="Set up with STEVE">
+    <aside className={styles.pane} id="setup-assistant" aria-label="Set up with CADSI">
       <header className={styles.paneHead}>
         <span className={styles.steveMark}>S</span>
-        <span className={styles.paneTitle}>Set up with STEVE</span>
-        {options && <span className={styles.modelChip} title={`${options.model.label} (STEVE’s model in this browser)`}>{options.model.label}</span>}
-        <button type="button" className={styles.close} aria-label="Close Set up with STEVE" onClick={() => { stop(); onClose(); }} style={options ? undefined : { marginLeft: 'auto' }}><X size={14} /></button>
+        <span className={styles.paneTitle}>Set up with CADSI</span>
+        {options && <span className={styles.modelChip} title={`${options.model.label} (CADSI’s model in this browser)`}>{options.model.label}</span>}
+        <button type="button" className={styles.close} aria-label="Close Set up with CADSI" onClick={() => { stop(); onClose(); }} style={options ? undefined : { marginLeft: 'auto' }}><X size={14} /></button>
       </header>
       {options && (options.web.search ? (
         <div className={styles.webNote} id="setup-web"><Globe size={12} />{options.web.fetch ? 'Searches the web and reads spec sheets.' : 'Searches the web (this model can’t open pages directly).'} Every value cites its page or is marked as an estimate.</div>
       ) : (
-        <div className={styles.webNote} data-off id="setup-web"><TriangleAlert size={12} />{options.model.label} can’t search the web. STEVE drafts from what you paste and marks the rest as estimates. A Claude model in STEVE’s settings can research.</div>
+        <div className={styles.webNote} data-off id="setup-web"><TriangleAlert size={12} />{options.model.label} can’t search the web. CADSI drafts from what you paste and marks the rest as estimates. A Claude model in CADSI’s settings can research.</div>
       ))}
       <div className={styles.transcript} ref={transcript}>
         {optionsError && <div className={styles.error}><span>{optionsError}</span><CopyMessage text={optionsError} /></div>}
@@ -326,7 +326,7 @@ export default function SetupAssistant({ kind, draft, provenance, notes, onDraft
           <div className={styles.intro}>
             <span><b>Which {label}?</b> {about?.hint ?? 'Describe it, give a link to its spec sheet, or paste the specs.'}</span>
             <ul className={styles.introList}>
-              <li>STEVE fills the form as a draft. <span style={{ color: 'var(--ws)' }}>◆</span> shows the pages a value came from; <span style={{ color: 'var(--warning)' }}>estimate</span> marks a value to check.</li>
+              <li>CADSI fills the form as a draft. <span style={{ color: 'var(--ws)' }}>◆</span> shows the pages a value came from; <span style={{ color: 'var(--warning)' }}>estimate</span> marks a value to check.</li>
               <li>Follow up to change it: options, your shop’s settings, a better source.</li>
               <li>Nothing is saved until you save.</li>
             </ul>
@@ -363,7 +363,7 @@ export default function SetupAssistant({ kind, draft, provenance, notes, onDraft
       </div>
       <form className={styles.composer} onSubmit={(event) => { event.preventDefault(); send(input); }}>
         <div className={styles.inputRow}>
-          <textarea ref={field} className={styles.input} id="setup-input" rows={1} value={input} aria-label={`Tell STEVE about the ${label}`}
+          <textarea ref={field} className={styles.input} id="setup-input" rows={1} value={input} aria-label={`Tell CADSI about the ${label}`}
             placeholder={turns.at(-1)?.question ? 'Your answer' : turns.some((turn) => turn.draft || turn.bundled) ? 'Ask for changes, e.g. “it has the 12k spindle”' : `Model, link or specs of the ${label}`}
             onChange={(event) => { setInput(event.target.value); const node = event.target; node.style.height = 'auto'; node.style.height = `${Math.min(node.scrollHeight, 150)}px`; }}
             onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); send(input); } }} />

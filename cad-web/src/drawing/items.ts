@@ -2,7 +2,7 @@
  * What a sheet holds, as the Drawing tab lists and edits it: its views (section and detail views under their parent),
  * the annotations on each, its tables, notes and title block (the Browser's drawing tree, drawing/DrawingTree.tsx), and
  * the edits each one takes from its menus and the Delete key: delete, rename, reorder. Every edit rewrites the sheet's
- * `Drawing(...)` call (drawing/code.ts) and rebuilds, as STEVE's edits do.
+ * `Drawing(...)` call (drawing/code.ts) and rebuilds, as CADSI's edits do.
  */
 import type { DrawingSheet } from '@/lib/api';
 import { get } from '@/state/store';

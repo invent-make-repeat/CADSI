@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 ROOT = str(Path(SPECPATH).parent)
 
-# A self-contained, windowless Python helper can outlive/replace Steve without
+# A self-contained, windowless Python helper can outlive/replace CADSI without
 # locking its DLLs or depending on PowerShell or a system Python installation.
 update_analysis = Analysis([os.path.join(ROOT, 'packaging', 'update_launcher.py')],
     pathex=[os.path.join(ROOT, 'src')],

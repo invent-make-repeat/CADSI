@@ -61,7 +61,7 @@ async def check_features(folder):
             return ModelResponse(parts=[ToolCallPart(name, args, tool_call_id=str(index))])
         assert 'smoke-ok' in str(messages)
         assert 'Check your work.' in str(messages)
-        assert 'Steve execution rules' in str(messages)
+        assert 'CADSI execution rules' in str(messages)
         return ModelResponse(parts=[TextPart('ok')])
     async def approve(*args):
         return True

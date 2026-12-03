@@ -1,4 +1,4 @@
-"""Export into STEVE's archive format and prove STEVE's unmodified import accepts it."""
+"""Export into CADSI's archive format and prove CADSI's unmodified import accepts it."""
 import io
 import json
 import tempfile
@@ -12,9 +12,9 @@ try:
     from fastapi.testclient import TestClient
     from steve_desktop.cad_archive import MANIFEST, create_archive, read_archive, restore_archive
     from steve_desktop.cad_server import LocalCadServer
-    STEVE = True
+    CADSI = True
 except ImportError as exc:  # pragma: no cover
-    STEVE = False
+    CADSI = False
     WHY = str(exc)
 
 from steve_docs import build as docs
@@ -38,7 +38,7 @@ def rewrite(raw, mutate):
     return out.getvalue()
 
 
-@unittest.skipUnless(STEVE, 'STEVE runtime deps are not installed')
+@unittest.skipUnless(CADSI, 'CADSI runtime deps are not installed')
 class ArchiveTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory(prefix='steve-docs-archive-')
@@ -113,7 +113,7 @@ class ArchiveTests(unittest.TestCase):
         tampered = rewrite(self.raw, lambda f: f.__setitem__('docs/nodes/feat-holes.md', f['docs/nodes/feat-holes.md'] + b'\n'))
         with self.assertRaisesRegex(DocsError, 'docs checksum failed: docs/nodes/feat-holes.md'):
             read_docs(tampered)
-        read_archive(tampered)  # STEVE still accepts it; it never reads docs/
+        read_archive(tampered)  # CADSI still accepts it; it never reads docs/
         extra = rewrite(self.raw, lambda f: f.__setitem__('docs/nodes/sneaky.md', b'x'))
         with self.assertRaisesRegex(DocsError, 'does not list'):
             read_docs(extra)

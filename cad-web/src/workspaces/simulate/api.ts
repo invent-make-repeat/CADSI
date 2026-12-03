@@ -16,9 +16,9 @@ export type Boundary = { id: string; faces: string[] } & (
   // A model-written case's face group: an OpenFOAM patch, or a CalculiX node set and surface (simulation/raw.py).
   { type: 'named'; patch_type?: import('@/state/store').PatchType }
 );
-/** analysis.case of an openfoam_case study: the person's (or their AI's) own OpenFOAM case on STEVE's mesh. */
+/** analysis.case of an openfoam_case study: the person's (or their AI's) own OpenFOAM case on CADSI's mesh. */
 export interface OpenFOAMCase { application: string; files: Record<string, string>; before?: string[][]; after?: string[][]; zones?: Record<string, string>; parallel?: boolean }
-/** analysis.deck of a calculix_deck study: their own CalculiX deck, which includes STEVE's mesh.inp. */
+/** analysis.deck of a calculix_deck study: their own CalculiX deck, which includes CADSI's mesh.inp. */
 export interface CalculixDeck { input: string; files?: Record<string, string>; element_sets?: Record<string, string>; bodies?: 'conformal' | 'separate' }
 /** Compressible flow's ideal gas, constant properties (simulation/schema.py Gas); viscosity 0 is inviscid. */
 export interface Gas { name: string; molar_mass_kg_mol: number; specific_heat_cp_j_kgk: number; dynamic_viscosity_pa_s: number; prandtl_number?: number; source?: string;

@@ -1,7 +1,7 @@
 """Small stdio MCP server used by the integration tests; no file or shell access."""
 from mcp.server.mcpserver import MCPServer
 
-server = MCPServer('Steve test server')
+server = MCPServer('CADSI test server')
 
 
 @server.tool()

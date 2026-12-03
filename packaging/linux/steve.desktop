@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
-Name=Steve
-Comment=Local desktop CAD
+Name=CADSI
+Comment=CADSI (Computer Aided Design Super Intelligence) — local desktop CAD
 Exec=Steve
 Icon=steve
 Terminal=false

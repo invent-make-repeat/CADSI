@@ -25,7 +25,7 @@
 .plan li { margin-top: 8px; line-height: 1.45; }
 .plan small { color: var(--text-2); }
 .plan li[data-status=completed] { color: var(--text-2); }
-/* STEVE's steps while it works: a quiet timeline beside the reply, current step in the accent colour. */
+/* CADSI's steps while it works: a quiet timeline beside the reply, current step in the accent colour. */
 .steps { list-style: none; margin: 10px 0 12px 31px; padding: 0 0 0 12px; border-left: 1px solid var(--line-2); font-size: var(--fs-xs); color: var(--text-3); display: flex; flex-direction: column; gap: 2px; }
 .steps li { display: flex; align-items: center; gap: 7px; padding: 2px 0; line-height: 1.4; }
 .steps li[data-status='started'] { color: var(--text-1); }
@@ -155,7 +155,7 @@
 .stop:focus-visible, .send:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--ws-soft); }
 .stop:disabled { cursor: default; color: var(--text-3); }
 
-/* Images for STEVE */
+/* Images for CADSI */
 .inputTools { display: flex; align-items: center; gap: 2px; margin-left: -6px; min-width: 0; }
 .hint { margin-left: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @container (max-width: 330px) { .hint { display: none; } }
@@ -293,7 +293,7 @@
 .modelPrice { margin-left: auto; padding-left: 10px; color: var(--text-3); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .modelFootnote { max-width: 300px; padding: 6px 9px 4px; color: var(--text-4); font-size: var(--fs-2xs); line-height: 1.45; }
 
-/* Talking to STEVE while it works */
+/* Talking to CADSI while it works */
 .queued {
   align-self: flex-end;
   max-width: 88%;
@@ -327,7 +327,7 @@
 .chatSetting + div[id='steve-usage'] { margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--line-1); }
 .chatSettingsLink { display: flex; align-items: center; gap: 4px; width: 100%; margin-top: 6px; padding: 8px 0 2px; border-top: 1px solid var(--line-1); color: var(--ws); font-size: var(--fs-xs); text-align: left; }
 .chatSettingsLink:hover { text-decoration: underline; }
-/* Reasoning effort (EffortChoices.tsx): Settings → STEVE and the chat header's popover. */
+/* Reasoning effort (EffortChoices.tsx): Settings → CADSI and the chat header's popover. */
 .efforts { display: flex; flex-direction: column; gap: 2px; }
 .effort { display: flex; align-items: flex-start; gap: 9px; width: 100%; padding: 6px 8px; border-radius: 7px; color: var(--text-1); text-align: left; cursor: pointer; }
 .effort:hover:not(:disabled) { background: var(--bg-4); }

@@ -86,7 +86,7 @@ class SubscriptionModel(OpenAIResponsesModel):
         tools, choice = super()._get_responses_tool_choice(*args, **kwargs)
         if tools:
             tools = [{'type': 'namespace', 'name': 'steve',
-                      'description': 'Tools executed locally by Steve.', 'tools': tools}]
+                      'description': 'Tools executed locally by CADSI.', 'tools': tools}]
         return tools, choice
 
 
@@ -253,7 +253,7 @@ async def chat(source, model_id, prompt, history, settings, approve, activity, d
         if settings.get('skill_libraries'):
             instructions += '\nConfigured skill library host paths: ' + ', '.join(settings['skill_libraries'])
         if settings.get('_cad_project'):
-            instructions += '\nYou are Steve, the local CAD assistant. The active project is available via CAD tools. Read cad_read and cad_api_reference before modeling; use the upstream steve API, inspect actual geometry after every build, and export with cad_export. Never claim a model built or exported without tool evidence. Source files use Studio-compatible Python. All CAD and Blender execution is local. For Blender scenes load the bundled steve-blender skill, use cad_build with kind blender and bpy source, cad_inspect for scene/object details, blender_render for images/video, and cad_export with BLEND/GLB/MP4. Blender is for meshes/rendering; do not claim its meshes are exact CAD solids. A viewport selection refers to its recorded revision. Do not run CAD on remote MCP services. Use configured Studio MCP for document read/save exchange: retrieve its complete source package, cad_import_package it, then cad_build locally. cad_source_package returns local source for an explicitly requested publish through MCP. Preserve main.py, params.py, components/*.py and revision-pinned links. Human viewport selection includes persistent topology references and exact geometry.'
+            instructions += '\nYou are CADSI, the local CAD assistant. The active project is available via CAD tools. Read cad_read and cad_api_reference before modeling; use the upstream steve API, inspect actual geometry after every build, and export with cad_export. Never claim a model built or exported without tool evidence. Source files use Studio-compatible Python. All CAD and Blender execution is local. For Blender scenes load the bundled steve-blender skill, use cad_build with kind blender and bpy source, cad_inspect for scene/object details, blender_render for images/video, and cad_export with BLEND/GLB/MP4. Blender is for meshes/rendering; do not claim its meshes are exact CAD solids. A viewport selection refers to its recorded revision. Do not run CAD on remote MCP services. Use configured Studio MCP for document read/save exchange: retrieve its complete source package, cad_import_package it, then cad_build locally. cad_source_package returns local source for an explicitly requested publish through MCP. Preserve main.py, params.py, components/*.py and revision-pinned links. Human viewport selection includes persistent topology references and exact geometry.'
         if settings.get('_cad_project') and provider == 'xai':
             instructions += XAI_CAD_NOTE
         if provider == 'xai' and settings.get('_context_pack'):

@@ -1,4 +1,4 @@
-// Steve-owned example, ABI steve_javascript_v1. One preloaded tool, linear XYZ.
+// CADSI-owned example, ABI steve_javascript_v1. One preloaded tool, linear XYZ.
 // This is a translation adapter, not a collision checker or machine qualification.
 function post(input, output) {
   const c = input.controller, m = input.motion;

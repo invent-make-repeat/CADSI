@@ -191,13 +191,13 @@ export const jobs = {
 
 export const terminal = (status: JobStatus) => status === 'succeeded' || status === 'failed' || status === 'cancelled';
 
-/** One item of Steve's catalogue (app/manufacturing/catalogue.py index): a controller says whether Steve posts for it. */
+/** One item of CADSI's catalogue (app/manufacturing/catalogue.py index): a controller says whether CADSI posts for it. */
 export interface CatalogueEntry {
   kind: 'machine_model' | 'controller' | 'tool_holder' | 'rotary_cutter'; key: string; name: string; description: string;
   dialect?: string; status?: 'executable' | 'saved_only';
   travel_mm?: Record<string, number>; spindle?: { interface: string; max_rpm: number } | null; changer?: { mode: string; pockets: number };
   cutter_type?: string; diameter_mm?: number;
 }
-/** Steve's catalogue: the shared, read-only shop document to link (its latest revision) and its items. */
+/** CADSI's catalogue: the shared, read-only shop document to link (its latest revision) and its items. */
 export interface Catalogue { document_id: string | null; revision: number | null; name: string; items: CatalogueEntry[] }
 export const catalogue = () => mfg<Catalogue>('/catalogue');

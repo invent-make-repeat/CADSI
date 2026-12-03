@@ -23,13 +23,13 @@ chmod +x Steve-0.4.4-linux-x86_64.AppImage
 ```
 
 Use an ordinary desktop user session with a running, unlocked Secret Service
-(for example GNOME Keyring). Steve requires Secret Service for encrypted storage;
+(for example GNOME Keyring). CADSI requires Secret Service for encrypted storage;
 there is no plaintext credential fallback. An unsupported or locked keyring needs
-to be configured/unlocked through the desktop before Steve can save credentials.
+to be configured/unlocked through the desktop before CADSI can save credentials.
 Git connections additionally require a host Git installation. External MCP
 programs and agent commands use tools installed on the host.
 The MCP configuration shown in Settings uses the original AppImage path rather
-than its temporary mount path, so it remains usable after relaunching Steve.
+than its temporary mount path, so it remains usable after relaunching CADSI.
 
 If FUSE mounting is unavailable, use extraction mode:
 
@@ -45,7 +45,7 @@ tar -xzf Steve-0.4.4-linux-x86_64.tar.gz
 ```
 
 Keep the whole extracted directory together. The tarball preserves PyInstaller's
-library symlinks and executable modes. Steve reads bundled resources relative to
+library symlinks and executable modes. CADSI reads bundled resources relative to
 its executable, so it can run from a different working directory.
 
 User data lives in `$XDG_DATA_HOME/Steve`, or `~/.local/share/Steve` when unset.
@@ -60,9 +60,9 @@ consume the same **signed (ECDSA P-384, SHA-384) Linux tarball feed** at
 `https://dl.stevecad.studio/linux/latest.json`. Steve checks after startup
 and every six hours, downloads in the background, and applies the update after
 normal exit. Settings retains the opt-out and explicit install-on-exit control.
-Once an update is ready, "Restart and update" closes Steve normally, activates
+Once an update is ready, "Restart and update" closes CADSI normally, activates
 the update and starts the original AppImage or extracted installation again;
-Steve is reopened only when the new version activated successfully.
+CADSI is reopened only when the new version activated successfully.
 No credential is needed or sent. The Linux feed has its own trust keys
 (`platforms.linux-x64.public_keys` in `assets/update-channel.json`); see
 UPDATE-FEED.txt for the manifest (including its signed expiry), key rotation and
@@ -74,7 +74,7 @@ versions are unpacked under `$XDG_DATA_HOME/Steve/updates/bundles` (or
 download or requiring administrator access. The entire Python/Qt/CAD/frontend
 runtime updates together.
 
-Before staging, Steve verifies the release signature, platform and archive hash.
+Before staging, CADSI verifies the release signature, platform and archive hash.
 Extraction rejects traversal, escaping links, hard links, special files and
 oversized archives while preserving internal Qt/OCP symlinks. A file inventory
 is bound to authenticated local update state. Activation verifies every file,
@@ -94,7 +94,7 @@ failure before rejecting a bundle. Integrity/signature failures are rejected imm
 
 Interrupted downloads leave the working version intact. A complete staged update
 survives restarts, and the next GUI launch completes activation if shutdown was
-interrupted. Reopening Steve while activation is pending defers the switch.
+interrupted. Reopening CADSI while activation is pending defers the switch.
 Projects and credentials remain outside versioned bundles. Old unreferenced
 bundles are pruned; the active and previous versions remain available.
 
@@ -197,7 +197,7 @@ The GitHub Actions workflow `.github/workflows/linux-package.yml` runs the same
 build and verification on Ubuntu 24.04, then launches the AppImage in a clean
 Ubuntu runtime container using `packaging/linux/Dockerfile.runtime-check`.
 The container has desktop libraries and test helpers, with no Python 3.13,
-development environment or CAD packages; Steve uses its bundled runtime.
+development environment or CAD packages; CADSI uses its bundled runtime.
 The workflow uploads successful packages and verification logs. It can be started
 manually or runs for pull requests changing packaging or application code.
 

@@ -36,7 +36,7 @@ const PANELS: { id: string; label: string; icon: typeof ListTree; open: () => vo
   { id: 'properties', label: 'Inspector', icon: SlidersHorizontal, open: () => dock('properties') },
   { id: 'parts', label: 'Parts', icon: PackagePlus, open: () => dock('parts') },
   { id: 'source', label: 'Source', icon: Code2, open: () => dock('source') },
-  { id: 'assistant', label: 'STEVE', icon: MessageSquare, open: () => dock('assistant') },
+  { id: 'assistant', label: 'CADSI', icon: MessageSquare, open: () => dock('assistant') },
   { id: 'comments', label: 'Comments', icon: MessageSquareText, open: () => dock('comments') },
   { id: 'history', label: 'History', icon: History, open: () => dock('history') },
 ];

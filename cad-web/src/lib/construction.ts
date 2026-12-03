@@ -65,7 +65,7 @@ export function nextPlaneName(code: string): string {
   return `plane_${index}`;
 }
 
-/** Inserts a definition after the import block so later code (and STEVE) can use it. */
+/** Inserts a definition after the import block so later code (and CADSI) can use it. */
 export function insertPlane(code: string, line: string): string {
   const lines = code.split('\n');
   let at = 0;

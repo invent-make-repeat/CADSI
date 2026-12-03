@@ -97,7 +97,7 @@ test('sphere', REPLACE + 'a sphere with radius 12 mm.', lambda b, g, e: one(g) a
 test('cone', REPLACE + 'a truncated cone with bottom radius 15 mm, top radius 5 mm and height 20 mm.', lambda b, g, e: one(g) and near(dims(g['bounds'])[2], 30, .3) and near(dims(g['bounds'])[0], 20, .3) and near(g['vol'], math.pi / 3 * 20 * (225 + 75 + 25), 130) and cnt(g, 'CONE') >= 1, 'primitive')
 test('torus', REPLACE + 'a torus with major radius 20 mm and minor radius 4 mm.', lambda b, g, e: one(g) and near(g['vol'], 2 * math.pi ** 2 * 20 * 16, 200) and cnt(g, 'TORUS') >= 1, 'primitive')
 test('wedge', REPLACE + 'a wedge: a block 40 mm long, 20 mm wide and 15 mm tall whose height tapers linearly to zero at the far end (a ramp).', lambda b, g, e: one(g) and near(g['vol'], 6000, 150) and near_dims(g, (40, 20, 15), .3), 'primitive')
-test('text', 'Add the text "STEVE" raised 1 mm on the top face of the plate, centered, about 10 mm tall letters.', lambda b, g, e: one(g) and near(g['bounds'][5], b['bounds'][5] + 1, .3) and dv(b, g) > 20 and g['nfaces'] - b['nfaces'] >= 10, 'primitive')
+test('text', 'Add the text "CADSI" raised 1 mm on the top face of the plate, centered, about 10 mm tall letters.', lambda b, g, e: one(g) and near(g['bounds'][5], b['bounds'][5] + 1, .3) and dv(b, g) > 20 and g['nfaces'] - b['nfaces'] >= 10, 'primitive')
 test('move', 'Move the plate 25 mm in +X and 10 mm in +Z (keep its shape).', lambda b, g, e: one(g) and near(g['bounds'][0], b['bounds'][0] + 25, .3) and near(g['bounds'][4], b['bounds'][4] + 10, .3) and near(dv(b, g), 0, 5) and g['nfaces'] == b['nfaces'], 'transform')
 # --- sketch based ---------------------------------------------------------------------------
 test('extrude', REPLACE + 'a 40 x 30 mm rectangle sketched on the XY plane and extruded 15 mm.', lambda b, g, e: one(g) and near_dims(g, (40, 30, 15), .2) and near(g['vol'], 18000, 100), 'sketch')
@@ -345,7 +345,7 @@ def main():
     vault = Vault(support / 'credentials.dpapi')
     service = Service(vault)
     # Sign in with xAI is the only credential. The harness takes the OAuth access token from the vault (this may refresh it and so
-    # rotate the stored refresh token: do not run it while STEVE is open, and never print the token).
+    # rotate the stored refresh token: do not run it while CADSI is open, and never print the token).
     KEY = ''
     model_id = prefix
     if provider == 'xai':

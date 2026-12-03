@@ -1,5 +1,5 @@
 /**
- * "New cutter/holder → From part": a right-dock tool that turns a saved STEVE part (modelled, or imported from a
+ * "New cutter/holder → From part": a right-dock tool that turns a saved CADSI part (modelled, or imported from a
  * vendor STEP with `model.import_step`) into a source-backed library record. Frames are picked click-first in the
  * viewport and stored as the persistent references the backend resolves (manufacturing/tool_frames.py): a face,
  * edge, vertex, construction point/plane/axis or datum, optionally with a separate axis/origin and a +Z flip.

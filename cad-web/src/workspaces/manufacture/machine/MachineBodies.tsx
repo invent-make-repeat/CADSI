@@ -2,7 +2,7 @@
  * A machine model's collision bodies (docs/MANUFACTURING_MACHINE_SOLIDS.md, docs/MANUFACTURING_MACHINE_MESHES.md):
  * what the machine is made of, for the collision checks of every job that runs on it.
  *
- * Each body rides on one node of the kinematic chain (the base, an axis) and comes from a saved STEVE part or design
+ * Each body rides on one node of the kinematic chain (the base, an axis) and comes from a saved CADSI part or design
  * (one solid at an exact revision), an uploaded STL, or a box. The 3D view places them by kinematics; the pose sliders
  * move the axes (a display only). Bodies are edited in the record's draft and saved with it as a new revision: a CAD
  * body's revision is pinned when the machine is saved; an uploaded STL is checked by the first job that uses it.

@@ -1,6 +1,6 @@
 import { showHelp } from '@/help/state';
 /**
- * Studio-compatible documentation addresses. Steve resolves these inside
+ * Studio-compatible documentation addresses. CADSI resolves these inside
  * the offline reader, backed by the CAD manual bundled with this release.
  */
 

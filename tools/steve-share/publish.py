@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Publish a STEVE project as a read-only share: a static folder for Cloudflare Pages.
+"""Publish a CADSI project as a read-only share: a static folder for Cloudflare Pages.
 
     python publish.py PROJECT_FOLDER OUT_FOLDER [--name TITLE] [--snapshot ID]
 
@@ -9,7 +9,7 @@ Output (OUT is replaced):
     OUT/public/viewer-data.json                    face/edge facts and the docs node summaries
     OUT/public/docs/*.html                         the steve-docs site (redacted nodes never included)
 
-Reuses steve_docs.build for the pages and the kernel's own STEP export. Nothing here writes to STEVE's data folder.
+Reuses steve_docs.build for the pages and the kernel's own STEP export. Nothing here writes to CADSI's data folder.
 """
 from __future__ import annotations
 
@@ -79,7 +79,7 @@ def viewer_data(topology, nodes, snapshot, title, revision, geometry_hash, profi
 
 
 NEEDED = ('preview.glb', 'topology.json', 'model.brep')
-REBUILD_FAILED = 'The 3D model could not be prepared for sharing. Open the design in STEVE, let it finish building, then try again.'
+REBUILD_FAILED = 'The 3D model could not be prepared for sharing. Open the design in CADSI, let it finish building, then try again.'
 
 
 def kernel_runner(args):
@@ -89,7 +89,7 @@ def kernel_runner(args):
 
 def ensure_outputs(rev_folder: Path, scratch: Path, run=None) -> Path:
     """The folder holding the revision's kernel outputs. A project that came from an archive or was never built here has
-    only document.json and geometry.json: then STEVE's own kernel builds the same document into `scratch`, never into
+    only document.json and geometry.json: then CADSI's own kernel builds the same document into `scratch`, never into
     the project."""
     if all((rev_folder / name).is_file() for name in NEEDED):
         return rev_folder

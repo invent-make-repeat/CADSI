@@ -401,7 +401,7 @@ export const SPECS: Record<string, FeatureSpec> = {
   text: {
     kind: 'text', label: 'Text', prefix: 'text', icon: TextToolIcon, description: 'Raised or engraved text on a plane or face.',
     fields: [
-      { key: 'text', label: 'Text', type: 'text', positional: true, required: true, initial: '"STEVE"' },
+      { key: 'text', label: 'Text', type: 'text', positional: true, required: true, initial: '"CADSI"' },
       { key: 'on', label: 'On', type: 'plane', initial: '"XY"' },
       { key: 'size', label: 'Size', type: 'length', initial: '10' },
       { key: 'depth', label: 'Depth', type: 'length', initial: '1' },

@@ -334,7 +334,7 @@ class OAuthTests(unittest.TestCase):
         self.assertFalse([line for line in self.logs.lines if 'inside the request' in line and 'refresh-secret-0' in line])
         self.assertFalse([line for line in self.logs.lines if 'stack with' in line and 'access-secret-1' in line])
         # eligibility errors at chat time use sign-in wording
-        for status, snippet in ((401, 'sign in with xAI again'), (403, 'not allowed to use Grok through Steve'), (429, 'weekly limit')):
+        for status, snippet in ((401, 'sign in with xAI again'), (403, 'not allowed to use Grok through CADSI'), (429, 'weekly limit')):
             self.server.chat_status = status
             with self.assertRaises(Exception) as caught:
                 asyncio.run(chat(self.service.source, 'grok-test', 'again', [], {}, lambda *a: True, lambda *_: None, provider='xai'))

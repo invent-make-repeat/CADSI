@@ -1,4 +1,4 @@
-/** Styles for the editor's model link, inline review and STEVE tools (tokens only, so both themes work). */
+/** Styles for the editor's model link, inline review and CADSI tools (tokens only, so both themes work). */
 import { EditorView, ViewPlugin, type ViewUpdate } from '@codemirror/view';
 
 /** The line-number gutter's width as --cm-gutter-w, so things that stay in view while the code scrolls sideways

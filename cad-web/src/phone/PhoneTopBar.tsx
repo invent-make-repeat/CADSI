@@ -225,7 +225,7 @@ export function MoreSheet() {
       <section className={styles.list}>
         <ActionRow icon={<Search size={19} />} label="Search commands" onClick={() => openSheet('tools', true)} />
         <ActionRow icon={<Settings size={19} />} label="Settings" id="settings-button" onClick={then(() => openSettings())} />
-        <ActionRow icon={<Plug size={19} />} label="Connect AI tools (MCP)" detail="Use STEVE from Claude, ChatGPT or Codex" onClick={then(() => openSettings('mcp'))} />
+        <ActionRow icon={<Plug size={19} />} label="Connect AI tools (MCP)" detail="Use CADSI from Claude, ChatGPT or Codex" onClick={then(() => openSettings('mcp'))} />
         <ActionRow icon={<CircleHelp size={19} />} label="Documentation" detail="How-tos, concepts and reference" id="docs-button" onClick={then(() => openDocs())} />
         {fullscreenAvailable() && <ActionRow icon={<Maximize2 size={19} />} label={fullscreen ? 'Leave full screen' : 'Full screen'} onClick={then(toggleFullscreen)} />}
       </section>

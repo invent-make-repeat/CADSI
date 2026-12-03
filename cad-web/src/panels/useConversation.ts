@@ -12,7 +12,7 @@ export function useConversation() {
   const ready = useRef(false);
   const action = useRef(false);
   // The remembered conversation that couldn't be loaded (a dropped connection, a server restart): sending must not
-  // quietly start a new chat in its place, which would leave STEVE without anything said before.
+  // quietly start a new chat in its place, which would leave CADSI without anything said before.
   const unloaded = useRef<string | null>(null);
   // The unsent message of the open conversation is kept when this tab closes.
   const latest = useRef({ id: 'unsaved', message: '' });
@@ -59,7 +59,7 @@ export function useConversation() {
       } finally {
         if (!cancelled) {
           setLoading(false);
-          // A question written elsewhere (Ask STEVE about these results) wins over the saved draft. It is
+          // A question written elsewhere (Ask CADSI about these results) wins over the saved draft. It is
           // cleared once the composer shows it (below): a remount before then must still find it.
           const { prefill } = useSteve.getState();
           if (prefill) setMessage(prefill);

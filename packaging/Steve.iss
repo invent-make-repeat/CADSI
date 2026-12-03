@@ -12,16 +12,16 @@
   #define InstallerAppId "{{759EF3A7-5048-44D4-B75C-3BDF8DE3FB66}"
 #endif
 #ifndef InstallerAppName
-  #define InstallerAppName "Steve"
+  #define InstallerAppName "CADSI"
 #endif
 
 [Setup]
 AppId={#InstallerAppId}
 AppName={#InstallerAppName}
 AppVersion={#AppVersion}
-AppPublisher=Steve
+AppPublisher=CADSI
 DefaultDirName={localappdata}\Programs\Steve
-DefaultGroupName=Steve
+DefaultGroupName=CADSI
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
@@ -40,7 +40,7 @@ RestartApplications=no
 DisableWelcomePage=no
 WizardImageFile=..\assets\installer-banner.bmp
 WizardSmallImageFile=..\assets\installer-icon.bmp
-VersionInfoDescription=Steve CAD desktop installer
+VersionInfoDescription=CADSI CAD desktop installer
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Shortcuts:"; Flags: unchecked
@@ -53,7 +53,7 @@ Name: "{autoprograms}\{#InstallerAppName}"; Filename: "{app}\Steve.exe"; Working
 Name: "{autodesktop}\{#InstallerAppName}"; Filename: "{app}\Steve.exe"; WorkingDir: "{app}"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\Steve.exe"; Description: "Open Steve"; Flags: nowait postinstall skipifsilent unchecked
+Filename: "{app}\Steve.exe"; Description: "Open CADSI"; Flags: nowait postinstall skipifsilent unchecked
 
 [UninstallDelete]
 ; This directory contains only bundled application dependencies, never profiles.
@@ -85,12 +85,12 @@ begin
   if CompareText(ExtractFileName(RemoveBackslash(ExpandConstant('{app}'))), 'Steve') <> 0 then
     Result := 'Choose an installation folder named Steve so automatic updates can work.'
   else if SteveRunning then
-    Result := 'Save your work and close Steve before installing. Setup will not close it for you.';
+    Result := 'Save your work and close CADSI before installing. Setup will not close it for you.';
 end;
 
 function InitializeUninstall: Boolean;
 begin
   Result := not SteveRunning;
   if not Result then
-    MsgBox('Save your work and close Steve before uninstalling. Your CAD documents and account settings will be kept.', mbInformation, MB_OK);
+    MsgBox('Save your work and close CADSI before uninstalling. Your CAD documents and account settings will be kept.', mbInformation, MB_OK);
 end;

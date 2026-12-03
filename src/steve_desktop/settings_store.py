@@ -1,4 +1,4 @@
-"""Encrypted preferences for Steve's web settings; no native settings screens."""
+"""Encrypted preferences for CADSI's web settings; no native settings screens."""
 from pathlib import Path
 from PySide6.QtCore import QObject
 from steve_desktop.vault import Vault

@@ -2,7 +2,7 @@
 
 A project's docs live beside it as plain files (documents/<id>/docs/), built by tools/steve-docs. This module only
 reads them through that package, writes the static site into the server's cache folder and serves it from there. A project without a
-docs/ folder answers {present: false} after one directory check, and nothing here changes how STEVE works.
+docs/ folder answers {present: false} after one directory check, and nothing here changes how CADSI works.
 """
 import sys
 import threading

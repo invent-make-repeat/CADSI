@@ -175,7 +175,7 @@ class LinuxReopen(unittest.TestCase):
         for name in environment:
             self.assertNotIn(name, options['env'])
         self.assertEqual(options['env']['PYINSTALLER_RESET_ENVIRONMENT'], '1')
-        self.assertTrue(self.lock_free_at_start, 'the profile lock must be released before Steve reopens')
+        self.assertTrue(self.lock_free_at_start, 'the profile lock must be released before CADSI reopens')
 
     def test_no_reopen_without_restart(self):
         self.assertEqual(self.activate(restart=None), 0)

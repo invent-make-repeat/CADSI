@@ -1,7 +1,7 @@
 /**
  * McMaster-Carr: browse the catalog in its own window, download a part's 3-D STEP, drop it here (as vibecad's
  * McMasterInsert does). The file is checked like any import, inserted named by its part number, and kept in "Your
- * McMaster parts" for reuse by the person and STEVE. Nothing here contacts mcmaster.com: the site refuses frames
+ * McMaster parts" for reuse by the person and CADSI. Nothing here contacts mcmaster.com: the site refuses frames
  * and has no open API, so the download is always the person's own.
  */
 import { useEffect, useRef, useState } from 'react';
@@ -110,7 +110,7 @@ export default function McMasterDialog({ open }: { open: boolean }) {
     <Dialog open={open} onOpenChange={(value) => { if (!value) close(); }} width={760} icon={<Store size={18} />} title="McMaster-Carr"
       description="Find the part on McMaster-Carr in its own window, download its 3-D STEP, and drop the file here. It’s inserted named by its part number and kept in your McMaster parts."
       footer={<>
-        <span className={styles.note}>Downloads are yours: STEVE never contacts McMaster-Carr.</span>
+        <span className={styles.note}>Downloads are yours: CADSI never contacts McMaster-Carr.</span>
         <span style={{ flex: 1 }} />
         <Button size="sm" onClick={close} disabled={!!working}>Cancel</Button>
         <Button size="sm" variant="primary" id="insert-mcmaster" disabled={!file || !!working} onClick={() => void insertFile()}>
@@ -171,7 +171,7 @@ export default function McMasterDialog({ open }: { open: boolean }) {
           </div>
           <div className={styles.list} id="mcmaster-parts">
             {parts === null ? <span className={styles.muted}>Loading…</span>
-              : !parts.length ? <span className={styles.muted}>{search ? `Nothing matches “${search}”.` : 'Parts you bring in stay here, so you and STEVE can insert them again without downloading.'}</span>
+              : !parts.length ? <span className={styles.muted}>{search ? `Nothing matches “${search}”.` : 'Parts you bring in stay here, so you and CADSI can insert them again without downloading.'}</span>
                 : parts.map((part) => (
                   <div key={part.part_number} className={styles.row} data-part-number={part.part_number}>
                     <code>{part.part_number}</code>

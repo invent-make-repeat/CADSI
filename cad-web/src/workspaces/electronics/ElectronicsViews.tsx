@@ -94,16 +94,16 @@ function StartScreen() {
       <motion.div className={styles.startCard} initial={{ opacity: 0, y: 14, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 28, delay: 0.04 }}>
         <div className={styles.startGlyph}><CircuitIcon size={30} /></div>
         <h2>{open ? 'Circuits live here' : 'Design a circuit board'}</h2>
-        <p>{open ? 'The open document is a CAD model. Open one of your circuits, or start a new board: code first, with STEVE and every tool rewriting the same TSX.'
-          : 'Schematic, board and 3D from one TSX file. Write it, ask STEVE, or place parts and wire them by hand.'}</p>
-        {/* Design's start tiles, for a board: new, open, a sample to learn from, or STEVE. */}
+        <p>{open ? 'The open document is a CAD model. Open one of your circuits, or start a new board: code first, with CADSI and every tool rewriting the same TSX.'
+          : 'Schematic, board and 3D from one TSX file. Write it, ask CADSI, or place parts and wire them by hand.'}</p>
+        {/* Design's start tiles, for a board: new, open, a sample to learn from, or CADSI. */}
         <div className={`${vp.emptyGrid} ${styles.startGrid}`}>
           <button type="button" className={vp.startTile} id="new-circuit" onClick={() => openTab({ kind: 'circuit' })}><Plus size={20} /><span>New circuit</span><small>An empty board</small></button>
           <button type="button" className={vp.startTile} onClick={() => set({ dialog: 'open' })}><FolderOpen size={20} /><span>Open…</span><small>Saved circuits</small></button>
           <button type="button" className={vp.startTile} id="sample-circuit" data-accent onClick={() => { void openReferenceModel('electronics-led_indicator'); }}>
             <Sparkles size={20} /><span>Sample circuit</span><small>LED indicator</small>
           </button>
-          <button type="button" className={vp.startTile} id="start-steve" onClick={() => toggleDock('assistant')}><MessageSquare size={20} /><span>Ask STEVE</span><small>Describe a board</small></button>
+          <button type="button" className={vp.startTile} id="start-steve" onClick={() => toggleDock('assistant')}><MessageSquare size={20} /><span>Ask CADSI</span><small>Describe a board</small></button>
         </div>
         {circuits === null ? <div className={styles.startLoading}><Spinner size={14} /></div> : circuits.length > 0 && (
           <div className={styles.recent}>
@@ -130,10 +130,10 @@ function EmptyBoard() {
       <motion.div className={styles.startCard} initial={{ opacity: 0, y: 10, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 28 }}>
         <div className={styles.startGlyph}><CircuitIcon size={30} /></div>
         <h2>An empty board</h2>
-        <p>{size ? `${size}, 1.6 mm, set up for the board house. ` : ''}Place parts and wire them, or tell STEVE what the board should do: it asks what it needs to know, picks real in-stock parts and lays it out.</p>
+        <p>{size ? `${size}, 1.6 mm, set up for the board house. ` : ''}Place parts and wire them, or tell CADSI what the board should do: it asks what it needs to know, picks real in-stock parts and lays it out.</p>
         <div className={styles.startActions}>
           <Button variant="primary" icon={<Shapes />} id="empty-place" onClick={place}>Place a part</Button>
-          <Button icon={<MessageSquare />} id="empty-steve" onClick={() => toggleDock('assistant')}>Ask STEVE</Button>
+          <Button icon={<MessageSquare />} id="empty-steve" onClick={() => toggleDock('assistant')}>Ask CADSI</Button>
         </div>
       </motion.div>
     </motion.div>
@@ -150,10 +150,10 @@ function Waiting() {
       <div className={styles.waiting} data-tone="error" id="circuit-failed">
         <AlertTriangle size={22} />
         <h3>{error ? 'The circuit was built, but couldn’t be read' : 'The circuit didn’t build'}</h3>
-        <p>{error ?? 'The code has an error. Source shows where; STEVE can fix it.'}</p>
+        <p>{error ?? 'The code has an error. Source shows where; CADSI can fix it.'}</p>
         <div className={styles.startActions}>
           <Button variant="primary" onClick={() => set({ dockOpen: true, dockTab: 'source' })}>Show the error</Button>
-          <Button variant="ghost" icon={<MessageSquare />} onClick={() => toggleDock('assistant')}>Ask STEVE</Button>
+          <Button variant="ghost" icon={<MessageSquare />} onClick={() => toggleDock('assistant')}>Ask CADSI</Button>
         </div>
       </div>
     );

@@ -71,13 +71,13 @@ def observe_progress(case, stop, seen):
     def inspect(hwnd,_):
         if not user.IsWindowVisible(hwnd):return True
         title=ctypes.create_unicode_buffer(512);user.GetWindowTextW(hwnd,title,512)
-        if title.value not in ('Updating Steve','Steve update'):return True
+        if title.value not in ('Updating CADSI','CADSI update'):return True
         owner=ctypes.c_ulong();user.GetWindowThreadProcessId(hwnd,ctypes.byref(owner))
         try:command=' '.join(psutil.Process(owner.value).cmdline())
         except psutil.Error:return True
         if str(case).lower() in command.lower():
             seen.add(title.value)
-            if title.value=='Updating Steve':
+            if title.value=='Updating CADSI':
                 seen.add('helper:'+Path(psutil.Process(owner.value).exe()).name.lower())
         return True
     while not stop.wait(.1):
@@ -172,10 +172,10 @@ def main():
             result=wait_for(lambda:json.loads(result_path.read_text(encoding='utf-8-sig')) if result_path.exists() else None,timeout=240)
             stop.set();observer.join(5)
             assert result['status']=='installed',result
-            assert 'Updating Steve' in seen,seen
+            assert 'Updating CADSI' in seen,seen
             assert 'helper:steveupdate.exe' in seen,seen
             assert not any(item.startswith('shell:') for item in seen),seen
-            if mode=='interrupted_shutdown':assert 'Steve update' in seen,seen
+            if mode=='interrupted_shutdown':assert 'CADSI update' in seen,seen
             if mode=='normal_exit':app=subprocess.Popen([str(installed/'Steve.exe')],cwd=installed,env=env,stdout=log,stderr=log)
             updated=wait_for(lambda:(s if (s:=status())['version']==args.version else None),timeout=180)
             assert inventory(installed/'uninstall')==records

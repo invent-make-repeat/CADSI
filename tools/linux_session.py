@@ -12,7 +12,7 @@ import re
 def unmount_session_filesystems(runtime):
     runtime=Path(runtime)
     if runtime.name!='run' or not runtime.parent.name.startswith('steve-check-'):
-        raise ValueError('Refusing to detach filesystems outside an isolated Steve test session.')
+        raise ValueError('Refusing to detach filesystems outside an isolated CADSI test session.')
     unmount=shutil.which('fusermount3') or shutil.which('fusermount')
     if not unmount:return
     mounts=[]

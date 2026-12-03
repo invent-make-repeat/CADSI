@@ -154,7 +154,7 @@ class AddAndRemove(BotBase):
         self.assertTrue(self.packs.state('jig')['removable'])
 
     def test_a_pack_placed_by_hand_is_listed_and_can_be_removed_without_losing_it(self):
-        (self.directory / 'steve.md').write_text(pack_text(bot='steve', name='Steve'), encoding='utf-8')
+        (self.directory / 'steve.md').write_text(pack_text(bot='steve', name='CADSI'), encoding='utf-8')
         self.assertEqual(self.packs.known(), ['bot', 'steve'])
         self.packs.remove('steve')
         self.assertEqual(self.packs.known(), ['bot'])
@@ -214,9 +214,9 @@ class Fallback(BotBase):
         self.assertIn('Bot pack is used', view['fallback'])
 
     def test_a_good_selection_is_used_and_only_then_without_bot_is_there_no_pack(self):
-        (self.directory / 'steve.md').write_text(pack_text('3', body='Steve notes', bot='steve', name='Steve'), encoding='utf-8')
+        (self.directory / 'steve.md').write_text(pack_text('3', body='CADSI notes', bot='steve', name='CADSI'), encoding='utf-8')
         self.assertEqual(self.packs.effective('steve'), ('steve', ''))
-        self.assertIn('Steve notes', self.packs.injection('steve'))
+        self.assertIn('CADSI notes', self.packs.injection('steve'))
         self.assertNotIn('Main notes', self.packs.injection('steve'))
         (self.directory / 'steve.md').write_text('broken', encoding='utf-8')
         (self.directory / 'bot.md').write_text('broken too', encoding='utf-8')

@@ -1,5 +1,5 @@
 /**
- * Deep links: the addresses STEVE gives out (MCP results, app/mcp_links.py) and people share.
+ * Deep links: the addresses CADSI gives out (MCP results, app/mcp_links.py) and people share.
  *
  *   ?document=<id>[&branch=<name>][&revision=<n>]
  *     [&workspace=design|simulate|manufacture|electronics]

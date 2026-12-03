@@ -4,9 +4,9 @@ description: >-
   Engineering drawings for manufacture: ISO or ANSI (ASME) sheets A4–A0 and A–E, first- or third-angle orthographic and isometric views, section views (hatched) and detail views, overall dimensions, feature dimensions with tolerances or ISO 286 fits attached to named model geometry, GD&T datums and feature control frames, title block fields, revision table, parts list (BOM) for assemblies with item balloons, hole tables read from hole features, cut list and notes, written as code with steve.drawing's Drawing (also edited by hand in the app's Drawing tab) and exported as SVG/PDF/DXF. Load before making, changing or explaining a drawing, title block, revision table, parts list or cut list.
 ---
 
-## Steve execution rules
+## CADSI execution rules
 
-This skill adapts Steve Studio's CAD guidance for Steve running locally. The modeling
+This skill adapts Steve Studio's CAD guidance for CADSI running locally. The modeling
 examples below describe the shared CAD runtime. These local execution rules take
 precedence over upstream service workflows and tool names in that reference.
 
@@ -581,14 +581,14 @@ up: write the same arguments.
 The Drawing tab shows the sheets. Export → Drawing (PDF) downloads every sheet as one PDF, a page per sheet at its
 own paper size. Export → Drawing (view · print) opens the sheet in a new tab to check or print. Export → Drawings
 (SVG · DXF) downloads every sheet as SVG and DXF with the parts list, cut list and hole tables as CSV.
-Agents outside STEVE get the same files from generate_model: download=["drawings_pdf"] (the PDF) or ["drawings"]
+Agents outside CADSI get the same files from generate_model: download=["drawings_pdf"] (the PDF) or ["drawings"]
 (the SVG/DXF zip), each a one-time command.
 For a product of several linked documents, Export → Product drawings (PDF · STEP) on the top document downloads every
 linked document's sheets as one PDF in assembly order, and each document's STEP in one zip (each STEP file is made then,
-so a large product can take a few minutes). Agents outside STEVE get
+so a large product can take a few minutes). Agents outside CADSI get
 that PDF with generate_model(top document, download=["product_drawings_pdf"]): while its documents are still building,
 `product_drawings.status` is "building" with how many are done; call again with the same arguments (it carries on).
 
 House rules (their title block values and layout, numbering, standard, notes they always use) belong in the person's own
-skill (Settings → Skills), which applies to STEVE and to their AI agents; their Drawing tab templates are the same
+skill (Settings → Skills), which applies to CADSI and to their AI agents; their Drawing tab templates are the same
 for working by hand.

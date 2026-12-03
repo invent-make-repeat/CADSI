@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 
 import { Api, type AssistantRun, type ChatTurn, type Conversation, type QueuedMessage } from '@/lib/api';
 
 interface Activity { call_id: string; name: string; status: string; agent: string; skill?: string }
-/** What the live run shows, in arrival order: STEVE's streamed text, and messages delivered while it worked. */
+/** What the live run shows, in arrival order: CADSI's streamed text, and messages delivered while it worked. */
 export type LiveItem = { kind: 'text'; key: string; text: string } | { kind: 'steer'; key: string; message: QueuedMessage };
 
 const TERMINAL = new Set(['succeeded', 'failed', 'stopped']);
@@ -13,7 +13,7 @@ export function useAssistantRun(chat: Conversation | null, setChat: Dispatch<Set
   const [timeline, setTimeline] = useState<LiveItem[]>([]);
   const [activity, setActivity] = useState<Record<string, Activity>>({});
   const [reconnecting, setReconnecting] = useState(false);
-  // Whether STEVE's latest output was prose (it is writing) or a tool call.
+  // Whether CADSI's latest output was prose (it is writing) or a tool call.
   const [writing, setWriting] = useState(false);
   const callback = useRef(onDone);
   callback.current = onDone;
@@ -56,7 +56,7 @@ export function useAssistantRun(chat: Conversation | null, setChat: Dispatch<Set
         });
         stream.addEventListener('text', (event) => {
           const value = JSON.parse((event as MessageEvent).data);
-          // Reviewer prose is represented by its tool activity; only STEVE's text is the reply.
+          // Reviewer prose is represented by its tool activity; only CADSI's text is the reply.
           if (value.agent?.endsWith('_reviewer')) return;
           setWriting(true);
           setTimeline((old) => old.some((item) => item.key === value.segment)

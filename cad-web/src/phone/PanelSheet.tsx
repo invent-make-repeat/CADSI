@@ -1,6 +1,6 @@
 /**
  * The desktop's side panels, unchanged, in a sheet: the browser (Model, Versions) and the inspector's tabs (Inspector,
- * Source, STEVE, Comments, History, Parts, and a tool's options). They open and close through the app's own
+ * Source, CADSI, Comments, History, Parts, and a tool's options). They open and close through the app's own
  * browserOpen / dockOpen, so every command, tree row and tool that opens a panel on the desktop opens it here.
  * A tool's options take a lower sheet without a scrim: its picks are on the model above.
  */

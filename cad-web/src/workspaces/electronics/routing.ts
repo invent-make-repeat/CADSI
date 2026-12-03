@@ -94,8 +94,8 @@ export function elapsedOf(build: Build | null | undefined, asked: number | null,
 
 /** Where a running build is ("autorouting"): the kernel's last stage line, when the server passes its log on. */
 export function stageOf(build: Build | null | undefined): string | null {
-  const lines = (build?.logs ?? '').split('\n').filter((line) => line.startsWith('STEVE stage: '));
-  return lines.length ? lines[lines.length - 1].slice('STEVE stage: '.length).trim() : null;
+  const lines = (build?.logs ?? '').split('\n').filter((line) => line.startsWith('CADSI stage: '));
+  return lines.length ? lines[lines.length - 1].slice('CADSI stage: '.length).trim() : null;
 }
 
 /* ───────── doing it ───────── */
@@ -250,7 +250,7 @@ export function installRouting() {
     lastDoc = key;
     void findRouting();
   });
-  // Another board of the workspace may start routing meanwhile (STEVE, another tab): look now and then while a circuit is
+  // Another board of the workspace may start routing meanwhile (CADSI, another tab): look now and then while a circuit is
   // open, so Route board says so before it's pressed.
   setInterval(() => {
     const state = getApp();

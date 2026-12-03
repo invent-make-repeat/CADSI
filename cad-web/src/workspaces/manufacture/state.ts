@@ -10,7 +10,7 @@ import { library, MfgError, programs, type Kind, type LibraryRecord, type Progra
 interface State {
   records: LibraryRecord[];
   recordsLoaded: boolean;
-  /** A kind of record, all of them, or a page: the shop (as code) or Steve's catalogue. */
+  /** A kind of record, all of them, or a page: the shop (as code) or CADSI's catalogue. */
   libraryKind: LibraryView;
   librarySelect: string | null;
   programs: ProgramRecord[];

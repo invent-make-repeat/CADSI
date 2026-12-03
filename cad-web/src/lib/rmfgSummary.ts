@@ -6,7 +6,7 @@ import type { RmfgOrder } from '@/dialogs/RmfgDialog';
 
 export const money = (cents: number | null | undefined) => (cents == null ? '—' : `$${(cents / 100).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
 
-const WHO: Record<string, string> = { assistant: 'STEVE', agent: 'An AI agent', service_account: 'An API key', app: 'A connected app' };
+const WHO: Record<string, string> = { assistant: 'CADSI', agent: 'An AI agent', service_account: 'An API key', app: 'A connected app' };
 const ANNOUNCED = new Set(['quoted', 'needs_choice', 'carted', 'awaiting_confirmation']);
 
 /** What the RMFG button's tooltip says: "1 quoted · 1 in your cart". */
@@ -18,7 +18,7 @@ export function ordersSummary(orders: RmfgOrder[]): string {
   ] as [number, string][]).filter(([n]) => n).map(([n, label]) => `${n} ${label}`).join(' · ');
 }
 
-/** The moments worth telling the person about, one key each: what STEVE or an agent quoted or carted (their own quotes
+/** The moments worth telling the person about, one key each: what CADSI or an agent quoted or carted (their own quotes
  * they're watching already), and any purchase waiting for them. */
 export function announced(orders: RmfgOrder[]): Map<string, RmfgOrder> {
   return new Map(orders.filter((order) => ANNOUNCED.has(order.state) && (order.asked_by !== 'person' || order.state === 'awaiting_confirmation'))

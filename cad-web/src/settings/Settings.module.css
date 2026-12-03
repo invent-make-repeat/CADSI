@@ -190,7 +190,7 @@
   :global(html:not([data-ui='phone'])) .group > .coreWarning { padding: 0 20px 14px 60px; }
   :global(html:not([data-ui='phone'])) .aboutHero { gap: 20px; padding: 24px; }
   :global(html:not([data-ui='phone'])) .credit { padding: 14px 0; }
-  /* STEVE → API keys: the providers side by side instead of one long stack. */
+  /* CADSI → API keys: the providers side by side instead of one long stack. */
   :global(html:not([data-ui='phone']) #steve-keys) > .cardBody { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; padding-bottom: 20px; }
   :global(html:not([data-ui='phone']) #steve-keys) > .cardBody > :not([data-provider]) { grid-column: 1 / -1; margin: 0; }
   :global(html:not([data-ui='phone']) #steve-keys [data-provider]) { margin: 0; padding: 14px 16px; gap: 8px; }

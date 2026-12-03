@@ -5,7 +5,7 @@
 
 This is the offline runner behind `tools/grok-harness/run.py --tag docs`. It never
 calls a model. It copies the sample project to a temp folder, so the committed
-sample is not changed. Export cases need STEVE's runtime on PYTHONPATH (the box
+sample is not changed. Export cases need CADSI's runtime on PYTHONPATH (the box
 venv at /workspace/steve-docs/venv has it).
 """
 from __future__ import annotations
@@ -104,7 +104,7 @@ def case_docs_export_roundtrip():
             checks['manifest_unchanged'] = same_manifest and same_files and same_bytes
             restored = LocalCadServer(t.project.parent / 'restored')
             servers.append(restored)
-            restore_archive(restored, raw)  # STEVE import, docs ignored
+            restore_archive(restored, raw)  # CADSI import, docs ignored
             aware = LocalCadServer(t.project.parent / 'aware')
             servers.append(aware)
             info = import_archive(raw, aware)

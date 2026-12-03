@@ -4,7 +4,7 @@
  * - **Navigate:** pan (drag empty space, middle-drag or Space+drag), zoom around the pointer (wheel), fit (F or
  *   double-click empty space).
  * - **Select:** hover and select parts (Shift/Ctrl+click adds), and see the net picked in the tree. A click on a pin's end,
- *   a wire or a net label picks that instead (picks.ts): what STEVE and the inspector are told about.
+ *   a wire or a net label picks that instead (picks.ts): what CADSI and the inspector are told about.
  * - **Move:** drag a part to move it. A ghost follows, snapped to the schematic grid, and the drop goes out through
  *   schematicEdits.ts for the code-rewrite engine to write as `schX` / `schY`.
  * - **Wire tool (W):** pins become targets. The first click starts a wire with a rubber band to the pointer; the

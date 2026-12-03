@@ -4,7 +4,7 @@
  * CAD drawing workspace: the ribbon's tools make views, dimensions, GD&T, notes and tables on the sheet
  * (drawing/tools.ts), with their options in the Dock; what's on the sheet is selected there or in the Browser's drawing
  * tree, its properties in the Inspector. Every change rewrites the sheet's `Drawing(...)` call in the code (drawing/state.ts),
- * so STEVE, the code editor and the tools all edit the same thing. Sheets are drawn by the build (exact projection):
+ * so CADSI, the code editor and the tools all edit the same thing. Sheets are drawn by the build (exact projection):
  * a change to them alone asks for one drawing build while this tab shows (useSheets), and the 3D model isn't rebuilt.
  */
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
@@ -252,10 +252,10 @@ export default function DrawingTab() {
           : !declared ? (
             <Empty>
               <span className={styles.emptyTitle}>No drawing yet</span>
-              <span>Start a sheet of this {kind}: choose its standard, size and template, then place the views you want (or start with the standard ones). Add dimensions, GD&amp;T and tables with the tools above. STEVE can set it up or change it for you too.</span>
+              <span>Start a sheet of this {kind}: choose its standard, size and template, then place the views you want (or start with the standard ones). Add dimensions, GD&amp;T and tables with the tools above. CADSI can set it up or change it for you too.</span>
               <div className={styles.emptyActions}>
                 <Button variant="primary" icon={<FilePlus2 />} disabled={busy} onClick={() => startNewSheet()} id="drawing-new-sheet">New sheet</Button>
-                <Button variant="ghost" icon={<MessageSquare />} onClick={askAboutSheet}>Ask STEVE</Button>
+                <Button variant="ghost" icon={<MessageSquare />} onClick={askAboutSheet}>Ask CADSI</Button>
               </div>
             </Empty>
           ) : sheets.status === 'loading' || (hasModel && sheets.status === 'idle') ? <Empty><Spinner size={18} /></Empty>

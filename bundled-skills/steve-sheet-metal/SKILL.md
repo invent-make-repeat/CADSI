@@ -4,9 +4,9 @@ description: >-
   Native sheet metal (sheet_* features): rules and gauge/bend tables, flanges, hems, jogs, tabs, bends, corners, reliefs, rips, reusable lance/louver/dimple/emboss tools, unfold/refold, flat patterns, DXF, SM_* diagnostics. Load before any sheet_* code.
 ---
 
-## Steve execution rules
+## CADSI execution rules
 
-This skill adapts Steve Studio's CAD guidance for Steve running locally. The modeling
+This skill adapts Steve Studio's CAD guidance for CADSI running locally. The modeling
 examples below describe the shared CAD runtime. These local execution rules take
 precedence over upstream service workflows and tool names in that reference.
 
@@ -52,13 +52,13 @@ from steve import Model, SheetMetalRule
 thickness = 1.5  # mm Sheet thickness
 radius = 1.5  # mm Inside bend radius
 
-rule = SheetMetalRule(thickness, radius, 0.44, name="1.5 mm steel", source="Estimate by STEVE, not shop-calibrated")
+rule = SheetMetalRule(thickness, radius, 0.44, name="1.5 mm steel", source="Estimate by CADSI, not shop-calibrated")
 model = Model()
 with model.sketch("sketch_1", on="XY") as s:
     s.rect("r1", (-40, -25), (40, 25))
 model.sheet_base("base", "sketch_1", rule=rule)
 # or explicit: model.sheet_base("base", "sketch_1", thickness=1.5, radius=1.5, k_factor=0.44,
-#                               source="Estimate by STEVE, not shop-calibrated")
+#                               source="Estimate by CADSI, not shop-calibrated")
 ```
 
 - The base sketch is the **top** reference surface; material goes below it.
@@ -67,8 +67,8 @@ model.sheet_base("base", "sketch_1", rule=rule)
   `sheet_base`/`sheet_roll`/`sheet_convert` when the values are written there. The app shows it, and the
   DXF manifest sends it to the fabricator, so it must never pass a guess off as shop data:
   - Any value you chose yourself (thickness, radius or K the person didn't give):
-    `source="Estimate by STEVE, not shop-calibrated"`. Name what you estimated when only part is yours,
-    e.g. `"Estimate by STEVE (K-factor); thickness and radius from the user"`. Say so in your reply and
+    `source="Estimate by CADSI, not shop-calibrated"`. Name what you estimated when only part is yours,
+    e.g. `"Estimate by CADSI (K-factor); thickness and radius from the user"`. Say so in your reply and
     suggest getting the fabricator's K-factor or bend table.
   - Values the person gave: record that, e.g. `source="From the user: K 0.38, their shop chart"`.
     Never use the word "estimate" for them.

@@ -2,7 +2,7 @@
  * The Drawing tab's tools: each ribbon button starts one, it's used on the sheet (picks and clicks in the centre,
  * drawing/Paper.tsx), and its options are its panel in the Dock (drawing/ToolPanel.tsx) with OK and Cancel. What a tool
  * makes is written into the sheet's `Drawing(...)` call (drawing/code.ts), so the sheet the tool makes is the sheet
- * STEVE's code makes:
+ * CADSI's code makes:
  *
  * - Base view: choose the orientation, click where it goes. The first on a sheet with no front, top or side view is its
  *   master: written as `front` with that orientation (`front=`), so the views projected from it follow it.
@@ -257,7 +257,7 @@ export function pickAccepted(state: ToolState, pick: SheetPick): boolean {
 export function pickProblem(state: ToolState, pick: SheetPick | null): string | null {
   if (!pick || !state.tool) return null;
   if (['dimension', 'datum', 'frame', 'weld'].includes(state.tool) && pick.kind !== 'instance' && !refFor(pick) && !pick.face)
-    return 'This geometry has no persistent name (plain CadQuery): ask STEVE to dimension it with a selector.';
+    return 'This geometry has no persistent name (plain CadQuery): ask CADSI to dimension it with a selector.';
   if (state.tool === 'dimension' && state.picks.length && pick.view !== state.picks[0].view) return 'Pick the second one in the same view.';
   if (state.tool === 'weld' && pick.kind !== 'instance') {
     const view = state.weld !== null ? state.view : state.picks[0]?.view;

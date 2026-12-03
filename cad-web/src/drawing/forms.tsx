@@ -185,7 +185,7 @@ export function TitleBlockForm({ call, edit }: { call: DrawingCall; edit: Edit }
   if (layout.raw !== undefined && layout.value !== null) {
     return (
       <div className={styles.stack} data-layout="own">
-        <p className={styles.hint}>This sheet has its own title block layout. Change its cells in the code, or ask STEVE.</p>
+        <p className={styles.hint}>This sheet has its own title block layout. Change its cells in the code, or ask CADSI.</p>
         {titleBox}
         {own ? (
           <div className={styles.grid}>

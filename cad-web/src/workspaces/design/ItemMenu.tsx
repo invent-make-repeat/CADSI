@@ -249,7 +249,7 @@ async function copyReference(id: string) {
     document.execCommand('copy');
     area.remove();
   }
-  toast('success', 'Reference copied', `${text}: paste it into Source or ask STEVE about it.`);
+  toast('success', 'Reference copied', `${text}: paste it into Source or ask CADSI about it.`);
 }
 
 export const openParameters = (focus: string | null = null) =>

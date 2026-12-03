@@ -23,7 +23,7 @@ vault = Vault(support / 'credentials.dpapi')
 service = Service(vault)
 import asyncio as _asyncio
 try:
-    KEY = _asyncio.run(xai.bearer(service.vault))  # the OAuth access token; may rotate the stored refresh token, so do not run while STEVE is open
+    KEY = _asyncio.run(xai.bearer(service.vault))  # the OAuth access token; may rotate the stored refresh token, so do not run while CADSI is open
 except Exception as exc:
     sys.exit('not signed in to xAI: ' + str(exc))
 

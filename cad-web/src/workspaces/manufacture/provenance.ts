@@ -15,7 +15,7 @@ export interface SourceLink { url: string; title?: string | null; retrieved_at?:
 export interface FieldSource { kind: SourceKind; urls?: SourceLink[]; note?: string | null; value_sha256?: string | null }
 export interface RecordProvenance { fields?: Record<string, FieldSource>; notes?: string | null }
 
-/** Pages STEVE saw in a setup, by URL: their titles and when they were read. */
+/** Pages CADSI saw in a setup, by URL: their titles and when they were read. */
 export type PageInfo = Record<string, { title?: string; retrieved_at?: string }>;
 
 export const SOURCE_KINDS: { kind: SourceKind; label: string; hint: string }[] = [
@@ -31,7 +31,7 @@ export const kindLabel = (kind: SourceKind) => SOURCE_KINDS.find((item) => item.
 /** A claim and the value it was made for; `at` orders claims for the same field (the newest wins). */
 interface Bound { claim: FieldSource | null; value: string; at: number }
 let clock = 0;
-/** An edit session's sources: the record's saved claims, STEVE's draft claims and the person's own, each bound. */
+/** An edit session's sources: the record's saved claims, CADSI's draft claims and the person's own, each bound. */
 export interface SourceSession {
   saved: Record<string, Bound>;
   steve: Record<string, Bound>;
@@ -96,7 +96,7 @@ export const noteOf = (claim: FieldSource): FieldNote => ({
 });
 export const recordNotes = (record: { provenance?: RecordProvenance | null }) => notesOf(record.provenance?.fields ?? {});
 
-/** STEVE's marks in the setup endpoint's terms (pages per path, estimated paths), for its follow-ups. */
+/** CADSI's marks in the setup endpoint's terms (pages per path, estimated paths), for its follow-ups. */
 export function toSetupMarks(claims: Record<string, FieldSource>): SetupMarks {
   const sources: Record<string, string[]> = {};
   const estimates: string[] = [];
@@ -109,7 +109,7 @@ export function toSetupMarks(claims: Record<string, FieldSource>): SetupMarks {
 }
 
 /**
- * A STEVE draft's marks as claims bound to the values it delivered. A mark that matches a claim already in effect
+ * A CADSI draft's marks as claims bound to the values it delivered. A mark that matches a claim already in effect
  * (same pages, or still an estimate) keeps that claim, with its titles, times and server binding.
  */
 export function fromSetupMarks(marks: SetupMarks, definition: unknown, pages: PageInfo, existing: Record<string, FieldSource>): Record<string, Bound> {

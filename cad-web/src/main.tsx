@@ -62,7 +62,7 @@ installEventSource();
 // Accounts (docs/ACCOUNTS.md): signed in (or dev mode) before anything loads data.
 // An OAuth app's authorization request (/oauth/authorize → /#oauth?…), kept across sign-in for the consent dialog.
 // Taken once: the hash is cleared at once, so a reload or a sign-in never brings back a request the dialog dropped.
-// Only the parameters STEVE reads, and only a request of ordinary size (one is a few hundred characters): a crafted
+// Only the parameters CADSI reads, and only a request of ordinary size (one is a few hundred characters): a crafted
 // link can't fill the browser's storage through the sign-in state that carries it (auth/auth.ts).
 if (location.hash.startsWith('#oauth?')) {
   const known = ['client_id', 'redirect_uri', 'scope', 'state', 'code_challenge', 'code_challenge_method', 'response_type'];
@@ -102,12 +102,12 @@ if (location.hash.startsWith('#mcp-connect?')) {
   try { sessionStorage.setItem('steve.mcpConnect', kept); } catch { /* storage off: the person signs in again */ }
   history.replaceState(null, '', location.pathname + location.search);
 }
-// A connect link followed inside a tab that already has STEVE open changes only the hash: load again so the request
+// A connect link followed inside a tab that already has CADSI open changes only the hash: load again so the request
 // is taken (above) and its dialog shown now, not at some later reload.
 window.addEventListener('hashchange', () => {
   if (location.hash.startsWith('#oauth?') || location.hash.startsWith('#team-invite=')) location.reload();
 });
-// STEVE's terms (app/terms.py): a person agrees on the "Before you start" page before the app opens.
+// CADSI's terms (app/terms.py): a person agrees on the "Before you start" page before the app opens.
 async function termsToAccept(): Promise<Terms | null> {
   try {
     const terms = await loadTerms();

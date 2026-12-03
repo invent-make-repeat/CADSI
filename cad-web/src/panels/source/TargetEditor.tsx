@@ -1,8 +1,8 @@
 /**
  * The code editor on the object a workspace works on (state/codeTargets.ts): a CAM program, an older program, the shop,
  * a study. The same editor as a document's code (SourceEditor), with a header naming exactly what's shown, its files,
- * STEVE on a selection (Change… and Fix edit a CAM program or the shop in place and show what changed for review, as
- * for a part; a study's go to the chat, since STEVE's tools edit documents), download, and the workspace's action. Unsaved edits stay with that object; Save writes them as
+ * CADSI on a selection (Change… and Fix edit a CAM program or the shop in place and show what changed for review, as
+ * for a part; a study's go to the chat, since CADSI's tools edit documents), download, and the workspace's action. Unsaved edits stay with that object; Save writes them as
  * its next revision (built first where it builds), and what the forms save shows here as soon as it's saved.
  */
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -38,7 +38,7 @@ export default function TargetEditor({ target, inline = false, focus = null }: {
   const chosen = useCodeEdits((state) => state.active[target.key]);
   const dockWidth = useApp((state) => state.dockWidth);
   const [busy, setBusy] = useState<string | null>(null);
-  // STEVE editing this object in place: the run, what it said, and the changes left to review (per object: `key`).
+  // CADSI editing this object in place: the run, what it said, and the changes left to review (per object: `key`).
   const [task, setTask] = useState<{ key: string; label: string; signal: { stopped: boolean; runId?: string } } | null>(null);
   const [note, setNote] = useState<{ key: string; tone: 'info' | 'error'; text: string } | null>(null);
   const [review, setReview] = useState(0);
@@ -61,7 +61,7 @@ export default function TargetEditor({ target, inline = false, focus = null }: {
       view.dispatch({ effects: setBaseline.of(pending.text) });
     }
   }, []);
-  // What STEVE said belongs to the object it was about.
+  // What CADSI said belongs to the object it was about.
   const shownNote = note?.key === target.key ? note : null;
   const shownTask = task?.key === target.key ? task : null;
   useEffect(() => { if (review === 0) setNote((current) => (current?.tone === 'info' && current.key === target.key ? null : current)); }, [review]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -101,17 +101,17 @@ export default function TargetEditor({ target, inline = false, focus = null }: {
   const expanded = dockWidth >= WIDE + 20;
   const expand = () => set({ dockWidth: expanded ? 384 : Math.round(Math.max(WIDE + 40, Math.min(window.innerWidth - 420, window.innerWidth * 0.56))), dockOpen: true });
 
-  // STEVE changing this object (a document) in place: what's unsaved is saved first, so STEVE sees what's shown; then
+  // CADSI changing this object (a document) in place: what's unsaved is saved first, so CADSI sees what's shown; then
   // the object is read back and its change shown against what was there for review (Keep / Undo, as for a part).
   const startInline = async (instruction: string, range: { from: number; to: number }) => {
     const document = target.steve;
     if (!document || task || busy) return;
     const key = target.key;
-    if (outdated) { setNote({ key, tone: 'error', text: 'Your edits are on an older revision: take the saved one (or copy your edits) before STEVE changes it.' }); return; }
+    if (outdated) { setNote({ key, tone: 'error', text: 'Your edits are on an older revision: take the saved one (or copy your edits) before CADSI changes it.' }); return; }
     if (next) {
       setBusy('Saving');
       const ok = await target.save(next).finally(() => setBusy(null));
-      if (!ok) { setNote({ key, tone: 'error', text: 'Your edits didn’t save, so STEVE didn’t start: save them (or discard them) first.' }); return; }
+      if (!ok) { setNote({ key, tone: 'error', text: 'Your edits didn’t save, so CADSI didn’t start: save them (or discard them) first.' }); return; }
     }
     const before = next?.[file] ?? target.files[file] ?? '';
     const where = describeSelection(value, range.from, range.to, file);
@@ -129,9 +129,9 @@ export default function TargetEditor({ target, inline = false, focus = null }: {
         if (view && shown.current.key === key && shown.current.file === file) view.dispatch({ effects: setBaseline.of(outcome.before) });
         else pendingBaseline.current = { key, file, text: outcome.before };
         if (outcome.reply) say('info', outcome.reply);
-      } else if (outcome.status === 'unchanged') say('info', outcome.reply ? `STEVE didn’t change ${file}: ${outcome.reply}` : `STEVE didn’t change ${file}.`);
-      else if (outcome.status === 'stopped') say('info', `Stopped. Anything STEVE had already saved stays in the ${document.kind}’s history.`);
-      else say('error', outcome.error ?? 'STEVE could not finish.');
+      } else if (outcome.status === 'unchanged') say('info', outcome.reply ? `CADSI didn’t change ${file}: ${outcome.reply}` : `CADSI didn’t change ${file}.`);
+      else if (outcome.status === 'stopped') say('info', `Stopped. Anything CADSI had already saved stays in the ${document.kind}’s history.`);
+      else say('error', outcome.error ?? 'CADSI could not finish.');
     } catch (error) {
       setNote({ key, tone: 'error', text: (error as Error).message });
     } finally {
@@ -141,7 +141,7 @@ export default function TargetEditor({ target, inline = false, focus = null }: {
   const inlineRun = useRef(startInline);
   inlineRun.current = startInline;
 
-  // STEVE on a selection: about this object and this file, by name.
+  // CADSI on a selection: about this object and this file, by name.
   const steve = useMemo<SteveHandlers>(() => {
     const ask = (text: string) => { useSteve.setState({ prefill: text }); set({ dockOpen: true, dockTab: 'assistant' }); };
     const about = (code: string, range: { from: number; to: number }) => {
@@ -190,10 +190,10 @@ export default function TargetEditor({ target, inline = false, focus = null }: {
           <span className={styles.steveMark}>S</span>
           {shownTask ? <>
             <Spinner size={12} />
-            <span className={styles.steveText}>STEVE is working on “{shownTask.label}”…</span>
+            <span className={styles.steveText}>CADSI is working on “{shownTask.label}”…</span>
             <Button size="sm" variant="ghost" icon={<Square />} onClick={() => { shownTask.signal.stopped = true; }} id="source-steve-stop">Stop</Button>
           </> : review > 0 ? <>
-            <span className={styles.steveText}>Review STEVE’s change · {review} {review === 1 ? 'place' : 'places'}{shownNote ? ` — ${shownNote.text.split('\n')[0]}` : ''}</span>
+            <span className={styles.steveText}>Review CADSI’s change · {review} {review === 1 ? 'place' : 'places'}{shownNote ? ` — ${shownNote.text.split('\n')[0]}` : ''}</span>
             <Button size="sm" variant="ghost" icon={<Check />} onClick={() => { if (viewRef.current) resolveAll(viewRef.current, true); setNote(null); }} id="source-keep-all">Keep all</Button>
             <Button size="sm" variant="ghost" icon={<X />} onClick={() => { if (viewRef.current) resolveAll(viewRef.current, false); setNote(null); }} id="source-undo-all">Undo all</Button>
           </> : shownNote && <>

@@ -1,5 +1,5 @@
 /**
- * STEVE's own confirmation (never the browser's confirm/prompt): `await askConfirm({...})` is true when the person
+ * CADSI's own confirmation (never the browser's confirm/prompt): `await askConfirm({...})` is true when the person
  * chose the action; `await askText({...})` is their text, or null when they cancelled. One at a time, mounted once in
  * dialogs/Dialogs.tsx (ConfirmHost); it opens above whatever dialog asked (Settings, a library).
  */

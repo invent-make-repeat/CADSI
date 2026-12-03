@@ -20,7 +20,7 @@ from steve_desktop.cad_archive import create_archive, MANIFEST
 from steve_desktop.local_studio import LocalStudio
 
 CLIENT = 'app_0123456789abcdef'
-DESKTOP = {'client_id':'app_stevedesktop0001','name':'Steve desktop','public':True,
+DESKTOP = {'client_id':'app_stevedesktop0001','name':'CADSI desktop','public':True,
            'redirect_uri':'http://127.0.0.1/callback','redirect_ports':'any',
            'scopes':['designs:read','designs:write','files:write','profile']}
 CAPS = {'api':'steve','sync_version':1,'server':{'id':'server-one'},
@@ -246,7 +246,7 @@ class SyncTests(unittest.TestCase):
 
     def test_denied_team_never_downloads(self):
         self.sync.run('download',{'workspace':'team-denied','projects':[self.doc['id']]})
-        self.assertIn('Allow Steve',self.sync.error)
+        self.assertIn('Allow Steve desktop',self.sync.error)
         self.assertEqual(self.download_calls,0)
 
     def test_download_build_inspect_edit_export_offline(self):

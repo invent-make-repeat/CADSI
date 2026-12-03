@@ -1,5 +1,5 @@
 /**
- * STEVE sketch solver (FreeCAD planegcs compiled to WebAssembly).
+ * CADSI sketch solver (FreeCAD planegcs compiled to WebAssembly).
  *
  * Framework-free: works on the main thread, in a (module) Web Worker and in Node >= 22 (tests).
  * The JSON contract is docs/MODELING.md section 2 "Solver JSON"; lengths in mm, angles in radians.

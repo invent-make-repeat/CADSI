@@ -92,7 +92,7 @@ class LocalAssistant(LocalSettings):
         deleted, skipped = [], []
         for identifier in identifiers:
             if self.panel.busy and self.panel.active['id'] == identifier:
-                skipped.append({'id': identifier, 'reason': 'Steve is still working.'})
+                skipped.append({'id': identifier, 'reason': 'CADSI is still working.'})
             elif any(s['id'] == identifier for s in self.panel.sessions):
                 self.panel.sessions[:] = [s for s in self.panel.sessions if s['id'] != identifier]
                 deleted.append(identifier)
@@ -200,7 +200,7 @@ class LocalAssistant(LocalSettings):
         if identifier in self.runs:
             return self.public(self.runs[identifier])
         if self.panel.busy:
-            raise HTTPException(409, 'Steve is already working. Stop or wait before sending another message.')
+            raise HTTPException(409, 'CADSI is already working. Stop or wait before sending another message.')
         attachments, content = self.images.resolve(body.get('attachments', []))
         message = str(body.get('message', '')).strip()
         if (not message and not attachments) or len(message) > 50000:
@@ -269,7 +269,7 @@ class LocalAssistant(LocalSettings):
         run.update(status='stopped' if run.get('stop_requested') else 'failed', error=error)
         # Preserve partial output and the request in history, including after restart.
         session = self.session(run['conversation_id'])
-        session['messages'].extend([{'role': 'You', 'text': run['message'], 'attachments': run['attachments']}, {'role': 'Steve', 'text': run['_text'] or error}])
+        session['messages'].extend([{'role': 'You', 'text': run['message'], 'attachments': run['attachments']}, {'role': 'CADSI', 'text': run['_text'] or error}])
         self.panel.store.save({'chats': self.panel.sessions})
         self.emit(run, run['status'], {})
 

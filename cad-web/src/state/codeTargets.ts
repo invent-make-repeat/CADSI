@@ -30,8 +30,8 @@ export interface CodeTarget {
   /** The workspace's action: Run program, Build shop, Run study. */
   action: { label: string; id: string; run: (edited: Record<string, string> | null) => Promise<void> };
   save: (files: Record<string, string>) => Promise<boolean>;
-  /** A document STEVE edits in place from the editor (Change…, Fix), and how to read back its files once it has; none
-   * (a study isn't a document) asks STEVE in the chat instead. */
+  /** A document CADSI edits in place from the editor (Change…, Fix), and how to read back its files once it has; none
+   * (a study isn't a document) asks CADSI in the chat instead. */
   steve?: { documentId: string; kind: string; reload: () => Promise<Record<string, string> | null> };
 }
 /** The workspace has nothing to show yet: what to say, and how to start one. */
@@ -131,7 +131,7 @@ function shopTarget(): CodeTarget | null {
     const { changeShop } = await import('@/workspaces/manufacture/shop/state');
     const base = JSON.stringify(files);
     const ok = await changeShop('Code saved', (latest) => {
-      if (JSON.stringify({ ...latest.files, 'main.py': latest.code }) !== base) return 'The shop was saved meanwhile (by a form, or by STEVE). Copy your edits; the new revision is shown.';
+      if (JSON.stringify({ ...latest.files, 'main.py': latest.code }) !== base) return 'The shop was saved meanwhile (by a form, or by CADSI). Copy your edits; the new revision is shown.';
       const { 'main.py': code, ...rest } = next;
       return { ...latest, code: code ?? latest.code, files: rest };
     });
@@ -141,7 +141,7 @@ function shopTarget(): CodeTarget | null {
   return {
     key, kind: 'shop', owner: null, label: labelOf('shop', doc.name), files, main: 'main.py', revision: doc.revision,
     steve: { documentId: doc.id, kind: 'shop', reload: async () => {
-      // STEVE's generate applied the shop to the library: the forms and programs read the records again.
+      // CADSI's generate applied the shop to the library: the forms and programs read the records again.
       const [{ showShop, loadHolders }, { loadLibrary }] = await Promise.all([import('@/workspaces/manufacture/shop/state'), import('@/workspaces/manufacture/state')]);
       await showShop(doc.id);
       void loadLibrary();

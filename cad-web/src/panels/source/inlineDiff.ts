@@ -1,5 +1,5 @@
 /**
- * Inline review of a change (STEVE's): the editor shows its text against a baseline (the code before the change).
+ * Inline review of a change (CADSI's): the editor shows its text against a baseline (the code before the change).
  * Added lines are tinted; removed lines appear as a struck-through block; each change has Keep and Undo. Keep
  * moves the baseline forward; Undo puts the old lines back as an ordinary edit (so it can itself be undone).
  * When baseline and text agree, the review is over.

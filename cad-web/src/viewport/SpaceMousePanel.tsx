@@ -43,7 +43,7 @@ export default function SpaceMousePanel() {
           </div>
           {status === 'insecure' ? (
             <p className={styles.smHelp}>
-              Browsers only allow 3D mice on secure pages. Open STEVE through <b>https</b> (for example behind your reverse proxy) or on <b>http://localhost</b>. In Chrome you can also add this address under <span className="mono">chrome://flags/#unsafely-treat-insecure-origin-as-secure</span>.
+              Browsers only allow 3D mice on secure pages. Open CADSI through <b>https</b> (for example behind your reverse proxy) or on <b>http://localhost</b>. In Chrome you can also add this address under <span className="mono">chrome://flags/#unsafely-treat-insecure-origin-as-secure</span>.
             </p>
           ) : (
             <>

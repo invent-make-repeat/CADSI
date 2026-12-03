@@ -174,7 +174,7 @@ function Results({ study }: { study: Study }) {
       {state.field === 'von_mises' && <small className={styles.muted}>Nodal stress, extrapolated. Peaks at sharp corners or at point supports depend on the mesh.</small>}
       {result.engine.openfoam && <small className={styles.muted}>Surface colors show boundary values. {gasFlow ? 'Pressures and temperatures are absolute' : 'Pressures are gauge values'}; cell fields are in the downloadable results.</small>}
       <div className={sim.buttons}>
-        <Button size="sm" icon={<Sparkles />} id="study-ask-steve" onClick={() => askSteve(study)}>Ask STEVE about these results</Button>
+        <Button size="sm" icon={<Sparkles />} id="study-ask-steve" onClick={() => askSteve(study)}>Ask CADSI about these results</Button>
         <span className={sim.spacer} />
         <Button size="sm" onClick={() => useSimulation.setState({ result: null })}>Back to setup</Button>
       </div>
@@ -215,7 +215,7 @@ function Results({ study }: { study: Study }) {
       {result.transient && <small>{result.transient.time_integrator} · {result.transient.output_interval_s !== undefined
         ? <>saved every {number(result.transient.output_interval_s)} s · {result.transient.solver_steps?.toLocaleString()} solver steps of {number(result.transient.min_time_step_s ?? result.transient.time_step_s)}–{number(result.transient.time_step_s)} s, max Courant {number(result.transient.max_courant ?? 0)} (target {number(result.transient.courant_limit ?? 1)}). Refine the mesh, and lower the Courant target to refine time.</>
         : <>step {number(result.transient.time_step_s)} s. Refine time steps as well as the mesh.</>} {result.transient.assumptions}</small>}
-      <span className={styles.muted} id="study-provenance">{result.engine.openfoam ? `OpenFOAM ${result.engine.openfoam}` : `CalculiX ${result.engine.calculix}`} · Gmsh {result.engine.gmsh}{engineId ? ` · engine ${engineId.slice(0, 8)}` : ''}{result.provenance.steve_version ? ` · STEVE ${result.provenance.steve_version}` : ''} · design revision {result.provenance.design.revision}, study revision {result.provenance.study_revision} · {result.mesh.elements.toLocaleString()} elements{result.mesh.options ? ` (${Object.values(result.mesh.options).join(', ').replaceAll('_', ' ')})` : ''}</span>
+      <span className={styles.muted} id="study-provenance">{result.engine.openfoam ? `OpenFOAM ${result.engine.openfoam}` : `CalculiX ${result.engine.calculix}`} · Gmsh {result.engine.gmsh}{engineId ? ` · engine ${engineId.slice(0, 8)}` : ''}{result.provenance.steve_version ? ` · CADSI ${result.provenance.steve_version}` : ''} · design revision {result.provenance.design.revision}, study revision {result.provenance.study_revision} · {result.mesh.elements.toLocaleString()} elements{result.mesh.options ? ` (${Object.values(result.mesh.options).join(', ').replaceAll('_', ' ')})` : ''}</span>
       {run.reused_from && <small className={styles.muted} id="study-reused">These inputs were already {run.operation === 'mesh' ? 'meshed' : 'solved'}: this is that result, kept rather than computed again.</small>}
       {run.engine_current === false && <div className={sim.row} id="study-engine-note"><small className={styles.muted}>Solved on an earlier engine version. The result stays valid for these inputs.</small>
         <Button size="sm" variant="ghost" disabled={state.busy} onClick={() => { void runStudy(run.operation, true); }}>Re-run on current engine</Button></div>}

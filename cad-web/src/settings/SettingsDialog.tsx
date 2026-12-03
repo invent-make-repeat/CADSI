@@ -40,7 +40,7 @@ export default function SettingsDialog({ open }: { open: boolean }) {
   const phone = isPhone();
   return (
     <SectionedDialog open={open} onOpenChange={(value) => { if (!value) set({ dialog: null }); }} width={phone ? 1120 : undefined} height={phone ? 800 : undefined}
-      icon={<Settings size={18} />} title="Settings" description="Make Steve work your way. Preferences stay on this machine."
+      icon={<Settings size={18} />} title="Settings" description="Make CADSI work your way. Preferences stay on this machine."
       id="settings" className={styles.dialog} navLabel="Settings sections" active={current.id} onSelect={(id) => useSettingsDialog.setState({ section: id })}
       navHead={(
         <div className={styles.navSearch}>

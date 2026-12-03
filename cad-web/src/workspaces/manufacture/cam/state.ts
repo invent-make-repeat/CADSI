@@ -110,7 +110,7 @@ interface CamState {
   enginesUnavailable: boolean;
   /** What the engines execute (`GET /capabilities`; null until asked, [] when the server has none). */
   capabilities: OperationCapability[] | null;
-  /** STEVE's own posts by controller dialect, named as the setup's Post offers them (`GET /capabilities`
+  /** CADSI's own posts by controller dialect, named as the setup's Post offers them (`GET /capabilities`
    *  controller_dialects builtin_post_label): a milling setup on one of these needs no post from the library. */
   builtInPosts: Record<string, string>;
   /** The selected operation; null with a program selected is the program as a whole. */

@@ -34,7 +34,7 @@ def safe_error(exc, provider='openai'):
     if isinstance(exc, TimeoutError):
         return 'Connection or sign-in timed out. Connect again to retry.'
     if isinstance(exc, OAuthRegistrationError):
-        return 'This server could not register Steve for login. It may require a pre-registered OAuth client ID in Edit server.'
+        return 'This server could not register CADSI for login. It may require a pre-registered OAuth client ID in Edit server.'
     if isinstance(exc, OAuthFlowError):
         return 'MCP sign-in failed. Check the server authentication settings, then connect again.'
     if isinstance(exc, ModelHTTPError):
@@ -48,7 +48,7 @@ def safe_error(exc, provider='openai'):
             return str(exc)
     if isinstance(exc, UsageLimitExceeded):
         return 'This turn reached its request or tool-call limit.'
-    return f'{type(exc).__name__}: Steve could not complete the request.'
+    return f'{type(exc).__name__}: CADSI could not complete the request.'
 
 
 class ChatWorker(QThread):
@@ -133,7 +133,7 @@ class ProbeWorker(QThread):
 
 
 class ToolsController(QObject):
-    """MCP connection state. All editing and progress display belongs to Steve Settings."""
+    """MCP connection state. All editing and progress display belongs to CADSI Settings."""
     def __init__(self, vault, parent=None):
         super().__init__(parent)
         self.vault, self.probe = vault, None
@@ -272,7 +272,7 @@ class ChatPanel(QWidget, ChatManagement):
         self.composer.setFont(text_font)
         self.composer.document().setDefaultFont(text_font)
         self.composer.setStyleSheet('QPlainTextEdit { background: transparent; border: none; padding: 6px; font-size: 16px; }')
-        self.composer.setPlaceholderText('Message Steve…')
+        self.composer.setPlaceholderText('Message CADSI…')
         self.composer.setFixedHeight(72)
         self.composer.textChanged.connect(self.resize_composer)
         self.composer.send_requested.connect(self.send_message)
@@ -410,14 +410,14 @@ class ChatPanel(QWidget, ChatManagement):
         follow = scrollbar.maximum() - old_scroll < 45
         messages = list(self.active['messages']) if self.active else []
         if self.pending:
-            messages += [{'role': 'You', 'text': self.pending}, {'role': 'Steve', 'text': self.streamed or 'Thinking…'}]
+            messages += [{'role': 'You', 'text': self.pending}, {'role': 'CADSI', 'text': self.streamed or 'Thinking…'}]
         if not messages:
-            self.transcript.setHtml('<br><br><h1 style="color:#e5efe9;font-size:23px;font-weight:500">Build with Steve.</h1><p style="color:#96afa2;font-size:16px">Describe a part, refine a dimension, or select geometry to work on it together.</p>')
+            self.transcript.setHtml('<br><br><h1 style="color:#e5efe9;font-size:23px;font-weight:500">Build with CADSI.</h1><p style="color:#96afa2;font-size:16px">Describe a part, refine a dimension, or select geometry to work on it together.</p>')
             return
         rendered = []
         for message in messages:
-            color = '#addec7' if message['role'] in ('Steve', 'Steve') else '#e1bb88'
-            rendered.append(f'<p style="color:{color};font-size:13px;margin-top:22px;margin-bottom:10px"><b>{html.escape("Steve" if message["role"] == "Steve" else message["role"])}</b></p>'
+            color = '#addec7' if message['role'] in ('CADSI', 'Steve', 'STEVE') else '#e1bb88'
+            rendered.append(f'<p style="color:{color};font-size:13px;margin-top:22px;margin-bottom:10px"><b>{html.escape("CADSI" if message["role"] in ("CADSI", "Steve", "STEVE") else message["role"])}</b></p>'
                             f'<div style="color:#e4ece7;font-size:16px">{MARKDOWN.render(message["text"])}</div>')
         self.transcript.setHtml(''.join(rendered))
         scrollbar.setValue(scrollbar.maximum() if follow else old_scroll)
@@ -498,7 +498,7 @@ class ChatPanel(QWidget, ChatManagement):
         text, history = result
         if not self.active['messages']:
             self.active['title'] = self.pending[:45] or 'Image'
-        self.active['messages'].extend([{'role': 'You', 'text': self.pending, 'attachments': self.pending_attachments}, {'role': 'Steve', 'text': text}])
+        self.active['messages'].extend([{'role': 'You', 'text': self.pending, 'attachments': self.pending_attachments}, {'role': 'CADSI', 'text': text}])
         self.history = history
         self.active['history'] = ModelMessagesTypeAdapter.dump_python(history, mode='json')
         self.active['model'] = self.worker.model

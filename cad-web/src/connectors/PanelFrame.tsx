@@ -1,21 +1,21 @@
 /**
  * One connector panel in a pane: its page, framed sandboxed from the panels origin (app/connector_panels.py: an opaque
- * origin with no requests of its own, nothing of STEVE's page, session or cookies), and the bridge it talks to STEVE
- * through. It can still navigate its frame to STEVE's own origins (the app's frame-src), carrying what it was given, so
+ * origin with no requests of its own, nothing of CADSI's page, session or cookies), and the bridge it talks to CADSI
+ * through. It can still navigate its frame to CADSI's own origins (the app's frame-src), carrying what it was given, so
  * it's given little: never a document's name, and the open document's id only if its connector takes documents.
  *
  * The bridge (docs: Developers → Connectors → Panels). The panel posts {steve: 1, id, method, params} to
- * window.parent; STEVE answers {steve: 1, id, result} or {steve: 1, id, error: {code, message}} and pushes
+ * window.parent; CADSI answers {steve: 1, id, result} or {steve: 1, id, error: {code, message}} and pushes
  * {steve: 1, event, ...}. Methods: context; actions (its connector's, and which the panel may run); run {action,
  * inputs, note} (as the caller "panel": the owner's grant and confirmation apply), then "run" events until it ends;
  * run.get {id}; run.file {id, name} (a file of a run it started, as a Blob, at most FILE_MAX_BYTES); cancel {id} (runs
  * it started); events (the latest of each). Pushed: "event" (each new connector event), "context" (the open document or
  * theme changed), "run".
  *
- * A run that sends STEVE documents waits for the person, unless the owner let this action's panel send the open
+ * A run that sends CADSI documents waits for the person, unless the owner let this action's panel send the open
  * document on a click: then the app vouches for the run (open_document) only when the browser says the
  * person just activated the page (navigator.userActivation, which no script can produce) with this panel's frame
- * focused (the click was in the panel, not elsewhere in STEVE), and every STEVE input is the document open now.
+ * focused (the click was in the panel, not elsewhere in CADSI), and every CADSI input is the document open now.
  *
  * Only messages from this frame's own window count. A panel that navigates away from its page is closed (after the
  * fact: the boundary is the app's frame-src, not this).
@@ -63,7 +63,7 @@ export default function PanelFrame({ panel }: { panel: ConnectorPanel }) {
     const following = new Map<string, number>();
     const latest = new Map<string, { name: string; data: unknown; at: string }>();
     let messages: number[] = [];
-    let documents = false;   // its connector has an action taking STEVE documents allowed for it: then it gets the open one's id
+    let documents = false;   // its connector has an action taking CADSI documents allowed for it: then it gets the open one's id
     let loads = 0;
 
     const follow = (run: Run) => {
@@ -78,7 +78,7 @@ export default function PanelFrame({ panel }: { panel: ConnectorPanel }) {
       }, 1500));
     };
 
-    /** The open document's id when the person just clicked in this panel and every STEVE input is that document, else
+    /** The open document's id when the person just clicked in this panel and every CADSI input is that document, else
      * undefined (the run then waits for the person). */
     const clickedOpenDocument = (specs: Record<string, { 'x-steve'?: unknown }>, inputs: Record<string, unknown>) => {
       const activation = (navigator as Navigator & { userActivation?: { isActive: boolean } }).userActivation;
@@ -183,7 +183,7 @@ export default function PanelFrame({ panel }: { panel: ConnectorPanel }) {
       loads += 1;
       if (loads > 1) {
         element?.setAttribute('src', 'about:blank');
-        setClosed('This panel tried to open another page, so STEVE closed it.');
+        setClosed('This panel tried to open another page, so CADSI closed it.');
       }
     };
     element?.addEventListener('load', onLoad);

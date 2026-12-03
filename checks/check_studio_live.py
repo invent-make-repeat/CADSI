@@ -1,4 +1,4 @@
-"""Read-only production acceptance. Uses Steve's own OAuth/sync code.
+"""Read-only production acceptance. Uses CADSI's own OAuth/sync code.
 
 Run with a dedicated profile, never the user's working profile. The browser consent
 is completed by the person. No remote documents are created, edited or built.

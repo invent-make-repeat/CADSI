@@ -105,7 +105,7 @@ export default function StudyTree() {
   useApp((state) => state.doc.saved?.revision);
   useApp((state) => state.doc.branch);
   const saved = useApp((state) => !!state.doc.saved);
-  // Studies start expanded and stay as left (remembered per document); one that becomes active (ribbon, STEVE, a
+  // Studies start expanded and stay as left (remembered per document); one that becomes active (ribbon, CADSI, a
   // click) opens so its setup is in view. Not when the tree is only drawn again, or a design's studies load (the first
   // is made active then, from none or from another document's study), so a closed study stays closed.
   const memory = useTreeMemory();

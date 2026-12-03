@@ -198,7 +198,7 @@ async function reload(id: string) {
   try { refresh(await Api.document(id)); } catch { /* The list reloads with the part. */ }
 }
 
-/** A CAM program as saved now (after STEVE changed it): the editor, the forms and the tree show that revision. */
+/** A CAM program as saved now (after CADSI changed it): the editor, the forms and the tree show that revision. */
 export async function reloadCam(id: string): Promise<CadDocument | null> {
   await reload(id);
   return get().docs[id] ?? null;
@@ -223,7 +223,7 @@ export async function saveCamProgram(record: ProgramRecord, program: EditorProgr
   // Checked here first, so the form shows which field.
   camProgram(program, (pin) => shopKey(shop, pin), {});
   const saved = await changeSource(id, what, (doc) => {
-    if (doc.revision !== record.revision) return 'This program was changed since it was shown (in its code, or by STEVE). It’s reloaded: make the change again.';
+    if (doc.revision !== record.revision) return 'This program was changed since it was shown (in its code, or by CADSI). It’s reloaded: make the change again.';
     const source = readProgram(doc.code);
     if (!source.program) return `${source.problem ?? 'main.py has no program.'} Edit it in the program’s Code (main.py line ${source.line}).`;
     const meant = camProgram(program, (pin) => shopKey(shop, pin), source.program);
@@ -301,7 +301,7 @@ export async function runCam(id: string, { announce = false }: { announce?: bool
           const candidate = details?.candidate;
           const held = candidate ? await programs.get(candidate.program_id, candidate.branch, candidate.revision).catch(() => null) : null;
           if (held) set((state) => ({ frozen: { ...state.frozen, [id]: held } }));
-          // Issue 1008: Steve's own review found changes (its message lists them), or there was none. The toast's Review
+          // Issue 1008: CADSI's own review found changes (its message lists them), or there was none. The toast's Review
           // takes the person to it: the program selected and its review started, its Accept under the changes.
           const message = details?.review ? error.message : 'The part changed since this program was accepted: review the design change and accept it, then run again.';
           patchRun(id, { error: message });
@@ -325,8 +325,8 @@ export async function runCam(id: string, { announce = false }: { announce?: bool
       if (step.done) {
         const { loadJobs } = await import('./state');
         void loadJobs(step.program.id);
-        if (step.stage === 'verified') toast('success', 'Program verified', 'Every operation ran, the G-code is posted and Steve’s checks passed.');
-        else if (step.stage === 'checked') toast('info', 'Program posted', 'Every operation ran and the G-code is posted; some of Steve’s checks couldn’t be completed: see the run’s checks.');
+        if (step.stage === 'verified') toast('success', 'Program verified', 'Every operation ran, the G-code is posted and CADSI’s checks passed.');
+        else if (step.stage === 'checked') toast('info', 'Program posted', 'Every operation ran and the G-code is posted; some of CADSI’s checks couldn’t be completed: see the run’s checks.');
         else if (step.stage === 'failed') {
           const checks = step.error?.code === 'run_failed_checks' && step.verification ? ' The checks are listed in the program’s Run section, each with where it happened.' : '';
           failed(`${namedFailure(step.error, get().frozen[id], 'An operation failed: see the run in the program.')}${checks}`);

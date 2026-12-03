@@ -1,5 +1,5 @@
 /**
- * Settings → Skills: what STEVE can load when a task needs it (docs/SKILLS.md). Built-in skills can be switched off or
+ * Settings → Skills: what CADSI can load when a task needs it (docs/SKILLS.md). Built-in skills can be switched off or
  * copied to edit (the copy replaces the built-in); your own are written and edited here.
  */
 import { useCallback, useEffect, useState } from 'react';
@@ -18,13 +18,13 @@ import { askConfirm } from '@/ui/confirm';
 const TEMPLATE = (name: string) => `---
 name: ${name || 'my-skill'}
 description: >-
-  What this skill covers and when STEVE should load it, in one or two sentences.
-  STEVE sees only this description until it loads the skill.
+  What this skill covers and when CADSI should load it, in one or two sentences.
+  CADSI sees only this description until it loads the skill.
 ---
 
 # ${name || 'My skill'}
 
-Instructions STEVE follows once it loads this skill: rules, dimensions, steps, examples.
+Instructions CADSI follows once it loads this skill: rules, dimensions, steps, examples.
 `;
 
 const NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -70,14 +70,14 @@ export default function SkillsSection() {
             {error && <p className={styles.error} role="alert">{error}</p>}
             {!skills && !error && <p className={own.hint}>Loading skills…</p>}
             {skills && (
-              <Card title="Your skills" description="Rules, steps and know-how you write once; STEVE loads them when a task needs them. A copy of a built-in replaces it.">
+              <Card title="Your skills" description="Rules, steps and know-how you write once; CADSI loads them when a task needs them. A copy of a built-in replaces it.">
                 <div className={own.skills} role="list" data-list="yours">
                   {yours.length ? yours.map(row) : <p className={own.hint} style={{ padding: '4px 6px 10px' }}>None yet. New skill starts one from a template.</p>}
                 </div>
               </Card>
             )}
             {skills && (
-              <Card title="Built-in skills" description={`STEVE sees each skill’s name and description, and loads its instructions when a task needs them. ${builtIn.filter((skill) => skill.enabled).length} of ${builtIn.length} on.`}>
+              <Card title="Built-in skills" description={`CADSI sees each skill’s name and description, and loads its instructions when a task needs them. ${builtIn.filter((skill) => skill.enabled).length} of ${builtIn.length} on.`}>
                 <div className={own.skills} role="list" data-list="builtin">{builtIn.map(row)}</div>
               </Card>
             )}
@@ -117,12 +117,12 @@ function SkillPage({ name, onBack, onOpen }: { name: string | null; onBack: () =
     try {
       if (!name) {
         const created = await Api.createSkill(newName, text.replace(/^name: .*$/m, `name: ${newName}`));
-        toast('success', 'Skill created', `STEVE can load ${created.name} from its next message.`);
+        toast('success', 'Skill created', `CADSI can load ${created.name} from its next message.`);
         onOpen(created.name);
       } else {
         const saved = await Api.updateSkill(name, text, skill!.enabled);
         setSkill(saved); setText(saved.markdown);
-        toast('success', 'Skill saved', `${name} applies from STEVE’s next message.`);
+        toast('success', 'Skill saved', `${name} applies from CADSI’s next message.`);
       }
     } catch (caught) { setError((caught as Error).message); }
     finally { setSaving(false); }

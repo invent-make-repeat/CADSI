@@ -1,12 +1,12 @@
 /**
  * Connector actions and their runs (app/connector_runs.py, app/connect_api.py): what a person's own software on their
- * network offers STEVE (print, load a program, run a local simulation, look up stock…), and each time it was asked.
+ * network offers CADSI (print, load a program, run a local simulation, look up stock…), and each time it was asked.
  */
 import { api, json } from '@/lib/api';
 import { acknowledged } from '@/terms/terms';
 import { withWorkspace } from '@/teams/current';
 
-/** One input of an action: a JSON Schema property, or a STEVE document (x-steve). */
+/** One input of an action: a JSON Schema property, or a CADSI document (x-steve). */
 export interface InputSpec {
   type?: 'string' | 'number' | 'integer' | 'boolean' | 'object';
   'x-steve'?: 'file' | 'program' | 'document';
@@ -91,15 +91,15 @@ export const STATE_LABEL: Record<RunState, string> = {
   succeeded: 'Done', failed: 'Failed', rejected: 'Refused by the connector', cancelled: 'Cancelled', expired: 'Expired',
 };
 export const CALLER_LABEL: Record<Caller, string> = {
-  person: 'People in STEVE', assistant: 'The STEVE assistant', agent: 'AI agents (MCP)', service_account: 'Your API keys', app: 'Connected apps',
+  person: 'People in CADSI', assistant: 'The CADSI assistant', agent: 'AI agents (MCP)', service_account: 'Your API keys', app: 'Connected apps',
   panel: 'Its panel',
 };
 export const ASKED_BY: Record<Caller, string> = {
-  person: 'you', assistant: 'the STEVE assistant', agent: 'an AI agent', service_account: 'an API key', app: 'a connected app',
+  person: 'you', assistant: 'the CADSI assistant', agent: 'an AI agent', service_account: 'an API key', app: 'a connected app',
   panel: 'its panel',
 };
 
-/** What a STEVE input takes, in words. */
+/** What a CADSI input takes, in words. */
 export function describeInput(spec: InputSpec): string {
   if (spec['x-steve'] === 'program') return 'A CAM program';
   if (spec['x-steve'] === 'document') return `A ${(spec.kinds ?? ['document']).join(' or ')}`;

@@ -1,6 +1,6 @@
 /**
  * The Drawing tab's state and edits. Sheets are `Drawing(...)` calls in the part's code or a design's main.py
- * (drawing/code.ts); every edit rewrites the call there, as STEVE's edits do. The sheet itself is drawn by the build
+ * (drawing/code.ts); every edit rewrites the call there, as CADSI's edits do. The sheet itself is drawn by the build
  * (exact hidden-line projection): drawing/DrawingTab.tsx asks for a drawing build of the new code when the tab shows,
  * and the 3D model is rebuilt only when code outside the sheets changed (rebuild).
  */
@@ -304,14 +304,14 @@ export function showSheetCode() {
   set({ sourceReveal: { from: Math.min(current.call.from, length), to: Math.min(current.call.to, length), nonce: Date.now() }, dockOpen: true, dockTab: 'source' });
 }
 
-/** Opens STEVE with a question about the shown sheet, to finish and send. */
+/** Opens CADSI with a question about the shown sheet, to finish and send. */
 export function askAboutSheet() {
   const current = currentCall();
   useSteve.setState({ prefill: current ? `On the drawing sheet “${labelOf(current.call, current.index)}”, ` : 'Make an engineering drawing of this: ' });
   set({ dockOpen: true, dockTab: 'assistant' });
 }
 
-/** Opens STEVE with a question about something on the shown sheet (“feature dimension 3”), to finish and send. */
+/** Opens CADSI with a question about something on the shown sheet (“feature dimension 3”), to finish and send. */
 export function askAboutAnnotation(what: string) {
   const current = currentCall();
   if (!current) return askAboutSheet();

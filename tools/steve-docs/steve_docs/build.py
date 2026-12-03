@@ -1,4 +1,4 @@
-"""Check, build, pin and regen a docs tree beside a STEVE project."""
+"""Check, build, pin and regen a docs tree beside a CADSI project."""
 from __future__ import annotations
 
 import html

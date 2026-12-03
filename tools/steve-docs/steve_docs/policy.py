@@ -11,7 +11,7 @@
 Levels run public < internal < confidential. The 3D model has its own document-level class (require_model). An item is visible in a profile only when its rank is at or below the
 profile's max. Anything missing, misspelled or unknown ranks as confidential, so the gate fails closed. A project
 that has never been classified therefore shows nothing to Grok, a share or an export until it is classified.
-Cost data is refused outright (not hidden): STEVE never stores it. Hidden items are marked redacted in memory,
+Cost data is refused outright (not hidden): CADSI never stores it. Hidden items are marked redacted in memory,
 which reuses the existing redaction machinery (no page, no ref, no link, output scan).
 """
 from __future__ import annotations
@@ -153,7 +153,7 @@ def cost_violations(nodes: dict, datasets: dict, policy: Policy) -> list:
     def scan(pairs, path, where):
         for dotted, key in pairs:
             if any(p.search(key.replace('_', ' ').replace('-', ' ')) for p in patterns):
-                errors.append(PolicyError(f'cost data is not allowed in STEVE: {where} key {dotted!r} matches the cost key list', path))
+                errors.append(PolicyError(f'cost data is not allowed in CADSI: {where} key {dotted!r} matches the cost key list', path))
     for ds in datasets.values():
         scan(_keys(ds.values), ds.path, f'dataset {ds.id}')
     for node in nodes.values():
@@ -200,5 +200,5 @@ def require_model(project_folder, profile: str):
     level = doc_class.document_class(state)
     if rank(level) > rank(BUILTIN_PROFILES[profile] if profile in BUILTIN_PROFILES else 'public'):
         if doc_class.is_pending(state):
-            raise PolicyError('This model has not been given a class yet. Choose public, internal or confidential for it in STEVE, then try again.')
+            raise PolicyError('This model has not been given a class yet. Choose public, internal or confidential for it in CADSI, then try again.')
         raise PolicyError(f'This model is {level}, which the {profile} profile does not allow, so none of its 3D output was written.')

@@ -1,6 +1,6 @@
 /**
  * Part-backed tool geometry (docs/MANUFACTURING_TOOL_JOBS.md, docs/MANUFACTURING_PART_ASSEMBLIES.md): a cutter or
- * holder record pins a saved STEVE part and its frames; a durable job resolves that exact revision into a checked
+ * holder record pins a saved CADSI part and its frames; a durable job resolves that exact revision into a checked
  * radial envelope and a display mesh; an assembly pins the chosen job explicitly. The server picks nothing for us.
  */
 import * as THREE from 'three';

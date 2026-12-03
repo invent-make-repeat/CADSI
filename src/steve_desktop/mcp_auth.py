@@ -47,7 +47,7 @@ class EncryptedStore(BaseStore):
 class DesktopOAuth(OAuth):
     def __init__(self, config, directory=None, notify=None):
         self.notify = notify or (lambda message: None)
-        super().__init__(mcp_url=config.url, client_name='Steve',
+        super().__init__(mcp_url=config.url, client_name='CADSI',
                          scopes=config.scopes or None, client_id=config.client_id or None,
                          callback_host='127.0.0.1', callback_timeout=300,
                          token_storage=EncryptedStore(session_path(config, directory)))

@@ -2,7 +2,7 @@
  * This person's RMFG orders still in play (app/rmfg.py: being quoted, quoted, in a cart, waiting for them to buy, or
  * bought and not yet delivered), whoever asked for them: one shared list, looked at on the same light tick as the
  * waiting runs (lib/pendingRuns.ts), so the top bar's RMFG button and the "N waiting" count show the same ones. A quote
- * or cart STEVE or an AI agent made, and a purchase waiting for the person, are announced once (lib/rmfgSummary.ts).
+ * or cart CADSI or an AI agent made, and a purchase waiting for the person, are announced once (lib/rmfgSummary.ts).
  */
 import { create } from 'zustand';
 import { set as setApp, toast } from '@/state/store';

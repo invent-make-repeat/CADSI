@@ -187,7 +187,7 @@ export function measuredText(issue: ReadinessIssue): string | null {
 const NAMES: Record<string, string> = { 'jlcpcb-standard': 'JLCPCB standard' };
 export const profileName = (profile?: string) => (profile ? NAMES[profile] ?? profile : 'the board house');
 
-/** The message STEVE gets for one issue, or all the blocking ones. */
+/** The message CADSI gets for one issue, or all the blocking ones. */
 function steveRequest(issues: ReadinessIssue[], quantity: number): string {
   const lines = issues.map((issue, index) => [
     `${index + 1}. [${issue.rule}] ${issue.message}`,
@@ -202,12 +202,12 @@ function steveRequest(issues: ReadinessIssue[], quantity: number): string {
     + 'Change only what they need, keep everything else, regenerate, and check the readiness verdict again.';
 }
 
-/** Hands issues to STEVE (saving first: STEVE edits the saved circuit). */
+/** Hands issues to CADSI (saving first: CADSI edits the saved circuit). */
 export async function fixWithSteve(issues: ReadinessIssue[]) {
   if (!issues.length) return;
   const state = getApp();
   if (!state.doc.saved || isDirty(state)) {
-    if (!await saveDocument()) { toast('warning', 'Save the circuit first', 'STEVE works on the saved circuit.'); return; }
+    if (!await saveDocument()) { toast('warning', 'Save the circuit first', 'CADSI works on the saved circuit.'); return; }
   }
   askSteveNow(steveRequest(issues, useReadiness.getState().quantity));
   setApp({ dockOpen: true, dockTab: 'assistant' });
@@ -255,7 +255,7 @@ export function guardExport(exporting: () => void) {
 /**
  * The one-click fix for an issue, where the code-rewrite engine has one (E3: inspector/Readiness.tsx `fixFor`):
  * fab-ready board settings, a power net at 0.4 mm, decoupling, an LED resistor, crystal load caps, USB-C CC resistors,
- * regulator capacitors. Null: STEVE (or the person) fixes it.
+ * regulator capacitors. Null: CADSI (or the person) fixes it.
  */
 type FixModule = { fixFor: (issue: ReadinessIssue, code: string, circuit: readonly unknown[] | null) => { label: string; run: () => { code: string; changed: boolean; notes?: string[] } } | null };
 const fixers = import.meta.glob<FixModule>('./inspector/Readiness.tsx', { eager: true });
@@ -275,7 +275,7 @@ export function directFix(issue: ReadinessIssue, code: string, circuit: readonly
         setCode(result.code);
         toast('success', label, result.notes?.join(' ') || 'The code is updated; the board rebuilds now.');
       } catch (error) {
-        toast('warning', 'Couldn’t apply the fix', `${(error as Error).message} STEVE can do it instead.`);
+        toast('warning', 'Couldn’t apply the fix', `${(error as Error).message} CADSI can do it instead.`);
       }
     },
   };

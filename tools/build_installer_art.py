@@ -1,4 +1,4 @@
-"""Render installer artwork from Steve's existing vector logo."""
+"""Render installer artwork from CADSI's existing vector logo."""
 from pathlib import Path
 from PySide6.QtCore import QRectF
 from PySide6.QtGui import QFont, QImage, QPainter, QColor
@@ -17,7 +17,7 @@ for name, width, height in [('installer-banner', 328, 628), ('installer-icon', 1
         logo.render(painter, QRectF(40, 72, 112, 112))
         painter.setPen(QColor('#ecf4f0'))
         painter.setFont(QFont('Segoe UI', 34, QFont.Weight.DemiBold))
-        painter.drawText(QRectF(40, 215, 260, 80), 'Steve')
+        painter.drawText(QRectF(40, 215, 260, 80), 'CADSI')
         painter.setPen(QColor('#a5d7c4'))
         painter.setFont(QFont('Segoe UI', 16))
         painter.drawText(QRectF(40, 300, 260, 60), 'CAD on your machine.')

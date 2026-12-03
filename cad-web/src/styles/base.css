@@ -25,7 +25,7 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 button:disabled { cursor: default; }
 a { color: inherit; text-decoration: none; }
 input, textarea, [contenteditable] { user-select: text; }
-/* Messages people copy (errors to paste into a bug report or to STEVE): selectable despite the app-wide none. */
+/* Messages people copy (errors to paste into a bug report or to CADSI): selectable despite the app-wide none. */
 [role="alert"], [role="status"], [data-selectable] { user-select: text; }
 svg { flex-shrink: 0; }
 [hidden] { display: none !important; }

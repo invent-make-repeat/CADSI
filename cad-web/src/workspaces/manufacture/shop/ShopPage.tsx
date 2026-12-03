@@ -1,6 +1,6 @@
 /**
  * The shop in the Manufacturing library: the workspace's machines (with their controllers), tool setups and the shop's
- * code, and Steve's read-only catalogue to start from. Everything shown comes from the shop document's build; every
+ * code, and CADSI's read-only catalogue to start from. Everything shown comes from the shop document's build; every
  * form edits the shop's code (shopCode.ts) and saves it through the document save and build (state.ts changeShop).
  */
 import { useEffect, useId, useMemo, useState } from 'react';
@@ -29,8 +29,8 @@ const shortName = (name: string) => name.replace(/\s*\(.*\)\s*$/, '').trim() || 
 
 function Status({ executable }: { executable: boolean }) {
   return executable
-    ? <span className={styles.status} data-tone="ok" title="Steve writes and checks G-code for this controller">Executable</span>
-    : <span className={styles.status} data-tone="saved" title="Set up, plan and simulate; posting waits until Steve supports this controller">Saved only</span>;
+    ? <span className={styles.status} data-tone="ok" title="CADSI writes and checks G-code for this controller">Executable</span>
+    : <span className={styles.status} data-tone="saved" title="Set up, plan and simulate; posting waits until CADSI supports this controller">Saved only</span>;
 }
 
 /** Where a shop item comes from, for the "change it in the code" path. */
@@ -57,7 +57,7 @@ function fitted(source: ShopSource, choice: string, choices: ReturnType<typeof c
   const listed = choices.listed.find((item) => item.value === choice);
   if (!listed) return 'Choose the controller fitted to this machine.';
   const catalogue = useShop.getState().catalogue;
-  if (!catalogue?.document_id || !catalogue.revision) return 'Steve’s catalogue isn’t published on this server yet.';
+  if (!catalogue?.document_id || !catalogue.revision) return 'CADSI’s catalogue isn’t published on this server yet.';
   const linked = withShopLink(source, catalogue.document_id, catalogue.name, catalogue.revision, 'catalogue');
   return withCatalogueController(linked.source, linked.alias, { key: listed.item.key, name: listed.item.name }, taken);
 }
@@ -197,7 +197,7 @@ function Machines({ onCatalogue }: { onCatalogue: () => void }) {
       <div className={styles.heading}><h4>Machines</h4><Button size="sm" icon={<Plus />} id="shop-add-machine" onClick={onCatalogue}>Add a machine</Button></div>
       {view.machines.length ? (
         <div className={styles.cards}>{view.machines.map((card) => <MachineCardView key={card.key} card={card} />)}</div>
-      ) : <p className={styles.empty}>No machines yet. Add one from Steve’s catalogue and change what yours has.</p>}
+      ) : <p className={styles.empty}>No machines yet. Add one from CADSI’s catalogue and change what yours has.</p>}
       {view.controllers.length > 0 && (
         <>
           <div className={styles.heading}><h4>Controllers</h4></div>
@@ -289,7 +289,7 @@ function AddTool({ setupKey, onDone }: { setupKey: string | null; onDone: () => 
       let alias: string | null = null;
       const listing = useShop.getState().catalogue;
       if (listed || holder.startsWith('catalogue:')) {
-        if (!listing?.document_id || !listing.revision) return 'Steve’s catalogue isn’t published on this server yet.';
+        if (!listing?.document_id || !listing.revision) return 'CADSI’s catalogue isn’t published on this server yet.';
         const linked = withShopLink(next, listing.document_id, listing.name, listing.revision, 'catalogue');
         next = linked.source; alias = linked.alias;
       }
@@ -484,7 +484,7 @@ function UseMachine({ model, onDone, onAdded }: { model: CatalogueEntry; onDone:
     if (!useShop.getState().doc) return;
     const ok = await changeShop(`${name.trim() || model.name} added`, (latest, records) => {
       const listing = useShop.getState().catalogue;
-      if (!listing?.document_id || !listing.revision) return 'Steve’s catalogue isn’t published on this server yet.';
+      if (!listing?.document_id || !listing.revision) return 'CADSI’s catalogue isn’t published on this server yet.';
       const taken = records.map((item) => item.key);
       const linked = withShopLink(latest, listing.document_id, listing.name, listing.revision, 'catalogue');
       const own = choices.own.find((item) => item.value === controller);
@@ -527,7 +527,7 @@ function CataloguePage() {
   const executable = useShop((state) => state.executable);
   const busy = useShop((state) => !!state.busy);
   const [using, setUsing] = useState<string | null>(null);
-  if (!catalogue) return <p className={styles.empty}><Spinner size={14} /> Reading Steve’s catalogue…</p>;
+  if (!catalogue) return <p className={styles.empty}><Spinner size={14} /> Reading CADSI’s catalogue…</p>;
   const machines = catalogue.items.filter((item) => item.kind === 'machine_model');
   const controllers = catalogue.items.filter((item) => item.kind === 'controller');
   const runs = (item: CatalogueEntry) => item.status === 'executable' || executable.includes(item.dialect ?? '');
@@ -558,7 +558,7 @@ function CataloguePage() {
           </div>
         ))}
       </div>
-      <p className={styles.description} style={{ display: 'block' }}>Not listed? Ask STEVE to request your machine or controller for the catalogue; meanwhile it can describe your machine in your shop’s code.</p>
+      <p className={styles.description} style={{ display: 'block' }}>Not listed? Ask CADSI to request your machine or controller for the catalogue; meanwhile it can describe your machine in your shop’s code.</p>
     </>
   );
 }
@@ -571,13 +571,13 @@ export default function ShopPage({ page }: { page: 'shop' | 'catalogue' }) {
   const focus = useShop((state) => state.focus);
   useEffect(() => { if (focus) setTab('code'); }, [focus]);
   const open = (next: 'shop' | 'catalogue') => useMfg.setState({ libraryKind: next, librarySelect: null });
-  // The shop as saved now (it may have changed in the code editor or by STEVE since): read again on every visit.
+  // The shop as saved now (it may have changed in the code editor or by CADSI since): read again on every visit.
   useEffect(() => { void loadCatalogue(); if (!useShop.getState().busy) void loadShop(); }, []);
   const records = shopRecords(build);
   const status = busy ? <span className={styles.busy} id="shop-busy" role="status"><Spinner size={12} />{busy}…</span> : null;
   if (page === 'catalogue') {
     return (
-      <SectionPane label="Steve's catalogue" icon={<Factory size={16} />} title="Steve’s catalogue" id="shop-catalogue"
+      <SectionPane label="CADSI's catalogue" icon={<Factory size={16} />} title="CADSI’s catalogue" id="shop-catalogue"
         subtitle="Shared and read-only. Use a machine to add your own copy to your shop, then change what yours has." actions={status}>
         <CataloguePage />
       </SectionPane>
@@ -588,7 +588,7 @@ export default function ShopPage({ page }: { page: 'shop' | 'catalogue' }) {
       <SectionPane label="Your shop" id="shop-page">
         <div className={styles.empty}>
           <Factory size={28} />
-          <p>Your machines, controllers and tools live in your shop, written as code. Start from Steve’s catalogue: pick your machine and its controller.</p>
+          <p>Your machines, controllers and tools live in your shop, written as code. Start from CADSI’s catalogue: pick your machine and its controller.</p>
           <Button variant="primary" icon={<Plus />} id="shop-start" disabled={!!busy} onClick={() => open('catalogue')}>Add your first machine</Button>
         </div>
       </SectionPane>

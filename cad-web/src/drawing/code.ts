@@ -1,6 +1,6 @@
 /**
  * Drawing sheets are code: `Drawing(result, standard="ISO", sheet="A3", …)` (runtime/steve/drawing.py). The Drawing tab
- * reads those calls and writes them back, the way STEVE does, so a sheet keeps the design's history, branches and
+ * reads those calls and writes them back, the way CADSI does, so a sheet keeps the design's history, branches and
  * revisions. Arguments the tab doesn't change keep their text. One that isn't a plain literal (a variable, an
  * expression) shows what the last drawing build evaluated it to (the sheet report's `args`, withValues), and an edit of
  * it writes that value as a literal in its place; only arguments made by a loop stay as written. No imports: tests run
@@ -275,8 +275,8 @@ export function arg(call: DrawingCall, key: string): { raw: string | undefined; 
 
 /** Why the tab leaves a sheet's arguments as written (they're made by a loop, or have no value it can write out). */
 export function fixedNote(call: DrawingCall | undefined): string {
-  return call && call.args.some(([key]) => arg(call, key).loop) ? 'Made by a loop in the code: change it there, or ask STEVE.'
-    : 'Its value can’t be written out here: change it in the code, or ask STEVE.';
+  return call && call.args.some(([key]) => arg(call, key).loop) ? 'Made by a loop in the code: change it there, or ask CADSI.'
+    : 'Its value can’t be written out here: change it in the code, or ask CADSI.';
 }
 
 /** The arguments `changes` writes over that were expressions: each one's key and its text as it was. */

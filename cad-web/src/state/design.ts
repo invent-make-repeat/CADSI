@@ -235,7 +235,7 @@ export const fileLabel = (path: string) => (path === MAIN ? 'main' : path.replac
 /** A component file for a new component id. */
 export const componentPath = (id: string) => `components/${id}.py`;
 
-/** Adds `components/<id>.py` with one Component, imported and placed in main.py (as STEVE's create_component). */
+/** Adds `components/<id>.py` with one Component, imported and placed in main.py (as CADSI's create_component). */
 export function withComponent(files: Record<string, string>, id: string, name: string): Record<string, string> {
   const path = componentPath(id);
   const params = PARAMS in files ? 'from params import *  # noqa: F403\n' : '';

@@ -1,8 +1,8 @@
-# STEVE /docs prototype
+# CADSI /docs prototype
 
-A documentation tree that lives beside a STEVE project as plain files. This is a
-standalone module: it reads STEVE's on-disk format and uses STEVE's unmodified
-archive code for export, but it never changes STEVE's own sources.
+A documentation tree that lives beside a CADSI project as plain files. This is a
+standalone module: it reads CADSI's on-disk format and uses CADSI's unmodified
+archive code for export, but it never changes CADSI's own sources.
 
     <project>/project.steve
     <project>/revisions/<12-hex>/document.json
@@ -25,12 +25,12 @@ venv at `/workspace/steve-docs/venv` already has a `.pth` for that):
     python -m steve_docs pin     sample/plate-project          # after you review a change
     python -m steve_docs export  sample/plate-project plate.zip
     python -m steve_docs export  sample/plate-project public.zip --exclude-redacted
-    python -m steve_docs import  plate.zip /tmp/steve-data     # scratch STEVE catalog only
+    python -m steve_docs import  plate.zip /tmp/steve-data     # scratch CADSI catalog only
 
 `regen` never calls xAI. It uses a deterministic fake writer. `GrokWriter` is a
 stub: pass a `transport` if you wire it up later.
 
-To add a new STEVE revision of the sample (needs CadQuery and STEVE's kernel):
+To add a new CADSI revision of the sample (needs CadQuery and CADSI's kernel):
 
     python make_sample.py /tmp/plate --diameter 8 --message "Holes to 8 mm"
     python demo_new_revision.py /tmp/plate-demo --diameter 8 --out /tmp/plate-demo-site
@@ -72,7 +72,7 @@ Live refs such as `{{holes.measured.diameter}}`, `{{data.plate-specs.screw}}` an
 datasets. A broken ref is a hard error that names the file, the line and a
 suggestion. Numbers stay in the data files; the Markdown only references them.
 
-Each node pins a STEVE revision and a hash of the geometry its anchors cover.
+Each node pins a CADSI revision and a hash of the geometry its anchors cover.
 Status is current, moved (new revision, same geometry), stale, or unpinned.
 Markers use a shape plus a text label in blue, orange, yellow or purple. Red and
 green are not used.
@@ -89,15 +89,15 @@ tree. There are no client-side numbers.
 
 ## Export
 
-`export` calls STEVE's unmodified `create_archive` (format `steve.project`,
+`export` calls CADSI's unmodified `create_archive` (format `steve.project`,
 manifest `steve-project.json`) and appends a `docs/` folder with
-`docs/docs-manifest.json`. STEVE's own import accepts the extra entries because
+`docs/docs-manifest.json`. CADSI's own import accepts the extra entries because
 it only reads the files its manifest lists. A docs-aware import restores the
 docs tree losslessly. Both paths are tested.
 
-Plain STEVE is unchanged: this package is not on STEVE's import path.
+Plain CADSI is unchanged: this package is not on CADSI's import path.
 
-## In the STEVE app
+## In the CADSI app
 
 A project whose folder has `docs/` beside `project.steve` shows a **Docs** group at
 the end of the left browser (design workspace). It lists the node tree (design,
@@ -106,7 +106,7 @@ components, features, analyses, studies, records) with a colourblind-safe status
 contradicted, square unchecked). The word is a hover tooltip and an `aria-label`
 on the icon, not drawn beside it. Click a node to rebuild the site and show its
 page in a docs view over the 3D model (like the Drawing tab). While the view is
-open, STEVE's left browser and right inspector hide so the page can use the
+open, CADSI's left browser and right inspector hide so the page can use the
 width; **Back to model** (or Esc) restores them. The page's own navigation stays
 and works inside the view; its summary column is hidden (`html.embed`). Links
 between pages navigate inside the view. **Rebuild** refreshes it, and **Open in
@@ -116,7 +116,7 @@ is drawn.
 
 The backend is `src/steve_desktop/cad_docs.py`: `GET /v1/documents/<id>/docs`,
 `POST .../docs/build`, `GET .../docs/site/<file>` (the built pages, from
-`<STEVE data>/cache/docs/<id>/` only, with a no-script CSP) and
+`<CADSI data>/cache/docs/<id>/` only, with a no-script CSP) and
 `POST .../docs/open` (the OS browser). It calls this package. The frontend store
 `useDocs` (`cad-web/src/state/docsTree.ts`) carries each node's summary layer and
 the open view for the pop-out panel.
@@ -145,8 +145,8 @@ log yet.
 
 ## Sample
 
-`sample/plate-project` is a real STEVE project: an 80 × 50 × 6 mm plate with
-4 mm corner fillets and four 6 mm holes, built with STEVE's
+`sample/plate-project` is a real CADSI project: an 80 × 50 × 6 mm plate with
+4 mm corner fillets and four 6 mm holes, built with CADSI's
 `CadProject`. The committed revision is `afef1684f074`. Rendered HTML from that
 revision is in `sample-output/rev1/`.
 
@@ -193,10 +193,10 @@ archive. `publish()` and `export_archive()` check it before writing anything.
 |---|---|
 | absent | made before the gate: **public**. Nothing writes this key for such models. |
 | `pending` | a new model nobody has classified: **closed** (counts as confidential) until the person chooses |
-| `public` / `internal` / `confidential` | the person's choice, made in STEVE's class dialog (or File > Model class…) |
+| `public` / `internal` / `confidential` | the person's choice, made in CADSI's class dialog (or File > Model class…) |
 | anything else, or an unreadable project.steve | confidential |
 
-Every model created from now on starts as `pending`. There is no silent default: STEVE opens the class dialog
+Every model created from now on starts as `pending`. There is no silent default: CADSI opens the class dialog
 (blue ○ public, orange ◐ internal, purple ● confidential, each with words) at File > New (and the other new-model
 paths), not at first save. If the person chooses a class, it is held in the session so Grok's CAD tools can use the
 model at that class immediately, and is written into `project.steve` on first save. If they dismiss the prompt or
@@ -231,12 +231,12 @@ There are no write tools.
 the manifest already in OUT (exit 1 when it differs). Excluded items are counts only. It never replaces a folder that is not
 an earlier export. The tree is written only on an explicit action, never on save (D6); publishing also writes it to
 `public/tree` under the share's own profile. The Grok tools `docs_export_plan` and `docs_export_tree` accept profiles up to
-internal, and `docs_export_tree` writes only under a root *name* from `docs-roots.json` in the STEVE library folder
+internal, and `docs_export_tree` writes only under a root *name* from `docs-roots.json` in the CADSI library folder
 (`{"mac": "<folder>"}`, set by the owner; no path is ever accepted from the caller); with none configured it refuses.
 
 ## External file references (0025)
 
-`docs/external/EXT-<name>.yaml` records a file that stays outside STEVE: kind, a root *name*, a path relative to that root,
+`docs/external/EXT-<name>.yaml` records a file that stays outside CADSI: kind, a root *name*, a path relative to that root,
 sha256 and size, class, note. The root name is mapped to a folder only on the owner's machine (`$STEVE_DOCS_ROOTS_FILE` or
 `~/.config/steve-docs/roots.json`), never in a project or the repo; an absolute path, `..`, `~`, a drive or a scheme is
 refused. A node cites it with `links.external: [EXT-...]`. The build re-hashes reachable files (ok, changed, missing,
@@ -271,9 +271,9 @@ there is not built.
 
 A dataset with `values.common`, `values.sizes` (S1–S7) and `values.hands` (LH/RH, with a numeric `hand` flag) generates one
 `params.py` of numeric overrides per variant: `python -m steve_docs family PROJECT DATASET OUT [--base params.py]`. Only numeric
-scalars go into `params.py` (all STEVE reads there); strings and enums stay data-side in `family.json`. A missing cell, a name set
+scalars go into `params.py` (all CADSI reads there); strings and enums stay data-side in `family.json`. A missing cell, a name set
 in two places, an invalid name, or (with `--base`) an override the base does not define is an error. The dataset's class decides
-who may generate (`--profile`, default the owner's box-only); nothing is written into a STEVE document. Mirrored placement and native
+who may generate (`--profile`, default the owner's box-only); nothing is written into a CADSI document. Mirrored placement and native
 design tables are not built.
 
 ## Live viewer embed (0030, share site only)

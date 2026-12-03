@@ -1,6 +1,6 @@
 /**
  * Run a connector action (app/connector_runs.py): pick one of the actions you may run, fill in its inputs (a form made
- * from the action's own description of them; STEVE documents default to the one open), run it, and follow it live:
+ * from the action's own description of them; CADSI documents default to the one open), run it, and follow it live:
  * progress, the connector's messages, its result and files. Actions that need a person ask you to confirm first.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -21,7 +21,7 @@ const kindsOf = (spec: InputSpec): Kind[] =>
 interface InputReference { kind?: string; format?: string; name?: string; document_kind?: string; revision?: number; setup?: string;
   machine_name?: string | null; verification?: string }
 
-/** One input of a run, in words: a STEVE document by name and revision (a program with its setup, machine and check),
+/** One input of a run, in words: a CADSI document by name and revision (a program with its setup, machine and check),
  * or the value given. Shown so a person sees exactly what they confirm. */
 function describeValue(value: unknown): string {
   if (value && typeof value === 'object' && 'kind' in (value as InputReference)) {
@@ -127,7 +127,7 @@ export function WaitingRuns({ kinds, title = 'Needs your confirmation' }: { kind
   );
 }
 
-/** A STEVE document for an input: defaults to the open one when it fits. */
+/** A CADSI document for an input: defaults to the open one when it fits. */
 function DocumentInput({ spec, value, onChange }: { spec: InputSpec; value: { document_id: string; revision: number; setup?: string } | undefined;
   onChange: (value: { document_id: string; revision: number; setup?: string } | undefined) => void }) {
   const kinds = kindsOf(spec);
@@ -187,7 +187,7 @@ function Form({ action, onRun }: { action: RunnableAction; onRun: (run: Run) => 
   useEffect(() => () => { stop.current = true; }, []);
   const missing = action.inputs.required.filter((name) => values[name] === undefined);
   const invalid = Object.values(values).some((value) => value === Symbol.for('invalid'));
-  // STEVE documents among the inputs are generated first; while that takes longer than one request, the server answers
+  // CADSI documents among the inputs are generated first; while that takes longer than one request, the server answers
   // "not ready" and this asks again (for up to ten minutes) instead of making the person press Run again.
   const run = async () => {
     setBusy(true); setError(null); stop.current = false;
@@ -236,7 +236,7 @@ function Form({ action, onRun }: { action: RunnableAction; onRun: (run: Run) => 
         <Button variant="primary" icon={<Play size={13} />} disabled={busy || missing.length > 0 || invalid || (action.needs_confirmation && !confirmed)} onClick={() => void run()} id="run-action">
           {busy ? (waiting ? 'Generating…' : 'Preparing…') : 'Run'}
         </Button>
-        {waiting && <><span className={styles.muted}>STEVE is generating the documents first: it starts as soon as they’re ready.</span>
+        {waiting && <><span className={styles.muted}>CADSI is generating the documents first: it starts as soon as they’re ready.</span>
           <Button size="sm" variant="ghost" onClick={() => { stop.current = true; setBusy(false); setWaiting(false); }}>Stop</Button></>}
         {missing.length > 0 && <span className={styles.muted}>Fill in {missing.map((name) => action.inputs.properties[name].title ?? name).join(', ')}.</span>}
       </div>

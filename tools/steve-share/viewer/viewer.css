@@ -1,4 +1,4 @@
-/* The published viewer wears the STEVE Desktop look (cad-web/src/styles/tokens.css): graphite surfaces, Inter, the same
+/* The published viewer wears the CADSI Desktop look (cad-web/src/styles/tokens.css): graphite surfaces, Inter, the same
    top bar, left browser, viewport backdrop, inspector and status bar. It is review only: nothing here edits the design.
    Colour: Okabe-Ito blue/orange/yellow/purple; every state also has a shape or a label (never red against green). */
 @font-face { font-family: 'Inter Variable'; font-weight: 100 900; font-display: swap; src: url(fonts/inter-latin.woff2) format('woff2'); }

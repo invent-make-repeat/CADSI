@@ -1,6 +1,6 @@
 /**
  * Settings → Carbon (app/carbon.py): the person's Carbon ERP, connected by its address and an API key made in Carbon
- * (Settings → API Keys). Parts and designs then go there with Send to Carbon (the Export menu); the sends the STEVE
+ * (Settings → API Keys). Parts and designs then go there with Send to Carbon (the Export menu); the sends the CADSI
  * assistant or an AI agent asked for wait here for the person; recent sends show what happened, with a link to each item.
  */
 import { useCallback, useEffect, useState } from 'react';
@@ -23,7 +23,7 @@ interface Connection {
 type Send = CarbonSend & { document_id: string; asked_by: string; created_at: string };
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
-const ASKED_BY: Record<string, string> = { person: 'you', assistant: 'STEVE', agent: 'an AI agent' };
+const ASKED_BY: Record<string, string> = { person: 'you', assistant: 'CADSI', agent: 'an AI agent' };
 const STATE: Record<Send['state'], string> = { awaiting_confirmation: 'waiting for you', queued: 'starting', running: 'sending',
   done: 'sent', failed: 'failed', cancelled: 'cancelled' };
 const when = (iso: string) => new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
@@ -49,7 +49,7 @@ function Connect({ current, onDone }: { current: Connection | null; onDone: () =
         <input className={own.input} type="password" autoComplete="off" value={key} onChange={(event) => setKey(event.target.value)}
                placeholder="crbn_…" id="carbon-key" aria-label="API key" />
         <Note>Make one in Carbon under Settings → API Keys, with Parts, Documents and Production allowed to view, create and update.
-          It acts as you in Carbon. STEVE keeps it encrypted and sends it only to Carbon.</Note>
+          It acts as you in Carbon. CADSI keeps it encrypted and sends it only to Carbon.</Note>
       </div>
       {error && <Note tone="warning">{error}</Note>}
       <div className={own.actions}>
@@ -121,7 +121,7 @@ interface Line {
   model: { id: string; name: string | null; bytes: number | null } | null;
 }
 
-/** A customer's model from a Carbon quote, opened as a STEVE part linked to the quoted Carbon item: model it, program
+/** A customer's model from a Carbon quote, opened as a CADSI part linked to the quoted Carbon item: model it, program
  * it, and Send to Carbon goes back to that item. */
 function CustomerModels() {
   const [quotes, setQuotes] = useState<Quote[] | null>(null);
@@ -159,7 +159,7 @@ function CustomerModels() {
           </div>
           <div className={own.actions}>
             <Button size="sm" variant="ghost" icon={busy === line.id ? <Spinner size={12} /> : <FolderOpen size={13} />} disabled={!line.model || busy !== null}
-                    onClick={() => void open(line)}>Open in STEVE</Button>
+                    onClick={() => void open(line)}>Open in CADSI</Button>
           </div>
         </div>
       ))}
@@ -168,7 +168,7 @@ function CustomerModels() {
   );
 }
 
-/** The webhooks STEVE follows in Carbon, as Carbon's Settings → Webhooks names their tables (app/carbon.py HOOK_TABLES). */
+/** The webhooks CADSI follows in Carbon, as Carbon's Settings → Webhooks names their tables (app/carbon.py HOOK_TABLES). */
 const HOOK_TABLES = [
   { table: 'job', name: 'Job', events: 'Insert and Update', what: 'job status and quantities' },
   { table: 'makeMethod', name: 'Make Method', events: 'Insert and Update', what: 'a method version released' },
@@ -207,8 +207,8 @@ function SigningSecret({ table, name, signed, onChange }: { table: string; name:
   );
 }
 
-/** Carbon's jobs and method releases for the parts STEVE sent, back in STEVE: the webhook address to add in Carbon, and
- * each webhook's signing secret. Each call only says what changed; STEVE reads it from Carbon itself. */
+/** Carbon's jobs and method releases for the parts CADSI sent, back in CADSI: the webhook address to add in Carbon, and
+ * each webhook's signing secret. Each call only says what changed; CADSI reads it from Carbon itself. */
 function JobUpdates({ state, onChange }: { state: Connection['job_updates']; onChange: () => void }) {
   const [hook, setHook] = useState<{ url: string } | null>(null);
   const [copied, setCopied] = useState(false);
@@ -249,7 +249,7 @@ function JobUpdates({ state, onChange }: { state: Connection['job_updates']; onC
               <SigningSecret table={row.table} name={row.name} signed={(state.signed ?? []).includes(row.table)} onChange={onChange} />
             </div>
           ))}
-          <Note>Copy each webhook’s signing secret from its edit drawer in Carbon: STEVE then takes only calls Carbon signed.</Note>
+          <Note>Copy each webhook’s signing secret from its edit drawer in Carbon: CADSI then takes only calls Carbon signed.</Note>
           <div className={own.actions} style={{ marginTop: 8 }}>
             {!hook && <Button size="sm" variant="ghost" disabled={busy} onClick={() => void address()}>Show address</Button>}
             <Button size="sm" variant="ghost" icon={<RefreshCw size={13} />} disabled={busy} onClick={() => void (async () => {
@@ -319,7 +319,7 @@ export default function CarbonSection() {
   return (
     <SettingsPage section={section} id="settings-carbon">
       {waiting.length > 0 && (
-        <Card title="Waiting for you" description="Sends the STEVE assistant or an AI agent asked for. Nothing reaches Carbon until you send it." id="carbon-waiting">
+        <Card title="Waiting for you" description="Sends the CADSI assistant or an AI agent asked for. Nothing reaches Carbon until you send it." id="carbon-waiting">
           {waiting.map((send) => <SendRow key={send.id} send={send} onChange={() => void load()} />)}
         </Card>
       )}
@@ -338,7 +338,7 @@ export default function CarbonSection() {
               </div>
               <div className={own.actions}>
                 <Button size="sm" variant="ghost" onClick={() => void (async () => {
-                  if (await askConfirm({ title: 'Disconnect Carbon?', detail: 'STEVE forgets the key. What it sent stays in Carbon, and STEVE remembers which item each document went to for when you connect again.', action: 'Disconnect' })) {
+                  if (await askConfirm({ title: 'Disconnect Carbon?', detail: 'CADSI forgets the key. What it sent stays in Carbon, and CADSI remembers which item each document went to for when you connect again.', action: 'Disconnect' })) {
                     try { await api('/v1/carbon', { method: 'DELETE' }); void load(); } catch (failure) { setError(message(failure)); }
                   }
                 })()}>Disconnect</Button>
@@ -352,12 +352,12 @@ export default function CarbonSection() {
         </Card>
       )}
       {connection && !editing && (
-        <Card title="Customer models" description="A model from a Carbon quote, opened as a STEVE part linked to the quoted item: Send to Carbon goes back to it.">
+        <Card title="Customer models" description="A model from a Carbon quote, opened as a CADSI part linked to the quoted item: Send to Carbon goes back to it.">
           <CustomerModels />
         </Card>
       )}
       {connection && !editing && (
-        <Card title="Updates from Carbon" description="Carbon’s jobs for the parts you sent (their status and how many are made) and their method releases, on those parts in STEVE. Open quality issues show there too.">
+        <Card title="Updates from Carbon" description="Carbon’s jobs for the parts you sent (their status and how many are made) and their method releases, on those parts in CADSI. Open quality issues show there too.">
           <JobUpdates state={connection.job_updates} onChange={() => void load()} />
         </Card>
       )}

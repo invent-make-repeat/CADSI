@@ -201,7 +201,7 @@ export interface PostedResolution {
 export interface CamRunState {
   stage: 'reviewing' | 'running' | 'posting' | 'verified' | 'checked' | 'failed';
   done: boolean;
-  /** While Steve compares the changed design's selections (stage reviewing): its review job. */
+  /** While CADSI compares the changed design's selections (stage reviewing): its review job. */
   review?: { job_id: string; status: string; progress?: number };
   program: { id: string; revision: number; operations: string[] };
   run?: { id: string; program_id: string; revision: number; status: string; error: CamFailure | null;
@@ -216,7 +216,7 @@ export interface CamRunState {
   posted_resolution?: PostedResolution;
   error?: (CamFailure & { setup?: string }) | null;
 }
-/** Steve's check of posted G-code; with several setups each check that didn't pass names its setup. */
+/** CADSI's check of posted G-code; with several setups each check that didn't pass names its setup. */
 export interface CamVerification {
   download_status: string; software_verified: boolean; checks: Record<'passed' | 'failed' | 'uncertain' | 'unassessed', number>;
   not_passed: { id: string; status: string; message: string; operation?: string; setup?: string; hint?: string;
@@ -423,7 +423,7 @@ export type KeyStorage = 'ready' | 'sealed' | 'unavailable' | 'not_configured';
 export const PROVIDER_IDS = ['anthropic', 'openai', 'xai', 'google', 'openrouter'] as const;
 export type ProviderId = typeof PROVIDER_IDS[number];
 export const isProviderId = (value: string | null | undefined): value is ProviderId => (PROVIDER_IDS as readonly string[]).includes(value ?? '');
-/** One provider's key, as STEVE reports it: never the key itself, only its last four characters. */
+/** One provider's key, as CADSI reports it: never the key itself, only its last four characters. */
 export interface ProviderKey {
   provider: ProviderId; name: string; configured: boolean; source: 'account' | 'development' | null; hint: string | null;
   added_at: string | null; updated_at: string | null; validated_at: string | null; last_used_at: string | null;
@@ -435,14 +435,14 @@ export interface QuotaUsage { quota: string; what: string; unit: string; window:
 export interface Quotas { enforced: boolean; quotas: QuotaUsage[]; self: SelfLimits }
 /** The person's default model (server-side; shared until there are accounts). The browser also remembers the last one used. */
 export interface AssistantPreferences { default_model: { provider: string; model: string } | null }
-/** A message sent while STEVE works: delivered at its next step, or started as the next run. */
+/** A message sent while CADSI works: delivered at its next step, or started as the next run. */
 export interface QueuedMessage { id: string; message: string; attachments: AttachmentMeta[]; provider: string | null; model: string | null; created_at: string }
-/** An image shown to STEVE. Only its ID travels with messages; the server keeps the bytes. */
+/** An image shown to CADSI. Only its ID travels with messages; the server keeps the bytes. */
 export interface AttachmentMeta { id: string; name: string; media_type: string; width: number; height: number }
 export interface Attachment extends AttachmentMeta { size: number; url: string; thumbnail_url: string }
 export const attachmentUrl = (id: string, thumbnail = false) => `/v1/assistant/attachments/${id}${thumbnail ? '/thumbnail' : ''}`;
 
-/** Tokens a STEVE run used; cost_usd when the model is in the price data (decimal string). */
+/** Tokens a CADSI run used; cost_usd when the model is in the price data (decimal string). */
 export interface TurnUsage { input_tokens: number; output_tokens: number; cache_read_tokens: number; cache_write_tokens: number; requests: number; tool_calls: number; cost_usd: string | null; effort?: string; effort_note?: string }
 export interface DesignUsage { document_id: string; runs: number; input_tokens: number; output_tokens: number; cache_read_tokens: number; cache_write_tokens: number; cost_usd: string; unpriced_runs: number }
 
@@ -454,20 +454,20 @@ export interface ChatTurn {
   provider?: string;
   model?: string;
   tools?: string[];
-  /** Skills STEVE loaded for this answer (load_capability). */
+  /** Skills CADSI loaded for this answer (load_capability). */
   skills?: string[];
   document_id?: string | null;
   created_at?: string;
-  /** Sent while STEVE was working and delivered at its next step. */
+  /** Sent while CADSI was working and delivered at its next step. */
   steered?: boolean;
-  /** The person stopped STEVE; `assistant` is what it had written. */
+  /** The person stopped CADSI; `assistant` is what it had written. */
   stopped?: boolean;
-  /** The run failed; `assistant` is what STEVE had written and `error` why it couldn't finish. */
+  /** The run failed; `assistant` is what CADSI had written and `error` why it couldn't finish. */
   failed?: boolean;
   error?: string;
 }
 
-/** One of STEVE's skills (docs/SKILLS.md): built in, or the person's own (which may replace a built-in). */
+/** One of CADSI's skills (docs/SKILLS.md): built in, or the person's own (which may replace a built-in). */
 export interface SkillSummary {
   name: string; description: string; source: 'builtin' | 'user'; enabled: boolean; overrides_builtin: boolean; builtin: boolean;
   updated_at: string | null; size: number;
@@ -519,7 +519,7 @@ export class ApiError extends Error {
 let termsReload = false;
 
 /** A request that never got an answer (the local CAD service was restarting, or the computer slept). */
-export const NETWORK_ERROR = 'Couldn’t reach Steve’s local CAD service. Try again; the work already done is kept.';
+export const NETWORK_ERROR = 'Couldn’t reach CADSI’s local CAD service. Try again; the work already done is kept.';
 export const unreachable = (error: unknown) => error instanceof ApiError && error.code === 'network';
 
 /**
@@ -663,7 +663,7 @@ export const Api = {
     api<{ deleted: string[]; skipped: { id: string; reason: string }[] }>('/v1/assistant/conversations/delete', json('POST', { ids })),
   assistantSettings: (id: string, settings: AssistantSettings, revision: number) =>
     api<{ settings: AssistantSettings; settings_revision: number }>(`/v1/assistant/conversations/${id}/settings`, json('PUT', { settings, revision })),
-  /** Talk to STEVE while it works; starts a run instead when the conversation is idle. */
+  /** Talk to CADSI while it works; starts a run instead when the conversation is idle. */
   sendAssistantMessage: (conversationId: string, body: { request_id: string; message: string; attachments: string[]; provider: string; model: string | null; effort?: string; document_id: string | null; branch: string | null; selection: string | null; selection_detail: unknown[]; ui_workspace?: string }) =>
     api<{ status: 'queued' | 'delivered' | 'started'; message: QueuedMessage | null; run: AssistantRun | null }>(`/v1/assistant/conversations/${conversationId}/messages`, json('POST', body)),
   removeQueuedMessage: (conversationId: string, id: string) =>

@@ -1,9 +1,9 @@
-"""Read-only access to a STEVE project folder and the facts docs can reference.
+"""Read-only access to a CADSI project folder and the facts docs can reference.
 
 Format (from steve_desktop/cad_service.py, read, never written here):
     <project>/project.steve                      {"schema": 1, "name", "revisions": [...], "cursor"}
     <project>/revisions/<12 hex>/document.json   {"name", "kind", "code", "files"}
-    <project>/revisions/<12 hex>/geometry.json   STEVE kernel inspection metadata
+    <project>/revisions/<12 hex>/geometry.json   CADSI kernel inspection metadata
 """
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ REVISION_RE = re.compile(r'^[0-9a-f]{12}$')
 # doc:<document_id>@<revision>/<anchor>: an anchor in another document, pinned at the revision the author linked.
 DOC_REF = re.compile(r'^doc:([A-Za-z0-9][A-Za-z0-9._-]{0,79})@([0-9a-f]{12})/(design|body:[A-Za-z0-9_.-]+|feature:[A-Za-z0-9_.-]+)$')
 
-# Positional argument names for STEVE Model calls, so {{plate.length}} reads well.
+# Positional argument names for CADSI Model calls, so {{plate.length}} reads well.
 ARG_NAMES = {
     'box': ['length', 'width', 'height'],
     'cylinder': ['radius', 'height'],
@@ -76,13 +76,13 @@ def token_re(name: str):
 
 
 class Project:
-    """A STEVE project folder. Reads only; the docs live in <project>/docs/."""
+    """A CADSI project folder. Reads only; the docs live in <project>/docs/."""
 
     def __init__(self, folder):
         self.folder = Path(folder).resolve()
         self.path = self.folder / 'project.steve'
         if not self.path.is_file():
-            raise DocsError('not a STEVE project (no project.steve)', self.folder)
+            raise DocsError('not a CADSI project (no project.steve)', self.folder)
         self.state = json.loads(self.path.read_text(encoding='utf-8'))
         if self.state.get('schema') != 1:
             raise DocsError('unsupported project.steve schema', self.path)
@@ -124,7 +124,7 @@ def parse_doc_ref(ref: str):
 
 
 def foreign_project(project: 'Project', document_id: str, path=None) -> 'Project':
-    """Another document, found beside this one (STEVE keeps every document in a sibling folder named by its id).
+    """Another document, found beside this one (CADSI keeps every document in a sibling folder named by its id).
     Read only. No library index: a missing folder is a hard error, never a silent skip."""
     folder = (project.folder.parent / document_id).resolve()
     if folder.parent != project.folder.parent or folder == project.folder:
@@ -135,10 +135,10 @@ def foreign_project(project: 'Project', document_id: str, path=None) -> 'Project
 
 
 def parse_features(document) -> list:
-    """Feature calls and literal arguments, via STEVE's own source parser when available."""
+    """Feature calls and literal arguments, via CADSI's own source parser when available."""
     try:
-        from upstream_parse import parse  # STEVE vendor module; read-only use
-    except ImportError:  # pragma: no cover - the box venv has STEVE's vendor path
+        from upstream_parse import parse  # CADSI vendor module; read-only use
+    except ImportError:  # pragma: no cover - the box venv has CADSI's vendor path
         return []
     try:
         return parse(document.get('code', '')).get('features', [])

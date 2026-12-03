@@ -7,7 +7,7 @@
  * - A link is the instances fastened together by rigid joints. The grounded instances make the base link, welded to
  *   the world (add a <freejoint/> to it for a floating base).
  * - A moving link's body frame sits at its joint's origin with the design's axes, so qpos 0 is the design as modelled
- *   and a STEVE joint value equals the simulator's (mm → m, degrees → radians). A cylindrical joint is a hinge and
+ *   and a CADSI joint value equals the simulator's (mm → m, degrees → radians). A cylindrical joint is a hinge and
  *   a slide (`<joint>_travel`) on the same axis.
  * - Mass, centre of mass and inertia per link come from each body's exact volume integrals and its material's
  *   density (parallel-axis theorem). A body without a material is listed, never guessed.
@@ -20,7 +20,7 @@
  *   solids' uniform-density shape, `measured_mass` scales a set to a weighed total; `lumped_mass` adds a box or point
  *   mass to a link. `design.site`s become <site>s on their link.
  * - Couplings become joint equality constraints (polycoef); named poses and the code's pose become keyframes.
- * - The report checks forward kinematics against STEVE's own at the zero pose and with each joint moved, mass against
+ * - The report checks forward kinematics against CADSI's own at the zero pose and with each joint moved, mass against
  *   the bodies' sum, and every pose against the joint limits. Same build, same files, byte for byte.
  * - A moving link with (almost) no rotational inertia (only point masses) gets a 1 mm ball's, so MuJoCo loads it.
  *
@@ -166,7 +166,7 @@ export interface SimulationReport {
   /** Total exported mass and the bodies' own sum (kg): they match unless something was left out. */
   mass_kg: number;
   bodies_mass_kg: number;
-  /** Exported forward kinematics against STEVE's, at the zero pose and with each joint moved 5° or 5 mm. */
+  /** Exported forward kinematics against CADSI's, at the zero pose and with each joint moved 5° or 5 mm. */
   kinematic_parity: { poses: number; max_position_error_m: number; max_rotation_error: number };
   /** Bodies without a material (instance/body): left out of their link's mass. */
   missing_material: string[];
@@ -194,7 +194,7 @@ export interface SimulationInput { name: string; kinematics: Kinematics; bodies:
 function bodyFrameStl(stl: DataView, origin: Vec, title: string): Uint8Array {
   const count = triangles(stl);
   const out = new Uint8Array(84 + 50 * count);
-  out.set(new TextEncoder().encode(`STEVE ${title} (m)`).slice(0, 80));
+  out.set(new TextEncoder().encode(`CADSI ${title} (m)`).slice(0, 80));
   const view = new DataView(out.buffer);
   view.setUint32(80, count, true);
   for (let t = 0; t < count; t++) {
@@ -411,7 +411,7 @@ export async function simulationModel(input: SimulationInput): Promise<{ files: 
 
   // Couplings: each geared motion follows the coupling's first one, q_b = c0 + c1·q_a (SI). A motion geared by
   // several couplings has no single such line; those couplings are left out. Nor does a polycoef equality stop a
-  // motion at its joint's limits, as STEVE holds a joint its couplings push past them (`effectivePose`).
+  // motion at its joint's limits, as CADSI holds a joint its couplings push past them (`effectivePose`).
   const dofs = order.flatMap((link) => link.dofs);
   const byKey = new Map(dofs.map((dof) => [dof.key, dof]));
   const gearedBy = new Map<string, number>();
@@ -449,7 +449,7 @@ export async function simulationModel(input: SimulationInput): Promise<{ files: 
     }
   }
 
-  // Kinematic parity: the exported frames against STEVE's forward kinematics, at zero and each joint nudged.
+  // Kinematic parity: the exported frames against CADSI's forward kinematics, at zero and each joint nudged.
   const zero: Pose = Object.fromEntries(kinematics.joints.map((joint) => [joint.name, { value: 0, slide: 0 }]));
   const checks: Pose[] = [zero, ...dofs.map((dof) => ({ ...zero, [dof.joint.name]: slides(dof) ? { value: 0, slide: NUDGE } : { value: NUDGE, slide: 0 } }))];
   let positionError = 0, rotationError = 0;
@@ -469,8 +469,8 @@ export async function simulationModel(input: SimulationInput): Promise<{ files: 
   // MJCF
   const comment = (text: string) => text.replace(/-{2,}/g, '-');
   const xml: string[] = [
-    `<!-- STEVE simulation model: ${comment(input.name)}. Document ${source.document_id ?? 'unsaved'}, revision ${source.revision ?? '-'}${source.unsaved_edits ? ' with unsaved edits' : ''}. -->`,
-    '<!-- Metres, radians, kilograms. Joint values equal STEVE\'s (mm → m, degrees → radians); qpos 0 is the design as modelled. -->',
+    `<!-- CADSI simulation model: ${comment(input.name)}. Document ${source.document_id ?? 'unsaved'}, revision ${source.revision ?? '-'}${source.unsaved_edits ? ' with unsaved edits' : ''}. -->`,
+    '<!-- Metres, radians, kilograms. Joint values equal CADSI\'s (mm → m, degrees → radians); qpos 0 is the design as modelled. -->',
     `<mujoco model="${escape(input.name)}">`,
     '  <compiler angle="radian" meshdir="meshes" autolimits="true"/>',
     '  <default>',
@@ -595,7 +595,7 @@ export async function simulationModel(input: SimulationInput): Promise<{ files: 
     const data = typeof content === 'string' ? encoder.encode(content) : content;
     return { path, bytes: data.length, sha256: await sha256(data) };
   }));
-  const manifest = { version: 1, generator: 'STEVE', format: 'mjcf', design: input.name, source,
+  const manifest = { version: 1, generator: 'CADSI', format: 'mjcf', design: input.name, source,
     options: { units: 'SI', base: 'fixed to the world', collision: shaped.size ? 'declared collision shapes where given, else the convex hull of each body mesh' : 'convex hull of each body mesh',
       mesh_frame: 'link body frame' }, files: hashes };
   files.push(['manifest.json', `${JSON.stringify(manifest, null, 1)}\n`]);

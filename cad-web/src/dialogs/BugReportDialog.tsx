@@ -1,7 +1,7 @@
 /**
  * "Report a bug" (feedback/feedback.ts): what happened, what was expected, an optional screenshot of the canvas, and
  * exactly what else is sent: the app version, the OS and the app's local log (redacted, shown here, and left out when
- * the person unticks it). Steve desktop forwards it to STEVE Studio, which alone stores it. "Request a feature" is the
+ * the person unticks it). CADSI desktop forwards it to STEVE Studio, which alone stores it. "Request a feature" is the
  * same dialog, worded for an idea. Without a STEVE sign-in (or its reporting permission) the dialog asks for one.
  */
 import { useEffect, useRef, useState } from 'react';
@@ -23,7 +23,7 @@ const WORDING = {
     what: 'What happened', placeholder: 'What you did, and what went wrong', expected: 'What you expected', send: 'Send report', thanks: 'report',
   },
   feature: {
-    title: 'Request a feature', description: 'Tell the team what you’d like Steve to do. They consider every request.', icon: Lightbulb,
+    title: 'Request a feature', description: 'Tell the team what you’d like CADSI to do. They consider every request.', icon: Lightbulb,
     what: 'What you’d like', placeholder: 'The feature or change, and what you’d use it for', expected: 'Why it would help', send: 'Send request', thanks: 'request',
   },
 } as const;

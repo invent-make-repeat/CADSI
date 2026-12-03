@@ -1,6 +1,6 @@
 /**
  * A CAM program's own sections in the inspector (cam/camDoc.ts): Run (every operation, the post for the machine and
- * Steve's check of the G-code, step by step), what the check found, and Download G-code (with what the controller rounds,
+ * CADSI's check of the G-code, step by step), what the check found, and Download G-code (with what the controller rounds,
  * for a program posted at six decimals: cam/postedResolution.ts). Each operation of the run and the posted program are
  * a click away from their own results (ProgramView: the same panels a program's runs show, from the run's jobs). Its
  * code is in the code editor (state/codeTargets.ts).
@@ -21,12 +21,12 @@ import { summarize, type SummaryCheck } from './checkSummary';
 import styles from './Cam.module.css';
 
 const STAGE: Record<string, string> = {
-  reviewing: 'The part changed: comparing how the selections land on it', running: 'Running the operations', posting: 'Posting the G-code and checking it', verified: 'Verified: Steve’s checks passed',
+  reviewing: 'The part changed: comparing how the selections land on it', running: 'Running the operations', posting: 'Posting the G-code and checking it', verified: 'Verified: CADSI’s checks passed',
   checked: 'Posted: not every check passed', failed: 'Failed',
 };
 const OP_STATUS: Record<string, string> = { waiting: 'Waiting', queued: 'Queued', running: 'Running', checking: 'Checking', succeeded: 'Done', failed: 'Failed', cancelled: 'Cancelled', blocked: 'Blocked by an earlier failure' };
 
-/** A failure in Steve's words; Fix opens the form on the field it names (as a program's run failures do). */
+/** A failure in CADSI's words; Fix opens the form on the field it names (as a program's run failures do). */
 function Failure({ error, id, program, operation }: { error: CamFailure; id?: string; program: ProgramRecord; operation?: string | null }) {
   const field = failureField(error.code, error.field);
   const target = error.operation ?? operation ?? null;
@@ -176,7 +176,7 @@ export function CamRunSection({ program }: { program: ProgramRecord }) {
     ? summarize(postJobs.flatMap((post, index) => assessments[index]!.checks.map((check) => ({ ...check, setup: perSetup ? post.setup : null }))),
       assessments.flatMap((item) => item!.input_estimates ?? []), download)
     : verification ? summarize(verification.not_passed, null, verification.download_status) : null;
-  // A run Steve's checks stopped at an operation: its checks are that operation's, shown in its simulation.
+  // A run CADSI's checks stopped at an operation: its checks are that operation's, shown in its simulation.
   const checkedOperation = state?.stage === 'failed' && state.error?.code === 'run_failed_checks' ? state.error.operation ?? null : null;
   const jobOf = (check: SummaryCheck) => (checkedOperation ? runJobs.of(checkedOperation)
     : perSetup ? postJobs.find((post) => post.setup === check.setup)?.job ?? null : runJobs.post);
@@ -187,7 +187,7 @@ export function CamRunSection({ program }: { program: ProgramRecord }) {
       </Button>}>
       {!ops.length && <p className={styles.note}>Add an operation to a setup, then run the program.</p>}
       {ops.length > 0 && !state && !last && !busy && (
-        <p className={styles.note}>Every operation in order, each on the stock the one before leaves; then the G-code for the machine, which Steve checks before you download it.</p>
+        <p className={styles.note}>Every operation in order, each on the stock the one before leaves; then the G-code for the machine, which CADSI checks before you download it.</p>
       )}
       {run?.error && <div className={styles.error} role="alert" id="cam-doc-run-error"><AlertTriangle size={13} /><span>{run.error}</span><CopyMessage text={run.error} /></div>}
       {stage && <p className={styles.note} id="cam-doc-stage" data-stage={stage}>{busy && !state?.done ? <Spinner size={11} /> : null} <b>{STAGE[stage] ?? stage}</b>{!state && last ? ' (last run)' : ''}</p>}

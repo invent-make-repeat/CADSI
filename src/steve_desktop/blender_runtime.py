@@ -31,7 +31,7 @@ def executable(folder):
 
 
 def environment():
-    # An external Blender owns its Python and shared libraries, including in frozen Steve.
+    # An external Blender owns its Python and shared libraries, including in frozen CADSI.
     env = dict(os.environ)
     env.pop('PYTHONHOME', None)
     env.pop('PYTHONPATH', None)
@@ -52,7 +52,7 @@ def probe(path):
     if result.returncode or not match:
         raise ValueError('This executable did not identify itself as Blender.')
     if tuple(map(int, match.groups()[:2])) != (4, 5):
-        raise ValueError('Steve currently supports Blender 4.5 LTS, matching Studio.')
+        raise ValueError('CADSI currently supports Blender 4.5 LTS, matching Studio.')
     return {'path': str(path), 'version': '.'.join(match.groups()), 'build': hashlib.sha256(result.stdout.encode()).hexdigest()}
 
 

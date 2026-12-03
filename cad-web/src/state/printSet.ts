@@ -94,7 +94,7 @@ function orientedStl(meshes: { stl: DataView; m: Matrix }[], title: string): Uin
     }
   }
   const out = new Uint8Array(84 + 50 * records.length);
-  out.set(new TextEncoder().encode(`STEVE ${title} (mm)`).slice(0, 80));
+  out.set(new TextEncoder().encode(`CADSI ${title} (mm)`).slice(0, 80));
   const view = new DataView(out.buffer);
   view.setUint32(80, records.length, true);
   records.forEach((record, t) => record.forEach((value, k) => view.setFloat32(84 + 50 * t + 4 * k, value, true)));
@@ -310,7 +310,7 @@ export async function printSet(input: PrintSetInput): Promise<{ files: [string, 
 
   const { source } = input;
   const manifest = {
-    version: 1, generator: 'STEVE', kind: 'print_set', design: input.name, source,
+    version: 1, generator: 'CADSI', kind: 'print_set', design: input.name, source,
     options: { units: 'mm', format: input.format, orientation: 'build direction up (+Z), centred in X and Y, lowest point on Z = 0',
       tessellation: tessellation(input.resolution ?? 'fine'),
       plates: { bed_mm: [...bed], edge_mm: EDGE, gap_mm: GAP, layout: 'every copy on its bed, bounding boxes apart; one process and material per plate' } },

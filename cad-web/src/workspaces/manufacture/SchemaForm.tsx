@@ -24,11 +24,11 @@ export interface FormContext {
   /** Fields rendered elsewhere (e.g. a post's source in its code editor). */
   skip?: Set<string>;
   onOpenPin?: (pin: Pin) => void;
-  /** Where values came from, by field path: saved with the record, or drafted by Set up with STEVE. */
+  /** Where values came from, by field path: saved with the record, or drafted by Set up with CADSI. */
   annotations?: Map<string, FieldNote>;
   /** While editing: sets (or with null removes) a field's source by hand. */
   onSetSource?: (path: string, claim: FieldSource | null) => void;
-  /** Controller dialects the backend knows: whether Steve can post and verify programs for each (from /capabilities),
+  /** Controller dialects the backend knows: whether CADSI can post and verify programs for each (from /capabilities),
    *  and the others named by posts and controllers in the library. */
   dialects?: { id: string; executable: boolean }[];
   /** Top-level fields people rarely know or need (sensible defaults filled in): under a collapsed "More details". */
@@ -65,12 +65,12 @@ function DialectInput({ value, onChange, context, schema }: { value: unknown; on
       {context.readOnly ? <span className={styles.readValue}><code>{current || '—'}</code></span> : (
         <>
           <input className={styles.input} aria-label="Dialect" list={list} value={current} placeholder="Choose or type an ID" onChange={(event) => onChange(event.target.value)} data-path="dialect" />
-          <datalist id={list}>{dialects.map((item) => <option key={item.id} value={item.id}>{item.executable ? 'Steve can post and verify programs' : 'Saved only'}</option>)}</datalist>
+          <datalist id={list}>{dialects.map((item) => <option key={item.id} value={item.id}>{item.executable ? 'CADSI can post and verify programs' : 'Saved only'}</option>)}</datalist>
         </>
       )}
       {!context.readOnly && slug && <SlugHint slug={slug} onChange={onChange} />}
       <small className={styles.fieldHelp} id="dialect-help">
-        The G-code flavour this controller reads. {runs.length ? <>Steve can post and verify: {runs.map((id, index) => <span key={id}>{index ? ', ' : ''}<code>{id}</code></span>)}. </> : null}
+        The G-code flavour this controller reads. {runs.length ? <>CADSI can post and verify: {runs.map((id, index) => <span key={id}>{index ? ', ' : ''}<code>{id}</code></span>)}. </> : null}
         Others can be saved but can’t run programs yet.
         {current && !slug && (known?.executable ? ' This one can run programs.' : ' This one is saved only for now.')}
       </small>

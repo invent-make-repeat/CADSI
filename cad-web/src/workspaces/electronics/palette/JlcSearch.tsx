@@ -167,7 +167,7 @@ export default function JlcSearch({ code, onChange, onArm, focusKey, parent, aut
         })}
         {status.state === 'done' && !parts.length && <p className={styles.none}>{status.result.note ?? 'No in-stock part matched.'}</p>}
         {status.state === 'done' && parts.length > 0 && (
-          // The server's note is written for STEVE (how to pin a part in TSX); people get the stock age and the fee rule.
+          // The server's note is written for CADSI (how to pin a part in TSX); people get the stock age and the fee rule.
           <p className={styles.footnote}>{[stockAge(parts), 'Basic and Preferred parts assemble without a loading fee.'].filter(Boolean).join(' ')}</p>
         )}
       </div>

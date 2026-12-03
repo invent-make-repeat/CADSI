@@ -111,7 +111,7 @@ export function bitrate(width: number, height: number, fps: number, quality: Qua
   return Math.round(Math.min(120e6, Math.max(1e6, width * height * fps * perPixel)));
 }
 
-/** Whether the options make a video STEVE will export, or why not (shown as is). */
+/** Whether the options make a video CADSI will export, or why not (shown as is). */
 export function problem(options: VideoOptions, duration: number): string | null {
   if (options.fps !== 30 && options.fps !== 60) return 'Choose 30 or 60 frames a second.';
   if (!(options.speed >= 0.25 && options.speed <= 4)) return 'Choose a speed from ¼× to 4×.';

@@ -1,4 +1,4 @@
-"""End to end with STEVE's real CAD kernel: a new revision built by CadProject goes stale."""
+"""End to end with CADSI's real CAD kernel: a new revision built by CadProject goes stale."""
 import importlib.util
 import unittest
 
@@ -7,7 +7,7 @@ from helpers import ROOT, TempProject
 HAVE_KERNEL = importlib.util.find_spec('cadquery') is not None and importlib.util.find_spec('psutil') is not None
 
 
-@unittest.skipUnless(HAVE_KERNEL, 'CadQuery / STEVE kernel deps not installed')
+@unittest.skipUnless(HAVE_KERNEL, 'CadQuery / CADSI kernel deps not installed')
 class KernelTests(unittest.TestCase):
     def test_new_revision_from_steve_kernel(self):
         import sys

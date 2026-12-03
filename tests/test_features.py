@@ -102,7 +102,7 @@ class FeatureTests(unittest.TestCase):
         self.assertEqual(skill_library_paths({'skill_libraries': [library]}), [library])
         with tempfile.TemporaryDirectory() as folder:
             self.run_steps(folder, [('load_capability', {'id': 'steve-drawings'})])
-            self.assertIn('Steve execution rules', str(self.last_messages))
+            self.assertIn('CADSI execution rules', str(self.last_messages))
             self.assertIn('cad_build', str(self.last_messages))
             self.assertIn('steve-drawings', self.last_instructions)
 

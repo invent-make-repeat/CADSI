@@ -33,10 +33,10 @@ ISSUE = re.compile(r'https://github\.com/stevecad/steve/issues/(\d+)')
 MESSAGES = {
     'sign_in_required': 'Sign in to STEVE to report a bug or request a feature.',
     'consent_required': 'Sign in to STEVE again and allow Steve desktop to send reports.',
-    'not_offered': 'STEVE Studio doesn’t accept reports from Steve desktop yet.',
-    'unsupported_platform': 'Reports can be sent from Steve for Windows x64 and Linux x64.',
+    'not_offered': 'STEVE Studio doesn’t accept reports from CADSI desktop yet.',
+    'unsupported_platform': 'Reports can be sent from CADSI for Windows x64 and Linux x64.',
     'unavailable': 'Couldn’t reach STEVE. Check your connection and try again.',
-    'busy': 'STEVE is busy with another Studio operation. Try again in a moment.',
+    'busy': 'CADSI is busy with another Studio operation. Try again in a moment.',
 }
 
 
@@ -150,7 +150,7 @@ class LocalFeedback:
         except httpx.HTTPError:
             raise problem(503, 'unavailable') from None
         except ValueError:
-            raise problem(502, 'studio_error', 'STEVE returned an answer Steve couldn’t read. Try again later.') from None
+            raise problem(502, 'studio_error', 'STEVE returned an answer CADSI couldn’t read. Try again later.') from None
 
     # Routes -------------------------------------------------------------------
     def describe(self):

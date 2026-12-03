@@ -1,4 +1,4 @@
-/** Steve transport. Studio modeling, rendering and editing remain upstream. */
+/** CADSI transport. Studio modeling, rendering and editing remain upstream. */
 import { get, set, patchDoc, snapshot, toast } from '@/state/store';
 import { stored, opened } from '@/state/design';
 import { applyDocumentRevision, restoreDisplayed } from '@/state/actions';
@@ -44,7 +44,7 @@ async function postLocalDocument(): Promise<void> {
       if (canonical(document()) === canonical(pending.expected)) {
         await applyDocumentRevision(pending.document, pending.build);
       } else {
-        toast('warning', 'Your edits were preserved', 'Steve finished a build while you were editing. Its result is saved in the document library; reconcile the versions before continuing.');
+        toast('warning', 'Your edits were preserved', 'CADSI finished a build while you were editing. Its result is saved in the document library; reconcile the versions before continuing.');
       }
       ack = pending.version;
     }

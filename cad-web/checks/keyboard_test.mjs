@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { resolveBindings, PRESETS } from '../src/settings/keyboard.ts';
 const defaults = { 'view.fit': ['f'], 'model.fillet': ['shift+f'], 'inspect.measure': ['m'], 'model.move': ['shift+m'], 'sketch.spline': ['s'], 'app.palette': ['mod+k'] };
-test('Steve defaults are unchanged, including aliases', () => assert.deepEqual(resolveBindings(defaults, 'steve', {}), defaults));
+test('CADSI defaults are unchanged, including aliases', () => assert.deepEqual(resolveBindings(defaults, 'steve', {}), defaults));
 test('Fusion claims displace conflicting inherited keys', () => {
  const keys = resolveBindings(defaults, 'fusion', {});
  assert.deepEqual(keys['model.fillet'], ['f']); assert.deepEqual(keys['view.fit'], []);

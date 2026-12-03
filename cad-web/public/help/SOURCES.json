@@ -1,27 +1,27 @@
 {
   "pages": {
     "/docs/local/start/": {
-      "source": "Steve local guide",
+      "source": "CADSI local guide",
       "sha256": null
     },
     "/docs/local/first-part/": {
-      "source": "Steve local guide",
+      "source": "CADSI local guide",
       "sha256": null
     },
     "/docs/local/history/": {
-      "source": "Steve local guide",
+      "source": "CADSI local guide",
       "sha256": null
     },
     "/docs/local/assistant/": {
-      "source": "Steve local guide",
+      "source": "CADSI local guide",
       "sha256": null
     },
     "/docs/local/settings/": {
-      "source": "Steve local guide",
+      "source": "CADSI local guide",
       "sha256": null
     },
     "/docs/local/shortcuts/": {
-      "source": "Steve local guide",
+      "source": "CADSI local guide",
       "sha256": null
     },
     "/docs/design/": {

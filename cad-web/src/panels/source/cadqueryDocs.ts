@@ -1,5 +1,5 @@
 /*
- * CadQuery API reference (2.8 API; the runtime runs Steve's 2.9 fork) used by completion, hover and signature help.
+ * CadQuery API reference (2.8 API; the runtime runs STEVE's 2.9 fork) used by completion, hover and signature help.
  * Signatures were checked against the runtime image (inspect.signature); types
  * are simplified for reading (VectorLike = Vector | tuple of 2 or 3 floats).
  */

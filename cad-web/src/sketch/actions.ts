@@ -105,7 +105,7 @@ function lookAt(target: SketchTarget, statements: Stmt[]) {
 }
 
 function setNavigation(sketching: boolean) {
-  // In a sketch the left button draws; the other buttons follow Settings → Navigation's mouse style (in STEVE's own,
+  // In a sketch the left button draws; the other buttons follow Settings → Navigation's mouse style (in CADSI's own,
   // right-drag orbits and middle pans).
   setSketchNavigation(viewer.controls, sketching);
 }
@@ -253,7 +253,7 @@ export async function editSketch(featureId: string) {
   const doc = await parseModel(get().doc.code);
   const feature = doc.features.find((f) => f.id === featureId && f.kind === 'sketch');
   if (!feature) return;
-  if (!feature.editable) { toast('info', 'This sketch is written as custom code', 'Edit it in Source; STEVE can convert it to an editable sketch.'); return; }
+  if (!feature.editable) { toast('info', 'This sketch is written as custom code', 'Edit it in Source; CADSI can convert it to an editable sketch.'); return; }
   const on = feature.args?.[0] ?? feature.kwargs?.on;
   const source = on?.source ?? '"XY"';
   let target = targetForSource(source, doc);

@@ -1,7 +1,7 @@
 /**
  * The Design workspace's Motion tab (docs/MOTION.md): joints, gears and links, motors, poses and keyframed
  * animations, collision checks and export, for designs. Like the Solid and Sheet metal tabs, every tool
- * writes the Python STEVE writes into main.py.
+ * writes the Python CADSI writes into main.py.
  */
 import { ArrowLeftRight, Bookmark, Clapperboard, Cog, Download, Film, Gauge, Layers, Link2, Pause, Play, Radar, RotateCcw, RotateCw, Rows3, Video, Waypoints, Workflow } from 'lucide-react';
 import type { Command, RibbonGroup } from '@/commands';

@@ -37,7 +37,7 @@ export interface Settings {
   'assistant.newChat.autoCompact': boolean;
   /** Reasoning effort: 'auto' or a level (panels/effort.ts). */
   'assistant.effort': string;
-  /** How long STEVE works on one message, in seconds (app/config.py RUN_CHOICES). */
+  /** How long CADSI works on one message, in seconds (app/config.py RUN_CHOICES). */
   'assistant.timeBudget': number;
   'mcp.disabledTools': string[];
   /** Tools that start off (app/mcp_tool_settings.py DEFAULT_OFF) the person turned on. */

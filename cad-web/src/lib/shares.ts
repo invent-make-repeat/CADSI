@@ -1,6 +1,6 @@
 /**
  * Share links (app/shares.py): a person shares one saved version of a design through a revocable link anyone can open.
- * The server accepts these calls only from this web app in a person's browser; nothing else (STEVE, MCP) can make them.
+ * The server accepts these calls only from this web app in a person's browser; nothing else (CADSI, MCP) can make them.
  */
 import { api, json } from './api';
 

@@ -1,6 +1,6 @@
 """Live {{ref}} resolution. A broken ref is a hard error that names the file, line and ref.
 
-    {{holes.diameter}}            source parameter, from document.json via STEVE's parser
+    {{holes.diameter}}            source parameter, from document.json via CADSI's parser
     {{holes.measured.diameter}}   measured from geometry.json
     {{geom.size.x}}               geometry.json
     {{rev.id}}                    project.steve

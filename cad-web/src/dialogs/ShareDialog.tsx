@@ -1,7 +1,7 @@
 /**
  * Share a link to this design's saved version. The person picks what the link allows, reads in plain words what
  * anyone with it can do, and confirms. The link is shown once, when it's made. Existing links are listed with their views and can be revoked. Only a person can
- * do this: the server refuses STEVE, MCP and API tokens (app/shares.py).
+ * do this: the server refuses CADSI, MCP and API tokens (app/shares.py).
  */
 import { useEffect, useState } from 'react';
 import { Copy, Link2, Share2, Trash2 } from 'lucide-react';

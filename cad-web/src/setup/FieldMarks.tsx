@@ -1,7 +1,7 @@
 /**
  * Where a library field's value came from, beside its label: ◆ opens its sources (pages with their titles and when
  * they were read, or a document, measurement, catalog or note); "estimate" means nobody confirmed it, so dependent
- * checks stay "not assessed". Marks come from STEVE's drafts and are saved with the record. While editing, a mark
+ * checks stay "not assessed". Marks come from CADSI's drafts and are saved with the record. While editing, a mark
  * (or the faint ◇ on an unmarked field) lets the person set or remove the source by hand. A collapsed group shows
  * how many marks it holds.
  */
@@ -14,7 +14,7 @@ import styles from './Setup.module.css';
 import { safeHref } from '@/lib/safeUrl';
 
 export interface FieldNote {
-  /** Page URLs (STEVE's drafts); `links` carries their titles and times when known. */
+  /** Page URLs (CADSI's drafts); `links` carries their titles and times when known. */
   sources?: string[];
   links?: SourceLink[];
   estimate?: boolean;

@@ -1,5 +1,5 @@
 /**
- * The open document moves on while it is open (STEVE's MCP tools save it, or another window does).
+ * The open document moves on while it is open (CADSI's MCP tools save it, or another window does).
  * This notices newer revisions: an unedited document refreshes in place, keeping the camera; one
  * with unsaved edits gets a notice that offers combining, keeping or taking the latest right away
  * (instead of only at save time). While the tab is visible the server pushes each new revision of the
@@ -71,12 +71,12 @@ export async function refreshOpenDocument() {
     await applyDocumentRevision(latest, build, branch);
     if (!build) void updateModel({ quiet: true });  // Saved without geometry: build what is now open.
     notified.add(key);
-    toast('info', `Updated to revision ${latest.revision}`, 'Saved by STEVE, your agent or another window.');
+    toast('info', `Updated to revision ${latest.revision}`, 'Saved by CADSI, your agent or another window.');
     return;
   }
   if (!hasSourceEdits(now) || notified.has(key)) return;
   notified.add(key);
-  toast('warning', `Revision ${latest.revision} was saved elsewhere`, `Your unsaved edits started from revision ${revision} (STEVE, your agent or another window saved since).`,
+  toast('warning', `Revision ${latest.revision} was saved elsewhere`, `Your unsaved edits started from revision ${revision} (CADSI, your agent or another window saved since).`,
     { sticky: true, action: { label: 'Resolve', run: () => set({ dialog: 'conflict' }) } });
 }
 

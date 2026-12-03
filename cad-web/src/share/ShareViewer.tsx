@@ -1,6 +1,6 @@
 /**
  * A shared design, read-only, in the app's own viewer: the same canvas, camera and navigation, lighting, materials,
- * decals, edges, display styles, view cube and triad as the STEVE web app (viewport/SceneCore and its parts), driven by
+ * decals, edges, display styles, view cube and triad as the CADSI web app (viewport/SceneCore and its parts), driven by
  * the app store's view state, in the app's own chrome (ShareShell: its layout on desktops and tablets, the phone shell's
  * on phones). Around it: the parts (show, hide, isolate), explode, inspecting a part (its name, component, material and
  * size) and the downloads the link allows; when the owner let visitors move the mechanism, its parts drag along their

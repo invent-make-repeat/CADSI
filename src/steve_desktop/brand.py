@@ -1,4 +1,4 @@
-"""Original STEVE site logo, shared by the app and Windows icon."""
+"""Original CADSI site logo, shared by the app and Windows icon."""
 
 from steve_desktop.paths import RESOURCE_ROOT
 from pathlib import Path
@@ -13,7 +13,7 @@ def logo(size=64):
     image.fill(Qt.GlobalColor.transparent)
     renderer = QSvgRenderer(str(RESOURCE_ROOT / 'assets/steve-logo.svg'))
     if not renderer.isValid():
-        raise RuntimeError('Steve logo asset is missing or invalid.')
+        raise RuntimeError('CADSI logo asset is missing or invalid.')
     painter = QPainter(image)
     painter.setRenderHint(QPainter.RenderHint.Antialiasing)
     renderer.render(painter)

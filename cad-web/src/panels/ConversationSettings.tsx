@@ -1,7 +1,7 @@
 /**
  * The chat header's settings, next to the model: the reasoning effort of the next messages (chosen like the model, see
- * panels/effort.ts), how STEVE works in the open conversation (context, planning, the reviewer subagent) and what it
- * has cost, next to what STEVE has spent on the open design. Defaults live in Settings → STEVE.
+ * panels/effort.ts), how CADSI works in the open conversation (context, planning, the reviewer subagent) and what it
+ * has cost, next to what CADSI has spent on the open design. Defaults live in Settings → CADSI.
  */
 import { useEffect, useMemo, useState } from 'react';
 import { Popover } from 'radix-ui';
@@ -50,9 +50,9 @@ function Usage({ chat }: { chat: Conversation | null }) {
       {conversation.runs ? rows('conversation', conversation.runs, conversation.input, conversation.output, usd(String(conversation.cost)), conversation.unpriced)
         : <p className={own.hint}>Nothing yet.</p>}
       <h4 className={own.subhead}>Cost of this design</h4>
-      {!saved ? <p className={own.hint}>Save the design to track what STEVE spends on it.</p>
+      {!saved ? <p className={own.hint}>Save the design to track what CADSI spends on it.</p>
         : design?.runs ? rows('design', design.runs, design.input_tokens, design.output_tokens, usd(design.cost_usd), design.unpriced_runs)
-          : <p className={own.hint}>STEVE hasn’t worked on this design yet.</p>}
+          : <p className={own.hint}>CADSI hasn’t worked on this design yet.</p>}
     </div>
   );
 }
@@ -76,7 +76,7 @@ function ReasoningEffort({ effort }: { effort: EffortControl }) {
   return (
     <div className={styles.chatEffort} id="chat-effort">
       <div className={styles.effortHead}><b>Reasoning effort</b><span title={effort.model}>{effort.model}</span></div>
-      {effort.fallback && <p className={styles.effortNote} role="status">{effort.model} doesn’t offer {effortLabel(effort.wanted)}, so STEVE uses Automatic.</p>}
+      {effort.fallback && <p className={styles.effortNote} role="status">{effort.model} doesn’t offer {effortLabel(effort.wanted)}, so CADSI uses Automatic.</p>}
       <EffortChoices value={effort.value} offered={effort.offered} onChoose={effort.onChoose} />
       {effort.chosen && effort.value !== effort.account && (
         <button type="button" className={styles.effortDefault} id="chat-effort-default" onClick={() => effort.onMakeDefault(effort.value)}>
@@ -90,7 +90,7 @@ function ReasoningEffort({ effort }: { effort: EffortControl }) {
 export default function ConversationSettings({ config, chat, locked, onSettings, effort }: {
   config: AssistantConfig | null;
   chat: Conversation | null;
-  /** STEVE is answering, or the conversation is changing: settings wait. */
+  /** CADSI is answering, or the conversation is changing: settings wait. */
   locked: boolean;
   onSettings: (next: AssistantSettings) => Promise<void>;
   effort: EffortControl;
@@ -100,7 +100,7 @@ export default function ConversationSettings({ config, chat, locked, onSettings,
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger asChild>
-        <IconButton label="Effort and this conversation" description="How hard STEVE thinks, how it works in this chat, and what it has cost." id="chat-settings" active={open}>
+        <IconButton label="Effort and this conversation" description="How hard CADSI thinks, how it works in this chat, and what it has cost." id="chat-settings" active={open}>
           <SlidersHorizontal size={15} />
         </IconButton>
       </Popover.Trigger>
@@ -117,7 +117,7 @@ export default function ConversationSettings({ config, chat, locked, onSettings,
               <Switch checked={current[key]} disabled={locked} label={title} onCheckedChange={(on) => void onSettings({ ...current, [key]: on })} />
             </div>
           ))}
-          {locked && chat?.busy && <p className={own.hint}>Changes wait until STEVE finishes its answer.</p>}
+          {locked && chat?.busy && <p className={own.hint}>Changes wait until CADSI finishes its answer.</p>}
           {!config?.local && <Usage chat={chat} />}
           <button type="button" className={styles.chatSettingsLink} onClick={() => { setOpen(false); openSettings('steve'); }} id="chat-settings-defaults">
             Agent settings, skills and approvals<ArrowUpRight size={12} />

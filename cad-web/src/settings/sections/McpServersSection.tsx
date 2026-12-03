@@ -1,7 +1,7 @@
 /**
  * Settings → MCP servers (app/mcp_servers.py): other MCP servers the person connects (their ERP, a vendor's tools, their
- * own), whose tools STEVE's assistant and the MCP clients connected to STEVE then use. A server is connected by its
- * address, with a key or through its own sign-in (STEVE opens it, and finishes here on return). A tool that changes
+ * own), whose tools CADSI's assistant and the MCP clients connected to CADSI then use. A server is connected by its
+ * address, with a key or through its own sign-in (CADSI opens it, and finishes here on return). A tool that changes
  * things waits for the person's confirmation here (and in the top bar's "waiting" button), unless they chose otherwise.
  */
 import { useCallback, useEffect, useState } from 'react';
@@ -27,7 +27,7 @@ export interface OutsideCall {
 
 const ASKS: { value: Ask; label: string }[] = [
   { value: 'changes', label: 'Ask before changes' }, { value: 'always', label: 'Ask every time' }, { value: 'never', label: 'Never ask' }];
-const ASKED_BY: Record<string, string> = { assistant: 'STEVE', agent: 'an AI agent' };
+const ASKED_BY: Record<string, string> = { assistant: 'CADSI', agent: 'an AI agent' };
 const STATUS: Record<Server['status'], string> = { active: 'Connected', needs_sign_in: 'Needs you to sign in', error: 'Not working' };
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 const host = (url: string) => { try { return new URL(url).host; } catch { return url; } };
@@ -74,7 +74,7 @@ function Connect({ onDone }: { onDone: () => void }) {
                  placeholder="only if the server gave you one" id="mcp-key" aria-label="Key" />
         </div>
       </div>
-      <Note>Without a key, STEVE opens the server's own sign-in when it asks for one. STEVE keeps keys and sign-ins encrypted and sends them only to that server.</Note>
+      <Note>Without a key, CADSI opens the server's own sign-in when it asks for one. CADSI keeps keys and sign-ins encrypted and sends them only to that server.</Note>
       {error && <Note tone="warning">{error}</Note>}
       <div className={own.actions}>
         <Button variant="primary" icon={busy ? <Spinner size={12} /> : <Network size={14} />} disabled={busy || !url.trim().startsWith('https://')} onClick={() => void connect()} id="mcp-connect-button">Connect</Button>
@@ -124,13 +124,13 @@ function ServerRow({ server, onChange }: { server: Server; onChange: () => void 
       </div>
       <div className={own.actions}>
         {server.status === 'needs_sign_in' && <Button size="sm" variant="primary" disabled={busy} onClick={() => void signIn()}>Sign in</Button>}
-        <Select value={server.ask} ariaLabel="When STEVE asks you" options={ASKS}
+        <Select value={server.ask} ariaLabel="When CADSI asks you" options={ASKS}
                 onChange={(value) => void act(() => api(`/v1/mcp-servers/${server.id}`, json('PATCH', { ask: value })))} />
         <Button size="sm" variant="ghost" icon={busy ? <Spinner size={12} /> : <RefreshCw size={13} />} disabled={busy}
                 onClick={() => void act(() => api(`/v1/mcp-servers/${server.id}/refresh`, { method: 'POST' }))}>Check</Button>
         {server.auth === 'key' && key === null && <Button size="sm" variant="ghost" onClick={() => setKey('')}>Change key</Button>}
         <Button size="sm" variant="ghost" onClick={() => void (async () => {
-          if (await askConfirm({ title: `Remove ${server.name}?`, detail: 'STEVE forgets this server, its sign-in and its calls. Nothing changes on the server.', action: 'Remove' })) {
+          if (await askConfirm({ title: `Remove ${server.name}?`, detail: 'CADSI forgets this server, its sign-in and its calls. Nothing changes on the server.', action: 'Remove' })) {
             await act(() => api(`/v1/mcp-servers/${server.id}`, { method: 'DELETE' }));
           }
         })()}>Remove</Button>
@@ -195,7 +195,7 @@ export default function McpServersSection() {
           {waiting.map((call) => <WaitingCall key={call.id} call={call} onChange={() => void load()} />)}
         </Card>
       )}
-      <Card title="Servers" description="Their tools are STEVE's to use, in the app and from the AI tools you connect to STEVE."
+      <Card title="Servers" description="Their tools are CADSI's to use, in the app and from the AI tools you connect to CADSI."
             actions={!connecting && !finishing && <Button size="sm" variant="primary" icon={<Network size={14} />} id="mcp-add" onClick={() => setConnecting(true)}>Connect a server</Button>}>
         {finishing && <Note><Spinner size={12} /> Finishing the sign-in…</Note>}
         {note && <Note>{note}</Note>}

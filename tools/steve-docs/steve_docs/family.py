@@ -10,12 +10,12 @@
           hands:  {LH: {hand: 0}, RH: {hand: 1}}               # hand is a numeric flag the design can branch on
 
     python -m steve_docs family PROJECT DATASET OUT [--base params.py] [--profile NAME]
-        OUT/<size>-<hand>/params.py    numeric top-level overrides only (`name = value  # unit`), what STEVE's params.py takes
+        OUT/<size>-<hand>/params.py    numeric top-level overrides only (`name = value  # unit`), what CADSI's params.py takes
         OUT/family.json                every variant with its numeric params and its string/enum data (data-side only)
 
-Strings and enums (labels, glazing names, ...) never go into params.py: STEVE reads only numeric scalars there, so they stay
+Strings and enums (labels, glazing names, ...) never go into params.py: CADSI reads only numeric scalars there, so they stay
 in family.json for docs and exports. Every size must define the same numeric names and every hand the same, or the table is
-an error (a missing cell is never guessed). Nothing here writes into a STEVE document: the files are for the owner to apply.
+an error (a missing cell is never guessed). Nothing here writes into a CADSI document: the files are for the owner to apply.
 """
 from __future__ import annotations
 

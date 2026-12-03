@@ -84,7 +84,7 @@ export default function DocsGroup() {
     for (const node of nodes ?? []) map.set(node.parent, [...(map.get(node.parent) ?? []), node]);
     return map;
   }, [nodes]);
-  // Plain STEVE: no docs folder, nothing drawn.
+  // Plain CADSI: no docs folder, nothing drawn.
   if (!design || !documentId || !tree?.present) return null;
   const known = new Set((nodes ?? []).map((node) => node.id));
   const roots = (nodes ?? []).filter((node) => node.parent === null || !known.has(node.parent));

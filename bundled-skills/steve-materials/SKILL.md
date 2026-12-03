@@ -4,9 +4,9 @@ description: >-
   model.material(...) for parts and bodies: library ids, finishes, colours, mass and material problems; model.appearance(...) for a look without a material (paint, glazing, presentation, no mass), on the part, bodies or some faces (faces=, bands and trims without splitting solids); model.decal(...) image decals on flat or curved faces, across several faces. Load before choosing or assigning materials, changing how a part or body looks, answering mass/weight questions, or putting a logo, label or screen image on a part.
 ---
 
-## Steve execution rules
+## CADSI execution rules
 
-This skill adapts Steve Studio's CAD guidance for Steve running locally. The modeling
+This skill adapts Steve Studio's CAD guidance for CADSI running locally. The modeling
 examples below describe the shared CAD runtime. These local execution rules take
 precedence over upstream service workflows and tool names in that reference.
 
@@ -168,9 +168,9 @@ model.decal("walkway", image="img_7d2a90b3c5e1", on="fuselage.side_faces", width
             at=(300, 0, 45), rotation=90, wrap=True)
 ```
 
-- `image` is an uploaded image's id. `list_decal_images` lists the workspace's images. STEVE in the app
+- `image` is an uploaded image's id. `list_decal_images` lists the workspace's images. CADSI in the app
   adds an image the person attached in chat with `add_decal_image(attachment_id)` (the id in the image's
-  label). An agent outside STEVE uploads a file from its machine with `request_upload` (a .png, .jpg or
+  label). An agent outside CADSI uploads a file from its machine with `request_upload` (a .png, .jpg or
   .webp): a one-time upload command whose response carries the id. Never invent ids.
 - `on` is one face reference or several (a list, `select(...)`, `"loft_1.side_faces"`), all on one
   body; `rotation` in degrees. Use `inspect_model` to find face names and sizes.

@@ -13,7 +13,7 @@ from steve_docs.pinning import node_hash
 
 
 def other_document(t, name='plate-b'):
-    """A second document beside the first, as STEVE keeps them (documents/<id>/)."""
+    """A second document beside the first, as CADSI keeps them (documents/<id>/)."""
     dest = t.project.parent / name
     shutil.copytree(SAMPLE, dest, ignore=shutil.ignore_patterns('.cache', '__pycache__'))
     state = json.loads((dest / 'project.steve').read_text())

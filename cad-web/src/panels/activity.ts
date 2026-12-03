@@ -1,5 +1,5 @@
 /**
- * What STEVE is doing, in words: each tool it calls gets a present-tense label for the status line while
+ * What CADSI is doing, in words: each tool it calls gets a present-tense label for the status line while
  * it runs and a past-tense one for the step list once it finishes. Labels name the action, never its
  * arguments.
  */
@@ -35,7 +35,7 @@ export function stepLabel(step: Step, tense: 'running' | 'done' = step.status ==
   return step.agent.endsWith('_reviewer') && step.name !== 'delegate_task' ? `Reviewer: ${label.charAt(0).toLowerCase()}${label.slice(1)}` : label;
 }
 
-/** The status line: the step in progress, else where STEVE is between steps. */
+/** The status line: the step in progress, else where CADSI is between steps. */
 export function statusOf(steps: Step[], writing: boolean): string {
   const running = [...steps].reverse().find((step) => step.status === 'started');
   if (running) return stepLabel(running, 'running');

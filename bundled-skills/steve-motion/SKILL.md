@@ -4,9 +4,9 @@ description: >-
   Joints (rigid, revolute, slider, cylindrical) with axes from geometry, couplings (gear trains, belts, rack and pinion), limits and selectable limit sets (design.mode), drives, poses, keyframed animations, exploded views (design.explode) and collision sweeps in a design's main.py. Load before adding hinges, sliders, gears, spinning rotors, mechanisms, animation or an exploded view / teardown. Collision studies across several joints, cables through moving joints and the MuJoCo simulation export are in steve-motion-studies.
 ---
 
-## Steve execution rules
+## CADSI execution rules
 
-This skill adapts Steve Studio's CAD guidance for Steve running locally. The modeling
+This skill adapts Steve Studio's CAD guidance for CADSI running locally. The modeling
 examples below describe the shared CAD runtime. These local execution rules take
 precedence over upstream service workflows and tool names in that reference.
 

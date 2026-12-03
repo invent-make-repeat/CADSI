@@ -57,7 +57,7 @@ def merge(pdfs: list[bytes], title: str = "") -> bytes:
     out[0] = b"<< /Type /Pages /Kids [" + b" ".join(b"%d 0 R" % kid for kid in kids) + b"] /Count %d >>" % len(kids)
     out.append(b"<< /Type /Catalog /Pages %d 0 R >>" % tree)
     root = len(out)
-    info = "<< /Producer <FEFF" + "STEVE".encode("utf-16-be").hex().upper() + ">" + (
+    info = "<< /Producer <FEFF" + "CADSI".encode("utf-16-be").hex().upper() + ">" + (
         " /Title <FEFF" + title[:200].encode("utf-16-be").hex().upper() + ">" if title else "") + " >>"
     out.append(info.encode())
     data = bytearray(b"%PDF-1.7\n%\xe2\xe3\xcf\xd3\n")

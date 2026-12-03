@@ -59,7 +59,7 @@ export interface GraphNode {
   preview_build_id?: string | null;
   /** Who saved it and how (docs/TEAMS.md "Attribution"); absent on servers or revisions from before attribution. */
   by?: Who | null;
-  /** What STEVE sees changed ("Edited source"), when `message` is the saver's own words instead. */
+  /** What CADSI sees changed ("Edited source"), when `message` is the saver's own words instead. */
   change?: string;
 }
 

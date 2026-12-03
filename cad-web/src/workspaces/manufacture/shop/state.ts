@@ -1,6 +1,6 @@
 /**
  * The workspace's shop in Manufacture (docs/site manufacture/shop.md): its document, the build of its saved revision
- * (the records the page shows) and Steve's catalogue. Every change goes through the shop's code: the edit applies to
+ * (the records the page shows) and CADSI's catalogue. Every change goes through the shop's code: the edit applies to
  * the latest saved revision, the new source builds, the document saves (the build attached) and the saved revision is
  * applied to the library (POST /v1/documents/{id}/shop/apply), the same path as saving a shop in the code editor.
  * A source that doesn't build is never saved. Nothing here writes library records directly.
@@ -24,7 +24,7 @@ interface ShopState {
   /** What's happening now (Saving, Building, …), or null. */
   busy: string | null;
   catalogue: Catalogue | null;
-  /** Dialects Steve posts and checks (the server's output interpreters). */
+  /** Dialects CADSI posts and checks (the server's output interpreters). */
   executable: string[];
   /** Which shop holds each library record (its id → the shop document and the item's key). */
   holders: Record<string, ShopHolder>;
@@ -110,11 +110,11 @@ export async function createShop() {
   }
 }
 
-/** Steve's catalogue and the dialects Steve posts, once per session. */
+/** CADSI's catalogue and the dialects CADSI posts, once per session. */
 export async function loadCatalogue(force = false) {
   if (get().catalogue && !force) return;
   const [listing, capabilities] = await Promise.all([
-    fetchCatalogue().catch((error) => { toast('danger', 'Couldn’t read Steve’s catalogue', (error as Error).message); return null; }),
+    fetchCatalogue().catch((error) => { toast('danger', 'Couldn’t read CADSI’s catalogue', (error as Error).message); return null; }),
     mfg<{ operations?: { output_interpreters?: string[] }[] }>('/capabilities').catch(() => null),
   ]);
   const executable = [...new Set((capabilities?.operations ?? []).flatMap((operation) => operation.output_interpreters ?? []))];

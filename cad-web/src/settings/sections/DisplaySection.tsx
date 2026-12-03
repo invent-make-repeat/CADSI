@@ -1,5 +1,5 @@
 /**
- * Settings → Display: how a model looks when STEVE opens. The view bar still changes the look for the moment; this is
+ * Settings → Display: how a model looks when CADSI opens. The view bar still changes the look for the moment; this is
  * what it starts as.
  */
 import { Segmented, Select, Switch } from '@/ui';

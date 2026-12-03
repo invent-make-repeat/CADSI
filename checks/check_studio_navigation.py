@@ -68,7 +68,7 @@ def main():
                     page.screenshot(path=str(output/'account-connected.png'))
                     state['profile_consent_required']=True
                     page.keyboard.press('Escape');page.locator('#account-menu').click()
-                    expect(page.get_by_text('Reconnect once to share your name, verified email and picture with Steve. Your local projects stay here.')).to_be_visible()
+                    expect(page.get_by_text('Reconnect once to share your name, verified email and picture with CADSI. Your local projects stay here.')).to_be_visible()
                     state['profile_consent_required']=False
                     print('Open Studio projects',flush=True);page.get_by_role('menuitem',name='Studio projects…').click();print('Opened Studio projects',flush=True)
                     expect(page.get_by_role('button',name='Restricted · access required')).to_be_disabled()

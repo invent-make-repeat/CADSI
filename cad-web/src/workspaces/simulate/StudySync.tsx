@@ -36,7 +36,7 @@ export default function StudySync() {
     const picking = useSimulation.getState().picking;
     if (picking && picking.studyId !== active) stopPicking();
   }, [active]);
-  // Another study chosen (the ribbon, STEVE, a link), or Simulate opened again: back to that one study.
+  // Another study chosen (the ribbon, CADSI, a link), or Simulate opened again: back to that one study.
   useEffect(() => { set({ studyOverview: false }); }, [active, documentId]);
   useEffect(() => {
     useSimulation.setState({ result: null, error: null });

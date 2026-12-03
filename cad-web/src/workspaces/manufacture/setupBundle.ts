@@ -1,5 +1,5 @@
 /**
- * Set up with STEVE, several records at once: a machine and the model and control it needs (app/setup_assistant.py,
+ * Set up with CADSI, several records at once: a machine and the model and control it needs (app/setup_assistant.py,
  * docs/SETUP_ASSISTANT.md). The form shows each draft in turn; "Save all" saves them together, dependencies first,
  * filling each link with the record it just saved. Each record keeps its own sources. A retry after a failure saves
  * only what is left, with the same request keys for unchanged drafts, so nothing is saved twice.
@@ -96,7 +96,7 @@ export async function requestKeyFor(bundleId: string, ref: string, definition: u
   return `setup:${bundleId}:${ref}:${(await sha256Hex(bytes.buffer as ArrayBuffer)).slice(0, 16)}`;
 }
 
-/** The bundle as the dialog holds it now, for STEVE's follow-ups. */
+/** The bundle as the dialog holds it now, for CADSI's follow-ups. */
 export function bundleItems(bundle: BundleState): BundleItem[] {
   return bundle.entries.map((entry) => {
     const marks = toSetupMarks(effective(entry.session, entry.definition));
