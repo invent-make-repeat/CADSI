@@ -46,13 +46,14 @@ The published 3D and docs pages follow the CADSI app’s look. They are review o
 - Docs stay in the same tab. There is no separate Docs button in the top bar, because docs are in the browser tree and the inspector.
 - Download STEP looks like the app’s Export button.
 - Full Screen and Restore sit in the top bar, immediately left of STEP, and Esc leaves full screen.
+- Dragging a side panel's inner edge past its minimum width snaps it closed, the same as Hide panel, and leaves the rail. The Browser still has Collapse all. The published Browser and Inspector have the same Hide (and Collapse all on the tree); a slim rail brings a hidden panel back.
 - The model edit toolbar (Sketch / Create) is hidden in the app’s docs view and comes back with Back to model. The published page has no modeling tools. Its view toolbar floats at the bottom centre in the app’s order (Fit all, Standard views, display, measure, capture), and each published docs page has a Back to model link. The published page has no ribbon, ViewCube or timeline; those are not rebuilt.
 - Section cuts draw the app’s plane outline, arrow, and hatched cap. Review has X/Y/Z sliders and Flip, and dragging the plane or its arrow moves the cut the same as the slider.
 - A Y section cut with Flip unchecked keeps the back of the part (+Y), so the cap faces a Front or isometric viewer. Checking Flip keeps the front. X and Z still remove the half toward the camera.
 
 ## Not in this tree
 - Later docs-index, backlinks, and connector work from the private roadmap is not built.
-- Several app UI follow-ups are queued and not started: smoother document switching, and snap close and collapse on side panels.
+- Several app UI follow-ups are queued and not started: smoother document switching.
 
 ## Download
 

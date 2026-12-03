@@ -244,6 +244,27 @@ class ToolbarAndNavigationTests(unittest.TestCase):
         self.assertNotIn('Back to model', src)   # only a publish adds it: a page opened outside a share has no viewer to go back to
 
 
+    def test_side_panels_have_the_apps_hide_and_collapse_actions(self):
+        """Hide panel on both asides, Collapse all on the browser tree; a slim rail brings a hidden panel back. No modeling tools."""
+        html = (SHARE / 'viewer' / 'index.html').read_text()
+        src = (SHARE / 'viewer' / 'src' / 'main.js').read_text()
+        css = (SHARE / 'viewer' / 'viewer.css').read_text()
+        self.assertIn('id="tree-collapse"', html)
+        self.assertIn('aria-label="Collapse all"', html)
+        self.assertIn('id="browser-hide"', html)
+        self.assertIn('id="inspector-hide"', html)
+        self.assertIn('aria-label="Hide browser panel"', html)
+        self.assertIn('aria-label="Hide inspector panel"', html)
+        self.assertIn('id="browser-rail"', html)
+        self.assertIn('id="inspector-rail"', html)
+        self.assertIn("function collapseAll()", src)
+        self.assertIn("function showPanel(id, on)", src)
+        self.assertIn("state.collapsed.has(g.name)", src)
+        self.assertIn('.panel-rail', css)
+        for edit in ('Sketch', 'Extrude', 'Revolve'):
+            self.assertNotIn(edit, html)
+
+
 @unittest.skipUnless(BUILT, 'the sample plate has no built kernel outputs; run tools/steve-docs/make_sample.py')
 class AppLookTests(unittest.TestCase):
     """The published viewer and docs wear the app's look and are review only."""

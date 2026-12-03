@@ -25,8 +25,12 @@
   </div>
 </header>
 <main>
+  <button type="button" id="browser-rail" class="panel-rail" data-side="left" hidden aria-label="Show browser"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/></svg></button>
   <aside id="browser" aria-label="Browser">
-    <div class="panelhead caps">Browser</div>
+    <div class="panelhead caps"><span>Browser</span><span class="head-actions">
+      <button type="button" id="tree-collapse" title="Collapse all" aria-label="Collapse all"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 20 5-5 5 5"/><path d="m7 4 5 5 5-5"/></svg></button>
+      <button type="button" id="browser-hide" title="Hide panel" aria-label="Hide browser panel"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/></svg></button>
+    </span></div>
     <section id="parts"><h2>Parts &amp; features</h2>
       <div class="row"><input id="tree-filter" type="search" placeholder="Filter" aria-label="Filter parts and features"><button id="show-all">Show all</button></div>
       <ul id="tree"></ul></section>
@@ -54,11 +58,14 @@
     </div>
     </section>
   <aside id="inspector" aria-label="Inspector">
-    <div class="panelhead caps">Inspector</div>
+    <div class="panelhead caps"><span>Inspector</span><span class="head-actions">
+      <button type="button" id="inspector-hide" title="Hide panel" aria-label="Hide inspector panel"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18"/><path d="m8 9 3 3-3 3"/></svg></button>
+    </span></div>
     <section id="selection"><h2>Selection</h2><div id="sel-body" class="muted">Click a face of the model.</div></section>
     <section id="measure"><h2>Measure</h2><div id="measure-body" class="muted">Pick Distance or Edge in the toolbar.</div></section>
     <section id="sections"><h2>Section cuts</h2><div id="section-body"></div></section>
 </aside>
+  <button type="button" id="inspector-rail" class="panel-rail" data-side="right" hidden aria-label="Show inspector"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18"/><path d="m10 15-3-3 3-3"/></svg></button>
 </main>
 <footer class="status"><span id="hint" class="muted"></span><span class="grow"></span><span class="muted">Published view &middot; nothing here can be edited</span></footer>
 <script src="viewer.js"></script>

@@ -49,7 +49,16 @@ aside { overflow:auto; background:var(--bg-1); padding:0 10px 14px; }
 #browser { width:264px; flex-shrink:0; border-right:1px solid var(--line-2); }
 #inspector { width:360px; flex-shrink:0; border-left:1px solid var(--line-2); }
 aside.hidden { display:none; }
-.panelhead { height:36px; display:flex; align-items:center; margin:0 -10px 4px; padding:0 14px; border-bottom:1px solid var(--line-1); }
+.panelhead { height:36px; display:flex; align-items:center; margin:0 -10px 4px; padding:0 8px 0 14px; border-bottom:1px solid var(--line-1); }
+.panelhead .head-actions { margin-left:auto; display:flex; gap:2px; }
+.panelhead .head-actions button { border-color:transparent; background:transparent; color:var(--text-2); padding:4px; border-radius:var(--r-xs); display:grid; place-items:center; }
+.panelhead .head-actions button:hover { background:var(--bg-4); color:var(--text-1); }
+/* The slim strip a hidden side panel leaves, like the app's PanelRail. Click to show the panel again. */
+.panel-rail { flex-shrink:0; width:40px; margin:0; padding:8px 0; border:0; border-color:var(--line-2); background:var(--bg-1); color:var(--text-2); display:grid; align-content:start; justify-items:center; cursor:pointer; }
+.panel-rail[data-side="left"] { border-right:1px solid var(--line-2); }
+.panel-rail[data-side="right"] { border-left:1px solid var(--line-2); }
+.panel-rail:hover { color:var(--text-1); background:var(--bg-2); }
+.panel-rail[hidden] { display:none; }
 #stage { position:relative; flex:1; min-width:0; background:linear-gradient(var(--vp-top), var(--vp-bottom)); }
 body[data-light="bright"] #stage { --vp-top:#e8e8e8; --vp-bottom:#c8c8c8; }
 body[data-light="soft"] #stage { --vp-top:#2f383e; --vp-bottom:#161b1f; }
@@ -78,6 +87,7 @@ dl { display:grid; grid-template-columns:auto 1fr; gap:3px 12px; margin:6px 0; }
 /* tree rows: 27px, selected row gets the app's blue wash */
 #tree, #tree ul, #docs-list, #docs-list ul { list-style:none; margin:0; padding-left:14px; } #tree, #docs-list { padding-left:0; }
 #tree li > .node, #docs-list li > .node { display:flex; align-items:center; gap:4px; min-height:27px; padding:0 4px; border-radius:var(--r-md); }
+#tree button.twist { border:0; background:transparent; color:var(--text-2); padding:0 2px; width:18px; }
 #tree li > .node:hover, #docs-list li > .node:hover { background:var(--bg-3); }
 #tree .name, #docs-list .name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer; text-decoration:none; }
 #tree .name.on { background:var(--sel-soft); box-shadow:inset 2px 0 0 var(--sel); padding-left:4px; font-weight:600; }

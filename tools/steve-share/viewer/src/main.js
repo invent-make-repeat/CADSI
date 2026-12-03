@@ -9,7 +9,7 @@ const STATUS = { current: '\u25CF Current', moved: '\u25C6 Moved', stale: '\u25B
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 
-const state = { groups: [], hidden: new Set(), isolated: null, planes: [{ on: false, flip: false, v: 0 }, { on: false, flip: false, v: 0 }, { on: false, flip: false, v: 0 }], bbox: null, xray: false, data: null, tool: 'select', faces: [], selected: -1, hover: -1, measure: [], edge: null };
+const state = { groups: [], hidden: new Set(), isolated: null, collapsed: new Set(), planes: [{ on: false, flip: false, v: 0 }, { on: false, flip: false, v: 0 }, { on: false, flip: false, v: 0 }], bbox: null, xray: false, data: null, tool: 'select', faces: [], selected: -1, hover: -1, measure: [], edge: null };
 const canvas = $('view');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, alpha: true, stencil: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -445,9 +445,16 @@ function buildTree() {
       const iso = el('button', { textContent: state.isolated === f.key ? '\u25A0' : '\u25A1', title: 'Isolate (click again to restore)', ariaLabel: `Isolate ${label}`, onclick: () => isolate(f.key) });
       kids.append(el('li', { className: off ? 'off' : '' }, el('div', { className: 'node' }, eye, iso, name)));
     }
-    if (kids.children.length) ul.append(el('li', {}, el('div', { className: 'node' }, el('b', { textContent: `Body: ${g.name}` })), kids));
+    if (!kids.children.length) continue;
+    const open = !state.collapsed.has(g.name);
+    const twist = el('button', { className: 'twist', textContent: open ? '\u25BE' : '\u25B8', title: open ? 'Collapse' : 'Expand', ariaLabel: `${open ? 'Collapse' : 'Expand'} ${g.name}`, ariaExpanded: String(open), onclick: () => { open ? state.collapsed.add(g.name) : state.collapsed.delete(g.name); buildTree(); } });
+    const row = el('li', {}, el('div', { className: 'node' }, twist, el('b', { textContent: `Body: ${g.name}` })));
+    if (open) row.append(kids);
+    ul.append(row);
   }
 }
+function collapseAll() { for (const g of state.groups) state.collapsed.add(g.name); buildTree(); }
+
 function buildDocsList() {
   const nodes = state.data.nodes, kids = (p) => Object.keys(nodes).filter((n) => (nodes[n].parent || null) === p).sort((a, b) => nodes[a].title.localeCompare(nodes[b].title));
   const roots = Object.keys(nodes).filter((n) => !nodes[n].parent || !nodes[nodes[n].parent]);
@@ -480,7 +487,18 @@ function wireViewer() {
     history.replaceState(null, '', hash);
     try { await navigator.clipboard.writeText(location.href); $('hint').textContent = 'View link copied.'; } catch { $('hint').textContent = 'View link is in the address bar.'; }
   };
-  $('panel').onclick = () => { const on = $('inspector').classList.toggle('hidden'); $('panel').setAttribute('aria-pressed', String(!on)); resize(); };
+  function showPanel(id, on) {
+  $(id).classList.toggle('hidden', !on);
+  $(`${id}-rail`).hidden = on;
+  if (id === 'inspector') $('panel').setAttribute('aria-pressed', String(on));
+  resize();
+}
+$('panel').onclick = () => showPanel('inspector', $('inspector').classList.contains('hidden'));
+$('inspector-hide').onclick = () => showPanel('inspector', false);
+$('inspector-rail').onclick = () => showPanel('inspector', true);
+$('browser-hide').onclick = () => showPanel('browser', false);
+$('browser-rail').onclick = () => showPanel('browser', true);
+$('tree-collapse').onclick = collapseAll;
 }
 
 /** The Full Screen control lives in the top bar, like the app: hide when the browser cannot, swap the icon and label on fullscreenchange (including Esc). */
