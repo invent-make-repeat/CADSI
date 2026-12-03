@@ -32,7 +32,7 @@ class DocsToolTests(unittest.TestCase):
         self.tmp.cleanup()
 
     def test_only_read_tools_exist(self):
-        self.assertEqual(sorted(self.tools), ['docs_get', 'docs_list', 'docs_query', 'docs_status'])
+        self.assertEqual(sorted(self.tools), ['docs_export_plan', 'docs_export_tree', 'docs_get', 'docs_list', 'docs_query', 'docs_status'])
 
     def test_list_shows_internal_and_never_confidential(self):
         out = self.tools['docs_list']('plate')
@@ -91,6 +91,26 @@ class DocsToolTests(unittest.TestCase):
         self.assertIn('do not build', out['error'])
         self.assertNotIn('DR-191', out['error'])
 
+    def test_export_plan_and_tree_stay_internal_and_inside_the_library(self):
+        plan = self.tools['docs_export_plan']('plate')['manifest']
+        self.assertEqual(plan['profile'], 'connector-grok')
+        self.assertNotIn('DR-191', json.dumps(plan))
+        self.assertEqual(plan['excluded']['by_reason'].get('class'), 1)
+        self.assertIn('error', self.tools['docs_export_plan']('plate', 'box-only'))
+        for bad in ('../x', '/tmp/x', 'a/b', ''):
+            self.assertIn('error', self.tools['docs_export_tree']('plate', 'mac', bad), bad)
+        self.assertIn('configured root', self.tools['docs_export_tree']('plate', 'mac', 'pilot')['error'])
+        home = self.data / 'Documents' / 'Project'
+        home.mkdir(parents=True)
+        (self.data / 'docs-roots.json').write_text(json.dumps({'mac': str(home)}))
+        self.assertIn('configured root', self.tools['docs_export_tree']('plate', '/tmp', 'pilot')['error'])
+        out = self.tools['docs_export_tree']('plate', 'mac', 'pilot')
+        folder = home / 'docs-tree' / 'plate' / 'pilot'
+        self.assertTrue((folder / 'manifest.json').is_file())
+        self.assertFalse((folder / 'nodes' / 'DR-191.md').exists())
+        self.assertNotIn('DR-191', (folder / 'nodes' / 'DR-190.md').read_text())
+        self.assertFalse(self.tools['docs_export_tree']('plate', 'mac', 'pilot')['written'])   # idempotent
+
     def test_registered_in_the_cad_toolset(self):
         try:
             from steve_desktop.cad_service import cad_tools
@@ -98,7 +118,8 @@ class DocsToolTests(unittest.TestCase):
             self.skipTest(str(exc))
         names = set(cad_tools(self.data, None, lambda text: None).tools)
         self.assertTrue({'docs_list', 'docs_get', 'docs_query', 'docs_status'} <= names)
-        self.assertFalse({n for n in names if n.startswith('docs_') and n not in ('docs_list', 'docs_get', 'docs_query', 'docs_status')})
+        self.assertFalse({n for n in names if n.startswith('docs_') and n not in ('docs_list', 'docs_get', 'docs_query', 'docs_status',
+                                                                                   'docs_export_plan', 'docs_export_tree')})
 
 
 if __name__ == '__main__':

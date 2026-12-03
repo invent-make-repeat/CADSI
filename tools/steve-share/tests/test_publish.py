@@ -434,3 +434,21 @@ class RebuildTests(unittest.TestCase):
         with self.assertRaises(publish.DocsError) as caught:
             publish.publish(self.project, Path(self.tmp) / 'share4', run=lambda args: None)
         self.assertEqual(str(caught.exception), publish.REBUILD_FAILED)
+
+
+@unittest.skipUnless(BUILT, 'the sample plate has no built kernel outputs; run tools/steve-docs/make_sample.py')
+class TreeSyncTests(unittest.TestCase):
+    def test_publish_carries_the_docs_tree_for_its_profile_only(self):
+        import json as _json
+        import shutil as _sh
+        import tempfile as _tf
+        with _tf.TemporaryDirectory() as tmp:
+            project = Path(tmp) / 'plate'
+            _sh.copytree(SAMPLE, project)
+            info = publish.publish(project, Path(tmp) / 'out', destination='public')
+            tree = Path(tmp) / 'out' / 'public' / 'tree'
+            manifest = _json.loads((tree / 'manifest.json').read_text())
+            self.assertTrue(info['tree'])
+            self.assertEqual(manifest['profile'], 'share-coworker')
+            self.assertNotIn('internal-cost-basis', (tree / 'manifest.json').read_text())
+            self.assertFalse((tree / 'nodes' / 'internal-cost-basis.md').exists())

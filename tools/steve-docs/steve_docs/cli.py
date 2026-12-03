@@ -5,6 +5,7 @@
     python -m steve_docs regen   PROJECT [--force] [--node ID]   (offline fake writer)
     python -m steve_docs pin     PROJECT [--node ID]
     python -m steve_docs index   PROJECT [--profile NAME]   (writes docs/.index.json; default box-only)
+    python -m steve_docs export-tree PROJECT OUT [--profile NAME] [--check]   (explicit sync; never on save)
     python -m steve_docs export  PROJECT ARCHIVE.zip [--exclude-redacted] [--profile NAME]
     python -m steve_docs import  ARCHIVE.zip STEVE_DATA_FOLDER [DOCS_DEST]   (scratch folders only)
 """
@@ -43,6 +44,7 @@ def main(argv=None):
     p = sub.add_parser('index'); p.add_argument('project'); p.add_argument('--profile', default='box-only')
     p = sub.add_parser('pin'); p.add_argument('project'); p.add_argument('--node', action='append')
     p = sub.add_parser('export'); p.add_argument('project'); p.add_argument('archive'); p.add_argument('--exclude-redacted', action='store_true'); p.add_argument('--profile', default='share-coworker')
+    p = sub.add_parser('export-tree'); p.add_argument('project'); p.add_argument('out'); p.add_argument('--profile', default='share-coworker'); p.add_argument('--check', action='store_true')
     p = sub.add_parser('import'); p.add_argument('archive'); p.add_argument('steve_data'); p.add_argument('docs_dest', nargs='?')
     args = parser.parse_args(argv)
     from . import build as b
@@ -66,6 +68,15 @@ def main(argv=None):
             from .archive import export_archive
             info = export_archive(args.project, args.archive, exclude_redacted=args.exclude_redacted, profile=args.profile)
             print(json.dumps(info, indent=2))
+        elif args.cmd == 'export-tree':
+            from .export_tree import export_tree
+            result = export_tree(args.project, args.out, profile=args.profile, check=args.check)
+            if args.check:
+                print(json.dumps(result['check'], indent=2))
+                return 0 if result['check']['same'] else 1
+            m = result['manifest']
+            print(f'{"wrote" if result["written"] else "unchanged:"} {len(m["nodes"])} nodes, {len(m["data"])} datasets to {args.out} '
+                  f'({m["excluded"]["count"]} excluded)')
         elif args.cmd == 'import':
             from .archive import import_archive
             from steve_desktop.cad_server import LocalCadServer

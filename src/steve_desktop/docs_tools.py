@@ -14,6 +14,10 @@ from steve_desktop.paths import RESOURCE_ROOT
 
 DOC_ID = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$')
 PROFILE = 'connector-grok'
+# Profiles a tool may export under: none above internal, so nothing confidential reaches Grok or its exports (D3).
+EXPORT_PROFILES = ('connector-grok', 'access-site', 'share-coworker')
+ROOTS_FILE = 'docs-roots.json'     # {"name": "/abs/folder"} in the STEVE library folder: the owner's named roots, never in a project
+OUT_NAME = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$')
 
 
 def _connector():
@@ -59,6 +63,44 @@ def _call(base, document_id, name, *args, **kwargs):
     return {'document_id': document_id, **result}
 
 
+def named_root(base, name):
+    """Folder for a named root from the owner's local docs-roots.json; None when it is not configured (fail closed)."""
+    import json
+    try:
+        roots = json.loads((base / ROOTS_FILE).read_text(encoding='utf-8'))
+        folder = Path(roots[name]).expanduser()
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return folder if folder.is_absolute() and folder.is_dir() else None
+
+
+def _export(base, document_id, profile, out=None, root=None):
+    if profile not in EXPORT_PROFILES:
+        return {'error': 'Choose a profile: ' + ', '.join(EXPORT_PROFILES) + '.'}
+    folder, error = _document(base, document_id)
+    if error:
+        return error
+    if out is not None and (not isinstance(out, str) or not OUT_NAME.match(out) or '..' in out):
+        return {'error': 'Name the export folder with letters, digits, dot, dash or underscore only.'}
+    try:
+        _connector()
+        from steve_docs import export_tree as tree
+        if out is None:
+            manifest, _, _ = tree.plan(folder, profile)
+            return {'document_id': document_id, 'manifest': manifest}
+        top = named_root(base, root) if isinstance(root, str) and OUT_NAME.match(root) else None
+        if top is None:
+            return {'error': 'Name a configured root (docs-roots.json in the STEVE library); no path is accepted.'}
+        target = top / 'docs-tree' / document_id / out
+        result = tree.export_tree(folder, target, profile)
+    except ImportError:
+        return {'error': 'The steve-docs tools are not part of this install.'}
+    except ValueError:
+        return {'error': 'The docs for this document cannot be exported; open them in STEVE to see the problems.'}
+    return {'document_id': document_id, 'written': result['written'], 'folder': f'{root}:docs-tree/{document_id}/{out}',
+            'manifest': result['manifest']}
+
+
 def docs_tools(folder, project=None) -> list:
     base = data_folder(folder, project)
 
@@ -84,4 +126,12 @@ def docs_tools(folder, project=None) -> list:
         """Counts and lists of stale, contradicted and unchecked doc nodes (with why each stale one is stale). Read only."""
         return _call(base, document_id, 'docs_status')
 
-    return [docs_list, docs_get, docs_query, docs_status]
+    def docs_export_plan(document_id: str, profile: str = PROFILE) -> dict:
+        """Dry run of an export tree: the manifest it would write (nodes, data, params, model, external refs, excluded counts). Writes nothing."""
+        return _export(base, document_id, profile)
+
+    def docs_export_tree(document_id: str, root: str, out: str, profile: str = PROFILE) -> dict:
+        """Write the export tree for a profile (at most internal) into the STEVE library's exports/docs-tree/<document>/<out> folder and return its manifest. Never touches the docs themselves."""
+        return _export(base, document_id, profile, out, root)
+
+    return [docs_list, docs_get, docs_query, docs_status, docs_export_plan, docs_export_tree]

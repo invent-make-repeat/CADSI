@@ -223,3 +223,13 @@ links, backlinks, pin), `docs_query` (`where` over type/tag/status/class/`meta.<
 `connector-grok` profile (public and internal, D3), and the model's own class must allow Grok too. A hidden node reads the same
 as a missing one. A docs tree that does not build returns a generic error, because build messages can name hidden nodes.
 There are no write tools.
+
+## export-tree (0024)
+
+`python -m steve_docs export-tree PROJECT OUT --profile NAME [--check]` writes a stable folder (`manifest.json`, `nodes/`,
+`data/`, `.index.json`, `params.json`, `model/`) for one profile, atomically and idempotently; `--check` prints a diff against
+the manifest already in OUT (exit 1 when it differs). Excluded items are counts only. It never replaces a folder that is not
+an earlier export. The tree is written only on an explicit action, never on save (D6); publishing also writes it to
+`public/tree` under the share's own profile. The Grok tools `docs_export_plan` and `docs_export_tree` accept profiles up to
+internal, and `docs_export_tree` writes only under a root *name* from `docs-roots.json` in the STEVE library folder
+(`{"mac": "<folder>"}`, set by the owner; no path is ever accepted from the caller); with none configured it refuses.
