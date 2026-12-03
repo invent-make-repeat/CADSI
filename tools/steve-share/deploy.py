@@ -4,7 +4,7 @@ The token is read from the environment (STEVE_SHARE_CF_TOKEN) or, on macOS, from
 "steve-share-cloudflare". It is never written anywhere: not to a file, a log or an error message.
 
 Token scope needed, and nothing more: Account > Cloudflare Pages > Edit, limited to the one account.
-The Pages project, its D1 binding and the Cloudflare Access application are set up once, outside this module;
+The Pages project and the Cloudflare Access application are set up once, outside this module;
 this only uploads files and creates a deployment.
 """
 from __future__ import annotations
@@ -68,25 +68,6 @@ def find_token(run=subprocess.run, environ=os.environ, platform=None) -> str | N
 
 def credential_present(**kw) -> bool:
     return find_token(**kw) is not None
-
-
-def worker_source() -> str:
-    """Advanced-mode worker: the comments function on /api/comments, everything else from the uploaded files."""
-    comments = (HERE / 'functions' / 'api' / 'comments.js').read_text(encoding='utf-8')
-    return comments + ("\nexport default {\n  async fetch(request, env) {\n    const { pathname } = new URL(request.url);\n"
-                       "    if (pathname === '/api/comments') return onRequest({ request, env });\n    return env.ASSETS.fetch(request);\n  },\n};\n")
-
-
-def worker_bundle(source: str) -> bytes:
-    boundary = '----steve' + uuid.uuid4().hex
-    parts = [('metadata', None, 'application/json', json.dumps({'main_module': 'worker.js'})),
-             ('worker.js', 'worker.js', 'application/javascript+module', source)]
-    out = b''
-    for name, filename, ctype, body in parts:
-        disposition = f'form-data; name="{name}"' + (f'; filename="{filename}"' if filename else '')
-        out += f'--{boundary}\r\nContent-Disposition: {disposition}\r\nContent-Type: {ctype}\r\n\r\n'.encode() + body.encode() + b'\r\n'
-    out += f'--{boundary}--\r\n'.encode()
-    return out
 
 
 def multipart(fields):
@@ -191,9 +172,7 @@ def _upload(scratch, sites, token, cfg, call) -> dict:
     call('POST', '/pages/assets/upsert-hashes', jwt, {'hashes': hashes})
     headers = public / '_headers'
     fields = [('manifest', None, None, json.dumps({f['path']: f['key'] for f in files}).encode()),
-              ('branch', None, None, b'main'),
-              ('_worker.bundle', '_worker.bundle', 'application/octet-stream', worker_bundle(worker_source())),
-              ('_routes.json', '_routes.json', 'application/json', json.dumps({'version': 1, 'include': ['/api/*'], 'exclude': []}).encode())]
+              ('branch', None, None, b'main')]
     if headers.is_file():
         fields.append(('_headers', '_headers', 'text/plain', headers.read_bytes()))
     body, ctype = multipart(fields)

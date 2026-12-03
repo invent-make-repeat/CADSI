@@ -36,7 +36,9 @@ class PublishTests(unittest.TestCase):
     def test_folder_is_self_contained(self):
         for name in ('index.html', 'viewer.js', 'viewer.css', 'model.glb', 'model.step', 'viewer-data.json', 'docs/index.html', 'docs/feat-holes.html', '_headers'):
             self.assertTrue((self.public / name).is_file(), name)
-        self.assertTrue((self.out / 'functions' / 'api' / 'comments.js').is_file())
+        self.assertFalse((self.out / 'functions').exists())   # no comments API, no database binding
+        for gone in ('schema.sql', 'wrangler.toml'):
+            self.assertFalse((self.out / gone).exists(), gone)
         self.assertTrue((self.public / 'model.step').read_text().startswith('ISO-10303-21'))
         self.assertEqual((self.public / 'model.glb').read_bytes()[:4], b'glTF')
         html = (self.public / 'index.html').read_text()
@@ -92,12 +94,11 @@ class PublishTests(unittest.TestCase):
         with self.assertRaises(publish.DocsError):
             publish.publish(SAMPLE, Path(self.tmp) / 'bad', snapshot='a b/../c')
 
-    def test_functions_reject_without_access_identity(self):
-        node = shutil.which('node')
-        if not node:
-            self.skipTest('node not installed')
-        result = subprocess.run([node, '--test', str(HERE / 'comments.test.mjs')], capture_output=True, text=True)
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+    def test_viewer_has_no_comment_ui_and_calls_no_api(self):
+        html = (self.public / 'index.html').read_text().lower()
+        for text in ('comment', 'id="me"'):
+            self.assertNotIn(text, html)
+        self.assertNotIn(b'/api/', (self.public / 'viewer.js').read_bytes())
 
 
 if __name__ == '__main__':

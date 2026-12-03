@@ -1,41 +1,35 @@
 # STEVE share (prototype)
 
-A read-only, published snapshot of one STEVE design, for coworkers. A share is a static folder plus one small
-Cloudflare Pages Function for comments. It changes only when you publish, and nothing in it can edit the design.
+A read-only, published snapshot of one STEVE design, for coworkers. A share is a static folder for
+Cloudflare Pages (no Function, no database). It changes only when you publish, and nothing in it can edit the design.
 
     python tools/steve-share/publish.py PROJECT_FOLDER OUT_FOLDER --name "Docs sample plate"
 
 Run it with the same Python as `tools/steve-docs` (the fork's `src/` and `vendor/` on `PYTHONPATH`; CadQuery for the STEP).
 
 What coworkers get: spin and click the 3D model (a clicked face shows the docs node that covers it, with its notes),
-the full docs pages, Distance (two points), Edge (length, or diameter for a circular edge such as a hole), pinned
-comments, and a STEP download. Colors are colorblind-safe (blue, orange, yellow, purple) and every state also has a
+the full docs pages, Distance (two points), Edge (length, or diameter for a circular edge such as a hole), and a STEP download. Colors are colorblind-safe (blue, orange, yellow, purple) and every state also has a
 shape or a label.
 
 ## Output
 
     OUT/public/            what Pages serves: index.html, viewer.js/css, model.glb, model.step, viewer-data.json, docs/
-    OUT/functions/api/comments.js   GET/POST/DELETE /api/comments, backed by D1
-    OUT/schema.sql, wrangler.toml   D1 table; database_id is a placeholder until the D1 database exists
-    OUT/snapshot.json      snapshot id (revision + publish time), tagged on every comment
+    OUT/snapshot.json      snapshot id (revision + publish time)
 
 The docs pages come from `steve_docs.build`, so redacted nodes never ship; publish also scans the output for the
 redacted nodes' ids and titles, and for anything listed in `STEVE_SHARE_FORBIDDEN` (comma separated), and refuses to
 write the folder if it finds one.
 
-## Comments and identity
+## Comments (removed for now)
 
-A comment is anchored to a docs node id or to a model point (CAD mm) and tagged with the snapshot id. The author is
-never typed: it is the Cloudflare Access identity. Set `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` on the Pages project and
-the function verifies the Access JWT itself; without them it trusts `Cf-Access-Authenticated-User-Email`, which is only
-safe when Access is in front of the site. With neither header the API answers 401. `ALLOW_DEV_USER` is for local runs only.
-
-**Never deploy without an Access application covering the Pages domain (including `*.pages.dev` previews).**
+The first prototype let coworkers pin comments (a Pages Function on `/api/comments`, a D1 table, the viewer's Comment tool
+and panel). They were removed in patch 0018; restore them from git history (patches 0013-0017 carry the code, and
+`git revert` of 0018 brings it back). The D1 database `steve-share-comments` and its rows still exist in Cloudflare,
+unbound. **Never deploy without an Access application covering the Pages domain (including `*.pages.dev` previews).**
 
 ## Local test
 
-    cd OUT && wrangler d1 execute steve-share-comments --local --file=schema.sql
-    wrangler pages dev public --binding ALLOW_DEV_USER=me@example.test
+    cd OUT/public && python3 -m http.server 8788
     PUPPETEER=<puppeteer-core> node tests/shots.mjs http://127.0.0.1:8788 SHOTS_DIR     # end to end, with screenshots
 
 Unit tests: `python -m unittest discover -s tests` in this folder.
@@ -57,13 +51,12 @@ kept in the app's cache folder (`cache/share/<id>.json`), never in the project.
     security add-generic-password -s steve-share-cloudflare -a steve -w     # paste the token at the prompt
 
 or set `STEVE_SHARE_CF_TOKEN` before starting STEVE. The account id, Pages project and link are in `share.config.json`
-(ids, not secrets; `STEVE_SHARE_ACCOUNT_ID` and `STEVE_SHARE_PROJECT` override them). The Pages project, its D1
-binding and the Access application are set up once and are not touched by a publish.
+(ids, not secrets; `STEVE_SHARE_ACCOUNT_ID` and `STEVE_SHARE_PROJECT` override them). The Pages project and the Access application are set up once and are not touched by a publish.
 
 ## Viewer features (compared with the Next Gen Pod viewers)
 
 Camera views (iso, front, back, left, right, top, bottom), fit, spin, x-ray, lighting presets and intensity, X/Y/Z
 section cuts with flip, a parts and features tree (hide, isolate, filter, show all), distance measure (mm and inches),
 edge length and hole diameter, save image (PNG), copy a link to the exact view, full screen, collapsible side panel,
-docs notes on click, comments, STEP download. Not carried over because they only make sense for the pod: exploded
+docs notes on click, STEP download. Not carried over because they only make sense for the pod: exploded
 view of many parts, variants and tilt poses, furniture fit, finishes, lighting fixtures and lux readings, BOM and cost.

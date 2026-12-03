@@ -4,12 +4,10 @@
     python publish.py PROJECT_FOLDER OUT_FOLDER [--name TITLE] [--snapshot ID]
 
 Output (OUT is replaced):
-    OUT/public/index.html, viewer.js, viewer.css   three.js viewer (orbit, pick, measure, comments)
+    OUT/public/index.html, viewer.js, viewer.css   three.js viewer (orbit, pick, measure, sections, parts)
     OUT/public/model.glb, model.step               the current revision's mesh and STEP export
     OUT/public/viewer-data.json                    face/edge facts and the docs node summaries
     OUT/public/docs/*.html                         the steve-docs site (redacted nodes never included)
-    OUT/functions/api/comments.js                  Pages Function, comments in D1; author from Cloudflare Access
-    OUT/schema.sql, OUT/wrangler.toml              D1 schema and Pages config (no ids or secrets)
 
 Reuses steve_docs.build for the pages and the kernel's own STEP export. Nothing here writes to STEVE's data folder.
 """
@@ -135,10 +133,6 @@ def publish(project, out, *, name=None, snapshot=None, slug=None, run=None) -> d
         (public / 'viewer-data.json').write_text(json.dumps(data, separators=(',', ':')), encoding='utf-8')
         (public / '_headers').write_text('/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  X-Robots-Tag: noindex, nofollow\n'
                                          '  Cache-Control: no-store\n', encoding='utf-8')
-        (staging / 'functions' / 'api').mkdir(parents=True)
-        shutil.copyfile(HERE / 'functions' / 'api' / 'comments.js', staging / 'functions' / 'api' / 'comments.js')
-        shutil.copyfile(HERE / 'schema.sql', staging / 'schema.sql')
-        shutil.copyfile(HERE / 'wrangler.toml', staging / 'wrangler.toml')
         (staging / 'snapshot.json').write_text(json.dumps({'snapshot': snapshot, 'revision': revision, 'published': stamp, 'title': title, 'slug': slug}, indent=2) + '\n')
         leaks = scan(staging, ctx)
         if leaks:

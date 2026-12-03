@@ -3,12 +3,12 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 // Colorblind-safe palette; each state also has a shape or a text label.
-const COLORS = { base: 0x8fa5ba, hover: 0xf0e442, selected: 0xe69f00, measure: 0x7b4bb7, comment: 0x0072b2 };
+const COLORS = { base: 0x8fa5ba, hover: 0xf0e442, selected: 0xe69f00, measure: 0x7b4bb7 };
 const STATUS = { current: '\u25CF Current', moved: '\u25C6 Moved', stale: '\u25B2 Stale', unpinned: '\u25CB Not pinned', unchecked: '\u25CB Unchecked' };
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 
-const state = { groups: [], hidden: new Set(), isolated: null, planes: [{ on: false, flip: false, v: 0 }, { on: false, flip: false, v: 0 }, { on: false, flip: false, v: 0 }], bbox: null, xray: false, data: null, tool: 'select', faces: [], selected: -1, hover: -1, measure: [], edge: null, pending: null, comments: [], me: '' };
+const state = { groups: [], hidden: new Set(), isolated: null, planes: [{ on: false, flip: false, v: 0 }, { on: false, flip: false, v: 0 }, { on: false, flip: false, v: 0 }], bbox: null, xray: false, data: null, tool: 'select', faces: [], selected: -1, hover: -1, measure: [], edge: null };
 const canvas = $('view');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -82,11 +82,6 @@ function redrawOverlay() {
     tube.renderOrder = 9; overlay.add(tube);
     const pts3 = chunk(e.points); addLabel(pts3[Math.floor(pts3.length / 2)].toArray(), e.type === 'circle' ? `\u00D8 ${mm(e.radius * 2)}` : mm(e.length), 'measure');
   }
-  state.comments.forEach((c, i) => {
-    const at = c.point || nodeCenter(c.node_id); if (!at) return;
-    overlay.add(mark(p3(at), COLORS.comment, 'diamond')); addLabel(at, `#${i + 1}`, 'comment');
-  });
-  if (state.pending) { overlay.add(mark(p3(state.pending), COLORS.comment, 'diamond')); addLabel(state.pending, 'new', 'comment'); }
 }
 function chunk(flat) { const out = []; for (let i = 0; i < flat.length; i += 3) out.push(new THREE.Vector3(flat[i], flat[i + 1], flat[i + 2])); return out; }
 function nodeCenter(id) { const f = state.data.faces.find((x) => x.node === id && x.center); return f ? f.center : null; }
@@ -113,11 +108,11 @@ function describeNode(id) {
 function select(index) {
   const old = state.selected; state.selected = index; paint(old); paint(index);
   const body = $('sel-body'); body.className = ''; body.replaceChildren();
-  if (index < 0) { body.className = 'muted'; body.textContent = 'Click a face of the model.'; updateAnchor(); return; }
+  if (index < 0) { body.className = 'muted'; body.textContent = 'Click a face of the model.'; return; }
   const f = state.data.faces[index];
   body.append(el('div', { className: 'muted', textContent: `Face ${index + 1}: ${f.type}, ${fmt(f.area)} mm\u00B2${f.radius ? `, \u00D8 ${mm(f.radius * 2)}` : ''}` }));
   if (f.node) body.append(describeNode(f.node)); else body.append(el('p', { className: 'muted', textContent: 'No docs node covers this face.' }));
-  updateAnchor(); if (state.groups.length) buildTree();
+  if (state.groups.length) buildTree();
 }
 
 function setMeasureText() {
@@ -152,9 +147,9 @@ function setTool(tool) {
   state.tool = tool;
   document.querySelectorAll('#toolbar [data-tool]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tool === tool)));
   const old = state.hover; state.hover = -1; paint(old);
-  state.measure = []; state.edge = null; state.pending = null;
-  $('hint').textContent = { select: 'Click a face to read its docs.', distance: 'Click two points on the model.', edge: 'Click near an edge.', comment: 'Click the model to pin a comment there.' }[tool];
-  setMeasureText(); redrawOverlay(); updateAnchor();
+  state.measure = []; state.edge = null;
+  $('hint').textContent = { select: 'Click a face to read its docs.', distance: 'Click two points on the model.', edge: 'Click near an edge.' }[tool];
+  setMeasureText(); redrawOverlay();
 }
 
 let down = null;
@@ -166,59 +161,14 @@ canvas.addEventListener('pointerup', (e) => {
   else if (!h) return;
   else if (state.tool === 'distance') { state.measure = state.measure.length === 2 ? [h.point.toArray()] : [...state.measure, h.point.toArray()]; setMeasureText(); redrawOverlay(); }
   else if (state.tool === 'edge') { const i = nearestEdge(h.point); state.edge = i < 0 ? null : i; setMeasureText(); redrawOverlay(); }
-  else if (state.tool === 'comment') { state.pending = h.point.toArray(); select(h.index); redrawOverlay(); updateAnchor(); $('comment-text').focus(); }
 });
 canvas.addEventListener('pointermove', (e) => {
   if (e.buttons) return;
-  const h = state.tool === 'select' || state.tool === 'comment' ? hit(e) : null; const i = h ? h.index : -1;
+  const h = state.tool === 'select' ? hit(e) : null; const i = h ? h.index : -1;
   if (i !== state.hover) { const old = state.hover; state.hover = i; paint(old); paint(i); }
 });
 document.querySelectorAll('#toolbar [data-tool]').forEach((b) => b.addEventListener('click', () => setTool(b.dataset.tool)));
 $('fit').addEventListener('click', fit);
-
-// ---- comments ----
-function updateAnchor() {
-  const a = $('anchor'); const f = state.selected >= 0 ? state.data.faces[state.selected] : null;
-  a.replaceChildren();
-  if (state.pending) a.append('Anchored to the \u25C6 point on the model. ', el('a', { href: '#', textContent: 'use the doc node instead', onclick: (e) => { e.preventDefault(); state.pending = null; redrawOverlay(); updateAnchor(); } }));
-  else if (f?.node) a.append(`Anchored to the doc node "${state.data.nodes[f.node].title}". Use Comment in the toolbar to pin a point instead.`);
-  else a.append('Select a face (or use Comment in the toolbar to pin a point) to anchor a comment.');
-}
-function anchorOf() {
-  if (state.pending) return { point: state.pending };
-  const f = state.selected >= 0 ? state.data.faces[state.selected] : null;
-  return f?.node ? { node_id: f.node } : null;
-}
-function renderComments() {
-  const list = $('comment-list'); list.replaceChildren(); $('comment-count').textContent = String(state.comments.length);
-  if (!state.comments.length) list.append(el('div', { className: 'muted', textContent: 'No comments on this snapshot yet.' }));
-  state.comments.forEach((c, i) => {
-    const where = c.point ? el('span', { className: 'pin', textContent: `\u25C6 #${i + 1} point (${c.point.map((v) => fmt(v)).join(', ')})` })
-      : el('span', { textContent: `\u00A7 #${i + 1} ${state.data.nodes[c.node_id]?.title || c.node_id}` });
-    list.append(el('div', { className: 'comment-item' }, el('div', { className: 'who' }, `${c.author} \u00B7 ${c.created_at.replace('T', ' ').replace('Z', ' UTC')} \u00B7 `, where), el('div', { className: 'body', textContent: c.body })));
-  });
-  redrawOverlay();
-}
-async function loadComments() {
-  try {
-    const res = await fetch(`/api/comments?snapshot=${encodeURIComponent(state.data.snapshot)}`, { cache: 'no-store' });
-    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `HTTP ${res.status}`);
-    const data = await res.json(); state.comments = data.comments; state.me = data.me; $('me').textContent = data.me;
-  } catch (err) { $('comment-error').textContent = `Comments unavailable: ${err.message}`; }
-  renderComments();
-}
-$('comment-form').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const err = $('comment-error'); err.textContent = '';
-  const anchor = anchorOf(); const body = $('comment-text').value.trim();
-  if (!anchor) { err.textContent = 'Pick an anchor first: select a face with a docs node, or pin a point.'; return; }
-  if (!body) { err.textContent = 'Write something first.'; return; }
-  const res = await fetch('/api/comments', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ snapshot: state.data.snapshot, body, ...anchor }) });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) { err.textContent = data.error || `Could not post (HTTP ${res.status})`; return; }
-  $('comment-text').value = ''; state.pending = null; await loadComments(); updateAnchor();
-});
-
 
 // ---- views, sections, parts tree, x-ray, lighting, image, view link (the Next Gen Pod viewer's set, for one design) ----
 const cadDir = (x, y, z) => new THREE.Vector3(x, z, -y);   // CAD (Z up) to the viewer's Y up
@@ -353,7 +303,6 @@ async function start() {
   resize(); fit(); state.center = controls.target.clone();
   buildGroups(); wireViewer(); buildSections(); buildTree(); setLight(); setTool('select'); select(-1);
   const hv = location.hash.match(/#v=([^&]+)/); if (hv) { try { applyViewState(JSON.parse(atob(hv[1]))); } catch { /* a stale or damaged link: show the default view */ } }
-  await loadComments();
   window.steveShare = {   // handles for the screenshot test
     faceScreen(i) { const f = state.data.faces[i]; const v = cad.localToWorld(p3(f.center).clone()).project(camera); const r = canvas.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; },
     pointScreen(p) { const v = cad.localToWorld(p3(p)).project(camera); const r = canvas.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; },

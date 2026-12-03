@@ -24,7 +24,7 @@ export default function PublishShareDialog({ open }: { open: boolean }) {
   const copy = () => { void navigator.clipboard.writeText(url).then(() => toast('success', 'Share link copied.')).catch(() => toast('warning', 'Could not copy. Select the link and copy it.')); };
   return (
     <Dialog open={open} onOpenChange={(value) => { if (!value && phase !== 'publishing') set({ dialog: null }); }} title="Share a read-only snapshot"
-      description="Coworkers you allow can look at the model, read its docs and notes, measure, comment and download STEP. It changes only when you publish." icon={<Share2 size={20} />} width={520}>
+      description="Coworkers you allow can look at the model, read its docs and notes, measure and download STEP. It changes only when you publish." icon={<Share2 size={20} />} width={520}>
       <div style={box} id="publish-share">
         {!documentId && <div style={note(ORANGE)} role="alert"><TriangleAlert size={16} aria-hidden /> Save the design first, then share it.</div>}
         {documentId && (

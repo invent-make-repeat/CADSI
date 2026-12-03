@@ -80,7 +80,7 @@ class ShareRouteTests(unittest.TestCase):
         last = reply.json()['last']
         self.assertRegex(last['url'], r'^https://steve-share\.pages\.dev/d/plate-[0-9a-f]{6}/$')
         self.assertEqual(seen['slug'], last['url'].rstrip('/').rsplit('/', 1)[1])
-        self.assertRegex(last['snapshot'], r'^' + seen['slug'] + r'-afef1684f074-\d{8}-\d{4}$')   # comments are scoped by design and snapshot
+        self.assertRegex(last['snapshot'], r'^' + seen['slug'] + r'-afef1684f074-\d{8}-\d{4}$')
         self.assertEqual(self.client.get(f'/v1/documents/{identifier}/share').json()['link'], last['url'])
         self.assertEqual(seen['token'], TOKEN)
         self.assertIn('public/model.step', seen['files'])
@@ -140,7 +140,12 @@ class DeployTests(unittest.TestCase):
         self.assertEqual(calls[0][:3], ['security', 'find-generic-password', '-s'])
         self.assertNotIn('-w' + 'x', calls[0])
 
-    def test_deploy_sends_files_worker_and_routes_and_keeps_the_token_in_headers_only(self):
+    def test_dialog_describes_a_share_without_comments(self):
+        text = (REPO / 'cad-web' / 'src' / 'dialogs' / 'PublishShareDialog.tsx').read_text(encoding='utf-8')
+        self.assertIn('read its docs and notes, measure and download STEP', text)
+        self.assertNotIn('comment', text.lower())
+
+    def test_deploy_sends_only_static_files_and_keeps_the_token_in_headers_only(self):
         out = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, out, ignore_errors=True)
         (out / 'public').mkdir()
@@ -164,8 +169,10 @@ class DeployTests(unittest.TestCase):
         self.assertEqual(paths[-1], '/accounts/acct/pages/projects/proj/deployments')
         self.assertEqual([t for _, p, t, _ in sent if p.startswith('/pages/assets')], ['upload-jwt'] * 3)
         body = sent[-1][3]
-        for needle in (b'name="manifest"', b'"/d/plate-abc123/index.html"', b'name="_worker.bundle"', b'"include": ["/api/*"]', b'main_module', b'name="_headers"'):
+        for needle in (b'name="manifest"', b'"/d/plate-abc123/index.html"', b'name="_headers"'):
             self.assertIn(needle, body)
+        for needle in (b'_worker', b'_routes', b'/api/', b'main_module'):   # no Function, no comments API, no database
+            self.assertNotIn(needle, body)
         self.assertTrue(all(TOKEN.encode() not in (b if isinstance(b, bytes) else json.dumps(b).encode()) for _, _, _, b in sent if b is not None))
 
     def test_republishing_one_design_keeps_the_others_and_replaces_only_its_own_files(self):

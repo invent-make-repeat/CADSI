@@ -17,7 +17,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const shot = async (name) => { await wait(300); await page.screenshot({ path: `${outDir}/${name}.png` }); };
 const at = (fn, ...args) => page.evaluate((f, a) => window.steveShare[f](...a), fn, args);
 const click = async (x, y) => { await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.up(); await wait(150); };
-const state = () => page.evaluate(() => ({ sel: window.steveShare.state.selected, comments: window.steveShare.state.comments.length }));
+const state = () => page.evaluate(() => ({ sel: window.steveShare.state.selected }));
 
 // 1. the model, nothing selected
 await shot('1-model');
@@ -48,22 +48,6 @@ await click(e[0], e[1]);
 const edgeText = await page.$eval('#measure-body', (n) => n.textContent);
 console.log('edge:', edgeText); assert(/6 mm/.test(edgeText));
 await shot('4-measure-hole-diameter');
-
-// 4. comments: pin a point, post, and see it listed with the Access identity
-await page.click('[data-tool="comment"]');
-const c = await at('pointScreen', [20, 10, 3]);
-await click(c[0], c[1]);
-await page.type('#comment-text', 'Can we countersink this corner hole for the flat-head screw?');
-await page.click('#comment-form button[type=submit]'); await wait(600);
-await page.click('[data-tool="select"]');
-await page.evaluate(() => { const s = window.steveShare; s.state.selected = -1; });
-await page.evaluate(() => { const s = window.steveShare; s.camera.position.set(-30, 40, 28); s.controls.target.set(-30, 0, 15); s.controls.update(); });
-await wait(200); await click(...await at('pointScreen', [-30, -12.2, 0]));
-await page.type('#comment-text', 'Recommend the threadlocker note also name the product grade.');
-await page.click('#comment-form button[type=submit]'); await wait(600);
-st = await state(); assert.equal(st.comments >= 2, true);
-await page.evaluate(() => { const s = window.steveShare; s.camera.position.set(70, 85, 95); s.controls.target.set(0, 0, 0); s.controls.update(); });
-await shot('5-comments');
 
 // 5. viewer features: views, section cut, parts tree (isolate), x-ray, lighting, view link
 await page.select('#views', 'top'); await wait(300); await shot('6-view-top');

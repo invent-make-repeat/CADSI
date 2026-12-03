@@ -1,9 +1,0 @@
-# Cloudflare Pages project for one share. database_id is filled in by the deploy step (an id, not a secret).
-name = "steve-share"
-pages_build_output_dir = "public"
-compatibility_date = "2026-11-01"
-
-[[d1_databases]]
-binding = "DB"
-database_name = "steve-share-comments"
-database_id = "00000000-0000-0000-0000-000000000000"
