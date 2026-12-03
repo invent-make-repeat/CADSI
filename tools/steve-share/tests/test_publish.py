@@ -49,6 +49,13 @@ class PublishTests(unittest.TestCase):
         self.assertEqual(by_ref['plate.top'], 'comp-plate')
         self.assertTrue(all(f['node'] for f in faces))
 
+    def test_viewer_data_carries_what_the_feature_set_needs(self):
+        self.assertEqual({f['bodies'][0] for f in self.data['faces']}, {'plate'})
+        self.assertIn('feature:holes', self.data['nodes']['feat-holes']['anchors'])
+        html = (self.public / 'index.html').read_text()
+        for control in ('id="views"', 'id="spin"', 'id="xray"', 'id="light"', 'id="shot"', 'id="link"', 'id="full"', 'id="section-body"', 'id="tree"'):
+            self.assertIn(control, html)
+
     def test_hole_note_and_measure_data_ride_along(self):
         holes = self.data['nodes']['feat-holes']
         self.assertIn('threadlocker', holes['note'].lower())

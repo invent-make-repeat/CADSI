@@ -59,3 +59,11 @@ kept in the app's cache folder (`cache/share/<id>.json`), never in the project.
 or set `STEVE_SHARE_CF_TOKEN` before starting STEVE. The account id, Pages project and link are in `share.config.json`
 (ids, not secrets; `STEVE_SHARE_ACCOUNT_ID` and `STEVE_SHARE_PROJECT` override them). The Pages project, its D1
 binding and the Access application are set up once and are not touched by a publish.
+
+## Viewer features (compared with the Next Gen Pod viewers)
+
+Camera views (iso, front, back, left, right, top, bottom), fit, spin, x-ray, lighting presets and intensity, X/Y/Z
+section cuts with flip, a parts and features tree (hide, isolate, filter, show all), distance measure (mm and inches),
+edge length and hole diameter, save image (PNG), copy a link to the exact view, full screen, collapsible side panel,
+docs notes on click, comments, STEP download. Not carried over because they only make sense for the pod: exploded
+view of many parts, variants and tilt poses, furniture fit, finishes, lighting fixtures and lux readings, BOM and cost.

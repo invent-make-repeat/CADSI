@@ -25,13 +25,28 @@
       <button data-tool="distance" aria-pressed="false" title="Click two points on the model">&#9632; Distance</button>
       <button data-tool="edge" aria-pressed="false" title="Click an edge for its length or diameter">&#9650; Edge</button>
       <button data-tool="comment" aria-pressed="false" title="Click the model to pin a comment">&#9670; Comment</button>
+      <span class="sep"></span>
+      <select id="views" aria-label="Camera view" title="Camera view"></select>
       <button id="fit" title="Fit the model">Fit</button>
+      <button id="spin" aria-pressed="false" title="Turn the model slowly">&#8635; Spin</button>
+      <button id="xray" aria-pressed="false" title="See through the model">&#9681; X-ray</button>
+      <select id="light" aria-label="Lighting" title="Lighting"><option value="studio">Studio</option><option value="soft">Soft</option><option value="bright">Bright</option><option value="dark">Dark</option></select>
+      <input id="light-k" type="range" min="0.4" max="1.8" step="0.05" value="1" aria-label="Light intensity" title="Light intensity">
+      <span class="sep"></span>
+      <button id="shot" title="Save a picture of the current view">&#128247; Image</button>
+      <button id="link" title="Copy a link to this exact view">&#128279; View link</button>
+      <button id="full" title="Full screen">&#9974;</button>
+      <button id="panel" aria-pressed="true" title="Show or hide the side panel">&#9776;</button>
     </div>
     <div id="hint" class="muted"></div>
   </section>
   <aside>
     <section id="selection"><h2>Selection</h2><div id="sel-body" class="muted">Click a face of the model.</div></section>
     <section id="measure"><h2>Measure</h2><div id="measure-body" class="muted">Pick Distance or Edge in the toolbar.</div></section>
+    <section id="sections"><h2>Section cuts</h2><div id="section-body"></div></section>
+    <section id="parts"><h2>Parts &amp; features</h2>
+      <div class="row"><input id="tree-filter" type="search" placeholder="Filter" aria-label="Filter parts and features"><button id="show-all">Show all</button></div>
+      <ul id="tree"></ul></section>
     <section id="comments"><h2>Comments <span class="chip" id="comment-count">0</span></h2>
       <div id="comment-list"></div>
       <form id="comment-form">

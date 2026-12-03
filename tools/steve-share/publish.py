@@ -63,12 +63,12 @@ def face_nodes(topology_faces, nodes):
 def viewer_data(topology, nodes, snapshot, title, revision, geometry_hash):
     mesh = topology['meshes']['0']
     faces = [{'ref': f.get('ref'), 'type': f['type'], 'area': f['area'], 'radius': f.get('radius'), 'center': f.get('center'),
-              'normal': f.get('normal'), 'axis': f.get('axis')} for f in mesh['faces']]
+              'normal': f.get('normal'), 'axis': f.get('axis'), 'bodies': f.get('bodies') or []} for f in mesh['faces']]
     for face, node in zip(faces, face_nodes(mesh['faces'], nodes)):
         face['node'] = node
     edges = [{'type': e['type'], 'length': e['length'], 'points': e['points'], 'faces': e.get('faces', []),
               'radius': e.get('radius'), 'center': e.get('center')} for e in mesh['edges']]
-    shown = {n: {k: s.get(k) for k in ('title', 'type', 'parent', 'fields', 'sentence', 'note', 'status')}
+    shown = {n: {k: s.get(k) for k in ('title', 'type', 'parent', 'fields', 'sentence', 'note', 'status', 'anchors')}
              for n, s in nodes.items()}
     return {'snapshot': snapshot, 'title': title, 'revision': revision, 'geometry_hash': geometry_hash, 'units': topology.get('units', 'mm'),
             'faces': faces, 'edges': edges, 'nodes': shown}

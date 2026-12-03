@@ -33,3 +33,21 @@ dl { display:grid; grid-template-columns:auto 1fr; gap:3px 12px; margin:6px 0; }
 textarea { width:100%; margin:6px 0; background:#0f1620; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:6px; font:inherit; resize:vertical; }
 #comment-error { color:var(--orange); margin-top:4px; }
 @media (max-width: 800px) { main { flex-direction:column; } aside { width:auto; max-height:45%; border-left:0; border-top:1px solid var(--line); } }
+
+#toolbar { flex-wrap:wrap; right:10px; align-items:center; }
+#toolbar select, #toolbar input[type=range] { background:#243344; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:4px 6px; font:inherit; }
+#toolbar input[type=range] { width:70px; padding:0; }
+#toolbar .sep { width:1px; height:20px; background:var(--line); margin:0 2px; }
+#toolbar button[aria-pressed="true"] { background:var(--blue); border-color:var(--blue); color:#fff; }
+aside.hidden { display:none; }
+.row { display:flex; gap:6px; margin-bottom:6px; } .row input { flex:1; min-width:0; background:#0f1620; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:4px 6px; font:inherit; }
+#tree, #tree ul { list-style:none; margin:0; padding-left:14px; } #tree { padding-left:0; }
+#tree li > .node { display:flex; align-items:center; gap:4px; padding:1px 0; }
+#tree .name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer; }
+#tree .name.on { color:var(--orange); font-weight:600; }
+#tree button { padding:0 5px; font-size:11px; line-height:18px; }
+#tree .off .name { opacity:.45; text-decoration:line-through; }
+.sec { display:grid; grid-template-columns:auto 1fr auto; gap:6px; align-items:center; margin:4px 0; }
+.sec input[type=range] { width:100%; }
+.mini { color:var(--muted); font-size:11px; }
+body.light-scene #labels .label { background:rgba(255,255,255,.92); }

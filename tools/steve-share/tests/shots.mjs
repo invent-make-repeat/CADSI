@@ -64,6 +64,24 @@ await page.click('#comment-form button[type=submit]'); await wait(600);
 st = await state(); assert.equal(st.comments >= 2, true);
 await page.evaluate(() => { const s = window.steveShare; s.camera.position.set(70, 85, 95); s.controls.target.set(0, 0, 0); s.controls.update(); });
 await shot('5-comments');
+
+// 5. viewer features: views, section cut, parts tree (isolate), x-ray, lighting, view link
+await page.select('#views', 'top'); await wait(300); await shot('6-view-top');
+await page.select('#views', 'iso'); await page.click('#fit'); await wait(200);
+await page.evaluate(() => { const i = document.getElementById('sec-X'); i.checked = true; const r = i.closest('.sec').querySelector('input[type=range]'); r.value = -10; i.dispatchEvent(new Event('change')); r.dispatchEvent(new Event('input')); });
+await page.evaluate(() => { const i = document.getElementById('sec-Y'); i.checked = true; i.dispatchEvent(new Event('change')); });
+await shot('7-section-cut');
+await page.evaluate(() => { for (const id of ['sec-X', 'sec-Y']) { const i = document.getElementById(id); i.checked = false; i.dispatchEvent(new Event('change')); } });
+await page.click('#xray'); await wait(300); await shot('8-xray');
+await page.click('#xray');
+await page.evaluate(() => [...document.querySelectorAll('#tree button')].find((b) => b.getAttribute('aria-label')?.startsWith('Isolate Mounting holes')).click()); await wait(300);
+assert.equal(await page.evaluate(() => window.steveShare.state.faces.filter((m) => m.visible).length), 4, 'isolate shows only the four hole walls');
+await shot('9-parts-isolate');
+await page.click('#show-all');
+await page.select('#light', 'bright'); await wait(300); await shot('10-lighting-bright');
+await page.select('#light', 'studio');
+const vs = await page.evaluate(() => { const s = window.steveShare; return s.viewState(); });
+assert.equal(await page.evaluate((v) => { const s = window.steveShare; s.applyViewState(v); return JSON.stringify(s.viewState()) === JSON.stringify(v); }, vs), true, 'view state round-trips');
 assert.deepEqual(errors, []);
 await browser.close();
 console.log('ok');
