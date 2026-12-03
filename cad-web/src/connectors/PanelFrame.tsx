@@ -183,7 +183,7 @@ export default function PanelFrame({ panel }: { panel: ConnectorPanel }) {
       loads += 1;
       if (loads > 1) {
         element?.setAttribute('src', 'about:blank');
-        setClosed('This panel tried to open another page, so CADSI closed it.');
+        setClosed('This panel tried to open another page, so CAD SI closed it.');
       }
     };
     element?.addEventListener('load', onLoad);

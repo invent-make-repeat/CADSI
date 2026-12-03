@@ -24,7 +24,7 @@ export default function StudioProjects() {
   if(!state)return <div className={styles.empty} role="status">{error||'Loading Studio projects…'}<Button onClick={()=>void refreshStudio()}>Retry</Button></div>;
   if(!state.connected)return <div className={styles.empty}>
     <CloudDownload size={36}/><h2>Your Studio projects, on this machine</h2>
-    <p>Connect your CADSI Studio account to browse and download CAD projects. Downloaded copies stay available offline.</p>
+    <p>Connect your CAD SI Studio account to browse and download CAD projects. Downloaded copies stay available offline.</p>
     <Button variant="primary" onClick={openStudioAccount}>Open account menu</Button>
     <p role="status">{error||state.error||state.message}</p>
   </div>;
@@ -35,7 +35,7 @@ export default function StudioProjects() {
     </div>
     {(error||state.error)&&<p role="alert" className={styles.error}>{error||state.error}</p>}
       <Section title="Your projects" description="Choose projects to download with their linked parts, materials and imported assets. Downloading never starts a hosted CAD build.">
-        <div className={styles.actions}>{state.workspaces.map(w=><Button key={w.id} variant={state.workspace===w.id?'primary':'secondary'} disabled={busy||!w.allowed} title={!w.allowed?'Allow Steve desktop in Studio Settings → Teams':w.name} onClick={()=>{setSelected([]);void run('list',{workspace:w.id});}}>{w.name}{!w.allowed?' · access required':''}</Button>)}</div>
+        <div className={styles.actions}>{state.workspaces.map(w=><Button key={w.id} variant={state.workspace===w.id?'primary':'secondary'} disabled={busy||!w.allowed} title={!w.allowed?'Allow CAD SI desktop in Studio Settings → Teams':w.name} onClick={()=>{setSelected([]);void run('list',{workspace:w.id});}}>{w.name}{!w.allowed?' · access required':''}</Button>)}</div>
         <label className={styles.field}>Find a project<input className={styles.input} type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search names or folders"/></label>
         <div className={styles.actions}>
           <Button disabled={busy||!selected.length} variant="primary" onClick={()=>void run('download',{workspace:state.workspace,projects:selected})}><CloudDownload size={15}/>Download selected{selected.length?` (${selected.length})`:''}</Button>
@@ -49,7 +49,7 @@ export default function StudioProjects() {
         {!projects.length&&<p className={styles.note}>No matching CAD projects in this workspace.</p>}
       </Section>
       <Section title="Available on this machine" description="Refresh checks for changes without rebuilding geometry. A changed Studio snapshot arrives as a new local copy, keeping your existing copy and edits intact.">
-        <label className={styles.studioProject}><input type="checkbox" checked={state.automatic} disabled={sending} onChange={e=>void run('automatic',{enabled:e.target.checked})}/><span><strong>Keep downloaded projects up to date</strong><small>Check every five minutes while CADSI is open. Sign-in is never opened in the background.</small></span></label>
+        <label className={styles.studioProject}><input type="checkbox" checked={state.automatic} disabled={sending} onChange={e=>void run('automatic',{enabled:e.target.checked})}/><span><strong>Keep downloaded projects up to date</strong><small>Check every five minutes while CAD SI is open. Sign-in is never opened in the background.</small></span></label>
         <Button disabled={busy||!copies.length} onClick={()=>void run('refresh',{workspace:state.workspace})}><RefreshCw size={15}/>Refresh downloaded projects</Button>
         {copies.map(c=><div className={styles.studioProject} key={c.remote_id}>
           <span><strong>{c.name}</strong><small>Studio revision {c.revision} · {c.status}</small></span>

@@ -13,7 +13,7 @@ export default function AccountSection() {
   const [deleting, setDeleting] = useState(false);
   return (
     <SettingsPage section={section}>
-      <Card title="Download my data" id="account-export" description={`One zip with everything CADSI keeps for your account: your designs and their history, your uploads, conversations and settings. It's ready in a few minutes and can be downloaded for ${days} days.`}>
+      <Card title="Download my data" id="account-export" description={`One zip with everything CAD SI keeps for your account: your designs and their history, your uploads, conversations and settings. It's ready in a few minutes and can be downloaded for ${days} days.`}>
         <ExportData disabled={deleting} onDays={setDays} />
       </Card>
 

@@ -59,10 +59,10 @@ function Connect() {
         <Button variant="primary" icon={busy ? <Spinner size={12} /> : <LogIn size={14} />} disabled={busy} onClick={() => void run(() => signIn(purchases))} id="rmfg-sign-in">
           Sign in with RMFG</Button>
       </div>
-      <Row label="Let CADSI pay for orders" hint="With the card saved on your RMFG account. You choose when after connecting: ask first, or automatically up to a limit.">
-        <Switch checked={purchases} onCheckedChange={setPurchases} label="Let CADSI pay for orders" />
+      <Row label="Let CAD SI pay for orders" hint="With the card saved on your RMFG account. You choose when after connecting: ask first, or automatically up to a limit.">
+        <Switch checked={purchases} onCheckedChange={setPurchases} label="Let CAD SI pay for orders" />
       </Row>
-      <Note>CADSI asks RMFG to upload designs, quote, fill carts and follow orders{purchases ? ', and to pay: RMFG asks you separately' : ''}. You can change it later.</Note>
+      <Note>CAD SI asks RMFG to upload designs, quote, fill carts and follow orders{purchases ? ', and to pay: RMFG asks you separately' : ''}. You can change it later.</Note>
       {!useKey ? <div className={own.actions}><Button size="sm" variant="ghost" onClick={() => setUseKey(true)} id="rmfg-use-key">Use an API key instead</Button></div> : (
         <div>
           <span className={own.label}>API key</span>
@@ -93,7 +93,7 @@ function Purchases({ connection, onChange }: { connection: Connection; onChange:
   };
   return (
     <>
-      <Row label="Purchases" hint="Off: you pay for carts on rmfg.com. Ask me first: CADSI and AI agents may ask to buy, and you confirm each one here. Automatic: they buy without asking up to the limit per order (above it, they ask).">
+      <Row label="Purchases" hint="Off: you pay for carts on rmfg.com. Ask me first: CAD SI and AI agents may ask to buy, and you confirm each one here. Automatic: they buy without asking up to the limit per order (above it, they ask).">
         <Segmented value={mode} onChange={(value: Mode) => void save(value)} options={[{ value: 'off', label: 'Off' }, { value: 'ask', label: 'Ask me first' }, { value: 'auto', label: 'Automatic' }]} />
       </Row>
       {mode === 'auto' && (
@@ -103,7 +103,7 @@ function Purchases({ connection, onChange }: { connection: Connection; onChange:
         </Row>
       )}
       {mode !== 'off' && !connection.can_pay && (
-        <Note tone="warning">RMFG hasn’t allowed CADSI to pay yet. <Button size="sm" variant="ghost" onClick={() => void signIn(true)}>Sign in with RMFG to allow paying</Button></Note>
+        <Note tone="warning">RMFG hasn’t allowed CAD SI to pay yet. <Button size="sm" variant="ghost" onClick={() => void signIn(true)}>Sign in with RMFG to allow paying</Button></Note>
       )}
       {mode !== 'off' && connection.can_pay && <Note>Paid with the card saved on your RMFG account: <a href={connection.card_url} target="_blank" rel="noreferrer">save or change it</a>.</Note>}
       {error && <Note tone="warning">{error}</Note>}
@@ -158,7 +158,7 @@ export default function RmfgSection() {
     void finishSignIn().catch((failure) => setError(message(failure))).finally(() => void load());
   }, [load]);
   const disconnect = async () => {
-    if (!(await askConfirm({ title: 'Disconnect RMFG?', detail: 'CADSI forgets your sign-in or key and stops following orders. Your carts and orders stay on rmfg.com.', action: 'Disconnect' }))) return;
+    if (!(await askConfirm({ title: 'Disconnect RMFG?', detail: 'CAD SI forgets your sign-in or key and stops following orders. Your carts and orders stay on rmfg.com.', action: 'Disconnect' }))) return;
     await api('/v1/rmfg', { method: 'DELETE' }); await load();
   };
   const remove = async (order: RmfgOrder) => {
@@ -174,7 +174,7 @@ export default function RmfgSection() {
           <div className={own.form}>
             <p style={{ color: 'var(--text-2)', fontSize: 'var(--fs-sm)' }}>
               {connection.auth === 'oauth' ? 'Signed in with RMFG' : `API key …${connection.key_hint}`} · allows {connection.scopes.join(', ')}
-              {connection.order_updates ? ' · RMFG tells CADSI when carts are paid and orders move.' : ''}
+              {connection.order_updates ? ' · RMFG tells CAD SI when carts are paid and orders move.' : ''}
             </p>
             {connection.status !== 'active' && <Note tone="warning">{connection.last_error ?? 'Sign in with RMFG again.'}</Note>}
             <div className={own.actions}>
@@ -186,13 +186,13 @@ export default function RmfgSection() {
         {error && <Note tone="warning">{error}</Note>}
       </Card>
       {connection && (
-        <Card title="Buying" description="Whether CADSI and AI agents may pay for orders, and where they go.">
+        <Card title="Buying" description="Whether CAD SI and AI agents may pay for orders, and where they go.">
           <Purchases connection={connection} onChange={setConnection} />
           {connection.purchases.mode !== 'off' && <Delivery connection={connection} onChange={setConnection} />}
         </Card>
       )}
       {orders.length > 0 && (
-        <Card title="Orders" description="Quotes, carts and orders from you, CADSI and your AI agents, newest first. Open one to see what’s in it, change it or buy it; the RMFG button at the top shows the open ones. Remove takes one off these lists (carts and orders stay on rmfg.com)."
+        <Card title="Orders" description="Quotes, carts and orders from you, CAD SI and your AI agents, newest first. Open one to see what’s in it, change it or buy it; the RMFG button at the top shows the open ones. Remove takes one off these lists (carts and orders stay on rmfg.com)."
               actions={orders.some(finished) && <Button size="sm" variant="ghost" icon={<Trash2 size={13} />} onClick={() => void clearFinished()} id="rmfg-clear-finished">Clear finished</Button>}>
           {orders.map((order) => (
             <div className={own.key} key={order.id}>

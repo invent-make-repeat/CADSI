@@ -55,20 +55,20 @@ def main():
                 page.route(re.compile(r'/v1/local/studio(?:/[^?]*)?(?:\?.*)?$'),route)
                 try:
                     page.goto(server.url);page.locator('#account-menu').click()
-                    expect(page.get_by_role('menuitem',name='Sign in to CADSI Studio',exact=True)).to_be_visible()
+                    expect(page.get_by_role('menuitem',name='Sign in to CAD SI Studio',exact=True)).to_be_visible()
                     page.screenshot(path=str(output/'account-disconnected.png'))
                     print('Open Studio projects',flush=True);page.get_by_role('menuitem',name='Studio projects…').click();print('Opened Studio projects',flush=True)
                     expect(page.get_by_text('Your Studio projects, on this machine')).to_be_visible()
                     print('Return to account menu',flush=True);page.get_by_role('button',name='Open account menu',exact=True).click();print('Returned to account menu',flush=True)
-                    print('Click sign in',flush=True);page.get_by_role('menuitem',name='Sign in to CADSI Studio',exact=True).click();print('Sign in clicked',flush=True)
+                    print('Click sign in',flush=True);page.get_by_role('menuitem',name='Sign in to CAD SI Studio',exact=True).click();print('Sign in clicked',flush=True)
                     page.locator('#account-menu').click()
                     expect(page.locator('#account-card')).to_contain_text('Alex Morgan')
                     expect(page.locator('#account-card')).to_contain_text('alex@example.test')
-                    expect(page.get_by_role('menuitem',name='Disconnect from CADSI Studio')).to_be_visible()
+                    expect(page.get_by_role('menuitem',name='Disconnect from CAD SI Studio')).to_be_visible()
                     page.screenshot(path=str(output/'account-connected.png'))
                     state['profile_consent_required']=True
                     page.keyboard.press('Escape');page.locator('#account-menu').click()
-                    expect(page.get_by_text('Reconnect once to share your name, verified email and picture with CADSI. Your local projects stay here.')).to_be_visible()
+                    expect(page.get_by_text('Reconnect once to share your name, verified email and picture with CAD SI. Your local projects stay here.')).to_be_visible()
                     state['profile_consent_required']=False
                     print('Open Studio projects',flush=True);page.get_by_role('menuitem',name='Studio projects…').click();print('Opened Studio projects',flush=True)
                     expect(page.get_by_role('button',name='Restricted · access required')).to_be_disabled()
@@ -95,10 +95,10 @@ def main():
                     page.get_by_role('button',name='On this machine',exact=True).click()
                     expect(page.get_by_role('button',name='More actions for Downloaded bracket')).to_be_visible()
                     page.keyboard.press('Escape');page.locator('#account-menu').click()
-                    page.get_by_role('menuitem',name='Disconnect from CADSI Studio').click()
+                    page.get_by_role('menuitem',name='Disconnect from CAD SI Studio').click()
                     page.locator('#account-menu').click()
                     expect(page.locator('#account-card')).not_to_contain_text('alex@example.test')
-                    expect(page.get_by_role('menuitem',name='Sign in to CADSI Studio',exact=True)).to_be_visible()
+                    expect(page.get_by_role('menuitem',name='Sign in to CAD SI Studio',exact=True)).to_be_visible()
                     assert doc['id'] in server.state['documents']
                     assert {a for a,b in calls}>={'connect','disconnect','list','download','automatic','unlink','refresh'}
                     assert not errors,errors

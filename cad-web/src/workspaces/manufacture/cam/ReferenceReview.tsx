@@ -286,7 +286,7 @@ export function ReferenceReviewBanner({ program, editor, onCheck }: { program: P
       <TriangleAlert size={14} />
       <span>
         <b>A linked design changed.</b> Before this revision can be machined, review how its selections (targets, setup
-        and fixture references) resolve on the new design, and accept them. Only you can accept this, here in CADSI;
+        and fixture references) resolve on the new design, and accept them. Only you can accept this, here in CAD SI;
         agents can review and repair selections but not accept them.
         {review?.error && <span className={styles.error} role="alert"><Info size={13} /> {review.error}</span>}
         {review?.snapshot && (

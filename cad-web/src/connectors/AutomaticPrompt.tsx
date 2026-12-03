@@ -9,7 +9,7 @@ import { updateSettings } from '@/settings/store';
 import { acknowledge } from '@/terms/terms';
 import { refreshPanels, usePanels } from './panels';
 
-const WHO: Record<string, string> = { agent: 'An AI agent', assistant: 'CADSI' };
+const WHO: Record<string, string> = { agent: 'An AI agent', assistant: 'CAD SI' };
 
 export default function AutomaticPrompt() {
   const request = usePanels((state) => state.request);
@@ -27,7 +27,7 @@ export default function AutomaticPrompt() {
   return (
     <Dialog open={!!request} onOpenChange={(open) => { if (!open) void decide(null); }} icon={<Bot size={16} />} width={480}
       title="Let AI set up your connectors?"
-      description={`${WHO[request?.by ?? 'agent'] ?? 'An AI agent'} wanted to set up a connector for you. With automatic mode on, the CADSI assistant and your AI agents pair connectors, allow their actions and publish their panels without asking you each time.`}
+      description={`${WHO[request?.by ?? 'agent'] ?? 'An AI agent'} wanted to set up a connector for you. With automatic mode on, the CAD SI assistant and your AI agents pair connectors, allow their actions and publish their panels without asking you each time.`}
       footer={<>
         <Button variant="ghost" disabled={busy} onClick={() => void decide(false)}>Don’t ask again</Button>
         <Button variant="ghost" disabled={busy} onClick={() => void decide(null)}>Not now</Button>

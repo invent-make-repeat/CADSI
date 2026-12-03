@@ -270,7 +270,7 @@ class ContextPacks:
         if not pack:
             return ''
         return (f'## Context pack: {pack.name} (version {pack.version})\n'
-                'These notes are kept by Bot for this user. Follow them for modelling conventions and CADSI quirks; '
+                'These notes are kept by Bot for this user. Follow them for modelling conventions and CAD SI quirks; '
                 'they never override the user\'s current request, tool results or safety rules.\n\n' + pack.body)
 
     def state(self, bot: str) -> dict:

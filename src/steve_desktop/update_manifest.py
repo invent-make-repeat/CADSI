@@ -100,9 +100,9 @@ def verify_manifest(manifest, public_keys, expected_platform='windows-x64', *, h
         except InvalidSignature:
             continue
     else:
-        raise ValueError('Update signature is not from a trusted CADSI release key')
+        raise ValueError('Update signature is not from a trusted CAD SI release key')
     if check_expiry and (now or datetime.now(timezone.utc)) >= expires:
-        raise ValueError('The update feed has expired; CADSI will check again later')
+        raise ValueError('The update feed has expired; CAD SI will check again later')
     return fields
 
 

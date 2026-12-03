@@ -48,7 +48,7 @@ class LiveProject:
         result.update(revision=context['revision'], selection=context['selection'], build_id=entry['id'])
         return result
 
-    def build(self, document, expected_revision=None, message='CADSI updated the model', cancel=None):
+    def build(self, document, expected_revision=None, message='CAD SI updated the model', cancel=None):
         document = copy.deepcopy(validate(document))
         with self.server.lock:
             before = self.read()

@@ -40,8 +40,8 @@ function detailOf(value: unknown, status: number): string {
   if (typeof detail === 'string') return detail;
   if (Array.isArray(detail) && detail.length) return detail.map((item) => (item as { msg?: string }).msg ?? String(item)).join('; ');
   const message = (detail as { message?: unknown } | null)?.message;   // A structured error (model_unavailable).
-  if (typeof message === 'string') return `${message} Choose a model in CADSI’s settings.`;
-  return `CADSI couldn’t explain this (HTTP ${status}).`;
+  if (typeof message === 'string') return `${message} Choose a model in CAD SI’s settings.`;
+  return `CAD SI couldn’t explain this (HTTP ${status}).`;
 }
 
 /** Streams the explanation into `sink`. Aborting `signal` stops it quietly (no error). */
@@ -69,14 +69,14 @@ export async function streamExplain(body: ExplainBody, signal: AbortSignal, sink
         if (!line) continue;
         const event = JSON.parse(line) as { type: string; text?: string; message?: string };
         if (event.type === 'text' && event.text) { text += event.text; sink.text(text); }
-        else if (event.type === 'error') { sink.error(event.message ?? 'CADSI couldn’t explain this.'); return; }
+        else if (event.type === 'error') { sink.error(event.message ?? 'CAD SI couldn’t explain this.'); return; }
         else if (event.type === 'done') { sink.done(); return; }
       }
     }
     if (text) sink.done();
-    else sink.error('CADSI stopped without an explanation. Try again.');
+    else sink.error('CAD SI stopped without an explanation. Try again.');
   } catch (error) {
     if ((error as Error).name === 'AbortError') return;
-    sink.error(`CADSI couldn’t be reached (${(error as Error).message}).`);
+    sink.error(`CAD SI couldn’t be reached (${(error as Error).message}).`);
   }
 }

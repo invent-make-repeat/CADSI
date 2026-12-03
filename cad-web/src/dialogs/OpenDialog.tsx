@@ -1272,7 +1272,7 @@ function Browser({ mode }: { mode: BrowseMode }) {
           <div>{sampleList.slice(0, 4).map((sample) => <button key={sample.id} type="button" onClick={() => { close(); void openReferenceModel(sample.id); }}><Sparkles size={12} />{sample.name}</button>)}</div>
         </div>
       )}>
-        Everything you save, and what CADSI makes for you, appears here with a preview of the model.
+        Everything you save, and what CAD SI makes for you, appears here with a preview of the model.
       </Message>
     );
   } else if (!visible.length && here !== null && !searching && kind === 'all') {
@@ -1428,7 +1428,7 @@ function Browser({ mode }: { mode: BrowseMode }) {
             </label>}
             <RDialog.Close asChild><IconButton label="Close" shortcut="Esc" className={styles.close}><X /></IconButton></RDialog.Close>
           </header>
-          {!linking&&<nav className={styles.toolbar} aria-label="Project locations"><Button variant={!studio?'primary':'ghost'} onClick={()=>{useStudio.setState({source:'local'});setAttempt(n=>n+1);}}>On this machine</Button><Button variant={studio?'primary':'ghost'} onClick={()=>{useStudio.setState({source:'studio'});setTrashOpen(false);}}>CADSI Studio</Button></nav>}
+          {!linking&&<nav className={styles.toolbar} aria-label="Project locations"><Button variant={!studio?'primary':'ghost'} onClick={()=>{useStudio.setState({source:'local'});setAttempt(n=>n+1);}}>On this machine</Button><Button variant={studio?'primary':'ghost'} onClick={()=>{useStudio.setState({source:'studio'});setTrashOpen(false);}}>CAD SI Studio</Button></nav>}
           {studio ? <StudioProjects /> : trashOpen ? <TrashView query={query} onBack={() => { setTrashOpen(false); searchRef.current?.focus(); }} onCount={setTrashCount} /> : <>
           <div className={styles.toolbar}>
             <AnimatePresence initial={false} mode="popLayout">

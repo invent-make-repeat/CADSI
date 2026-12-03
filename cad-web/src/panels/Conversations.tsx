@@ -6,7 +6,7 @@ import CopyMessage from '@/shell/CopyMessage';
 import styles from './Assistant.module.css';
 import own from './Steve.module.css';
 
-const BUSY = 'CADSI is working in this conversation. Stop it first.';
+const BUSY = 'CAD SI is working in this conversation. Stop it first.';
 const DAY = 24 * 60 * 60 * 1000;
 
 /** CADSI's past conversations: search, open, delete one, or select several and delete them together. */
@@ -147,7 +147,7 @@ export default function Conversations({ active, disabled, onSelect, onDeleted }:
     </div>
     <Dialog open={bulk} onOpenChange={(open) => { if (!open && !deleting) setBulk(false); }} icon={<Trash2 size={18} />}
       title={`Delete ${selected.size} conversation${selected.size === 1 ? '' : 's'}?`}
-      description="They’re deleted for good, with their messages, images and the usage recorded for them (Settings → Usage totals go down too). Conversations CADSI is working in are skipped."
+      description="They’re deleted for good, with their messages, images and the usage recorded for them (Settings → Usage totals go down too). Conversations CAD SI is working in are skipped."
       footer={<>
         <span style={{ flex: 1 }} />
         <Button size="sm" disabled={deleting} onClick={() => setBulk(false)}>Cancel</Button>

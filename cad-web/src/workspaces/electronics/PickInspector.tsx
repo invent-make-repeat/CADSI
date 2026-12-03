@@ -85,7 +85,7 @@ export default function PickInspector({ pick, model, json }: { pick: CircuitPick
         {line && <button type="button" className={styles.issueQuick} id="pick-reveal" onClick={() => revealLine(line)}><Code2 size={12} />Reveal in source</button>}
         {pick.part && <button type="button" className={styles.issueQuick} onClick={() => selectParts([pick.part!])}><Crosshair size={12} />Select {pick.part}</button>}
       </div>
-      <p className={styles.inspectorNote} id="pick-steve">CADSI is told: {context.description}</p>
+      <p className={styles.inspectorNote} id="pick-steve">CAD SI is told: {context.description}</p>
     </>
   );
 }

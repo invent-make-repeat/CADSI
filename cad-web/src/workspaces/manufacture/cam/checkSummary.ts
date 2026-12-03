@@ -40,7 +40,7 @@ export const familyOf = (id: string): FamilyKey => FAMILIES.find((family) => fam
 export const CHECK_WORDS: Record<string, string> = {
   // Milling.
   milling_verification_context: 'Run context recorded', milling_declared_inputs: 'Every input declared', milling_operation_intent: 'Each operation does what it was set to',
-  milling_numerical_completion: 'Every numerical check ran', milling_stock_accuracy: 'Stock model exact enough', milling_machine_scope: 'Machine within what CADSI can check',
+  milling_numerical_completion: 'Every numerical check ran', milling_stock_accuracy: 'Stock model exact enough', milling_machine_scope: 'Machine within what CAD SI can check',
   milling_tool_assignment: 'Every operation has its tool', milling_physical_cutting: 'Forces, chatter and wear (prove out on the machine)',
   machine_initial_state: 'Machine starts as declared (prove out on the machine)', physical_qualification: 'Proved out on the machine',
   controller_semantics: 'Controller reads the program as intended', controller_gauge_travel: 'Tool stays within the machine’s travel',
@@ -63,7 +63,7 @@ export const CHECK_WORDS: Record<string, string> = {
   stock_inspection: 'Finished-part inspection', cutting_binding: 'Cutting data', engagement: 'Cutter engagement',
   // Turning.
   turning_verification_context: 'Run context recorded', turning_declared_inputs: 'Every input declared', turning_controller_output: 'Controller reads the program as intended',
-  turning_operation_intent: 'Each operation does what it was set to', turning_tooling_scope: 'Tools within what CADSI can check', turning_numerical_completion: 'Every numerical check ran',
+  turning_operation_intent: 'Each operation does what it was set to', turning_tooling_scope: 'Tools within what CAD SI can check', turning_numerical_completion: 'Every numerical check ran',
   turning_material_accuracy: 'Finished part within tolerance', turning_source_evidence: 'Source evidence recorded',
   turning_physical_conditions: 'Clamping, chips and forces (prove out on the machine)',
   turning_cutting_preset_coverage: 'Cutting data for every tool', turning_cutting_spindle_rpm: 'Spindle speed', turning_cutting_feed_per_revolution_mm: 'Feed per revolution',

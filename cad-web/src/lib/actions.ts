@@ -91,11 +91,11 @@ export const STATE_LABEL: Record<RunState, string> = {
   succeeded: 'Done', failed: 'Failed', rejected: 'Refused by the connector', cancelled: 'Cancelled', expired: 'Expired',
 };
 export const CALLER_LABEL: Record<Caller, string> = {
-  person: 'People in CADSI', assistant: 'The CADSI assistant', agent: 'AI agents (MCP)', service_account: 'Your API keys', app: 'Connected apps',
+  person: 'People in CAD SI', assistant: 'The CAD SI assistant', agent: 'AI agents (MCP)', service_account: 'Your API keys', app: 'Connected apps',
   panel: 'Its panel',
 };
 export const ASKED_BY: Record<Caller, string> = {
-  person: 'you', assistant: 'the CADSI assistant', agent: 'an AI agent', service_account: 'an API key', app: 'a connected app',
+  person: 'you', assistant: 'the CAD SI assistant', agent: 'an AI agent', service_account: 'an API key', app: 'a connected app',
   panel: 'its panel',
 };
 

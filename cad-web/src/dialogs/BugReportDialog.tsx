@@ -23,7 +23,7 @@ const WORDING = {
     what: 'What happened', placeholder: 'What you did, and what went wrong', expected: 'What you expected', send: 'Send report', thanks: 'report',
   },
   feature: {
-    title: 'Request a feature', description: 'Tell the team what you’d like CADSI to do. They consider every request.', icon: Lightbulb,
+    title: 'Request a feature', description: 'Tell the team what you’d like CAD SI to do. They consider every request.', icon: Lightbulb,
     what: 'What you’d like', placeholder: 'The feature or change, and what you’d use it for', expected: 'Why it would help', send: 'Send request', thanks: 'request',
   },
 } as const;
@@ -58,7 +58,7 @@ function SentDetails({ preview, includeLog, setIncludeLog, shot, disabled }: {
       </details>
       <p className={styles.muted}>
         Your username in file paths, email addresses and sign-in tokens are removed from the log. Never your designs or their files.
-        Your report is stored only by STEVE; its log and screenshot are deleted {retention} days after it’s closed.
+        Your report is stored only by CAD SI Studio; its log and screenshot are deleted {retention} days after it’s closed.
       </p>
     </details>
   );
@@ -74,11 +74,11 @@ function SignInFirst() {
   const canSignIn = reason === 'sign_in_required' || reason === 'consent_required';
   return (
     <div className={styles.body} id="bug-sign-in">
-      <p>{message || 'Sign in to STEVE to report a bug or request a feature.'}</p>
+      <p>{message || 'Sign in to CAD SI Studio to report a bug or request a feature.'}</p>
       {reason === 'consent_required' && <p className={styles.muted}>Your current sign-in doesn’t include permission to send reports. Signing in again asks for it.</p>}
       {canSignIn && (
         <div><Button variant="primary" icon={busy ? <Spinner size={13} /> : <LogIn />} disabled={busy} id="bug-sign-in-button"
-          onClick={() => void studioAction('connect')}>{reason === 'consent_required' ? 'Sign in to STEVE again' : 'Sign in to STEVE'}</Button></div>
+          onClick={() => void studioAction('connect')}>{reason === 'consent_required' ? 'Sign in to CAD SI Studio again' : 'Sign in to CAD SI Studio'}</Button></div>
       )}
       {busy && <p className={styles.muted}>Finish signing in in your browser, then come back here.</p>}
     </div>

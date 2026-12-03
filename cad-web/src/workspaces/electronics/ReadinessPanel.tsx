@@ -34,9 +34,9 @@ export function VerdictChip() {
   const label = tone === 'empty' ? 'Empty board' : tone === 'ready' ? 'Ready to order' : tone === 'checking' ? 'Checking stock…' : `${count} ${count === 1 ? 'issue' : 'issues'} before ordering`;
   return (
     <Tip label={tone === 'empty' ? 'Nothing to order yet' : tone === 'ready' ? 'Ready to order' : tone === 'checking' ? 'Checking stock' : 'Not ready to order yet'}
-      description={tone === 'empty' ? 'Place parts, or ask CADSI to design the circuit; the checks start once there’s something on the board.'
+      description={tone === 'empty' ? 'Place parts, or ask CAD SI to design the circuit; the checks start once there’s something on the board.'
         : tone === 'ready' ? `Meets ${profileName(view.readiness?.fab_profile)} limits, the electrical checks and parts in stock.${view.advisories.length ? ` ${view.advisories.length} notes to look at.` : ''}`
-        : tone === 'checking' ? 'Checking parts against JLCPCB’s stock for your order.' : 'Open the list to see what to fix, or hand it to CADSI.'}>
+        : tone === 'checking' ? 'Checking parts against JLCPCB’s stock for your order.' : 'Open the list to see what to fix, or hand it to CAD SI.'}>
       <button type="button" className={styles.verdict} data-tone={tone} data-open={open || undefined} id="readiness-chip" onClick={() => openReadiness(!open)} aria-expanded={open}>
         {tone === 'ready' ? <Check size={13} strokeWidth={2.4} /> : tone === 'checking' ? <Spinner size={11} /> : tone === 'empty' ? <Info size={13} /> : <AlertCircle size={13} />}
         <span>{label}</span>
@@ -78,7 +78,7 @@ function IssueRow({ issue, index }: { issue: ReadinessIssue; index: number }) {
           {issue.source && safeHref(issue.source.url) && (
             <a href={safeHref(issue.source.url)} target="_blank" rel="noopener noreferrer" title={[issue.source.name, issue.source.detail].filter(Boolean).join(' · ')}><ExternalLink size={12} />Why?</a>
           )}
-          {issue.severity !== 'info' && <button type="button" className={styles.issueSteve} onClick={() => { void fixWithSteve([issue]); }}><Sparkles size={12} />Fix with CADSI</button>}
+          {issue.severity !== 'info' && <button type="button" className={styles.issueSteve} onClick={() => { void fixWithSteve([issue]); }}><Sparkles size={12} />Fix with CAD SI</button>}
         </div>
       </div>
     </motion.li>
@@ -136,7 +136,7 @@ export default function ReadinessPanel() {
               <>
                 <div className={styles.readinessSection}>
                   <span>Before ordering</span>
-                  <Button size="sm" variant="primary" icon={<Sparkles />} id="fix-all" onClick={() => { void fixWithSteve(view.blocking); }}>Fix all with CADSI</Button>
+                  <Button size="sm" variant="primary" icon={<Sparkles />} id="fix-all" onClick={() => { void fixWithSteve(view.blocking); }}>Fix all with CAD SI</Button>
                 </div>
                 <ul className={styles.issues} id="readiness-blocking">{view.blocking.map((issue, index) => <IssueRow key={`${issue.rule}:${index}`} issue={issue} index={index} />)}</ul>
               </>
@@ -185,7 +185,7 @@ export function ExportGuard() {
           <Button variant="primary" id="export-show-issues" onClick={() => { close(); openReadiness(true); }}>Show the issues</Button>
         </>
       )}>
-      <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-2)', lineHeight: 1.55 }}>Fix them first, or hand them to CADSI from the list. Export anyway is for checking the files themselves.</p>
+      <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-2)', lineHeight: 1.55 }}>Fix them first, or hand them to CAD SI from the list. Export anyway is for checking the files themselves.</p>
     </Dialog>
   );
 }

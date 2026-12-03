@@ -95,7 +95,7 @@ export function elapsedOf(build: Build | null | undefined, asked: number | null,
 /** Where a running build is ("autorouting"): the kernel's last stage line, when the server passes its log on. */
 export function stageOf(build: Build | null | undefined): string | null {
   const lines = (build?.logs ?? '').split('\n').filter((line) => line.startsWith('CADSI stage: '));
-  return lines.length ? lines[lines.length - 1].slice('CADSI stage: '.length).trim() : null;
+  return lines.length ? lines[lines.length - 1].slice('CAD SI stage: '.length).trim() : null;
 }
 
 /* ───────── doing it ───────── */

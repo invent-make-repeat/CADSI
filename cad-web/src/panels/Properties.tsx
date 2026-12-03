@@ -147,9 +147,9 @@ function ShopLinks() {
   const linkCatalogue = async () => {
     try {
       const listing = await catalogue();
-      if (!listing.document_id || !listing.revision) { toast('info', 'CADSI’s catalogue', 'It isn’t published on this server yet.'); return; }
+      if (!listing.document_id || !listing.revision) { toast('info', 'CAD SI’s catalogue', 'It isn’t published on this server yet.'); return; }
       await linkDocument(listing.document_id, listing.name, listing.revision, [0, 0, 0]);
-    } catch (error) { toast('danger', 'Couldn’t link CADSI’s catalogue', (error as Error).message); }
+    } catch (error) { toast('danger', 'Couldn’t link CAD SI’s catalogue', (error as Error).message); }
   };
   const status = doc.saved?.link_status ?? {};
   const catalogueLinked = links.some(([alias]) => status[alias]?.name === 'CADSI catalogue') || 'catalogue' in (doc.links ?? {});
@@ -165,7 +165,7 @@ function ShopLinks() {
             ? <> <Button size="sm" variant="ghost" disabled={busy} onClick={() => void updateLink(alias)}>Update to r{latest}</Button></> : null}</>,
         };
       })} /> : <p className={styles.muted} style={{ padding: '0 12px' }}>Link another shop to use its machines and tools here.</p>}
-      {!catalogueLinked && <div style={{ padding: '6px 12px 0' }}><Button size="sm" disabled={busy} onClick={() => void linkCatalogue()} id="shop-link-catalogue">Link CADSI’s catalogue</Button></div>}
+      {!catalogueLinked && <div style={{ padding: '6px 12px 0' }}><Button size="sm" disabled={busy} onClick={() => void linkCatalogue()} id="shop-link-catalogue">Link CAD SI’s catalogue</Button></div>}
     </Section>
   );
 }
@@ -241,7 +241,7 @@ function PickInspector({ picks }: { picks: Pick[] }) {
       <DocsSection />
       {!isComponent && info && <Section title="Geometry"><Rows rows={info.rows} /></Section>}
       <PickMaterial pick={pick} />
-      <Section title="Shared with CADSI" defaultOpen={false}>
+      <Section title="Shared with CAD SI" defaultOpen={false}>
         <p className={styles.muted} style={{ fontSize: 11.5, lineHeight: 1.55, userSelect: 'text' }}>{analyze(model, pick).description}</p>
       </Section>
       <Section title={isComponent ? 'Preview bounds' : 'Owner bounds'}>

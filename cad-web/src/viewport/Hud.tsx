@@ -203,7 +203,7 @@ export function EmptyState() {
                     <h2 id="empty-title">{shopItems !== null ? `${shopItems} library ${shopItems === 1 ? 'item' : 'items'}` : hasCode ? 'Ready to build' : 'An empty shop'}</h2>
                     <p id="empty-description">{shopItems !== null
                       ? 'Built from the code. Each build of the saved shop updates the manufacturing library with them.'
-                      : 'Add machines, controllers and tools in the code (shop.add), or ask CADSI. Building the saved shop updates the manufacturing library.'}</p>
+                      : 'Add machines, controllers and tools in the code (shop.add), or ask CAD SI. Building the saved shop updates the manufacturing library.'}</p>
                   </>
                 ) : hasCode && !builtEmpty ? (
                   <>
@@ -213,17 +213,17 @@ export function EmptyState() {
                 ) : kind === 'design' && component ? (
                   <>
                     <h2 id="empty-title">{componentTitle(component)} is empty</h2>
-                    <p id="empty-description">Sketch on a plane and extrude it, add a primitive, or describe it to CADSI.</p>
+                    <p id="empty-description">Sketch on a plane and extrude it, add a primitive, or describe it to CAD SI.</p>
                   </>
                 ) : kind === 'design' ? (
                   <>
                     <h2 id="empty-title">{hasCode ? 'Nothing modelled yet' : 'An empty design'}</h2>
-                    <p id="empty-description">{hasCode ? 'Open a component to sketch in it, add another, or ask CADSI.' : 'Create a component, link a saved part, or ask CADSI.'}</p>
+                    <p id="empty-description">{hasCode ? 'Open a component to sketch in it, add another, or ask CAD SI.' : 'Create a component, link a saved part, or ask CAD SI.'}</p>
                   </>
                 ) : (
                   <>
                     <h2 id="empty-title">An empty part</h2>
-                    <p id="empty-description">Sketch on a plane and extrude it, add a primitive, write CadQuery, or describe it to CADSI.</p>
+                    <p id="empty-description">Sketch on a plane and extrude it, add a primitive, write CadQuery, or describe it to CAD SI.</p>
                   </>
                 )}
                 <div className={styles.emptyActions}>
@@ -240,7 +240,7 @@ export function EmptyState() {
                     : kind === 'part' || component
                       ? <Button variant="primary" icon={<SketchIcon size={16} />} onClick={() => newSketch()} id="empty-sketch">New sketch</Button>
                       : <CreateComponent />}
-                  <Button icon={<MessageSquare />} onClick={() => toggleDock('assistant')}>Ask CADSI</Button>
+                  <Button icon={<MessageSquare />} onClick={() => toggleDock('assistant')}>Ask CAD SI</Button>
                   {!hasCode && kind === 'part' && <Button variant="ghost" icon={<Sparkles />} onClick={() => { loadExample('plate'); void updateModel(); }}>Use a sample</Button>}
                 </div>
               </>

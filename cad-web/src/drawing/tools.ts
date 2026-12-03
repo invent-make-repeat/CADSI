@@ -257,7 +257,7 @@ export function pickAccepted(state: ToolState, pick: SheetPick): boolean {
 export function pickProblem(state: ToolState, pick: SheetPick | null): string | null {
   if (!pick || !state.tool) return null;
   if (['dimension', 'datum', 'frame', 'weld'].includes(state.tool) && pick.kind !== 'instance' && !refFor(pick) && !pick.face)
-    return 'This geometry has no persistent name (plain CadQuery): ask CADSI to dimension it with a selector.';
+    return 'This geometry has no persistent name (plain CadQuery): ask CAD SI to dimension it with a selector.';
   if (state.tool === 'dimension' && state.picks.length && pick.view !== state.picks[0].view) return 'Pick the second one in the same view.';
   if (state.tool === 'weld' && pick.kind !== 'instance') {
     const view = state.weld !== null ? state.view : state.picks[0]?.view;

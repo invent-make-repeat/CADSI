@@ -194,7 +194,7 @@ export interface SimulationInput { name: string; kinematics: Kinematics; bodies:
 function bodyFrameStl(stl: DataView, origin: Vec, title: string): Uint8Array {
   const count = triangles(stl);
   const out = new Uint8Array(84 + 50 * count);
-  out.set(new TextEncoder().encode(`CADSI ${title} (m)`).slice(0, 80));
+  out.set(new TextEncoder().encode(`CAD SI ${title} (m)`).slice(0, 80));
   const view = new DataView(out.buffer);
   view.setUint32(80, count, true);
   for (let t = 0; t < count; t++) {
@@ -469,7 +469,7 @@ export async function simulationModel(input: SimulationInput): Promise<{ files: 
   // MJCF
   const comment = (text: string) => text.replace(/-{2,}/g, '-');
   const xml: string[] = [
-    `<!-- CADSI simulation model: ${comment(input.name)}. Document ${source.document_id ?? 'unsaved'}, revision ${source.revision ?? '-'}${source.unsaved_edits ? ' with unsaved edits' : ''}. -->`,
+    `<!-- CAD SI simulation model: ${comment(input.name)}. Document ${source.document_id ?? 'unsaved'}, revision ${source.revision ?? '-'}${source.unsaved_edits ? ' with unsaved edits' : ''}. -->`,
     '<!-- Metres, radians, kilograms. Joint values equal CADSI\'s (mm → m, degrees → radians); qpos 0 is the design as modelled. -->',
     `<mujoco model="${escape(input.name)}">`,
     '  <compiler angle="radian" meshdir="meshes" autolimits="true"/>',

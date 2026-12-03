@@ -53,7 +53,7 @@ export default function InvitationDialog() {
       <div id="team-invitation" data-step={state.step}>
         {state.step === 'checking' && <Spinner />}
         {state.step === 'offer' && <p>{state.inviter} invited you to <b>{state.team}</b> as a {state.role}. Its workspace (documents, history,
-          integrations) is shared with its members; your own work, CADSI chats, AI keys and settings stay yours. The invitation works until{' '}
+          integrations) is shared with its members; your own work, CAD SI chats, AI keys and settings stay yours. The invitation works until{' '}
           {new Date(state.expires).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}.</p>}
         {state.step === 'joined' && <p>You’re in {state.team}. Switch to its workspace now, or later from the account menu (<b>Working in</b>).</p>}
         {state.step === 'refused' && <p role="alert">{state.message}</p>}

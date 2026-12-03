@@ -21,7 +21,7 @@ import { summarize, type SummaryCheck } from './checkSummary';
 import styles from './Cam.module.css';
 
 const STAGE: Record<string, string> = {
-  reviewing: 'The part changed: comparing how the selections land on it', running: 'Running the operations', posting: 'Posting the G-code and checking it', verified: 'Verified: CADSI’s checks passed',
+  reviewing: 'The part changed: comparing how the selections land on it', running: 'Running the operations', posting: 'Posting the G-code and checking it', verified: 'Verified: CAD SI’s checks passed',
   checked: 'Posted: not every check passed', failed: 'Failed',
 };
 const OP_STATUS: Record<string, string> = { waiting: 'Waiting', queued: 'Queued', running: 'Running', checking: 'Checking', succeeded: 'Done', failed: 'Failed', cancelled: 'Cancelled', blocked: 'Blocked by an earlier failure' };
@@ -187,7 +187,7 @@ export function CamRunSection({ program }: { program: ProgramRecord }) {
       </Button>}>
       {!ops.length && <p className={styles.note}>Add an operation to a setup, then run the program.</p>}
       {ops.length > 0 && !state && !last && !busy && (
-        <p className={styles.note}>Every operation in order, each on the stock the one before leaves; then the G-code for the machine, which CADSI checks before you download it.</p>
+        <p className={styles.note}>Every operation in order, each on the stock the one before leaves; then the G-code for the machine, which CAD SI checks before you download it.</p>
       )}
       {run?.error && <div className={styles.error} role="alert" id="cam-doc-run-error"><AlertTriangle size={13} /><span>{run.error}</span><CopyMessage text={run.error} /></div>}
       {stage && <p className={styles.note} id="cam-doc-stage" data-stage={stage}>{busy && !state?.done ? <Spinner size={11} /> : null} <b>{STAGE[stage] ?? stage}</b>{!state && last ? ' (last run)' : ''}</p>}

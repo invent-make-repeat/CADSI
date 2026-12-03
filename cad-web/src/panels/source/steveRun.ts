@@ -31,7 +31,7 @@ interface Asked { status: 'succeeded' | 'failed' | 'stopped'; reply?: string; er
 async function askSteve(message: string, documentId: string, branch: string, signal: { stopped: boolean; runId?: string }): Promise<Asked | { error: string }> {
   const config = await assistantConfig();
   const choice = parseChoice(stored(MODEL_KEY), config) ?? serverDefaultOf(config);
-  if (!choice) return { error: 'Add an Anthropic, OpenAI, xAI, Google (Gemini) or OpenRouter API key in CADSI’s settings first.' };
+  if (!choice) return { error: 'Add an Anthropic, OpenAI, xAI, Google (Gemini) or OpenRouter API key in CAD SI’s settings first.' };
   let conversation = stored(CONVERSATION_KEY);
   if (conversation) {
     try { if ((await Api.conversation(conversation)).busy) conversation = null; } catch { conversation = null; }
@@ -66,7 +66,7 @@ export async function runInlineOn(target: { documentId: string; file: string; be
   if (!('status' in asked)) return { status: 'failed', error: asked.error };
   const { before } = target;
   if (asked.status === 'stopped') return { status: 'stopped', before, reply: asked.reply };
-  if (asked.status === 'failed') return { status: 'failed', before, error: asked.error ?? 'CADSI could not finish.' };
+  if (asked.status === 'failed') return { status: 'failed', before, error: asked.error ?? 'CAD SI could not finish.' };
   const after = await target.reload();
   return { status: after === undefined || after === before ? 'unchanged' : 'changed', before, reply: asked.reply };
 }
@@ -85,7 +85,7 @@ export async function runInline(message: string, file: string, signal: { stopped
   if (!('status' in asked)) return { status: 'failed', error: asked.error };
   const { status, reply, error } = asked;
   if (status === 'stopped') return { status: 'stopped', before, reply };
-  if (status === 'failed') return { status: 'failed', before, error: error ?? 'CADSI could not finish.' };
+  if (status === 'failed') return { status: 'failed', before, error: error ?? 'CAD SI could not finish.' };
   // Follow CADSI's edit only if the person hasn't moved on (another document, or new edits meanwhile).
   const now = get();
   if (now.doc.saved?.id !== saved.id || snapshot() !== startedFrom) return { status: 'moved-on', before, reply };

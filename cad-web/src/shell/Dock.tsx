@@ -28,7 +28,7 @@ const TABS: { id: DockTab; label: string; icon: typeof Code2; iconOnly?: boolean
   { id: 'properties', label: 'Inspector', icon: SlidersHorizontal },
   { id: 'parts', label: 'Parts', icon: PackagePlus, visible: partsTabShown },
   { id: 'source', label: 'Source', icon: Code2 },
-  { id: 'assistant', label: 'CADSI', icon: MessageSquare },
+  { id: 'assistant', label: 'CAD SI', icon: MessageSquare },
   { id: 'comments', label: 'Comments', icon: MessageSquareText, iconOnly: true, visible: () => false },
   { id: 'history', label: 'History', icon: History },
 ];

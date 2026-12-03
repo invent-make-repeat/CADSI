@@ -17,7 +17,7 @@ for name, width, height in [('installer-banner', 328, 628), ('installer-icon', 1
         logo.render(painter, QRectF(40, 72, 112, 112))
         painter.setPen(QColor('#ecf4f0'))
         painter.setFont(QFont('Segoe UI', 34, QFont.Weight.DemiBold))
-        painter.drawText(QRectF(40, 215, 260, 80), 'CADSI')
+        painter.drawText(QRectF(40, 215, 260, 80), 'CAD SI')
         painter.setPen(QColor('#a5d7c4'))
         painter.setFont(QFont('Segoe UI', 16))
         painter.drawText(QRectF(40, 300, 260, 60), 'CAD on your machine.')

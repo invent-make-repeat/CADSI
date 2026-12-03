@@ -128,7 +128,7 @@ export function DeleteAccount({ onDeleting }: { onDeleting?: (deleting: boolean)
       ))}
       {deletion.status === 'done' ? (
         <>
-          <Note>Your CADSI data is deleted; its files and history follow within minutes. Last step: confirm deleting your sign-in account on the next page.</Note>
+          <Note>Your CAD SI data is deleted; its files and history follow within minutes. Last step: confirm deleting your sign-in account on the next page.</Note>
           <div className={own.actions}><Button variant="danger" onClick={finish}>Continue</Button></div>
         </>
       ) : <Note>This takes a few minutes. You can close this window: it carries on without you.</Note>}

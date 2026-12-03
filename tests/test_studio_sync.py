@@ -246,7 +246,7 @@ class SyncTests(unittest.TestCase):
 
     def test_denied_team_never_downloads(self):
         self.sync.run('download',{'workspace':'team-denied','projects':[self.doc['id']]})
-        self.assertIn('Allow Steve desktop',self.sync.error)
+        self.assertIn('Allow CAD SI desktop',self.sync.error)
         self.assertEqual(self.download_calls,0)
 
     def test_download_build_inspect_edit_export_offline(self):

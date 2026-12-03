@@ -39,7 +39,7 @@ export default function LocalBlender() {
         <Button variant="primary" disabled={sending||state?.busy} onClick={()=>void run('install')}>{state?.installed?'Install managed Blender 4.5 LTS':'Install Blender 4.5 LTS'}</Button>
         {state?.busy&&<Button disabled={sending} onClick={()=>void run('cancel-install')}>Cancel installation</Button>}
       </div>
-      <p className={styles.note}>Downloads a verified official Blender package into CADSI’s local application data. Your other Blender installations and preferences are unchanged. Windows and Linux are supported.</p>
+      <p className={styles.note}>Downloads a verified official Blender package into CAD SI’s local application data. Your other Blender installations and preferences are unchanged. Windows and Linux are supported.</p>
     </Card>
     <Card title="Use an existing installation" description="Choose a Blender 4.5 LTS executable. Scenes use the same Blender runtime scripts and millimetre units as Studio.">
       <label className={styles.field}>Blender executable<input className={styles.input} value={path} onChange={event=>setPath(event.target.value)} placeholder="Full path to blender.exe or blender"/></label>

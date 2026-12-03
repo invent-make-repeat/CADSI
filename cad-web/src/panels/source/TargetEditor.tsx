@@ -107,11 +107,11 @@ export default function TargetEditor({ target, inline = false, focus = null }: {
     const document = target.steve;
     if (!document || task || busy) return;
     const key = target.key;
-    if (outdated) { setNote({ key, tone: 'error', text: 'Your edits are on an older revision: take the saved one (or copy your edits) before CADSI changes it.' }); return; }
+    if (outdated) { setNote({ key, tone: 'error', text: 'Your edits are on an older revision: take the saved one (or copy your edits) before CAD SI changes it.' }); return; }
     if (next) {
       setBusy('Saving');
       const ok = await target.save(next).finally(() => setBusy(null));
-      if (!ok) { setNote({ key, tone: 'error', text: 'Your edits didn’t save, so CADSI didn’t start: save them (or discard them) first.' }); return; }
+      if (!ok) { setNote({ key, tone: 'error', text: 'Your edits didn’t save, so CAD SI didn’t start: save them (or discard them) first.' }); return; }
     }
     const before = next?.[file] ?? target.files[file] ?? '';
     const where = describeSelection(value, range.from, range.to, file);
@@ -129,9 +129,9 @@ export default function TargetEditor({ target, inline = false, focus = null }: {
         if (view && shown.current.key === key && shown.current.file === file) view.dispatch({ effects: setBaseline.of(outcome.before) });
         else pendingBaseline.current = { key, file, text: outcome.before };
         if (outcome.reply) say('info', outcome.reply);
-      } else if (outcome.status === 'unchanged') say('info', outcome.reply ? `CADSI didn’t change ${file}: ${outcome.reply}` : `CADSI didn’t change ${file}.`);
-      else if (outcome.status === 'stopped') say('info', `Stopped. Anything CADSI had already saved stays in the ${document.kind}’s history.`);
-      else say('error', outcome.error ?? 'CADSI could not finish.');
+      } else if (outcome.status === 'unchanged') say('info', outcome.reply ? `CAD SI didn’t change ${file}: ${outcome.reply}` : `CAD SI didn’t change ${file}.`);
+      else if (outcome.status === 'stopped') say('info', `Stopped. Anything CAD SI had already saved stays in the ${document.kind}’s history.`);
+      else say('error', outcome.error ?? 'CAD SI could not finish.');
     } catch (error) {
       setNote({ key, tone: 'error', text: (error as Error).message });
     } finally {
@@ -190,10 +190,10 @@ export default function TargetEditor({ target, inline = false, focus = null }: {
           <span className={styles.steveMark}>S</span>
           {shownTask ? <>
             <Spinner size={12} />
-            <span className={styles.steveText}>CADSI is working on “{shownTask.label}”…</span>
+            <span className={styles.steveText}>CAD SI is working on “{shownTask.label}”…</span>
             <Button size="sm" variant="ghost" icon={<Square />} onClick={() => { shownTask.signal.stopped = true; }} id="source-steve-stop">Stop</Button>
           </> : review > 0 ? <>
-            <span className={styles.steveText}>Review CADSI’s change · {review} {review === 1 ? 'place' : 'places'}{shownNote ? ` — ${shownNote.text.split('\n')[0]}` : ''}</span>
+            <span className={styles.steveText}>Review CAD SI’s change · {review} {review === 1 ? 'place' : 'places'}{shownNote ? ` — ${shownNote.text.split('\n')[0]}` : ''}</span>
             <Button size="sm" variant="ghost" icon={<Check />} onClick={() => { if (viewRef.current) resolveAll(viewRef.current, true); setNote(null); }} id="source-keep-all">Keep all</Button>
             <Button size="sm" variant="ghost" icon={<X />} onClick={() => { if (viewRef.current) resolveAll(viewRef.current, false); setNote(null); }} id="source-undo-all">Undo all</Button>
           </> : shownNote && <>

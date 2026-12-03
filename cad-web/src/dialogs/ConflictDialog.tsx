@@ -88,7 +88,7 @@ export default function ConflictDialog({ open }: { open: boolean }) {
 
   return (
     <Dialog open={open} onOpenChange={(value) => !value && !working && close()} width={520} title="Saved elsewhere while you were editing"
-      description={latest ? `${latest.updated_at ? `${relativeTime(latest.updated_at)}, ` : ''}revision ${latest.revision} was saved (by CADSI or another window). Your edits started from revision ${base}.` : 'Checking the latest revision…'}
+      description={latest ? `${latest.updated_at ? `${relativeTime(latest.updated_at)}, ` : ''}revision ${latest.revision} was saved (by CAD SI or another window). Your edits started from revision ${base}.` : 'Checking the latest revision…'}
       icon={<div className={styles.itemIcon} style={{ color: 'var(--warning)' }}><GitMerge size={17} /></div>}
       footer={<>
         <Button variant="ghost" disabled={!!working} onClick={close}>Not now</Button>

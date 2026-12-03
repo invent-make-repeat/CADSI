@@ -169,7 +169,7 @@ export function statusWords(report: Pick<MyReport, 'kind' | 'status'> & { fixed_
   const feature = report.kind === 'feature';
   const release = report.fixed_in;
   switch (report.status) {
-    case 'fixed': return feature ? `Added${release ? ` in CADSI ${release}` : ''}. It arrives with an update.` : `Fixed${release ? ` in CADSI ${release}` : ''}. The fix arrives with an update.`;
+    case 'fixed': return feature ? `Added${release ? ` in CAD SI ${release}` : ''}. It arrives with an update.` : `Fixed${release ? ` in CAD SI ${release}` : ''}. The fix arrives with an update.`;
     case 'declined': return feature ? 'Not planned for now. Thanks for the idea.' : 'Closed without a change.';
     case 'duplicate': return 'Already known: the team tracks it with an earlier report.';
     case 'in_progress': return feature ? 'The team is working on it.' : 'The team is working on a fix.';

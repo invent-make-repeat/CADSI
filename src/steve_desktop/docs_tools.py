@@ -38,10 +38,10 @@ def data_folder(folder, project=None) -> Path:
 
 def _document(base: Path, document_id: str):
     if not isinstance(document_id, str) or not DOC_ID.match(document_id) or '..' in document_id:
-        return None, {'error': 'Name a document id from this CADSI library.'}
+        return None, {'error': 'Name a document id from this CAD SI library.'}
     folder = base / 'documents' / document_id
     if not (folder / 'project.steve').is_file():
-        return None, {'error': f'No document {document_id!r} in this CADSI library.'}
+        return None, {'error': f'No document {document_id!r} in this CAD SI library.'}
     state = doc_class.read_state(folder)
     if state is None or not doc_class.allows(doc_class.document_class(state), PROFILE):
         return None, {'error': doc_class.refusal(state)}
@@ -59,7 +59,7 @@ def _call(base, document_id, name, *args, **kwargs):
     except ImportError:
         return {'error': 'The steve-docs tools are not part of this install.'}
     except ValueError:      # DocsError / DocsErrors: the message may name hidden nodes, so it stays local
-        return {'error': 'The docs for this document do not build; open them in CADSI to see the problems.'}
+        return {'error': 'The docs for this document do not build; open them in CAD SI to see the problems.'}
     return {'document_id': document_id, **result}
 
 
@@ -90,13 +90,13 @@ def _export(base, document_id, profile, out=None, root=None):
             return {'document_id': document_id, 'manifest': manifest}
         top = named_root(base, root) if isinstance(root, str) and OUT_NAME.match(root) else None
         if top is None:
-            return {'error': 'Name a configured root (docs-roots.json in the CADSI library); no path is accepted.'}
+            return {'error': 'Name a configured root (docs-roots.json in the CAD SI library); no path is accepted.'}
         target = top / 'docs-tree' / document_id / out
         result = tree.export_tree(folder, target, profile)
     except ImportError:
         return {'error': 'The steve-docs tools are not part of this install.'}
     except ValueError:
-        return {'error': 'The docs for this document cannot be exported; open them in CADSI to see the problems.'}
+        return {'error': 'The docs for this document cannot be exported; open them in CAD SI to see the problems.'}
     return {'document_id': document_id, 'written': result['written'], 'folder': f'{root}:docs-tree/{document_id}/{out}',
             'manifest': result['manifest']}
 

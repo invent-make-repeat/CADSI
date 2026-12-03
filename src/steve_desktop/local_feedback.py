@@ -31,12 +31,12 @@ RESOLVED = ('fixed', 'declined', 'duplicate')
 STATUSES = ('received', 'in_progress', *RESOLVED)
 ISSUE = re.compile(r'https://github\.com/stevecad/steve/issues/(\d+)')
 MESSAGES = {
-    'sign_in_required': 'Sign in to STEVE to report a bug or request a feature.',
-    'consent_required': 'Sign in to STEVE again and allow Steve desktop to send reports.',
-    'not_offered': 'STEVE Studio doesn’t accept reports from CADSI desktop yet.',
-    'unsupported_platform': 'Reports can be sent from CADSI for Windows x64 and Linux x64.',
-    'unavailable': 'Couldn’t reach STEVE. Check your connection and try again.',
-    'busy': 'CADSI is busy with another Studio operation. Try again in a moment.',
+    'sign_in_required': 'Sign in to CAD SI Studio to report a bug or request a feature.',
+    'consent_required': 'Sign in to CAD SI Studio again and allow CAD SI desktop to send reports.',
+    'not_offered': 'CAD SI Studio doesn’t accept reports from CAD SI desktop yet.',
+    'unsupported_platform': 'Reports can be sent from CAD SI for Windows x64 and Linux x64.',
+    'unavailable': 'Couldn’t reach CAD SI Studio. Check your connection and try again.',
+    'busy': 'CAD SI is busy with another Studio operation. Try again in a moment.',
 }
 
 
@@ -150,7 +150,7 @@ class LocalFeedback:
         except httpx.HTTPError:
             raise problem(503, 'unavailable') from None
         except ValueError:
-            raise problem(502, 'studio_error', 'STEVE returned an answer CADSI couldn’t read. Try again later.') from None
+            raise problem(502, 'studio_error', 'CAD SI Studio returned an answer CAD SI couldn’t read. Try again later.') from None
 
     # Routes -------------------------------------------------------------------
     def describe(self):
@@ -192,7 +192,7 @@ class LocalFeedback:
             self.sends = remote['sends'][:10]
         enabled = remote.get('enabled') is True
         return {**self.describe(), 'enabled': enabled, 'reason': None if enabled else 'disabled',
-                'message': '' if enabled else 'Reporting is turned off in STEVE right now.'}
+                'message': '' if enabled else 'Reporting is turned off in CAD SI Studio right now.'}
 
     def redacted_log(self):
         secrets = [self.connection.session.get(key) for key in ('access_token', 'refresh_token')]
@@ -242,7 +242,7 @@ class LocalFeedback:
             payload['screenshot'] = screenshot_bytes(screenshot, self.limits['max_screenshot_bytes'])
         result = self.studio_call('POST', '/reports', payload)
         if not isinstance(result.get('id'), str):
-            raise problem(502, 'studio_error', 'STEVE didn’t confirm the report. Send it again; it won’t be duplicated.')
+            raise problem(502, 'studio_error', 'CAD SI Studio didn’t confirm the report. Send it again; it won’t be duplicated.')
         return {'id': result['id'], 'status': result.get('status', 'received'), 'client_report_id': report_id,
                 'issue': None, 'url': None}
 
@@ -262,7 +262,7 @@ class LocalFeedback:
         result = self.studio_call('GET', '/reports')
         rows = result.get('reports') if isinstance(result, dict) else None
         if not isinstance(rows, list):
-            raise problem(502, 'studio_error', 'STEVE returned an unreadable list of reports.')
+            raise problem(502, 'studio_error', 'CAD SI Studio returned an unreadable list of reports.')
         seen = self.load_seen().get(self.account_key(), {})
         reports = []
         for row in rows:

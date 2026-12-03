@@ -207,7 +207,7 @@ export async function fixWithSteve(issues: ReadinessIssue[]) {
   if (!issues.length) return;
   const state = getApp();
   if (!state.doc.saved || isDirty(state)) {
-    if (!await saveDocument()) { toast('warning', 'Save the circuit first', 'CADSI works on the saved circuit.'); return; }
+    if (!await saveDocument()) { toast('warning', 'Save the circuit first', 'CAD SI works on the saved circuit.'); return; }
   }
   askSteveNow(steveRequest(issues, useReadiness.getState().quantity));
   setApp({ dockOpen: true, dockTab: 'assistant' });
@@ -275,7 +275,7 @@ export function directFix(issue: ReadinessIssue, code: string, circuit: readonly
         setCode(result.code);
         toast('success', label, result.notes?.join(' ') || 'The code is updated; the board rebuilds now.');
       } catch (error) {
-        toast('warning', 'Couldn’t apply the fix', `${(error as Error).message} CADSI can do it instead.`);
+        toast('warning', 'Couldn’t apply the fix', `${(error as Error).message} CAD SI can do it instead.`);
       }
     },
   };

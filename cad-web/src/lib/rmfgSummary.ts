@@ -6,7 +6,7 @@ import type { RmfgOrder } from '@/dialogs/RmfgDialog';
 
 export const money = (cents: number | null | undefined) => (cents == null ? '—' : `$${(cents / 100).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
 
-const WHO: Record<string, string> = { assistant: 'CADSI', agent: 'An AI agent', service_account: 'An API key', app: 'A connected app' };
+const WHO: Record<string, string> = { assistant: 'CAD SI', agent: 'An AI agent', service_account: 'An API key', app: 'A connected app' };
 const ANNOUNCED = new Set(['quoted', 'needs_choice', 'carted', 'awaiting_confirmation']);
 
 /** What the RMFG button's tooltip says: "1 quoted · 1 in your cart". */

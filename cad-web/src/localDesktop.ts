@@ -44,7 +44,7 @@ async function postLocalDocument(): Promise<void> {
       if (canonical(document()) === canonical(pending.expected)) {
         await applyDocumentRevision(pending.document, pending.build);
       } else {
-        toast('warning', 'Your edits were preserved', 'CADSI finished a build while you were editing. Its result is saved in the document library; reconcile the versions before continuing.');
+        toast('warning', 'Your edits were preserved', 'CAD SI finished a build while you were editing. Its result is saved in the document library; reconcile the versions before continuing.');
       }
       ack = pending.version;
     }

@@ -51,8 +51,8 @@ function problemOf(error: unknown): { message: string; raw?: string } {
     idempotency_conflict: 'This import’s key was already used for different content, so nothing was imported. Review it again.',
     library_import_invalid: 'Nothing was imported: some entries have problems (listed below).',
     library_export_bound: 'That’s more than 1,000 records with what they use. Export a kind at a time.',
-    csv_mixed_kinds: 'A spreadsheet holds one kind of record. Choose one kind, or export a CADSI library file.',
-    csv_export_bound: 'Some records are too large for a spreadsheet cell. Export a CADSI library file instead.',
+    csv_mixed_kinds: 'A spreadsheet holds one kind of record. Choose one kind, or export a CAD SI library file.',
+    csv_export_bound: 'Some records are too large for a spreadsheet cell. Export a CAD SI library file instead.',
     network: 'The manufacturing service couldn’t be reached. Nothing changed; try again.',
   };
   if (plain[error.code]) return { message: plain[error.code], raw };
@@ -151,7 +151,7 @@ function ExportPanel({ records, kind, selected, api }: { records: LibraryRecord[
         <h4>As</h4>
         <div className={styles.formats}>
           <button type="button" className={styles.format} data-on={format === 'native' || undefined} onClick={() => setFormat('native')} data-format="native">
-            <FileJson size={18} /><b>CADSI library file</b><small>.json · any kinds, with the records they use; imports back exactly</small>
+            <FileJson size={18} /><b>CAD SI library file</b><small>.json · any kinds, with the records they use; imports back exactly</small>
           </button>
           <button type="button" className={styles.format} data-on={format === 'csv' || undefined} disabled={!csvKind} onClick={() => setFormat('csv')} data-format="csv"
             title={csvKind ? undefined : 'A spreadsheet holds one kind of record'}>
@@ -310,13 +310,13 @@ function ImportPanel({ records, api, onOpen }: { records: LibraryRecord[]; api: 
         void runReview(nativeSource(nativeFile));
         return;
       }
-      setProblem({ message: 'This JSON isn’t a CADSI library file: it has no entries. Export one from a library with Export.' });
+      setProblem({ message: 'This JSON isn’t a CAD SI library file: it has no entries. Export one from a library with Export.' });
       return;
     }
     // A spreadsheet: guess the kind from the column names, then map.
     const delimiter = guessDelimiter(trimmed);
     const headers = parseCsv(trimmed, delimiter, 1)[0] ?? [];
-    if (headers.length < 2 && !trimmed.includes('\n')) { setProblem({ message: 'This doesn’t look like a spreadsheet (CSV) or a CADSI library file.' }); return; }
+    if (headers.length < 2 && !trimmed.includes('\n')) { setProblem({ message: 'This doesn’t look like a spreadsheet (CSV) or a CAD SI library file.' }); return; }
     const scored = api ? CSV_KINDS.map((kind) => {
       const schema = definitionSchema(api, kind);
       const guess = schema ? guessColumns(headers, fieldOptions(api, schema)) : null;
@@ -385,7 +385,7 @@ function ImportPanel({ records, api, onOpen }: { records: LibraryRecord[]; api: 
           <div className={styles.drop} data-dragging={dragging || undefined} onDragOver={(event) => { event.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)}
             onDrop={(event) => { event.preventDefault(); setDragging(false); void onFiles(event.dataTransfer.files); }}>
             <FileUp size={22} />
-            <b>Drop a CADSI library file (.json) or a spreadsheet (.csv)</b>
+            <b>Drop a CAD SI library file (.json) or a spreadsheet (.csv)</b>
             <span className={styles.muted}>A spreadsheet’s columns are matched to fields next; everything is reviewed before anything is saved.</span>
             <Button size="sm" icon={<Upload />} onClick={() => fileInput.current?.click()} id="import-choose" disabled={!!busy}>Choose a file</Button>
             <input ref={fileInput} type="file" accept=".json,.csv,.tsv,.txt,application/json,text/csv" hidden data-import-file onChange={(event) => { void onFiles(event.target.files); event.target.value = ''; }} />
@@ -553,7 +553,7 @@ function CsvMapping({ api, draft, fileName, onChange, onKind, onDelimiter }: {
           </select>
         </label>
       </div>
-      <p className={styles.muted}>{total} row{total === 1 ? '' : 's'}. {draft.steve ? 'A CADSI export: its columns are mapped as they were saved.' : 'Match each column to a field (or leave it out) and say its units; values are converted exactly.'} {PROVENANCE.find((item) => item.value === draft.provenance)!.hint}</p>
+      <p className={styles.muted}>{total} row{total === 1 ? '' : 's'}. {draft.steve ? 'A CAD SI export: its columns are mapped as they were saved.' : 'Match each column to a field (or leave it out) and say its units; values are converted exactly.'} {PROVENANCE.find((item) => item.value === draft.provenance)!.hint}</p>
       <div className={styles.mapTable} role="table" aria-label="Column mapping">
         <div className={styles.mapRow} role="row" data-head>
           <span role="columnheader">Column</span><span role="columnheader">Field</span><span role="columnheader">Units</span><span role="columnheader">Empty cells</span>
@@ -575,7 +575,7 @@ function CsvMapping({ api, draft, fileName, onChange, onKind, onDelimiter }: {
               }}>
                 <option value="">Leave out</option>
                 {options.map((item) => <option key={item.path} value={item.path} disabled={mapped.has(item.path) && column?.field !== item.path}>{item.label}{item.required ? ' *' : ''}</option>)}
-                {draft.steve && <><option value="kind">Kind (CADSI)</option><option value="version">Format version (CADSI)</option><option value="@provenance">Sources (CADSI)</option><option value="@archived">Archived (CADSI)</option></>}
+                {draft.steve && <><option value="kind">Kind (CAD SI)</option><option value="version">Format version (CAD SI)</option><option value="@provenance">Sources (CAD SI)</option><option value="@archived">Archived (CAD SI)</option></>}
               </select>
               <select className={styles.select} aria-label={`Units for ${header}`} value={column?.units ?? 'native'} disabled={!column || units.length < 2}
                 onChange={(event) => column && setColumn(index, { ...column, units: event.target.value as CsvColumn['units'] })}>
@@ -651,7 +651,7 @@ export default function TransferDialog({ records, kind, selected, api }: { recor
     <Dialog open={!!mode} onOpenChange={(open) => { if (!open) close(); }} width={860} icon={mode === 'export' ? <Download size={18} /> : <Upload size={18} />}
       title={mode === 'export' ? 'Export library records' : 'Import library records'}
       description={mode === 'export' ? 'Share records with another workspace or keep a copy. Exact revisions; nothing here changes.'
-        : 'Bring in a CADSI library file or a vendor’s spreadsheet. You review everything before it’s saved, and it saves all at once.'}>
+        : 'Bring in a CAD SI library file or a vendor’s spreadsheet. You review everything before it’s saved, and it saves all at once.'}>
       <div className={styles.modes}>
         <Segmented size="sm" value={mode ?? 'import'} onChange={(value) => useTransfer.setState({ mode: value })}
           options={[{ value: 'import', label: 'Import', icon: <Upload size={13} /> }, { value: 'export', label: 'Export', icon: <Download size={13} /> }]} />

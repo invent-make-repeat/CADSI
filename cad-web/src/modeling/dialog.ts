@@ -145,7 +145,7 @@ export async function editFeature(featureId: string) {
   if (!feature) return;
   const spec = SPECS[feature.kind];
   if (!spec) { toast('info', feature.name, 'Edit this feature in Source.'); return; }
-  if (!feature.editable) { toast('info', `${feature.name} is written as custom code`, 'Edit it in Source, or ask CADSI to rewrite it as a feature.'); return; }
+  if (!feature.editable) { toast('info', `${feature.name} is written as custom code`, 'Edit it in Source, or ask CAD SI to rewrite it as a feature.'); return; }
   const values = valuesFrom(spec, feature);
   useFeatureDialog.setState({ open: true, kind: feature.kind, id: featureId, name: feature.name, editing: true, values, auto: {}, target: null, status: 'idle', message: null,
     returnBuildId: state.displayed?.id ?? null, measureBuildId: null, measuring: false, design: false });

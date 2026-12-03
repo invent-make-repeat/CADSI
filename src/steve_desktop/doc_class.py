@@ -77,8 +77,8 @@ def describe(state) -> dict:
 def refusal(state) -> str:
     """Plain words for Grok's tool result. Says what to do, never what the model holds."""
     if is_pending(state):
-        return 'This model has not been given a class yet. Ask the person to choose public, internal or confidential for it in CADSI.'
-    return 'This model is not available to Grok: its class does not allow it. Only the person can change that in CADSI.'
+        return 'This model has not been given a class yet. Ask the person to choose public, internal or confidential for it in CAD SI.'
+    return 'This model is not available to Grok: its class does not allow it. Only the person can change that in CAD SI.'
 
 
 def session_state(context) -> dict:

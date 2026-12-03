@@ -40,9 +40,9 @@ def checked_response(response):
         code = detail.get('code', 'request_failed')
         message = detail.get('message') or body.get('error_description') or code
         if code in ('invalid_token', 'invalid_grant'):
-            message = 'Your Studio session ended. Connect to CADSI Studio again.'
+            message = 'Your Studio session ended. Connect to CAD SI Studio again.'
         elif code == 'invalid_client':
-            message = 'Studio has disabled or does not recognize Steve desktop. Contact your Studio administrator; local CAD remains available.'
+            message = 'Studio has disabled or does not recognize CAD SI desktop. Contact your Studio administrator; local CAD remains available.'
         unresolved = detail.get('unresolved', [])
         if unresolved:
             message += '\n' + '\n'.join(str(x.get('message') or x.get('reason')) for x in unresolved[:20])
@@ -172,7 +172,7 @@ class StudioConnection:
                 handler.send_header('Content-Type', 'text/plain; charset=utf-8')
                 handler.send_header('Cache-Control', 'no-store')
                 handler.end_headers()
-                handler.wfile.write(b'Return to CADSI to finish connecting.' if valid else b'Invalid sign-in callback.')
+                handler.wfile.write(b'Return to CAD SI to finish connecting.' if valid else b'Invalid sign-in callback.')
 
         with ThreadingHTTPServer(('127.0.0.1', 0), Callback) as listener:
             listener.timeout = .25
@@ -201,7 +201,7 @@ class StudioConnection:
 
     def refresh(self):
         if not self.session.get('refresh_token'):
-            raise StudioError('Connect to CADSI Studio to continue.', 'sign_in_required')
+            raise StudioError('Connect to CAD SI Studio to continue.', 'sign_in_required')
         # Persist consumption before sending: an ambiguous network failure must not
         # replay a rotating refresh token and revoke the whole sign-in.
         token = self.session.pop('refresh_token')
@@ -214,7 +214,7 @@ class StudioConnection:
         if self.capabilities is None:
             self.discover()
         if not self.session.get('access_token'):
-            raise StudioError('Connect to CADSI Studio to continue.', 'sign_in_required')
+            raise StudioError('Connect to CAD SI Studio to continue.', 'sign_in_required')
         if time.time() >= self.session.get('expires_at', 0) - 30:
             self.refresh()
         extra = dict(headers or {})
@@ -265,7 +265,7 @@ class StudioConnection:
                 checked_response(self.http.post(self.url('/oauth/revoke'), data={
                     'token': token, 'client_id': session['client_id']}))
             except (httpx.HTTPError, StudioError):
-                return 'Disconnected locally. Studio could not confirm revocation; revoke Steve in Connected apps if needed.'
+                return 'Disconnected locally. Studio could not confirm revocation; revoke CAD SI in Connected apps if needed.'
         return 'Disconnected. Your local projects remain available.'
 
     def close(self):

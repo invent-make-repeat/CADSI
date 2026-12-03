@@ -289,7 +289,7 @@ function Browser({ library, target: initialTarget, physical, onDone }: { library
                     <sup>{index + 1}</sup><span>{library.sources[key]?.name ?? key}{source.author ? ` · ${source.author}` : ''}</span><span className={styles.license}>{source.license}</span><ExternalLink size={11} />
                   </a>
                 ))}
-                <div className={styles.muted}>Appearance: {material.appearance.source === 'steve' ? 'CADSI preset' : library.sources[material.appearance.source]?.name ?? material.appearance.source} ({material.appearance.preset})</div>
+                <div className={styles.muted}>Appearance: {material.appearance.source === 'steve' ? 'CAD SI preset' : library.sources[material.appearance.source]?.name ?? material.appearance.source} ({material.appearance.preset})</div>
               </div>
             </motion.div>
           ) : (

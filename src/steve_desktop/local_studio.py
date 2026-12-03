@@ -140,7 +140,7 @@ class LocalStudio:
             workspace = body.get('workspace') or self.workspace or result['current']
             allowed = {x['id'] for x in result['workspaces'] if x.get('allowed')}
             if workspace not in allowed:
-                raise StudioError('Allow Steve desktop access to this team in Studio Settings → Teams.')
+                raise StudioError('Allow CAD SI desktop access to this team in Studio Settings → Teams.')
             rows = self.list_projects(workspace)
             with self.lock:
                 self.workspace, self.projects = workspace, rows

@@ -57,7 +57,7 @@ export const orderState = (order: RmfgOrder) => (order.state === 'ordered' && or
 export async function removeOrder(order: RmfgOrder): Promise<boolean> {
   const atRmfg = order.state === 'ordered' ? 'Your order stays on rmfg.com, where RMFG keeps making and shipping it'
     : order.cart && ['carted', 'awaiting_confirmation'].includes(order.state) ? 'Your cart stays on rmfg.com, unpaid' : null;
-  if (atRmfg && !(await askConfirm({ title: `Remove “${order.document_name}” from CADSI?`, detail: `${atRmfg}; CADSI stops showing it here.`, action: 'Remove' }))) return false;
+  if (atRmfg && !(await askConfirm({ title: `Remove “${order.document_name}” from CAD SI?`, detail: `${atRmfg}; CAD SI stops showing it here.`, action: 'Remove' }))) return false;
   await api(`/v1/rmfg/orders/${order.id}/remove`, { method: 'POST' });
   void useRmfgOrders.getState().refresh(true);   // the top bar's RMFG button follows
   return true;
@@ -76,7 +76,7 @@ function PartImage({ order, part }: { order: string; part: string }) {
   return src ? <img className={own.image} src={src} alt="The part as RMFG sees it, holes and bends numbered" /> : <div className={own.image} />;
 }
 
-const ASKER: Record<string, string> = { person: 'you', assistant: 'CADSI' };
+const ASKER: Record<string, string> = { person: 'you', assistant: 'CAD SI' };
 const asker = (kind: string) => ASKER[kind] ?? 'an AI agent';
 
 /** What's in an order, in a line or two: its price (the cart's, with delivery and tax once chosen) and its parts. */
@@ -208,7 +208,7 @@ export default function RmfgDialog({ open }: { open: boolean }) {
     <Dialog open={open} onOpenChange={(value) => !value && close()} width={720}
       title={listing ? 'RMFG quotes and carts' : `Order “${order?.document_name ?? name}” from RMFG`}
       icon={<div className={styles.itemIcon} style={{ color: 'var(--ws)' }}><Package size={17} /></div>}
-      description={listing ? 'Open at RMFG, from you, CADSI and your AI agents. Choose one to see what’s in it, change it or buy it.'
+      description={listing ? 'Open at RMFG, from you, CAD SI and your AI agents. Choose one to see what’s in it, change it or buy it.'
         : elsewhere && order ? `From revision ${order.document_revision ?? '—'} as saved, asked by ${asker(order.asked_by)}.`
           : !forDocument && !order ? undefined
             : !saved ? 'Save it first.' : onBranch ? 'Only main is made: switch to main, or merge first.'
@@ -235,7 +235,7 @@ export default function RmfgDialog({ open }: { open: boolean }) {
       )}
       {listing && list && connected && (
         <div className={own.list} id="rmfg-orders">
-          {!list.length && <div className={styles.message} style={{ color: 'var(--text-3)' }}>Nothing open at RMFG. Quote a part or design with Order from RMFG… in the Export menu, or ask CADSI.</div>}
+          {!list.length && <div className={styles.message} style={{ color: 'var(--text-3)' }}>Nothing open at RMFG. Quote a part or design with Order from RMFG… in the Export menu, or ask CAD SI.</div>}
           {list.map((item) => <OrderRow key={item.id} order={item} onOpen={() => show(item)} onRemove={() => void remove(item)} />)}
         </div>
       )}
@@ -306,7 +306,7 @@ export default function RmfgDialog({ open }: { open: boolean }) {
             <a className={own.review} href={quote.review_url} target="_blank" rel="noreferrer"><ExternalLink size={13} /> Review it on RMFG: holes, bends and finishes in 3D</a>)}
           {order.state === 'awaiting_confirmation' && (
             <div className={own.ask} id="rmfg-asked">
-              {order.asked_by === 'person' ? 'You' : order.asked_by === 'assistant' ? 'CADSI' : 'An AI agent'} asked to buy this. Choose delivery and buy it, or decline.
+              {order.asked_by === 'person' ? 'You' : order.asked_by === 'assistant' ? 'CAD SI' : 'An AI agent'} asked to buy this. Choose delivery and buy it, or decline.
               <Button size="sm" variant="ghost" disabled={busy} onClick={() => void run(() => api(`/v1/rmfg/orders/${orderId}/cancel`, { method: 'POST' }))}>Decline</Button>
             </div>
           )}

@@ -22,7 +22,7 @@ export default class ErrorBoundary extends Component<{ name: string; children: R
     return (
       <div role="alert" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 10, height: '100%', padding: 24, textAlign: 'center', color: 'var(--text-2)', fontSize: 12 }}>
         <TriangleAlert size={22} color="var(--warning)" />
-        <b style={{ color: 'var(--text-1)', fontSize: 13 }}>{stale ? 'STEVE Studio has been updated' : `${this.props.name} hit a problem`}</b>
+        <b style={{ color: 'var(--text-1)', fontSize: 13 }}>{stale ? 'CAD SI has been updated' : `${this.props.name} hit a problem`}</b>
         <span style={{ maxWidth: 280, color: 'var(--text-3)' }}>{stale ? 'Reload to get the latest version. Unsaved edits are kept.' : this.state.error.message}</span>
         <button type="button" onClick={() => stale ? reloadApp() : this.setState({ error: null })} style={{ marginTop: 4, padding: '6px 12px', borderRadius: 6, background: 'var(--bg-4)', border: '1px solid var(--line-3)', color: 'var(--text-1)' }}>{stale ? 'Reload' : 'Try again'}</button>
       </div>

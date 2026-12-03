@@ -120,7 +120,7 @@ function Secret({ secret, onDone }: { secret: string; onDone: () => void }) {
   const [copied, setCopied] = useState(false);
   return (
     <div className={own.secret} id="developers-secret" role="status">
-      <p><TriangleAlert size={12} className={own.sensitive} /> <b>Copy this key now.</b> It isn’t shown again, and CADSI keeps only a fingerprint of it. Store it like a password; anyone with it can act as this key.</p>
+      <p><TriangleAlert size={12} className={own.sensitive} /> <b>Copy this key now.</b> It isn’t shown again, and CAD SI keeps only a fingerprint of it. Store it like a password; anyone with it can act as this key.</p>
       <div className={own.secretValue}>
         <code>{secret}</code>
         <Button size="sm" icon={copied ? <Check size={13} /> : <Copy size={13} />} onClick={() => void navigator.clipboard.writeText(secret).then(() => setCopied(true))}>{copied ? 'Copied' : 'Copy'}</Button>
@@ -145,7 +145,7 @@ function Webhooks({ overview, reload }: { overview: Overview; reload: () => Prom
     setUrl('');
   });
   return (
-    <Card title="Webhooks" id="developers-webhooks" description="CADSI sends each event to your HTTPS endpoint as it happens, signed with the webhook’s secret (header CADSI-Signature). Only public internet addresses, on port 443.">
+    <Card title="Webhooks" id="developers-webhooks" description="CAD SI sends each event to your HTTPS endpoint as it happens, signed with the webhook’s secret (header CADSI-Signature). Only public internet addresses, on port 443.">
       {secret && <Secret secret={secret} onDone={() => setSecret(null)} />}
       {overview.invited && (
         <div className={own.form}>
@@ -171,7 +171,7 @@ function Webhooks({ overview, reload }: { overview: Overview; reload: () => Prom
             <b>{hook.url}</b>
             <p>{hook.types.length ? hook.types.join(', ') : 'All events'} · last delivered {when(hook.last_delivered_at)}</p>
             {hook.disabled_at ? <p className={own.sensitive}>Turned off {when(hook.disabled_at)}: {hook.disabled_reason}</p>
-              : hook.failing_since ? <p className={own.sensitive}>Failing since {when(hook.failing_since)}: {hook.last_error}. CADSI keeps retrying, then turns it off after a day.</p> : null}
+              : hook.failing_since ? <p className={own.sensitive}>Failing since {when(hook.failing_since)}: {hook.last_error}. CAD SI keeps retrying, then turns it off after a day.</p> : null}
           </div>
           <div className={own.actions}>
             {hook.disabled_at && <Button size="sm" onClick={() => void run(() => api(`/v1/developers/webhooks/${hook.id}/enable`, { method: 'POST' }))}>Turn on</Button>}
@@ -194,7 +194,7 @@ function WeeklyReport() {
   const [error, setError] = useState<string | null>(null);
   useEffect(() => { api<Weekly>('/v1/admin/api-access/weekly').then(setReport, (failure) => setError(message(failure))); }, []);
   return (
-    <Card title="This week" id="developers-weekly" description="Administrators only. The CADSI API across every workspace over the last 7 days.">
+    <Card title="This week" id="developers-weekly" description="Administrators only. The CAD SI API across every workspace over the last 7 days.">
       {error && <Note tone="warning">{error}</Note>}
       {!report ? (!error && <Spinner />) : (
         <>
@@ -237,22 +237,22 @@ function AccessCard({ access, reload }: { access: Access; reload: () => void }) 
   if (access.on) {
     return (
       <Note>
-        This workspace uses the CADSI API at the <b>{TIER_LABEL[access.tier ?? 'starter']}</b> tier: {limits(access.limits)}.
+        This workspace uses the CAD SI API at the <b>{TIER_LABEL[access.tier ?? 'starter']}</b> tier: {limits(access.limits)}.
         {access.tier === 'starter' && ` After ${access.promotion.after_days} days with real use (on ${access.promotion.active_days} different days) and no alerts, it moves to Standard by itself.`}
       </Note>
     );
   }
-  if (access.withdrawn) return <Note tone="warning">CADSI withdrew this workspace’s access to the CADSI API. If you think that was a mistake, ask CADSI’s team on X (@10_X_eng).</Note>;
-  if (access.paused) return <Note>New sign-ups for the CADSI API are paused for now. Try again later.</Note>;
+  if (access.withdrawn) return <Note tone="warning">CAD SI withdrew this workspace’s access to the CAD SI API. If you think that was a mistake, ask CAD SI’s team on X (@10_X_eng).</Note>;
+  if (access.paused) return <Note>New sign-ups for the CAD SI API are paused for now. Try again later.</Note>;
   return (
     <div className={own.form} id="developers-turn-on">
-      <p className={own.empty} style={{ padding: 0 }}>Turn the CADSI API on to let your own software, apps and connectors work with this workspace. You start on the Starter tier: {limits(access.limits)}. It grows by itself with normal use.</p>
+      <p className={own.empty} style={{ padding: 0 }}>Turn the CAD SI API on to let your own software, apps and connectors work with this workspace. You start on the Starter tier: {limits(access.limits)}. It grows by itself with normal use.</p>
       <label className={own.scope}>
         <input type="checkbox" checked={accepted} onChange={(event) => setAccepted(event.target.checked)} />
-        <span>I accept the <a href="/terms" target="_blank" rel="noopener noreferrer">terms</a> for the CADSI API, apps and connectors (section 07).</span>
+        <span>I accept the <a href="/terms" target="_blank" rel="noopener noreferrer">terms</a> for the CAD SI API, apps and connectors (section 07).</span>
       </label>
       {error && <Note tone="warning">{error}</Note>}
-      <div className={own.actions}><Button variant="primary" disabled={!accepted} onClick={() => void turnOn()}>Turn on the CADSI API</Button></div>
+      <div className={own.actions}><Button variant="primary" disabled={!accepted} onClick={() => void turnOn()}>Turn on the CAD SI API</Button></div>
     </div>
   );
 }
@@ -309,7 +309,7 @@ function AccessList() {
     try { setList(await request); setWorkspace(''); } catch (failure) { setError(message(failure)); }
   };
   return (
-    <Card title="API access" id="developers-invites" description="Administrators only. Everyone using the CADSI API: how they got it, their tier and limits, and their use. Anyone signed in can turn it on (Starter); Standard follows by itself after real use without alerts. Withdrawing is for good.">
+    <Card title="API access" id="developers-invites" description="Administrators only. Everyone using the CAD SI API: how they got it, their tier and limits, and their use. Anyone signed in can turn it on (Starter); Standard follows by itself after real use without alerts. Withdrawing is for good.">
       {!list ? <Spinner /> : (
         <>
           <div className={own.actions} style={{ paddingBottom: 10 }}>
@@ -402,7 +402,7 @@ export default function DevelopersSection() {
       {error && <Note tone="warning">{error} <Button size="sm" onClick={() => void load()}>Try again</Button></Note>}
       {!overview ? (!error && <div className={styles.loading} style={{ padding: 24 }}><Spinner size={16} /></div>) : (
         <>
-          <Card title="API keys" id="developers-keys" description={<>Keys let your own software use the CADSI API at <code className={styles.inlineCode}>/api/v1</code>. A key works only in this workspace, only with its scopes, and only until it expires. Each key may make up to {overview.limits.per_minute} requests a minute and {overview.limits.per_day.toLocaleString()} a day, and start {overview.limits.work_per_minute} builds, studies or CAM runs a minute, within this workspace’s tier.</>}>
+          <Card title="API keys" id="developers-keys" description={<>Keys let your own software use the CAD SI API at <code className={styles.inlineCode}>/api/v1</code>. A key works only in this workspace, only with its scopes, and only until it expires. Each key may make up to {overview.limits.per_minute} requests a minute and {overview.limits.per_day.toLocaleString()} a day, and start {overview.limits.work_per_minute} builds, studies or CAM runs a minute, within this workspace’s tier.</>}>
             <AccessCard access={overview.access} reload={() => void load()} />
             {!overview.invited ? null : (
               <>
@@ -415,7 +415,7 @@ export default function DevelopersSection() {
             <Past label="Revoked and expired keys" count={past.length}>{past.map(keyRow)}</Past>
           </Card>
           {overview.alerts.length > 0 && (
-            <Card title="Alerts" id="developers-alerts" description="What CADSI’s automatic checks noticed about your keys: probing, reading many documents fast, a jump in volume, or a new network. Suspended keys are refused until you resume them.">
+            <Card title="Alerts" id="developers-alerts" description="What CAD SI’s automatic checks noticed about your keys: probing, reading many documents fast, a jump in volume, or a new network. Suspended keys are refused until you resume them.">
               {overview.alerts.map((alert) => (
                 <div key={alert.id} className={own.key} data-alert={alert.rule}>
                   <div>

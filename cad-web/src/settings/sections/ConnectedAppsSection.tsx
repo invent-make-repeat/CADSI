@@ -28,7 +28,7 @@ export default function ConnectedAppsSection() {
           <div key={item.app_id} className={own.key} data-connection={item.app_id}>
             <div>
               <b>{item.name}</b>
-              <p>{item.verified ? 'Verified by CADSI' : `Made by ${item.developer || 'unknown'}`} · since {new Date(item.since).toLocaleDateString(undefined, { dateStyle: 'medium' })} · {item.scopes.join(', ')}{item.homepage ? ` · ${item.homepage}` : ''}</p>
+              <p>{item.verified ? 'Verified by CAD SI' : `Made by ${item.developer || 'unknown'}`} · since {new Date(item.since).toLocaleDateString(undefined, { dateStyle: 'medium' })} · {item.scopes.join(', ')}{item.homepage ? ` · ${item.homepage}` : ''}</p>
               <p>{item.requests_7d ? `${item.requests_7d.toLocaleString()} requests on your account in the last 7 days` : 'No requests on your account in the last 7 days'}</p>
               {item.recent.length > 0 && (
                 <details>

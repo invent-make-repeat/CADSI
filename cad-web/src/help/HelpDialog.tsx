@@ -91,7 +91,7 @@ export default function HelpDialog({ open }: { open: boolean }) {
   const reader = useCallback((node: HTMLDivElement | null) => { scroll.current = node; if (node) requestAnimationFrame(position); }, [position]);
 
   return <Dialog open={open} onOpenChange={(value) => { if (!value) closeHelp(); }} fill className={styles.dialog}
-    title="CADSI CAD help" description="Modeling guides and local workspace reference · available offline" icon={<BookOpen size={24} />}>
+    title="CAD SI CAD help" description="Modeling guides and local workspace reference · available offline" icon={<BookOpen size={24} />}>
     <div className={styles.shell} id="cad-help">
       <aside className={styles.sidebar}>
         <div className={styles.search}><Search size={15} /><input ref={search} type="search" aria-label="Search CAD help" placeholder="Search the manual…" value={query} onChange={(event) => setQuery(event.target.value)} />
@@ -125,7 +125,7 @@ export default function HelpDialog({ open }: { open: boolean }) {
                 const link = (event.target as Element).closest('a[href]');
                 if (link) { event.preventDefault(); navigate(link.getAttribute('href')!); }
               }} />
-              <footer>CADSI · CAD reference for the bundled Studio runtime</footer>
+              <footer>CAD SI · CAD reference for the bundled Studio runtime</footer>
             </article>
           </div>}
       </main>

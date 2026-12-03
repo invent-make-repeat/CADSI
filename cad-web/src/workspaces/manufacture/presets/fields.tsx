@@ -28,12 +28,12 @@ function OperationChips({ value, onChange, context, operations, cutterType }: Co
           const fits = !cutterType || !capability || capability.cutter_types.includes(cutterType);
           return (
             <button key={operation} type="button" className={styles.opChip} data-on={on || undefined} data-off={!fits || undefined} aria-pressed={on} data-operation={operation}
-              title={fits ? undefined : `CADSI runs ${valueLabel(operation).toLowerCase()} with ${capability!.cutter_types.map((type) => valueLabel(type).toLowerCase()).join(' or ')}s`}
+              title={fits ? undefined : `CAD SI runs ${valueLabel(operation).toLowerCase()} with ${capability!.cutter_types.map((type) => valueLabel(type).toLowerCase()).join(' or ')}s`}
               onClick={() => onChange(on ? chosen.filter((item) => item !== operation) : [...chosen, operation])}>{valueLabel(operation)}</button>
           );
         })}
       </span>
-      {cutterType && <small className={styles.muted}>Dimmed: operations CADSI doesn’t run with a {valueLabel(cutterType).toLowerCase()}.</small>}
+      {cutterType && <small className={styles.muted}>Dimmed: operations CAD SI doesn’t run with a {valueLabel(cutterType).toLowerCase()}.</small>}
     </>
   );
 }

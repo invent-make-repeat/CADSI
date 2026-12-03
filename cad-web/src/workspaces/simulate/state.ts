@@ -294,7 +294,7 @@ export function admitFaces(study: Study, refs: string[]): boolean {
 export function qualifiedReference(pick: Pick): string {
   if (pick.kind !== 'face') throw new Error('Choose a named face in the viewport.');
   const reference = viewer.model?.topologyFor(pick.mesh)?.faces[pick.index]?.ref;
-  if (!reference) throw new Error('This face has no persistent name. Rebuild a CADSI modeling design before assigning this boundary.');
+  if (!reference) throw new Error('This face has no persistent name. Rebuild a CAD SI modeling design before assigning this boundary.');
   return `${instanceFor(pick)}:${reference}`;
 }
 

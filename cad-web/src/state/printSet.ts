@@ -94,7 +94,7 @@ function orientedStl(meshes: { stl: DataView; m: Matrix }[], title: string): Uin
     }
   }
   const out = new Uint8Array(84 + 50 * records.length);
-  out.set(new TextEncoder().encode(`CADSI ${title} (mm)`).slice(0, 80));
+  out.set(new TextEncoder().encode(`CAD SI ${title} (mm)`).slice(0, 80));
   const view = new DataView(out.buffer);
   view.setUint32(80, records.length, true);
   records.forEach((record, t) => record.forEach((value, k) => view.setFloat32(84 + 50 * t + 4 * k, value, true)));

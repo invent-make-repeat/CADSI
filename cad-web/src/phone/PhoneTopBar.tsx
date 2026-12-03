@@ -59,7 +59,7 @@ function DocStatus() {
 }
 
 export default function PhoneTopBar() {
-  const name = useApp((state) => (state.doc.open ? state.doc.name || 'Untitled' : 'STEVE Studio'));
+  const name = useApp((state) => (state.doc.open ? state.doc.name || 'Untitled' : 'CAD SI'));
   const kind = useApp((state) => state.doc.kind);
   const open = useApp((state) => state.doc.open);
   const dirty = useApp((state) => state.doc.open && isDirty(state));
@@ -217,7 +217,7 @@ export function MoreSheet() {
   const name = account?.name || account?.username || 'Local user';
   const then = (run: () => void) => () => { closeSheet(); run(); };
   return (
-    <Sheet open={shown} onClose={closeSheet} label="More" title="STEVE Studio" size="full" id="phone-more-sheet">
+    <Sheet open={shown} onClose={closeSheet} label="More" title="CAD SI" size="full" id="phone-more-sheet">
       <section className={styles.account} id="account-card">
         <strong>{name}</strong>
         <span>{dev ? 'Development server · no sign-in' : account.email || account.username}</span>
@@ -225,7 +225,7 @@ export function MoreSheet() {
       <section className={styles.list}>
         <ActionRow icon={<Search size={19} />} label="Search commands" onClick={() => openSheet('tools', true)} />
         <ActionRow icon={<Settings size={19} />} label="Settings" id="settings-button" onClick={then(() => openSettings())} />
-        <ActionRow icon={<Plug size={19} />} label="Connect AI tools (MCP)" detail="Use CADSI from Claude, ChatGPT or Codex" onClick={then(() => openSettings('mcp'))} />
+        <ActionRow icon={<Plug size={19} />} label="Connect AI tools (MCP)" detail="Use CAD SI from Claude, ChatGPT or Codex" onClick={then(() => openSettings('mcp'))} />
         <ActionRow icon={<CircleHelp size={19} />} label="Documentation" detail="How-tos, concepts and reference" id="docs-button" onClick={then(() => openDocs())} />
         {fullscreenAvailable() && <ActionRow icon={<Maximize2 size={19} />} label={fullscreen ? 'Leave full screen' : 'Full screen'} onClick={then(toggleFullscreen)} />}
       </section>

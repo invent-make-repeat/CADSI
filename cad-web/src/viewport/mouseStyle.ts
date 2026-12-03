@@ -17,7 +17,7 @@ const NO_KEYS: Keys = { ctrlKey: false, metaKey: false, shiftKey: false };
 
 export const MOUSE_STYLES: { value: MouseStyle; label: string; summary: string; mouse: [string, string][] }[] = [
   {
-    value: 'steve', label: 'CADSI', summary: 'Left-drag orbits, middle or right-drag pans, the wheel zooms.',
+    value: 'steve', label: 'CAD SI', summary: 'Left-drag orbits, middle or right-drag pans, the wheel zooms.',
     mouse: [['Orbit', 'Left drag'], ['Pan', 'Right or middle drag'], ['Zoom to cursor', 'Scroll']],
   },
   {

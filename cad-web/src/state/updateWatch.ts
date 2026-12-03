@@ -29,7 +29,7 @@ export async function checkForUpdate() {
   if (!loaded) { loaded = version; return; }
   if (version === loaded || notified.has(version)) return;
   notified.add(version);
-  toast('info', 'STEVE Studio has been updated', 'Reload to get the latest version. Unsaved edits are kept.',
+  toast('info', 'CAD SI has been updated', 'Reload to get the latest version. Unsaved edits are kept.',
     { sticky: true, action: { label: 'Reload', run: () => reload(version) }, link: { label: "What's new", run: openWhatsNew } });
 }
 
@@ -69,7 +69,7 @@ export function reloadForStaleChunk(): boolean {
     sessionStorage.setItem(STALE_KEY, String(Date.now()));
   } catch { return false; }
   if (draftRestored && get().busy) {
-    toast('info', 'STEVE Studio has been updated', 'Reload to get the latest version. Unsaved edits are kept.',
+    toast('info', 'CAD SI has been updated', 'Reload to get the latest version. Unsaved edits are kept.',
       { sticky: true, action: { label: 'Reload', run: () => reload('') } });
     return true;
   }

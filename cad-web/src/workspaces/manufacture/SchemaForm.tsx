@@ -65,12 +65,12 @@ function DialectInput({ value, onChange, context, schema }: { value: unknown; on
       {context.readOnly ? <span className={styles.readValue}><code>{current || '—'}</code></span> : (
         <>
           <input className={styles.input} aria-label="Dialect" list={list} value={current} placeholder="Choose or type an ID" onChange={(event) => onChange(event.target.value)} data-path="dialect" />
-          <datalist id={list}>{dialects.map((item) => <option key={item.id} value={item.id}>{item.executable ? 'CADSI can post and verify programs' : 'Saved only'}</option>)}</datalist>
+          <datalist id={list}>{dialects.map((item) => <option key={item.id} value={item.id}>{item.executable ? 'CAD SI can post and verify programs' : 'Saved only'}</option>)}</datalist>
         </>
       )}
       {!context.readOnly && slug && <SlugHint slug={slug} onChange={onChange} />}
       <small className={styles.fieldHelp} id="dialect-help">
-        The G-code flavour this controller reads. {runs.length ? <>CADSI can post and verify: {runs.map((id, index) => <span key={id}>{index ? ', ' : ''}<code>{id}</code></span>)}. </> : null}
+        The G-code flavour this controller reads. {runs.length ? <>CAD SI can post and verify: {runs.map((id, index) => <span key={id}>{index ? ', ' : ''}<code>{id}</code></span>)}. </> : null}
         Others can be saved but can’t run programs yet.
         {current && !slug && (known?.executable ? ' This one can run programs.' : ' This one is saved only for now.')}
       </small>

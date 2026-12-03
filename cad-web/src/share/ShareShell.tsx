@@ -182,9 +182,9 @@ function DownloadsMenu({ downloads: listed }: { downloads: Download[] }) {
 function TopBar({ info }: { info: Info | null }) {
   return (
     <header className={top.topbar}>
-      <a className={top.brand} href="/" rel="noopener" aria-label="STEVE Studio">
+      <a className={top.brand} href="/" rel="noopener" aria-label="CAD SI">
         <img src={mark} alt="" />
-        <span className={top.wordmark}>CADSI</span>
+        <span className={top.wordmark}>CAD SI</span>
       </a>
       <span className={top.divider} />
       <div className={top.title}>
@@ -194,8 +194,8 @@ function TopBar({ info }: { info: Info | null }) {
       </div>
       <div className={top.right}>
         {info && info.downloads.length > 0 && <DownloadsMenu downloads={info.downloads} />}
-        <Tip label="Shared from STEVE Studio" description="A read-only link. The owner can revoke it at any time.">
-          <a className="share-credit" href="/" rel="noopener">Shared from STEVE Studio</a>
+        <Tip label="Shared from CAD SI" description="A read-only link. The owner can revoke it at any time.">
+          <a className="share-credit" href="/" rel="noopener">Shared from CAD SI</a>
         </Tip>
       </div>
     </header>
@@ -420,7 +420,7 @@ export function PhoneShell({ info, loading, viewport }: ShellProps) {
   return (
     <div className={phone.shell} data-share-phone style={{ ['--share-buttons' as string]: buttons }}>
       <header className={phone.topbar}>
-        <a className={phone.iconButton} href="/" rel="noopener" aria-label="STEVE Studio"><img className="share-mark" src={mark} alt="" /></a>
+        <a className={phone.iconButton} href="/" rel="noopener" aria-label="CAD SI"><img className="share-mark" src={mark} alt="" /></a>
         <div className={phone.title}>
           <span className={phone.titleLine}><span className={phone.name}>{info?.name ?? 'Loading…'}</span></span>
           {info && <small>Revision {info.revision} · read-only</small>}

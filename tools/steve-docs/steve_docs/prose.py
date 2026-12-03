@@ -87,7 +87,7 @@ class GrokNotConfigured(RuntimeError):
     pass
 
 
-SYSTEM_RULES = """You write engineering documentation for one node of a CADSI CAD design.
+SYSTEM_RULES = """You write engineering documentation for one node of a CAD SI CAD design.
 Rules: follow the directive. Cite every number with a {{ref}} from the facts list; never type a digit.
 Link other nodes only as [[slug]] from the links list. Do not restate, edit or contradict the human
 statements; they are shown for context only. No HTML, no headings, plain Markdown paragraphs."""

@@ -67,7 +67,7 @@ function PartFacts({ part, model }: { part: CircuitPart; model: CircuitModel }) 
             {problem.fix && <small><b>Fix</b> {problem.fix}</small>}
             <span className={styles.issueActions}>
               <IssueFix problem={problem} />
-              {problem.issue && problem.severity !== 'info' && <button type="button" className={styles.issueSteve} onClick={() => { void fixWithSteve([problem.issue!]); }}><Sparkles size={12} />Fix with CADSI</button>}
+              {problem.issue && problem.severity !== 'info' && <button type="button" className={styles.issueSteve} onClick={() => { void fixWithSteve([problem.issue!]); }}><Sparkles size={12} />Fix with CAD SI</button>}
             </span>
           </span>
         </div>
@@ -92,7 +92,7 @@ function BoardFacts({ model }: { model: CircuitModel }) {
           <dt>Problems</dt><dd>{problems.length ? `${problems.filter((p) => p.severity === 'error').length} errors, ${problems.filter((p) => p.severity === 'warning').length} warnings` : 'None'}</dd>
         </dl>
       )}
-      <p className={styles.inspectorNote}>Select a part in the schematic, on the board or in the browser to see its pins and nets. Everything here is the TSX in Source: edit it there, ask CADSI, or use the tools.</p>
+      <p className={styles.inspectorNote}>Select a part in the schematic, on the board or in the browser to see its pins and nets. Everything here is the TSX in Source: edit it there, ask CAD SI, or use the tools.</p>
     </>
   );
 }

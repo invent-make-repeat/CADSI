@@ -13,7 +13,7 @@ def logo(size=64):
     image.fill(Qt.GlobalColor.transparent)
     renderer = QSvgRenderer(str(RESOURCE_ROOT / 'assets/steve-logo.svg'))
     if not renderer.isValid():
-        raise RuntimeError('CADSI logo asset is missing or invalid.')
+        raise RuntimeError('CAD SI logo asset is missing or invalid.')
     painter = QPainter(image)
     painter.setRenderHint(QPainter.RenderHint.Antialiasing)
     renderer.render(painter)

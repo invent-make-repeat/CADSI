@@ -252,10 +252,10 @@ export default function DrawingTab() {
           : !declared ? (
             <Empty>
               <span className={styles.emptyTitle}>No drawing yet</span>
-              <span>Start a sheet of this {kind}: choose its standard, size and template, then place the views you want (or start with the standard ones). Add dimensions, GD&amp;T and tables with the tools above. CADSI can set it up or change it for you too.</span>
+              <span>Start a sheet of this {kind}: choose its standard, size and template, then place the views you want (or start with the standard ones). Add dimensions, GD&amp;T and tables with the tools above. CAD SI can set it up or change it for you too.</span>
               <div className={styles.emptyActions}>
                 <Button variant="primary" icon={<FilePlus2 />} disabled={busy} onClick={() => startNewSheet()} id="drawing-new-sheet">New sheet</Button>
-                <Button variant="ghost" icon={<MessageSquare />} onClick={askAboutSheet}>Ask CADSI</Button>
+                <Button variant="ghost" icon={<MessageSquare />} onClick={askAboutSheet}>Ask CAD SI</Button>
               </div>
             </Empty>
           ) : sheets.status === 'loading' || (hasModel && sheets.status === 'idle') ? <Empty><Spinner size={18} /></Empty>

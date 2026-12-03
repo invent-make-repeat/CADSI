@@ -99,7 +99,7 @@ def viewer_data(topology, nodes, snapshot, title, revision, geometry_hash, profi
 
 
 NEEDED = ('preview.glb', 'topology.json', 'model.brep')
-REBUILD_FAILED = 'The 3D model could not be prepared for sharing. Open the design in CADSI, let it finish building, then try again.'
+REBUILD_FAILED = 'The 3D model could not be prepared for sharing. Open the design in CAD SI, let it finish building, then try again.'
 
 
 def kernel_runner(args):

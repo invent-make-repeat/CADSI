@@ -104,7 +104,7 @@ class Interface:
         mark = QLabel()
         mark.setPixmap(logo(34))
         brand_row.addWidget(mark)
-        brand_row.addWidget(label('CADSI', 'brand'), 1)
+        brand_row.addWidget(label('CAD SI', 'brand'), 1)
         left.addLayout(brand_row)
         left.addSpacing(8)
         left.addWidget(label('PROJECT', 'eyebrow'))

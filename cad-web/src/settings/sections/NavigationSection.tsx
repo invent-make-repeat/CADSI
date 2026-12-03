@@ -33,7 +33,7 @@ export default function NavigationSection() {
   return (
     <SettingsPage section={section}>
       <Card title="Mouse and trackpad" id="nav-mouse" description={`${mouseStyleInfo(mouseStyle).summary} Preferences stay on this machine.`}>
-        <ChoiceCards label="Mouse style" value={mouseStyle} options={MOUSE_STYLES.map(item => ({ ...item, label: item.value === 'steve' ? 'CADSI' : item.label, description: item.summary }))}
+        <ChoiceCards label="Mouse style" value={mouseStyle} options={MOUSE_STYLES.map(item => ({ ...item, label: item.value === 'steve' ? 'CAD SI' : item.label, description: item.summary }))}
           onChange={value => void updateSetting('viewport.mouseStyle', value)} />
         <Note>Mouse presets save automatically. Keyboard shortcuts are configured separately. In a sketch, the left button always draws.</Note>
         <Row label="Zoom speed" hint="How far each wheel notch or trackpad scroll zooms. 1× is about 15% a notch." setting="viewport.zoomSpeed">

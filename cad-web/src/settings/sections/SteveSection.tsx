@@ -77,11 +77,11 @@ function KeyRow({ item, onChange }: { item: ProviderKey; onChange: (next: Provid
             <Button size="sm" onClick={close} disabled={busy}>Cancel</Button>
             <a className={own.keyLink} href={KEY_PAGES[item.provider]} target="_blank" rel="noopener noreferrer">Get a key<ExternalLink size={11} /></a>
           </div>
-          <p className={own.hint}>CADSI checks it with {item.name}, then stores it encrypted. It’s never shown again.</p>
+          <p className={own.hint}>CAD SI checks it with {item.name}, then stores it encrypted. It’s never shown again.</p>
         </form>
       ) : confirming ? (
         <div className={own.confirmRow}>
-          Delete your {item.name} key? New keys can’t be added, so CADSI’s in-app assistant can’t use {item.name} again.
+          Delete your {item.name} key? New keys can’t be added, so CAD SI’s in-app assistant can’t use {item.name} again.
           <div className={own.confirmButtons}>
             <Button size="sm" onClick={() => setConfirming(false)} disabled={busy}>Keep it</Button>
             <Button size="sm" variant="danger" onClick={() => void remove()} disabled={busy}>Delete key</Button>
@@ -93,7 +93,7 @@ function KeyRow({ item, onChange }: { item: ProviderKey; onChange: (next: Provid
           <Button size="sm" onClick={() => setConfirming(true)}>Delete key</Button>
         </div>
       )}
-      {deleted && !item.configured && <p className={own.hint} role="status">Key deleted. Your key has been removed from CADSI.</p>}
+      {deleted && !item.configured && <p className={own.hint} role="status">Key deleted. Your key has been removed from CAD SI.</p>}
       {error && <p className={styles.error} role="alert">{error}</p>}
     </div>
   );
@@ -120,7 +120,7 @@ function ApiKeys({ onChange }: { onChange: () => void }) {
   const changed = (next: ProviderKeys) => { setKeys(next); onChange(); };
   const anyDev = keys?.providers.some((item) => item.source === 'development');
   return (
-    <Card title="API keys" id="steve-keys" description="CADSI runs on your own Anthropic, OpenAI, xAI, Google (Gemini) or OpenRouter account; they bill you directly. OpenRouter offers many other vendors’ models.">
+    <Card title="API keys" id="steve-keys" description="CAD SI runs on your own Anthropic, OpenAI, xAI, Google (Gemini) or OpenRouter account; they bill you directly. OpenRouter offers many other vendors’ models.">
       <RetiringNote />
       {keys && keys.storage !== 'ready' && !anyDev && STORAGE_NOTE[keys.storage] && <p className={own.note} role="status">{STORAGE_NOTE[keys.storage]}</p>}
       {keys?.providers.map((item) => <KeyRow key={item.provider} item={item} onChange={changed} />)}
@@ -219,7 +219,7 @@ function SpendingLimits() {
     return value === undefined ? '' : unit === 'usd' ? `${usd(String(value))} used` : `${tokens(value)} used`;
   };
   return (
-    <Card title="Spending limits" id="steve-limits" description="Optional. When you reach a limit, CADSI stops starting new work until it resets (UTC days and months). Dollar amounts are estimated from published prices. Leave a box empty for no limit.">
+    <Card title="Spending limits" id="steve-limits" description="Optional. When you reach a limit, CAD SI stops starting new work until it resets (UTC days and months). Dollar amounts are estimated from published prices. Leave a box empty for no limit.">
       {saved && (['usd', 'tokens'] as const).map((unit) => (
         <div key={unit}>
           <h4 className={own.subhead}>{unit === 'usd' ? 'Estimated cost (USD)' : 'Tokens (input + output)'}</h4>
@@ -276,13 +276,13 @@ function ReasoningEffort({ config }: { config: AssistantConfig }) {
   const name = modelInfo(config, target)?.model.label ?? 'Your default model';
   return (
     <Card title="Reasoning effort" id="steve-effort"
-      description="How hard CADSI thinks before it answers. Higher levels think longer, so they’re slower and cost more. The chat can change it for its next messages.">
-      {fallback && <Note tone="warning">You chose {effortLabel(wanted)}, which {name} doesn’t offer, so CADSI uses Automatic with it.</Note>}
+      description="How hard CAD SI thinks before it answers. Higher levels think longer, so they’re slower and cost more. The chat can change it for its next messages.">
+      {fallback && <Note tone="warning">You chose {effortLabel(wanted)}, which {name} doesn’t offer, so CAD SI uses Automatic with it.</Note>}
       {!offered.length && <Note>{name} doesn’t offer effort levels: it decides for itself.</Note>}
       <div data-setting="assistant.effort" data-effort-value={wanted}>
         <EffortChoices value={effort} offered={offered} onChoose={(next) => void updateSetting('assistant.effort', next)} />
       </div>
-      <p className={own.hint} style={{ marginTop: 8 }}>The levels {name}, your default model, offers. With a model that doesn’t offer your level, CADSI uses Automatic.</p>
+      <p className={own.hint} style={{ marginTop: 8 }}>The levels {name}, your default model, offers. With a model that doesn’t offer your level, CAD SI uses Automatic.</p>
     </Card>
   );
 }
@@ -314,7 +314,7 @@ function WorkingTime({ config }: { config: AssistantConfig }) {
   const max = config.limits?.time_budget_max;
   return (
     <Card title="Working time" id="steve-time-budget"
-      description="How long CADSI works on one message. When the time is up it starts nothing new: it tells you what’s done and what’s left, and “continue” picks up from there with nothing lost.">
+      description="How long CAD SI works on one message. When the time is up it starts nothing new: it tells you what’s done and what’s left, and “continue” picks up from there with nothing lost.">
       <Row label="Each message" setting="assistant.timeBudget"
         hint={`Longer suits big designs and boards; shorter keeps a stuck request from using your tokens.${max ? ` This server allows up to ${budgetLabel(max)}.` : ''}`}>
         <Select ariaLabel="Working time for each message" value={String(choices.includes(chosen) ? chosen : fallback)}
@@ -340,7 +340,7 @@ export default function SteveSection() {
       {error && <p className={styles.error} role="alert">{error}</p>}
       <ApiKeys onChange={() => { void assistantConfig(true).then(setConfig).catch(() => undefined); }} />
       {config ? <DefaultModel config={config} onConfig={(next) => { setConfig(next); void assistantConfig(true); }} />
-        : !error && <Card title="Default model"><p className={own.hint}>Loading CADSI’s models…</p></Card>}
+        : !error && <Card title="Default model"><p className={own.hint}>Loading CAD SI’s models…</p></Card>}
       {config && <ReasoningEffort config={config} />}
       {config && <WorkingTime config={config} />}
       <NewChats />

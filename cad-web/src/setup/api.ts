@@ -92,7 +92,7 @@ function detailOf(value: unknown, status: number): string {
   const message = (detail as { message?: unknown } | null)?.message;
   if (typeof message === 'string') return message;
   if (Array.isArray(detail) && detail.length) return detail.map((item) => (item as { msg?: string }).msg ?? String(item)).join('; ');
-  return `CADSI couldn’t start the setup (HTTP ${status}).`;
+  return `CAD SI couldn’t start the setup (HTTP ${status}).`;
 }
 
 let options: Promise<SetupOptions> | null = null;
@@ -148,10 +148,10 @@ export async function streamSetup(body: SetupBody, signal: AbortSignal, onEvent:
         if (event.type === 'done' || event.type === 'error') finished = true;
       }
     }
-    if (!finished) onEvent({ type: 'error', message: 'CADSI stopped before finishing. Try again.' });
+    if (!finished) onEvent({ type: 'error', message: 'CAD SI stopped before finishing. Try again.' });
   } catch (error) {
     if ((error as Error).name === 'AbortError') return;
-    onEvent({ type: 'error', message: `CADSI couldn’t be reached (${(error as Error).message}).` });
+    onEvent({ type: 'error', message: `CAD SI couldn’t be reached (${(error as Error).message}).` });
   }
 }
 

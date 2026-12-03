@@ -77,7 +77,7 @@ export function startImport(file: File) {
   // In a design, the solids most often become its components.
   useImport.setState({ ...idle, file: { name: file.name, size: file.size }, phase: 'uploading', choice: get().doc.open && get().doc.kind === 'design' ? 'components' : 'new' });
   set({ dialog: 'import' });
-  if (!isImportName(file.name)) { fail('Not a file CADSI can import', `${file.name} isn’t a STEP (.step, .stp) or Fusion (.f3d) file. Export STEP (AP203, AP214 or AP242) from your CAD tool and import that.`); return; }
+  if (!isImportName(file.name)) { fail('Not a file CAD SI can import', `${file.name} isn’t a STEP (.step, .stp) or Fusion (.f3d) file. Export STEP (AP203, AP214 or AP242) from your CAD tool and import that.`); return; }
   if (file.size > MAX_MB * 1024 * 1024) { fail('File too large', `${formatBytes(file.size)} is over the ${MAX_MB} MB import limit. Simplify the model or export fewer bodies.`); return; }
   if (!file.size) { fail('Empty file', `${file.name} has no content.`); return; }
   const abort = controller = new AbortController();
@@ -98,7 +98,7 @@ export function startImport(file: File) {
       if ((error as Error).name === 'AbortError') return;
       const status = error instanceof ApiError ? error.status : 0;
       const message = (error as Error).message;
-      fail(status === 413 ? 'File too large' : status === 415 ? 'Not a file CADSI can import' : status === 422 ? titleFor(message) : 'Upload failed', message);
+      fail(status === 413 ? 'File too large' : status === 415 ? 'Not a file CAD SI can import' : status === 422 ? titleFor(message) : 'Upload failed', message);
     }
   })();
 }
@@ -291,7 +291,7 @@ export function installStepDrop(onOver: (over: boolean) => void) {
       startImport(step);
     } else if (files.some((file) => !file.type.startsWith('image/'))) {
       event.preventDefault();
-      toast('warning', 'Only STEP and Fusion files can be imported', 'Drop a .step, .stp or .f3d file. Images go to CADSI’s message box.');
+      toast('warning', 'Only STEP and Fusion files can be imported', 'Drop a .step, .stp or .f3d file. Images go to CAD SI’s message box.');
     }
   };
   window.addEventListener('dragenter', enter, true);

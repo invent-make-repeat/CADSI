@@ -28,7 +28,7 @@ const PROVIDERS: Record<string, string> = { anthropic: 'Anthropic', openai: 'Ope
 export const providerName = (id?: string | null) => (id && PROVIDERS[id]) || id || '';
 /** Why keys can't be added or used right now, when key storage isn't ready. */
 export const STORAGE_NOTE: Partial<Record<KeyStorage, string>> = {
-  sealed: 'Key storage is locked after a server restart. Your saved keys are safe; CADSI can use them again once an administrator unlocks it.',
+  sealed: 'Key storage is locked after a server restart. Your saved keys are safe; CAD SI can use them again once an administrator unlocks it.',
   unavailable: 'Key storage isn’t reachable right now, so keys can’t be added or used. Try again shortly.',
   not_configured: 'Key storage isn’t set up on this server yet, so keys can’t be saved.',
 };

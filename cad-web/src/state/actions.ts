@@ -134,7 +134,7 @@ export function setCode(code: string) {
 export function setName(name: string) { patchDoc({ name }); saveDraft(); retitle(); if (get().pastVersion) void leaveRevision(); }
 function retitle() {
   const { doc } = get();
-  document.title = doc.open ? `${doc.name.trim() || 'Untitled'} — STEVE Studio` : 'STEVE Studio';
+  document.title = doc.open ? `${doc.name.trim() || 'Untitled'} — CAD SI` : 'CAD SI';
   const root = get().tree[get().rootId ?? ''];
   if (root && root.name !== doc.name) set((state) => ({ tree: { ...state.tree, [root.id]: { ...root, name: doc.name.trim() || 'Untitled' } } }));
 }
@@ -405,7 +405,7 @@ export async function updateModel(options: { quiet?: boolean; force?: boolean } 
     // The canvas shows its empty state; a build would only fail with "no geometry yet".
     ++generation;
     if (state.displayed) clearModel();
-    else if (!options.quiet) toast('info', 'Nothing to generate yet', state.doc.kind === 'design' ? 'Add a component, link a saved part, or ask CADSI.' : state.doc.kind === 'shop' ? 'Add a machine, controller or tool to the shop (shop.add), or ask CADSI.' : 'Sketch and extrude, add a primitive, write CadQuery, or ask CADSI.');
+    else if (!options.quiet) toast('info', 'Nothing to generate yet', state.doc.kind === 'design' ? 'Add a component, link a saved part, or ask CAD SI.' : state.doc.kind === 'shop' ? 'Add a machine, controller or tool to the shop (shop.add), or ask CAD SI.' : 'Sketch and extrude, add a primitive, write CadQuery, or ask CAD SI.');
     return;
   }
   const gen = ++generation;
@@ -1044,7 +1044,7 @@ export async function openInBlender() {
   if (!build?.artifacts.blend) return;
   try {
     await api('/v1/local/blender/open', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({build_id:build.id})});
-    toast('success','Opened in Blender','Edit the exported scene in Blender. Native edits do not rewrite CADSI’s Python source.');
+    toast('success','Opened in Blender','Edit the exported scene in Blender. Native edits do not rewrite CAD SI’s Python source.');
   } catch(error) {toast('warning','Could not open Blender',(error as Error).message);}
 }
 
@@ -1083,7 +1083,7 @@ export async function exportDrawing(format: 'open' | 'zip' | 'pdf') {
       return;
     }
     toast('danger', 'No drawing to export', drawings?.error
-      ?? 'This model has no drawing yet. Add a sheet in the Drawing tab, or ask CADSI for one (“make an ISO A3 drawing of this with a parts list”).');
+      ?? 'This model has no drawing yet. Add a sheet in the Drawing tab, or ask CAD SI for one (“make an ISO A3 drawing of this with a parts list”).');
     return;
   }
   const overflow = build.metadata?.drawings?.sheets.find((sheet) => sheet.overflow)?.overflow;
@@ -1188,7 +1188,7 @@ export async function exportProductDrawings() {
   } else {
     toast(result.steps.length ? 'warning' : 'danger', result.sheets.length ? 'The sheets couldn’t be printed' : 'No drawing sheets to print',
       `${result.steps.length ? `Downloaded ${files} in a zip. ` : ''}${notes
-        || (result.sheets.length ? 'Try again, or download each document’s sheets (Export → Drawings).' : 'Add a sheet in the Drawing tab of each document, or ask CADSI for one.')}`);
+        || (result.sheets.length ? 'Try again, or download each document’s sheets (Export → Drawings).' : 'Add a sheet in the Drawing tab of each document, or ask CAD SI for one.')}`);
   }
 }
 
@@ -1394,7 +1394,7 @@ export async function boot(resume?: () => Promise<boolean>) {
       // This tab's build was replaced by a deploy, not a connection problem.
       if (reloadForStaleChunk()) return;
       phase('failed', 'Update needed');
-      toast('warning', 'STEVE Studio has been updated', 'Reload the page to get the latest version.', { sticky: true });
+      toast('warning', 'CAD SI has been updated', 'Reload the page to get the latest version.', { sticky: true });
       return;
     }
     phase('failed', 'Offline');

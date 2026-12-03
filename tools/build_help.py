@@ -26,9 +26,9 @@ ALIASES = {'/docs/': '/docs/local/start/', '/docs/start/': '/docs/local/start/',
            '/docs/integrations/mcp-servers/': '/docs/local/settings/#tools--mcp'}
 
 LOCAL = {
-    'start': ('CADSI CAD', 'Build, inspect, edit and export on this machine.', '''
+    'start': ('CAD SI CAD', 'Build, inspect, edit and export on this machine.', '''
 ## Start with a part
-Use **File → New part**, then sketch and add features, or ask CADSI to build one.
+Use **File → New part**, then sketch and add features, or ask CAD SI to build one.
 The model, its feature history and its Python source describe the same design.
 Start with [your first part](/docs/local/first-part/) or browse the [modeling tools](/docs/design/features/).
 
@@ -90,37 +90,37 @@ that model's dimensions, material and mass. **Back to current** returns to your 
 
 ## Restore
 Save or discard current edits before restoring. Select an earlier revision and choose **Restore** or **Make current**.
-CADSI saves it as a new revision. Later revisions remain in history, so you can restore them again.
+CAD SI saves it as a new revision. Later revisions remain in history, so you can restore them again.
 
 ## Local scope
 The desktop currently keeps a linear revision history. Branching and merging are not implemented locally.
 Document revision history is separate from the feature timeline and the source editor's undo history.
 '''),
-    'assistant': ('Work with CADSI', 'Use the assistant alongside the CAD viewport.', '''
+    'assistant': ('Work with CAD SI', 'Use the assistant alongside the CAD viewport.', '''
 ## Connect your account
-Open **Settings → CADSI** and sign in with ChatGPT. The sign-in flow opens in your browser.
+Open **Settings → CAD SI** and sign in with ChatGPT. The sign-in flow opens in your browser.
 After connecting, choose a model and an effort level in the assistant.
 
 ## Ask for a CAD change
 Describe the geometry, units, constraints and intended result. Keep the relevant document open.
-CADSI can use the local CAD tools to read, build, inspect, edit and export it. Ask for explicit inspection
+CAD SI can use the local CAD tools to read, build, inspect, edit and export it. Ask for explicit inspection
 of dimensions or clearances when they matter, and review the resulting model.
 **Ctrl+Enter** sends a message; **Enter** inserts a new line. Use **Stop** to cancel a running response.
 
-## Show CADSI an image
+## Show CAD SI an image
 Paste with **Ctrl+V** in the message field, drop an image, or use **Attach images**.
 Use **Attach the current view** to capture the CAD viewport. You can attach up to four images,
 with or without a written message. Click a sent image to open it full size.
 Images are stored encrypted locally and sent to the selected model with your conversation.
 
 ## Diagnose a failed request
-Open **Settings → CADSI → Diagnostics** for the failure's reference ID, original error details and
+Open **Settings → CAD SI → Diagnostics** for the failure's reference ID, original error details and
 stack locations. Recent records persist encrypted on this device. **Copy diagnostics** copies the
 records for review and sharing. Failures from builds without logging cannot be recovered.
 
 ## Instructions, skills and memory
 **Settings → Instructions** controls the system prompt. **Skills** configures trusted instruction libraries.
-**Memory** lets you review and edit the local notes available to CADSI.
+**Memory** lets you review and edit the local notes available to CAD SI.
 These guide future requests; they do not change an existing CAD document by themselves.
 
 ## Tools and services
@@ -142,11 +142,11 @@ serial phases, so the CPU budget is a ceiling rather than a promised utilization
 ## Tools & MCP
 Configure local stdio or remote HTTP MCP servers in **Tools & MCP**. Use the server's sign-in control when
 authentication is required. A remote server's account is separate from your ChatGPT account.
-Enable only the services and local capabilities you intend CADSI to use.
+Enable only the services and local capabilities you intend CAD SI to use.
 
 ## Instructions, skills and memory
 Use **Instructions** for the system prompt and script settings, **Skills** for instruction libraries,
-and **Memory** for CADSI's local notes. Account connection lives in **CADSI**.
+and **Memory** for CAD SI's local notes. Account connection lives in **CAD SI**.
 '''),
     'shortcuts': ('Commands & shortcuts', 'Find a tool by name and keep your hands on the keyboard.', '''
 ## Find any command
@@ -210,7 +210,7 @@ def main():
             body = body.replace('remembered in this browser', 'remembered in this workspace').replace('stays chosen in this browser', 'stays chosen in this workspace')
             if area == 'drawing' and file.stem == 'export':
                 body = body.replace('2. The sheets open in a new tab, one page per sheet at its own paper size.\n3. Print at 100 %.',
-                    '2. The sheets open in a full-window preview inside CADSI. Use the sheet arrows, zoom and **Fit sheet**.\n3. Choose **Save PDF**, then print that PDF at 100% in your PDF application. Close the preview to return to the model.')
+                    '2. The sheets open in a full-window preview inside CAD SI. Use the sheet arrows, zoom and **Fit sheet**.\n3. Choose **Save PDF**, then print that PDF at 100% in your PDF application. Close the preview to return to the model.')
                 body = re.sub(r'\s*\(A model generated before PDFs existed.*?makes the PDF\.\)', '', body, flags=re.S)
                 body = body.replace(' (or a circuit)', '').replace('Each document builds within your usual build limits, only when you click.', 'Documents build locally when you request the package.')
                 body = re.sub(r'\nAn AI agent gets the same PDF.*?starting over\.\n', '\n', body, flags=re.S)
@@ -269,7 +269,7 @@ def main():
         page['search'] = ' '.join(t.content for t in tokens if t.type in ('inline', 'fence'))
         page['headings'] = headings
         file = page.pop('file')
-        page['source'] = str(file.relative_to(args.source)).replace('\\', '/') if file else 'CADSI local guide'
+        page['source'] = str(file.relative_to(args.source)).replace('\\', '/') if file else 'CAD SI local guide'
         page['source_sha256'] = hashlib.sha256(file.read_bytes()).hexdigest() if file else None
     pages.sort(key=lambda p: (list(GROUPS.values()).index(p['group']), p['order'], p['title']))
     result = {'version': 1, 'aliases': ALIASES, 'groups': list(GROUPS.values()), 'pages': pages}

@@ -51,8 +51,8 @@ export default function CaseSetup({ study }: { study: Study }) {
 
   return <Section title={foam ? 'OpenFOAM case' : 'CalculiX deck'}><div className={styles.stack}>
     <span className={styles.muted}>{foam
-      ? 'CADSI meshes the design, names each boundary patch after a named face group (every outer face needs one) and runs the case as written. Code, system calls and paths outside the case are refused.'
-      : 'CADSI meshes the design into mesh.inp (SI units: metres) with a node set and a surface per named face group; the deck includes it and says the rest.'}</span>
+      ? 'CAD SI meshes the design, names each boundary patch after a named face group (every outer face needs one) and runs the case as written. Code, system calls and paths outside the case are refused.'
+      : 'CAD SI meshes the design into mesh.inp (SI units: metres) with a node set and a surface per named face group; the deck includes it and says the rest.'}</span>
     {foam && <label className={sim.row}>Application <input className={sim.text} aria-label="OpenFOAM application" value={definition.analysis.case?.application ?? ''}
       onChange={(event) => setCase({ application: event.target.value.trim() })} spellCheck={false} /></label>}
     {!foam && <label className={sim.row}>Bodies <select aria-label="How bodies meet" value={definition.analysis.deck?.bodies ?? 'conformal'}

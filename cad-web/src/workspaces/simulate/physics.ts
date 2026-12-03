@@ -105,5 +105,5 @@ export const CASE_START: Record<string, string> = {
     + 'startFrom startTime;\nstartTime 0;\nstopAt endTime;\nendTime 1000;\ndeltaT 1;\nwriteControl timeStep;\nwriteInterval 100;\n',
 };
 /** A new CalculiX deck starts by including CADSI's mesh. */
-export const DECK_START = '** mesh.inp (written by CADSI, SI units: m): *NODE, *ELEMENT in ELSET EALL and one ELSET per body,\n'
+export const DECK_START = '** mesh.inp (written by CAD SI, SI units: m): *NODE, *ELEMENT in ELSET EALL and one ELSET per body,\n'
   + '** and an NSET and element-face *SURFACE for each named face group, both called by its name.\n*INCLUDE, INPUT=mesh.inp\n';
