@@ -1,0 +1,89 @@
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+SHARE = HERE.parent
+sys.path.insert(0, str(SHARE))
+sys.path.insert(0, str(SHARE.parent / 'steve-docs' / 'tests'))
+
+import publish  # noqa: E402
+from helpers import REDACTED_STRINGS, SAMPLE, copy_sample  # noqa: E402
+
+
+class PublishTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp()
+        cls.out = Path(cls.tmp) / 'share'
+        cls.info = publish.publish(SAMPLE, cls.out, name='Docs sample plate', snapshot='rev2-test')
+        cls.public = cls.out / 'public'
+        cls.data = json.loads((cls.public / 'viewer-data.json').read_text())
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def test_folder_is_self_contained(self):
+        for name in ('index.html', 'viewer.js', 'viewer.css', 'model.glb', 'model.step', 'viewer-data.json', 'docs/index.html', 'docs/feat-holes.html', '_headers'):
+            self.assertTrue((self.public / name).is_file(), name)
+        self.assertTrue((self.out / 'functions' / 'api' / 'comments.js').is_file())
+        self.assertTrue((self.public / 'model.step').read_text().startswith('ISO-10303-21'))
+        self.assertEqual((self.public / 'model.glb').read_bytes()[:4], b'glTF')
+        html = (self.public / 'index.html').read_text()
+        self.assertNotIn('__TITLE__', html)
+        for text in (html, (self.public / 'viewer.js').read_text()):   # no external hosts: everything is served from the share itself
+            self.assertNotRegex(text.replace('http://www.w3.org', '').replace('https://threejs.org', ''), r'src=["\']https?://')
+
+    def test_every_face_has_the_docs_node_that_explains_it(self):
+        faces = self.data['faces']
+        self.assertEqual(len(faces), 14)
+        by_ref = {f['ref']: f['node'] for f in faces}
+        for i in range(4):
+            self.assertEqual(by_ref[f'holes.wall({i})'], 'feat-holes')
+        self.assertEqual(by_ref['plate.top'], 'comp-plate')
+        self.assertTrue(all(f['node'] for f in faces))
+
+    def test_hole_note_and_measure_data_ride_along(self):
+        holes = self.data['nodes']['feat-holes']
+        self.assertIn('threadlocker', holes['note'].lower())
+        circles = [e for e in self.data['edges'] if e['type'] == 'circle' and e['radius'] == 3]
+        self.assertEqual(len(circles), 8)   # a rim at the top and the bottom of each of four holes
+
+    def test_redacted_nodes_never_leave(self):
+        self.assertNotIn('internal-cost-basis', self.data['nodes'])
+        for path in self.out.rglob('*'):
+            if path.is_file() and path.suffix in ('.html', '.json', '.js', '.css', '.step', '.sql', '.toml'):
+                text = path.read_text(errors='ignore')
+                for secret in REDACTED_STRINGS:
+                    self.assertNotIn(secret, text, f'{secret} in {path.name}')
+
+    def test_forbidden_strings_gate_blocks_publish(self):
+        import os
+        os.environ[publish.LEAK_STRINGS_ENV] = 'Mounting holes'
+        try:
+            with self.assertRaises(publish.DocsError):
+                publish.publish(SAMPLE, Path(self.tmp) / 'blocked', snapshot='x')
+        finally:
+            del os.environ[publish.LEAK_STRINGS_ENV]
+        self.assertFalse((Path(self.tmp) / 'blocked').exists())
+
+    def test_bad_snapshot_id_is_refused(self):
+        with self.assertRaises(publish.DocsError):
+            publish.publish(SAMPLE, Path(self.tmp) / 'bad', snapshot='a b/../c')
+
+    def test_functions_reject_without_access_identity(self):
+        node = shutil.which('node')
+        if not node:
+            self.skipTest('node not installed')
+        result = subprocess.run([node, '--test', str(HERE / 'comments.test.mjs')], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+
+if __name__ == '__main__':
+    unittest.main()

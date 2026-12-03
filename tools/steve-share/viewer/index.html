@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>__TITLE__ - read-only share</title>
+<link rel="stylesheet" href="viewer.css">
+</head>
+<body>
+<header>
+  <strong id="title">__TITLE__</strong>
+  <span class="chip" id="snapshot" title="Comments are tagged with this snapshot"></span>
+  <span class="grow"></span>
+  <span id="me" class="muted"></span>
+  <a class="btn" href="docs/index.html" target="_blank" rel="noopener">Docs</a>
+  <a class="btn" id="step" href="model.step" download>Download STEP</a>
+</header>
+<main>
+  <section id="stage">
+    <canvas id="view" tabindex="0" aria-label="3D model. Drag to orbit, scroll to zoom, right-drag to pan."></canvas>
+    <div id="labels"></div>
+    <div id="toolbar" role="toolbar" aria-label="Tools">
+      <button data-tool="select" aria-pressed="true" title="Click a face to read its docs">&#9679; Select</button>
+      <button data-tool="distance" aria-pressed="false" title="Click two points on the model">&#9632; Distance</button>
+      <button data-tool="edge" aria-pressed="false" title="Click an edge for its length or diameter">&#9650; Edge</button>
+      <button data-tool="comment" aria-pressed="false" title="Click the model to pin a comment">&#9670; Comment</button>
+      <button id="fit" title="Fit the model">Fit</button>
+    </div>
+    <div id="hint" class="muted"></div>
+  </section>
+  <aside>
+    <section id="selection"><h2>Selection</h2><div id="sel-body" class="muted">Click a face of the model.</div></section>
+    <section id="measure"><h2>Measure</h2><div id="measure-body" class="muted">Pick Distance or Edge in the toolbar.</div></section>
+    <section id="comments"><h2>Comments <span class="chip" id="comment-count">0</span></h2>
+      <div id="comment-list"></div>
+      <form id="comment-form">
+        <div id="anchor" class="muted"></div>
+        <textarea id="comment-text" rows="3" maxlength="2000" placeholder="Write a comment" aria-label="Comment"></textarea>
+        <button type="submit" class="btn primary">Post comment</button>
+        <div id="comment-error" role="status"></div>
+      </form>
+    </section>
+  </aside>
+</main>
+<script src="viewer.js"></script>
+</body>
+</html>
