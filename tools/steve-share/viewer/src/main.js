@@ -415,8 +415,27 @@ function wireViewer() {
     history.replaceState(null, '', hash);
     try { await navigator.clipboard.writeText(location.href); $('hint').textContent = 'View link copied.'; } catch { $('hint').textContent = 'View link is in the address bar.'; }
   };
-  $('full').onclick = () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); };
   $('panel').onclick = () => { const on = $('inspector').classList.toggle('hidden'); $('panel').setAttribute('aria-pressed', String(!on)); resize(); };
+}
+
+/** The Full Screen control lives in the top bar, like the app: hide when the browser cannot, swap the icon and label on fullscreenchange (including Esc). */
+function installFullscreen() {
+  const btn = $('full');
+  if (!btn) return;
+  if (!document.fullscreenEnabled) { btn.hidden = true; return; }
+  const expand = btn.querySelector('.icon-expand');
+  const restore = btn.querySelector('.icon-restore');
+  const sync = () => {
+    const on = !!document.fullscreenElement;
+    btn.toggleAttribute('data-full', on);
+    if (expand) expand.toggleAttribute('hidden', on);
+    if (restore) restore.toggleAttribute('hidden', !on);
+    btn.setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen');
+    btn.title = on ? 'Exit full screen. Or press Esc.' : 'Full screen. Fill the screen with STEVE. Esc leaves full screen.';
+  };
+  btn.onclick = () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); };
+  document.addEventListener('fullscreenchange', sync);
+  sync();
 }
 
 // ---- start ----
@@ -467,5 +486,6 @@ function renderScene() {
   camera.layers.mask = mask;
 }
 addEventListener('resize', resize);
+installFullscreen();
 (function loop() { requestAnimationFrame(loop); controls.update(); renderScene(); placeLabels(); })();
 start().catch((err) => { $('hint').textContent = `Could not load the model: ${err.message}`; });

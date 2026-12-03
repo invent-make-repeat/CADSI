@@ -16,7 +16,13 @@
   <span class="chip" id="profile" title="What this published view is allowed to show"></span>
   <span class="chip ro" title="This published view cannot change the design">&#9673; Review only</span>
   <span class="grow"></span>
-  <a class="export" id="step" href="model.step" download aria-label="Export STEP" title="Export STEP. The complete CAD model, including hidden components."><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg><span>STEP</span></a>
+  <div class="right">
+    <button type="button" class="icon-btn" id="full" aria-label="Full screen" title="Full screen. Fill the screen with STEVE. Esc leaves full screen.">
+      <svg class="icon-expand" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/><path d="M9 21H3v-6"/></svg>
+      <svg class="icon-restore" hidden viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg>
+    </button>
+    <a class="export" id="step" href="model.step" download aria-label="Export STEP" title="Export STEP. The complete CAD model, including hidden components."><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg><span>STEP</span></a>
+  </div>
 </header>
 <main>
   <aside id="browser" aria-label="Browser">
@@ -43,7 +49,6 @@
       <span class="sep"></span>
       <button id="shot" title="Save a picture of the current view">&#128247; Image</button>
       <button id="link" title="Copy a link to this exact view">&#128279; View link</button>
-      <button id="full" title="Full screen">&#9974;</button>
       <button id="panel" aria-pressed="true" title="Show or hide the inspector">&#9776;</button>
     </div>
     </section>

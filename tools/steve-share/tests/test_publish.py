@@ -59,7 +59,7 @@ class PublishTests(unittest.TestCase):
         self.assertEqual({f['bodies'][0] for f in self.data['faces']}, {'plate'})
         self.assertIn('feature:holes', self.data['nodes']['feat-holes']['anchors'])
         html = (self.public / 'index.html').read_text()
-        for control in ('id="views"', 'id="spin"', 'id="xray"', 'id="light"', 'id="shot"', 'id="link"', 'id="full"', 'id="section-body"', 'id="tree"'):
+        for control in ('id="views"', 'id="spin"', 'id="xray"', 'id="light"', 'id="shot"', 'id="link"', 'id="section-body"', 'id="tree"'):
             self.assertIn(control, html)
 
     def test_hole_note_and_measure_data_ride_along(self):
@@ -129,6 +129,30 @@ class DocsSameTabTests(unittest.TestCase):
         self.assertIn('href="model.step"', step.group(0))
         self.assertIn('download', step.group(0))
         self.assertIn('>STEP</span></a>', html)
+        # Full Screen sits in the top bar immediately left of STEP, like the app; the 3D toolbar no longer has #full.
+        topbar = re.search(r'<header class="topbar">.*?</header>', html, re.S)
+        self.assertIsNotNone(topbar, 'the top bar is missing')
+        topbar = topbar.group(0)
+        self.assertIn('id="full"', topbar)
+        self.assertIn('class="icon-btn"', topbar)
+        self.assertIn('class="icon-expand"', topbar)
+        self.assertIn('class="icon-restore"', topbar)
+        self.assertIn('d="M15 3h6v6"', topbar)       # lucide Maximize2
+        self.assertIn('d="M20 10h-6V4"', topbar)     # lucide Minimize2
+        css = (SHARE / 'viewer' / 'viewer.css').read_text()
+        self.assertIn('button.icon-btn[data-full] .icon-expand', css)
+        self.assertIn('button.icon-btn:not([data-full]) .icon-restore', css)
+        self.assertLess(topbar.find('id="full"'), topbar.find('id="step"'), 'Full Screen should sit immediately left of STEP')
+        toolbar = re.search(r'<div id="toolbar"[^>]*>.*?</div>', html, re.S)
+        self.assertIsNotNone(toolbar, 'the 3D toolbar is missing')
+        self.assertNotIn('id="full"', toolbar.group(0))
+        self.assertNotIn('title="Full screen">', toolbar.group(0))
+        self.assertIn('installFullscreen', src)
+        for text in (src, bundled):
+            self.assertIn('fullscreenEnabled', text)
+            self.assertIn('fullscreenchange', text)
+            self.assertIn('Exit full screen', text)
+        # Headless browsers often cannot enter real fullscreen; these tests only check markup and wiring.
         for text in (html, src, bundled):
             self.assertNotIn('_blank', text)
             self.assertNotIn('window.open', text)
@@ -214,6 +238,10 @@ class AppLookTests(unittest.TestCase):
         self.assertIsNotNone(step, 'the STEP download control is missing')
         self.assertIn('href="model.step"', step.group(0))
         self.assertIn('download', step.group(0))
+        topbar = re.search(r'<header class="topbar">.*?</header>', html, re.S).group(0)
+        self.assertIn('id="full"', topbar)
+        self.assertLess(topbar.find('id="full"'), topbar.find('id="step"'))
+        self.assertNotIn('id="full"', re.search(r'<div id="toolbar"[^>]*>.*?</div>', html, re.S).group(0))
         for text in (html, js, docs):
             self.assertNotIn('_blank', text)
             self.assertNotIn('window.open', text)
