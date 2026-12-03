@@ -14,6 +14,7 @@ from .checks import compute_derived, load_checks
 from .data import load_datasets
 from .errors import DocsError, DocsErrors
 from . import external as ext
+from . import rules as rules_mod
 from .nodes import load_templates, load_tree
 from .index import build_index, dumps as index_dumps, link_errors, write_index
 from .policy import PolicyError, SAFE_DEFAULT_PROFILE, apply_profile, banned_literals, classification_of, cost_violations, load_policy, visible
@@ -43,6 +44,7 @@ class Context:
     profile: str = SAFE_DEFAULT_PROFILE
     hidden: dict = field(default_factory=dict)   # counts hidden by the classification gate; never ids
     externals: dict = field(default_factory=dict)  # every external reference, for hashing and verify (0025)
+    rules: object = None                           # the rules.yaml adapter's file, only if the profile may see it (0028)
     ext_visible: set = field(default_factory=set)  # the ids the profile may see; only these are reported or exported
 
 
@@ -73,6 +75,14 @@ def load(project_folder, revision=None, profile=SAFE_DEFAULT_PROFILE) -> Context
             hidden['externals'] = hidden.get('externals', 0) + 1
     if root is not None and root.redacted:
         errors.append(PolicyError(f'the design node is not visible to profile {profile!r}; classify it (or set default_classification in docs/policy.yaml)', root.path, 1))
+    rulesfile = None
+    try:
+        rulesfile = rules_mod.load_rules(docs)
+    except DocsError as exc:
+        errors.append(exc)
+    if rulesfile is not None and not visible(rulesfile, profile, policy):
+        hidden['rules'] = len(rulesfile.rules)
+        rulesfile = None
     resolver = Resolver(facts, datasets, nodes=nodes)
     checks, derived_spec = load_checks(docs / 'checks.py')
     derived = {}
@@ -80,7 +90,7 @@ def load(project_folder, revision=None, profile=SAFE_DEFAULT_PROFILE) -> Context
         derived = compute_derived(derived_spec, resolver, docs / 'checks.py')
     except DocsError as exc:
         errors.append(exc)
-    return Context(project, facts, datasets, templates, nodes, root, resolver, checks, derived, errors, None, policy, profile, hidden, externals, ext_visible)
+    return Context(project, facts, datasets, templates, nodes, root, resolver, checks, derived, errors, None, policy, profile, hidden, externals=externals, ext_visible=ext_visible, rules=rulesfile)
 
 
 def analyse(ctx: Context) -> dict:
@@ -91,6 +101,8 @@ def analyse(ctx: Context) -> dict:
     if ctx.root is None:
         raise DocsErrors(errors)
     errors.extend(link_errors(ctx.nodes, ctx.externals))
+    report['diagnostics'] = rules_mod.run_rules(ctx.rules, ctx.checks.get('__rule_checks__', {}), lambda k: ctx.resolver.lookup(k, allow_redacted=True).value) if ctx.rules else []
+    report['rule_status'] = {}
     verified = {i: ext.verify(e) for i, e in ctx.externals.items()}
     report['external'] = sorted((v for v in verified.values() if v['id'] in ctx.ext_visible), key=lambda v: v['id'])
     report['external_refs'] = [ext.reference(ctx.externals[i]) for i in sorted(ctx.ext_visible)]
@@ -135,6 +147,9 @@ def analyse(ctx: Context) -> dict:
                                                                   allow_redacted=not public)})
             except DocsError as exc:
                 errors.append(exc)
+        rs = rules_mod.node_status(report['diagnostics'], (node.meta.get('meta') or {}).get('rule_ids'))
+        if rs and not node.redacted:
+            report['rule_status'][node.id] = rs
         report['summaries'][node.id] = {'title': node.title, 'type': node.type, 'parent': node.parent,
                                         'fields': fields, 'anchors': node.anchors, 'sentence': '', 'status': report['pins'].get(node.id, {}).get('status')}
         lead = (node.blocks('generated') or node.blocks('prose'))

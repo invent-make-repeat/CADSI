@@ -255,3 +255,14 @@ dry-run report lists them by line. A repeated id (addenda, later queue updates) 
 "SUPERSEDED by DR-n" becomes `links.supersedes` on DR-n; mentions of imported or existing ids become `[[ID]]`; a round-trip check
 undoes the rewrite and compares. Without `--apply` nothing is written; with it, existing nodes are never overwritten and the
 default class is confidential. Real pod files are the owner's step; tests use fixtures.
+
+## Rules adapter (0028)
+
+`docs/rules.yaml` (the pod's format, read as data) plus `RULE_CHECKS = {name: fn(f, rule)}` in `docs/checks.py` give a
+diagnostics list: `pass`, `fail`, `error` (the check raised) or `not-run` (no function; never a pass). Only `status: active` rules
+run. A record cites rules with `meta.rule_ids`, and its rule status is the worst of them (`fails`, `warns`, `not-run`,
+`passes`), shown on its page with a shape and a label (octagon "Rule fails", hexagon "Rule warning", square "Rule not run",
+circle "Rules pass"). `error` and `warning` keep their meaning; `info` and any other severity (`new_design`, `adapter`) are kept as
+written and count as info, never an error (`checks.severity_level`). A rules file the profile may not see (class, default
+confidential) produces nothing. The in-app tree maps `fails` to its contradicted marker and `warns` to unchecked; a separate rule marker
+there is not built.

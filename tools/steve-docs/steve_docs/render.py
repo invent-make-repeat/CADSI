@@ -22,6 +22,10 @@ MARKS = {
     'holds': ('circle', 'blue', 'Holds'),
     'contradicted': ('octagon', 'orange', 'Contradicted'),
     'unchecked': ('square', 'purple', 'Unchecked'),
+    'rule-fails': ('octagon', 'orange', 'Rule fails'),
+    'rule-warns': ('hexagon', 'yellow', 'Rule warning'),
+    'rule-not-run': ('square', 'purple', 'Rule not run'),
+    'rule-passes': ('circle', 'blue', 'Rules pass'),
     'prose-current': ('circle', 'blue', 'Prose current'),
     'prose-out-of-date': ('triangle', 'orange', 'Prose out of date'),
     'prose-missing': ('square', 'purple', 'Prose not drafted'),
@@ -33,6 +37,7 @@ SHAPES = {
     # An octagon with an exclamation mark: "wrong", not just "out of date" (the triangle).
     'octagon': '<path d="M4.8 .8 H11.2 L15.2 4.8 V11.2 L11.2 15.2 H4.8 L.8 11.2 V4.8 Z"/>'
                '<path d="M8 4.2 V8.6 M8 10.9 V11.6" fill="none" stroke-width="1.9" stroke-linecap="round"/>',
+    'hexagon': '<path d="M4.5 1.5 H11.5 L15 8 L11.5 14.5 H4.5 L1 8 Z"/>',
     'square': '<rect x="2" y="2" width="12" height="12"/>',
     # A flat bar: "replaced", read with its label (Superseded by ...).
     'bar': '<rect x="1" y="5.5" width="14" height="5" rx="1"/>',
@@ -126,6 +131,14 @@ def linked(summary, nodes):
     return out
 
 
+def rules_block(node_id, report):
+    """Rule status for a node (0028): one marker, then each rule that did not pass, as text."""
+    status = report.get('rule_status', {}).get(node_id)
+    if not status:
+        return ''
+    return f'<h3>Rules</h3><p>{mark("rule-" + status)}</p>'
+
+
 def page(ctx, node, report):
     r = ctx.resolver
     link = lambda n: f'<a href="{n.id}.html">{html.escape(n.title)}</a>'
@@ -162,7 +175,7 @@ def page(ctx, node, report):
     pin = report['pins'][node.id]
     aside = (f'<aside class="summary" data-layer="summary"><h3>Summary</h3>'
              f'<p>{mark(pin["status"])}</p><p>{html.escape(summary["sentence"])}</p><dl>{fields}</dl>'
-             f'{because(pin)}{linked(summary, ctx.nodes)}<h3>Pin</h3><dl><dt>Pinned</dt><dd>{html.escape(pin["pinned_revision"] or "none")}</dd>'
+             f'{because(pin)}{linked(summary, ctx.nodes)}{rules_block(node.id, report)}<h3>Pin</h3><dl><dt>Pinned</dt><dd>{html.escape(pin["pinned_revision"] or "none")}</dd>'
              f'<dt>Current</dt><dd>{html.escape(ctx.facts.revision.id)}</dd><dt>Hash</dt><dd>{html.escape(pin["hash"])}</dd></dl>'
              f'{legend()}</aside>')
     rev = ctx.facts.revision

@@ -24,6 +24,7 @@ def status_of(report, nid):
     found = {'unchecked' if pin == 'unpinned' else pin}
     found.update(s.status for s in report['statements'].get(nid, []) if s.status != 'holds')
     found.update(PROSE[v] for v in report['prose'].get(nid, {}).values() if v in PROSE)
+    found.update({'fails': 'contradicted', 'warns': 'unchecked'}[r] for r in [report.get('rule_status', {}).get(nid)] if r in ('fails', 'warns'))
     return next(s for s in SEVERITY if s in found)
 
 
@@ -128,4 +129,7 @@ def docs_status(project_folder) -> dict:
             if st == 'stale':
                 item['because'] = report['pins'][nid].get('stale_because', [])
             lists[st].append(item)
-    return {'revision': report['revision'], 'counts': counts, **lists, 'external': report.get('external', [])}
+    diag = report.get('diagnostics', [])
+    return {'revision': report['revision'], 'counts': counts, **lists, 'external': report.get('external', []),
+            'rules': {'run': len(diag), 'failing': [d for d in diag if d['status'] in ('fail', 'error')],
+                      'not_run': [d['rule'] for d in diag if d['status'] == 'not-run']}}

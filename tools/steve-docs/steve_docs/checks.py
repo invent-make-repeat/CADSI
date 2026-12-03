@@ -19,6 +19,13 @@ from .errors import DocsError
 from .project import Fact
 
 _counter = itertools.count()
+LEVELS = ('error', 'warning', 'info')
+
+
+def severity_level(severity) -> str:
+    """The closed level a pod severity maps to: error and warning stay; info and anything else (new_design, adapter) is info.
+    The original value is kept in the diagnostic; an unknown severity is never an error."""
+    return severity if severity in ('error', 'warning') else 'info'
 
 
 def load_checks(path):
@@ -34,12 +41,17 @@ def load_checks(path):
         raise DocsError(f'docs/checks.py failed to load: {type(exc).__name__}: {exc}', path) from None
     finally:
         sys.dont_write_bytecode = previous
+    rule_checks = getattr(module, 'RULE_CHECKS', {}) or {}
+    if not isinstance(rule_checks, dict) or not all(callable(v) for v in rule_checks.values()):
+        raise DocsError('RULE_CHECKS must map check names to functions', path)
     checks = getattr(module, 'CHECKS', {}) or {}
     facts = getattr(module, 'FACTS', {}) or {}
     if not isinstance(checks, dict) or not all(callable(v) for v in checks.values()):
         raise DocsError('CHECKS must map names to functions', path)
+    checks = dict(checks)
     if not isinstance(facts, dict):
         raise DocsError('FACTS must map calc.<name> to (function, unit)', path)
+    checks['__rule_checks__'] = rule_checks   # carried beside CHECKS; statements never name it
     return checks, facts
 
 

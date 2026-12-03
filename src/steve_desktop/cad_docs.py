@@ -35,8 +35,9 @@ def library():
         return None
 
 
-def node_status(pin, statements, prose):
+def node_status(pin, statements, prose, rule=None):
     found = {'unchecked' if pin == 'unpinned' else pin}
+    found.update({'fails': 'contradicted', 'warns': 'unchecked'}[r] for r in [rule] if r in ('fails', 'warns'))
     found.update(s['status'] for s in statements if s['status'] != 'holds')
     found.update(PROSE[v] for v in prose.values() if v in PROSE)
     return next(s for s in SEVERITY if s in found)
@@ -51,7 +52,8 @@ def describe(report):
         prose = report['prose'].get(nid, {})
         nodes.append({
             'id': nid, 'title': summary['title'], 'type': summary['type'], 'parent': summary['parent'],
-            'status': node_status(pin, statements, prose), 'pin': pin,
+            'status': node_status(pin, statements, prose, report.get('rule_status', {}).get(nid)), 'pin': pin,
+            'rules': report.get('rule_status', {}).get(nid),
             'pinned_revision': report['pins'][nid].get('pinned_revision'), 'stale_because': report['pins'][nid].get('stale_because', []), 'anchors': summary.get('anchors', []), 'statements': statements, 'prose': prose,
             'sentence': summary['sentence'], 'note': summary.get('note', ''), 'fields': summary['fields'],
             'backlinks': summary.get('backlinks', []), 'superseded_by': summary.get('superseded_by', []),
