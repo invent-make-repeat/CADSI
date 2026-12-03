@@ -27,6 +27,10 @@ export interface DocsNode {
   /** The node's Notes section (a recommendation or caution), if it has one. */
   note?: string;
   fields: { label: string; ref: string; value: string }[];
+  /** Nodes that link here (0021), computed at build; never stored in the Markdown. */
+  backlinks?: { from: string; kind: string }[];
+  /** Nodes whose links.supersedes names this one; non-empty means the derived status superseded. */
+  superseded_by?: string[];
 }
 
 export interface DocsTree {

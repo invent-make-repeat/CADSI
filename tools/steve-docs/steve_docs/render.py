@@ -18,6 +18,7 @@ MARKS = {
     'moved': ('diamond', 'yellow', 'Revision moved, geometry same'),
     'stale': ('triangle', 'orange', 'Stale: geometry changed'),
     'unpinned': ('square', 'purple', 'Unpinned'),
+    'superseded': ('bar', 'purple', 'Superseded'),
     'holds': ('circle', 'blue', 'Holds'),
     'contradicted': ('octagon', 'orange', 'Contradicted'),
     'unchecked': ('square', 'purple', 'Unchecked'),
@@ -33,6 +34,8 @@ SHAPES = {
     'octagon': '<path d="M4.8 .8 H11.2 L15.2 4.8 V11.2 L11.2 15.2 H4.8 L.8 11.2 V4.8 Z"/>'
                '<path d="M8 4.2 V8.6 M8 10.9 V11.6" fill="none" stroke-width="1.9" stroke-linecap="round"/>',
     'square': '<rect x="2" y="2" width="12" height="12"/>',
+    # A flat bar: "replaced", read with its label (Superseded by ...).
+    'bar': '<rect x="1" y="5.5" width="14" height="5" rx="1"/>',
 }
 TYPE_LABEL = {'design': 'Design', 'component': 'Part', 'feature': 'Feature', 'analysis': 'Analysis', 'study': 'Study', 'record': 'Record'}
 COLOURS = {'blue': '#0072B2', 'orange': '#E69F00', 'yellow': '#F0E442', 'purple': '#7B5EA7'}
@@ -108,6 +111,21 @@ def because(pin):
     return ('<h3>Stale because</h3><ul class="because">' + ''.join(f'<li>{html.escape(i["reason"])}</li>' for i in items) + '</ul>')
 
 
+def linked(summary, nodes):
+    """Superseded-by and backlinks (0021), computed at build; hidden nodes are already absent."""
+    out = ''
+    by = [i for i in summary.get('superseded_by') or [] if i in nodes]
+    if by:
+        names = ', '.join(f'<a href="{i}.html">{html.escape(nodes[i].title)}</a>' for i in by)
+        out += f'<p>{mark("superseded")} by {names}</p>'
+    back = [b for b in summary.get('backlinks') or [] if b['from'] in nodes]
+    if back:
+        out += ('<h3>Linked from</h3><ul class="because">' + ''.join(
+            f'<li><a href="{b["from"]}.html">{html.escape(nodes[b["from"]].title)}</a> '
+            f'<span class="kind">{html.escape(b["kind"])}</span></li>' for b in back) + '</ul>')
+    return out
+
+
 def page(ctx, node, report):
     r = ctx.resolver
     link = lambda n: f'<a href="{n.id}.html">{html.escape(n.title)}</a>'
@@ -144,7 +162,7 @@ def page(ctx, node, report):
     pin = report['pins'][node.id]
     aside = (f'<aside class="summary" data-layer="summary"><h3>Summary</h3>'
              f'<p>{mark(pin["status"])}</p><p>{html.escape(summary["sentence"])}</p><dl>{fields}</dl>'
-             f'{because(pin)}<h3>Pin</h3><dl><dt>Pinned</dt><dd>{html.escape(pin["pinned_revision"] or "none")}</dd>'
+             f'{because(pin)}{linked(summary, ctx.nodes)}<h3>Pin</h3><dl><dt>Pinned</dt><dd>{html.escape(pin["pinned_revision"] or "none")}</dd>'
              f'<dt>Current</dt><dd>{html.escape(ctx.facts.revision.id)}</dd><dt>Hash</dt><dd>{html.escape(pin["hash"])}</dd></dl>'
              f'{legend()}</aside>')
     rev = ctx.facts.revision

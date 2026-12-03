@@ -203,3 +203,13 @@ model at that class immediately, and is written into `project.steve` on first sa
 pick Ask me later, the model stays pending and closed. Grok cannot set or change the class. `internal` reaches Grok
 and a private share (`access-site`), never a public share. `confidential` reaches neither; only `box-only` (the
 owner's own machine) sees it.
+
+## Links, backlinks and the index (0021)
+
+`links:` in front matter (`supersedes`, `relates` or any lowercase kind) and `[[ID]]` in text both resolve at build; a
+link to a node that does not exist is a hard error naming the file and line. `about` (model anchors) and `external`
+(external references) are not node links. The build derives backlinks and `superseded_by` (a read-only status
+`superseded`, shown with a bar marker and its label) and writes them to `.index.json` in the site output; they are never
+written into the Markdown. `python -m steve_docs index PROJECT` writes `docs/.index.json` for the owner's folder
+(profile `box-only` unless `--profile` says otherwise). Under any profile, hidden nodes are absent from the index and links
+to them are only counted (`hidden_links`). Archives skip dotfiles, so `.index.json` never travels in a `.steve.zip`.

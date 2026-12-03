@@ -4,6 +4,7 @@
     python -m steve_docs build   PROJECT OUT
     python -m steve_docs regen   PROJECT [--force] [--node ID]   (offline fake writer)
     python -m steve_docs pin     PROJECT [--node ID]
+    python -m steve_docs index   PROJECT [--profile NAME]   (writes docs/.index.json; default box-only)
     python -m steve_docs export  PROJECT ARCHIVE.zip [--exclude-redacted] [--profile NAME]
     python -m steve_docs import  ARCHIVE.zip STEVE_DATA_FOLDER [DOCS_DEST]   (scratch folders only)
 """
@@ -39,6 +40,7 @@ def main(argv=None):
     p = sub.add_parser('status'); p.add_argument('project'); p.add_argument('--profile', default='share-coworker')
     p = sub.add_parser('build'); p.add_argument('project'); p.add_argument('out'); p.add_argument('--profile', default='share-coworker')
     p = sub.add_parser('regen'); p.add_argument('project'); p.add_argument('--force', action='store_true'); p.add_argument('--node', action='append')
+    p = sub.add_parser('index'); p.add_argument('project'); p.add_argument('--profile', default='box-only')
     p = sub.add_parser('pin'); p.add_argument('project'); p.add_argument('--node', action='append')
     p = sub.add_parser('export'); p.add_argument('project'); p.add_argument('archive'); p.add_argument('--exclude-redacted', action='store_true'); p.add_argument('--profile', default='share-coworker')
     p = sub.add_parser('import'); p.add_argument('archive'); p.add_argument('steve_data'); p.add_argument('docs_dest', nargs='?')
@@ -54,6 +56,9 @@ def main(argv=None):
         elif args.cmd == 'regen':
             changed = b.regen(args.project, force=args.force, ids=args.node)
             print(json.dumps(changed, indent=2) if changed else 'all generated prose is current')
+        elif args.cmd == 'index':
+            idx = b.index(args.project, profile=args.profile)
+            print(f'indexed {len(idx["nodes"])} nodes, {len(idx["links"])} links')
         elif args.cmd == 'pin':
             changed = b.pin(args.project, args.node)
             print('re-pinned: ' + (', '.join(changed) if changed else 'nothing'))

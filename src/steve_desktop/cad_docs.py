@@ -54,6 +54,7 @@ def describe(report):
             'status': node_status(pin, statements, prose), 'pin': pin,
             'pinned_revision': report['pins'][nid].get('pinned_revision'), 'stale_because': report['pins'][nid].get('stale_because', []), 'anchors': summary.get('anchors', []), 'statements': statements, 'prose': prose,
             'sentence': summary['sentence'], 'note': summary.get('note', ''), 'fields': summary['fields'],
+            'backlinks': summary.get('backlinks', []), 'superseded_by': summary.get('superseded_by', []),
         })
     nodes.sort(key=lambda n: (TYPE_ORDER.get(n['type'], 9), n['title'].lower()))
     return nodes

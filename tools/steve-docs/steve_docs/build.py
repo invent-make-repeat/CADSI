@@ -14,7 +14,8 @@ from .checks import compute_derived, load_checks
 from .data import load_datasets
 from .errors import DocsError, DocsErrors
 from .nodes import load_templates, load_tree
-from .policy import PolicyError, SAFE_DEFAULT_PROFILE, apply_profile, banned_literals, cost_violations, load_policy
+from .index import build_index, dumps as index_dumps, link_errors, write_index
+from .policy import PolicyError, SAFE_DEFAULT_PROFILE, apply_profile, banned_literals, classification_of, cost_violations, load_policy
 from .pinning import node_hash, pin_report, write_pin
 from .project import Facts, Project
 from .prose import FakeWriter, prose_status, regenerate, request_for
@@ -74,6 +75,7 @@ def analyse(ctx: Context) -> dict:
               'pins': {}, 'statements': {}, 'prose': {}, 'summaries': {}, 'redacted_nodes': []}
     if ctx.root is None:
         raise DocsErrors(errors)
+    errors.extend(link_errors(ctx.nodes))
     for node in ctx.nodes.values():
         public = not node.redacted
         if node.redacted:
@@ -142,6 +144,10 @@ def analyse(ctx: Context) -> dict:
     for nid in report['redacted_nodes']:
         for key in ('pins', 'statements', 'prose', 'summaries'):
             report[key].pop(nid, None)
+    report['index'] = build_index(ctx.nodes, report, lambda n: classification_of(n, ctx.policy))
+    for nid, entry in report['index']['nodes'].items():
+        report['summaries'][nid]['backlinks'] = entry['backlinks']
+        report['summaries'][nid]['superseded_by'] = entry['superseded_by']
     return report
 
 
@@ -200,6 +206,7 @@ def build(project_folder, out_folder, revision=None, profile=SAFE_DEFAULT_PROFIL
         index = f'<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url={ctx.root.id}.html"><a href="{ctx.root.id}.html">Open the design</a>\n'
         (staging / 'index.html').write_text(index, encoding='utf-8')
         (staging / 'summary.json').write_text(summary_json(report), encoding='utf-8')
+        (staging / '.index.json').write_text(index_dumps(report['index']), encoding='utf-8')
         (staging / 'build.json').write_text(json.dumps(public_report(report, pages), indent=2, sort_keys=True) + '\n', encoding='utf-8')
         # Gates: navigation on every page, zero redacted values anywhere.
         for slug in pages:
@@ -232,6 +239,14 @@ def public_report(report, pages):
 def status(project_folder, revision=None, profile=SAFE_DEFAULT_PROFILE) -> dict:
     ctx = load(project_folder, revision, profile)
     return analyse(ctx)
+
+
+def index(project_folder, profile='box-only') -> dict:
+    """Write docs/.index.json for the owner's own folder (generated; never hand-edited, never in an archive)."""
+    ctx = load(project_folder, profile=profile)
+    report = analyse(ctx)
+    write_index(ctx.project.docs_folder, report['index'])
+    return report['index']
 
 
 def pin(project_folder, ids=None) -> list:
