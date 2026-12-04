@@ -1,0 +1,191 @@
+/**
+ * Settings → Agent tokens: mint, list and revoke tokens for an agent to read and write this
+ * person's CAD SI library (hosted CAD SI). Calls the same-origin JSON API under the Access
+ * session (`GET`/`POST /v1/auth/agent-tokens`, `DELETE /v1/auth/agent-tokens/{id}`). The secret
+ * is shown once, in a readonly field that can be selected and copied even if a Copy button
+ * can't run (or the clipboard is blocked). The token is never written to the log.
+ */
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Check, Copy, TriangleAlert } from 'lucide-react';
+import { Button, Spinner } from '@/ui';
+import { ApiError, api, json } from '@/lib/api';
+import { askConfirm } from '@/ui/confirm';
+import { settingsSections } from '../registry';
+import { Card, Note, Past, SettingsPage } from '../ui';
+import styles from './AgentTokens.module.css';
+
+interface AgentToken {
+  id: string;
+  label: string;
+  scope: string;
+  created_at: string;
+  expires_at: string;
+  last_used: string | null;
+  revoked_at: string | null;
+  active: boolean;
+}
+
+const LABEL_OK = /^[A-Za-z0-9 ._()+,:@#/-]{1,64}$/;
+const DAY_CHOICES = [7, 30, 90, 180, 365];
+const when = (value: string | null) => (value ? new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : 'never');
+const day = (value: string) => new Date(value).toLocaleDateString(undefined, { dateStyle: 'medium' });
+const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
+
+/** Copy without relying on a page-inline script: Clipboard API first, then select the field and execCommand. */
+async function copyToken(value: string, field: HTMLTextAreaElement | null): Promise<boolean> {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(value);
+      return true;
+    }
+  } catch { /* fall through to selecting the field */ }
+  if (!field) return false;
+  field.focus();
+  field.select();
+  try { return document.execCommand('copy'); } catch { return false; }
+}
+
+function Secret({ secret, onDone }: { secret: string; onDone: () => void }) {
+  const field = useRef<HTMLTextAreaElement>(null);
+  const [copied, setCopied] = useState<'copied' | 'select' | null>(null);
+  const copy = async () => {
+    const ok = await copyToken(secret, field.current);
+    setCopied(ok ? 'copied' : 'select');
+    field.current?.select();
+  };
+  return (
+    <div className={styles.secret} id="agent-tokens-secret" role="status">
+      <p><TriangleAlert size={12} className={styles.warn} /> <b>Copy this token now. CAD SI shows it only once.</b> Send it as <code>Authorization: Bearer</code> plus the token. You can select the token and copy it if Copy doesn't work.</p>
+      <textarea ref={field} className={styles.secretArea} id="agent-tokens-secret-value" readOnly rows={3} spellCheck={false} value={secret} aria-label="New agent token" onFocus={(event) => event.currentTarget.select()} />
+      <div className={styles.actions}>
+        <Button size="sm" icon={copied === 'copied' ? <Check size={13} /> : <Copy size={13} />} onClick={() => void copy()} id="agent-tokens-copy">{copied === 'copied' ? 'Copied' : 'Copy'}</Button>
+        <Button size="sm" onClick={onDone} id="agent-tokens-secret-done">Done</Button>
+        {copied === 'select' && <span className={styles.copyHint}>Select the token and copy it (Ctrl+C, or right-click).</span>}
+      </div>
+    </div>
+  );
+}
+
+export default function AgentTokensSection() {
+  const section = settingsSections().find((item) => item.id === 'agent-tokens')!;
+  const [tokens, setTokens] = useState<AgentToken[] | null>(null);
+  const [unavailable, setUnavailable] = useState<string | null>(null);
+  const [label, setLabel] = useState('');
+  const [days, setDays] = useState(90);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [secret, setSecret] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    try {
+      const answer = await api<{ tokens: AgentToken[] }>('/v1/auth/agent-tokens');
+      setTokens(answer.tokens);
+      setUnavailable(null);
+    } catch (failure) {
+      setTokens(null);
+      if (failure instanceof ApiError && failure.status === 401) setUnavailable('Sign in to manage agent tokens.');
+      else if (failure instanceof ApiError && (failure.status === 404 || failure.status === 501)) {
+        setUnavailable('Agent tokens are managed on hosted CAD SI, after you sign in.');
+      } else setUnavailable(messageOf(failure));
+    }
+  }, []);
+
+  useEffect(() => { void load(); }, [load]);
+
+  const create = async () => {
+    const trimmed = label.trim();
+    if (!LABEL_OK.test(trimmed)) {
+      setError('Give the token a label of 1-64 letters, digits, spaces or ._()+,:@#/-');
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const made = await api<AgentToken & { token: string }>('/v1/auth/agent-tokens', json('POST', { label: trimmed, expires_in_days: days }));
+      setSecret(made.token);
+      setLabel('');
+      await load();
+    } catch (failure) {
+      setError(messageOf(failure));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const revoke = async (token: AgentToken) => {
+    if (!await askConfirm({
+      title: `Revoke “${token.label}”?`,
+      detail: 'Agents using that token stop working right away. This can’t be undone: create a new token to give access again.',
+      action: 'Revoke',
+    })) return;
+    setError(null);
+    try {
+      await api(`/v1/auth/agent-tokens/${token.id}`, { method: 'DELETE' });
+      if (secret) setSecret(null);
+      await load();
+    } catch (failure) {
+      setError(messageOf(failure));
+    }
+  };
+
+  const active = tokens?.filter((item) => item.active) ?? [];
+  const past = tokens?.filter((item) => !item.active) ?? [];
+  const labelOk = LABEL_OK.test(label.trim());
+
+  return (
+    <SettingsPage section={section}>
+      <Card title="Create a token" id="agent-tokens-create-card"
+        description="An agent token lets an agent read and write your CAD SI library only, through /api/v1/agent/library. It can't open your CAD workspace or anyone else's library, and it never starts the CAD server.">
+        {unavailable && <Note tone="warning">{unavailable}</Note>}
+        {secret && <Secret secret={secret} onDone={() => setSecret(null)} />}
+        {!unavailable && (
+          <div className={styles.form} id="agent-tokens-form">
+            <div>
+              <label className={styles.label} htmlFor="agent-tokens-label">Label</label>
+              <input id="agent-tokens-label" className={styles.input} value={label} maxLength={64} placeholder="Agent01" autoComplete="off" spellCheck={false}
+                onChange={(event) => setLabel(event.target.value)} />
+            </div>
+            <div>
+              <label className={styles.label} htmlFor="agent-tokens-days">Expires after</label>
+              <select id="agent-tokens-days" className={styles.input} value={days} onChange={(event) => setDays(Number(event.target.value))}>
+                {DAY_CHOICES.map((count) => <option key={count} value={count}>{count} days</option>)}
+              </select>
+            </div>
+            {error && <Note tone="warning">{error}</Note>}
+            <div className={styles.actions}>
+              <Button variant="primary" disabled={busy || !labelOk || !!unavailable} onClick={() => void create()} id="agent-tokens-create">
+                {busy ? 'Creating…' : 'Create token'}
+              </Button>
+            </div>
+          </div>
+        )}
+      </Card>
+
+      <Card title="Your tokens" id="agent-tokens-list-card" description="The secret is never listed again. Revoking a token stops agents that use it at once.">
+        {tokens === null && !unavailable && <div className={styles.loading}><Spinner size={16} /> Loading tokens…</div>}
+        {tokens && !active.length && <p className={styles.empty}>No active agent tokens yet.</p>}
+        {active.map((item) => (
+          <div key={item.id} className={styles.row} data-token-label={item.label}>
+            <div>
+              <b>{item.label}</b>
+              <p>Created {when(item.created_at)} · last used {when(item.last_used)} · expires {day(item.expires_at)}</p>
+            </div>
+            <div className={styles.actions}>
+              <Button size="sm" onClick={() => void revoke(item)} data-action="revoke">Revoke</Button>
+            </div>
+          </div>
+        ))}
+        <Past label="Revoked or expired" count={past.length}>
+          {past.map((item) => (
+            <div key={item.id} className={styles.row} data-inactive="">
+              <div>
+                <b>{item.label}</b>
+                <p>{item.revoked_at ? `Revoked ${when(item.revoked_at)}` : 'Expired'} · created {when(item.created_at)} · expires {day(item.expires_at)}</p>
+              </div>
+            </div>
+          ))}
+        </Past>
+      </Card>
+    </SettingsPage>
+  );
+}

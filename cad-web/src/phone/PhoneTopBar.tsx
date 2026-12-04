@@ -5,7 +5,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { DropdownMenu } from 'radix-ui';
-import { Box, Bug, ChevronDown, ChevronRight, CircleHelp, Download, Factory, Inbox, Layers3, Lightbulb, LogOut, Maximize2, Monitor, Moon, MoreHorizontal, Plug, Save, Search, Settings, Sparkles, Sun, X } from 'lucide-react';
+import { Box, Bug, ChevronDown, ChevronRight, CircleHelp, Download, Factory, Inbox, KeyRound, Layers3, Lightbulb, LogOut, Maximize2, Monitor, Moon, MoreHorizontal, Plug, Save, Search, Settings, Sparkles, Sun, X } from 'lucide-react';
 import { openDocs, openWhatsNew } from '@/lib/docs';
 import { CircuitIcon, SetupIcon, StudyIcon } from '@/icons/cad';
 import { Badge, MenuContent } from '@/ui';
@@ -225,6 +225,7 @@ export function MoreSheet() {
       <section className={styles.list}>
         <ActionRow icon={<Search size={19} />} label="Search commands" onClick={() => openSheet('tools', true)} />
         <ActionRow icon={<Settings size={19} />} label="Settings" id="settings-button" onClick={then(() => openSettings())} />
+        <ActionRow icon={<KeyRound size={19} />} label="Agent tokens" detail="Let an agent read and write your CAD SI library" id="agent-tokens-button" onClick={then(() => openSettings('agent-tokens'))} />
         <ActionRow icon={<Plug size={19} />} label="Connect AI tools (MCP)" detail="Use CAD SI from Claude, ChatGPT or Codex" onClick={then(() => openSettings('mcp'))} />
         <ActionRow icon={<CircleHelp size={19} />} label="Documentation" detail="How-tos, concepts and reference" id="docs-button" onClick={then(() => openDocs())} />
         {fullscreenAvailable() && <ActionRow icon={<Maximize2 size={19} />} label={fullscreen ? 'Leave full screen' : 'Full screen'} onClick={then(toggleFullscreen)} />}

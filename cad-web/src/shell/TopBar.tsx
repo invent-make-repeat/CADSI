@@ -5,7 +5,7 @@ import { openDesktop } from '@/localDesktop';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useIsPresent } from 'motion/react';
 import { DropdownMenu } from 'radix-ui';
-import { Bolt, Box, Bug, ChevronDown, CircleHelp, Copy, Download, FolderInput, Hand, Factory, FolderOpen, Import, Inbox, Layers3, Library, Lightbulb, LogOut, Maximize2, MessageSquare, Minimize2, Monitor, Moon, Package, Plug, Save, Search, Settings, Shapes, Share2, ShieldCheck, Sparkles, Store, Sun, User, Users, Workflow, X } from 'lucide-react';
+import { Bolt, Box, Bug, ChevronDown, CircleHelp, Copy, Download, FolderInput, Hand, Factory, FolderOpen, Import, Inbox, KeyRound, Layers3, Library, Lightbulb, LogOut, Maximize2, MessageSquare, Minimize2, Monitor, Moon, Package, Plug, Save, Search, Settings, Shapes, Share2, ShieldCheck, Sparkles, Store, Sun, User, Users, Workflow, X } from 'lucide-react';
 import { openDocs, openWhatsNew } from '@/lib/docs';
 import { usePendingRuns, watchPendingRuns } from '@/lib/pendingRuns';
 import { openRmfgOrders, ordersSummary, useRmfgOrders } from '@/lib/rmfgOrders';
@@ -611,6 +611,7 @@ function AccountMenu() {
         )}
         <MenuSeparator />
         <MenuItem icon={<Settings size={14} />} shortcut={`${modKey}+,`} onSelect={() => openSettings()}>Settings…</MenuItem>
+        <MenuItem icon={<KeyRound size={14} />} onSelect={() => openSettings('agent-tokens')}>Agent tokens…</MenuItem>
         <MenuItem icon={<User size={14} />} onSelect={() => void openDesktop('account')}>Subscription account</MenuItem>
         <MenuItem icon={<CircleHelp size={14} />} shortcut="F1" onSelect={() => openDocs()}>Documentation</MenuItem>
         <MenuSeparator />

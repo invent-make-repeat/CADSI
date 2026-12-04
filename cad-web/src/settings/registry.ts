@@ -68,7 +68,7 @@ export async function loadIntegrationStatus() {
 }
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-const localSections = new Set(['local-blender', 'local-git', 'local-updates', 'local-performance', 'local-mcp', 'local-instructions', 'local-skills', 'local-memory', 'local-cloud-storage', 'steve', 'navigation', 'keyboard', 'display', 'editor', 'about']);
+const localSections = new Set(['local-blender', 'local-git', 'local-updates', 'local-performance', 'local-mcp', 'local-instructions', 'local-skills', 'local-memory', 'local-cloud-storage', 'steve', 'navigation', 'keyboard', 'display', 'editor', 'about', 'agent-tokens']);
 export const settingsSections = () => sections.filter((section) => localSections.has(section.id))
   .map((section) => ({ ...section, docs: docsUrl('local', section.id === 'steve' ? 'assistant' : 'settings') }))
   .sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group) || a.order - b.order);
@@ -191,6 +191,10 @@ registerSection({ id: 'teams', label: 'Teams', icon: Users, group: 'General', or
 registerSection({ id: 'connected-apps', label: 'Connected apps', icon: AppWindow, group: 'General', order: 20, keywords: ['oauth', 'apps', 'integrations', 'disconnect', 'authorized'],
   description: 'Apps you allowed to work in your workspace, and disconnecting them.',
   panel: lazy(() => import('./sections/ConnectedAppsSection')) });
+registerSection({ id: 'agent-tokens', label: 'Agent tokens', icon: KeyRound, group: 'General', order: 25,
+  keywords: ['agent', 'token', 'library', 'api', 'revoke'],
+  description: 'Tokens an agent uses to read and write your CAD SI library, and revoking them.',
+  panel: lazy(() => import('./sections/AgentTokensSection')) });
 registerSection({ id: 'account', label: 'Account', icon: UserCog, group: 'General', order: 30, keywords: ['download', 'export', 'data', 'delete', 'account', 'gdpr', 'privacy', 'close'],
   description: 'Download all your data, or delete your account.',
   docs: docsUrl('start', 'your-data'),
