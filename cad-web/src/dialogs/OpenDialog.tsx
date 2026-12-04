@@ -1,4 +1,5 @@
 import StudioProjects from '@/studio/StudioProjects';
+import { isHostedWorkspace } from '@/hosted';
 import {finishStudioBrowserExit,useStudio} from '@/studio/studio';
 import { Fragment, memo, useEffect, useMemo, useRef, useState, type DragEvent, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
@@ -25,7 +26,7 @@ import { openHere, openTab } from '@/state/tabs';
 import { openStudyOrProgram } from '@/state/files';
 import { fileNewTab } from '@/state/newInFolder';
 import { adoptFolders } from '@/state/libraries';
-import { syncAgentLibrary } from '@/state/agentLibrary';
+import { syncAgentLibrary, useAgentLibrary } from '@/state/agentLibrary';
 import { deletionCheck, moveToTrash, onTrashChange, UNDO_MS, type DeletionCheck } from '@/state/trash';
 import { Trash } from '@/lib/trash';
 import { ANALYSES, count, ease, exactTime, KindIcon, Message, ScrollRoot, Thumb } from './LibraryParts';
@@ -744,7 +745,9 @@ export default function OpenDialog({ open, mode = 'open' }: { open: boolean; mod
 function Browser({ mode }: { mode: BrowseMode }) {
   const linking = mode === 'link';
   const source=useStudio(s=>s.source);
-  const studio=!linking&&source==='studio';
+  // Hosted CAD SI: the workspace is the files, so no "On this machine" / "CAD SI Studio" switch (the desktop app's).
+  const hosted=isHostedWorkspace();
+  const studio=!linking&&!hosted&&source==='studio';
   const self = useApp((state) => state.doc.saved?.id ?? null);
   // A shop links other shops (never geometry); a design links parts, designs and circuits (never a shop).
   const shopLinks = useApp((state) => linking && state.doc.kind === 'shop');
@@ -1229,12 +1232,15 @@ function Browser({ mode }: { mode: BrowseMode }) {
   };
 
   const ready = docs !== null;
+  // Hosted: the agent's new STEP files are being turned into parts and designs (the first one can take a minute while the CAD server starts).
+  const adding = useAgentLibrary((state) => state.syncing);
   // Top-level files: parts, designs and circuits, and studies or programs without one.
   const total = nested.tops.length + nested.orphans.length;
   const filtered = query.trim() !== '' || kind !== 'all' || here !== null;
   const noun = shopLinks ? 'shop' : linking ? 'document' : 'file';
   const status = !ready ? (error ? '' : `Loading ${noun}s…`)
     : `${filtered ? `${shown} of ${count(total, noun)}` : count(total, noun)}${error ? ' · the rest couldn’t load' : ''}`;
+  const statusLine = adding ? `${status ? `${status} · ` : ''}Adding the agent’s files to Agent library…` : status;
   // New part, design, … as the Document commands define them.
   const creators = commands.filter((cmd) => cmd.id.startsWith('doc.new.'));
   // A new document goes into the folder that's open when it's first saved.
@@ -1431,7 +1437,7 @@ function Browser({ mode }: { mode: BrowseMode }) {
             </label>}
             <RDialog.Close asChild><IconButton label="Close" shortcut="Esc" className={styles.close}><X /></IconButton></RDialog.Close>
           </header>
-          {!linking&&<nav className={styles.toolbar} aria-label="Project locations"><Button variant={!studio?'primary':'ghost'} onClick={()=>{useStudio.setState({source:'local'});setAttempt(n=>n+1);}}>On this machine</Button><Button variant={studio?'primary':'ghost'} onClick={()=>{useStudio.setState({source:'studio'});setTrashOpen(false);}}>CAD SI Studio</Button></nav>}
+          {!linking&&!hosted&&<nav className={styles.toolbar} aria-label="Project locations"><Button variant={!studio?'primary':'ghost'} onClick={()=>{useStudio.setState({source:'local'});setAttempt(n=>n+1);}}>On this machine</Button><Button variant={studio?'primary':'ghost'} onClick={()=>{useStudio.setState({source:'studio'});setTrashOpen(false);}}>CAD SI Studio</Button></nav>}
           {studio ? <StudioProjects /> : trashOpen ? <TrashView query={query} onBack={() => { setTrashOpen(false); searchRef.current?.focus(); }} onCount={setTrashCount} /> : <>
           <div className={styles.toolbar}>
             <AnimatePresence initial={false} mode="popLayout">
@@ -1493,10 +1499,10 @@ function Browser({ mode }: { mode: BrowseMode }) {
           <footer className={styles.footer}>
             <div className={styles.status} aria-live="polite">
               <motion.span key={notice?.text ?? 'status'} data-tone={notice?.tone} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18 }}>
-                {notice?.text ?? status}
+                {notice?.text ?? statusLine}
               </motion.span>
               {notice?.undo && <button type="button" className={styles.undo} onClick={notice.undo} id="undo-delete">Undo</button>}
-              {ready && loadingMore && <Spinner size={11} />}
+              {((ready && loadingMore) || adding) && <Spinner size={11} />}
             </div>
             <div className={styles.hints}>
               <span><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> select</span>

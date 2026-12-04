@@ -2,6 +2,7 @@ import {useEffect} from 'react';
 import {create} from 'zustand';
 import {api} from '@/lib/api';
 import {set, toast} from '@/state/store';
+import {isHostedWorkspace} from '@/hosted';
 
 export type StudioState = {
  profile_consent_required?:boolean;
@@ -14,6 +15,7 @@ export type StudioState = {
 export const useStudio = create<{state:StudioState|null;error:string;sending:boolean;accountMenuOpen:boolean;accountAfterBrowser:boolean;source:'local'|'studio'}>(()=>({state:null,error:'',sending:false,accountMenuOpen:false,accountAfterBrowser:false,source:'local'}));
 let refresh:Promise<void>|null=null;let generation=0;
 export function refreshStudio():Promise<void> {
+ if(isHostedWorkspace())return Promise.resolve();   // hosted CAD SI has no Studio connection: its documents are the files
  if(refresh)return refresh;
  if(useStudio.getState().sending)return Promise.resolve();
  const requestGeneration=generation;
@@ -36,6 +38,7 @@ export function useStudioStatus() {
  return state;
 }
 export async function studioAction(action:string,body:object={}) {
+ if(isHostedWorkspace())return;
  if(useStudio.getState().sending)return;
  generation++;
  const previous=useStudio.getState().state;
@@ -49,6 +52,6 @@ export async function studioAction(action:string,body:object={}) {
  } catch(e) {const message=(e as Error).message;useStudio.setState({error:message,...(optimistic?{state:previous}:{})});toast('warning','CAD SI Studio',message);}
  finally {useStudio.setState({sending:false});}
 }
-export function openStudioProjects(){useStudio.setState({source:'studio',accountMenuOpen:false});set({dialog:'open'});}
+export function openStudioProjects(){if(isHostedWorkspace()){set({dialog:'open'});return;}useStudio.setState({source:'studio',accountMenuOpen:false});set({dialog:'open'});}
 export function openStudioAccount(){useStudio.setState({accountAfterBrowser:true});set({dialog:null});}
 export function finishStudioBrowserExit(){if(useStudio.getState().accountAfterBrowser){useStudio.setState({accountAfterBrowser:false});window.requestAnimationFrame(()=>useStudio.setState({accountMenuOpen:true}));}}

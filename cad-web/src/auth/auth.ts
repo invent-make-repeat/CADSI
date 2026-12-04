@@ -16,6 +16,7 @@ import { create } from 'zustand';
 import { useApp, type Workspace } from '@/state/store';
 import { checkStaleWorkspace, HEADER as WORKSPACE_HEADER, isApi, loadWorkspaces, selectedWorkspace } from '@/teams/current';
 import { setCadServerWait } from './serverReady';
+import { setHostedWorkspace } from '@/hosted';
 
 export interface Account {
   mode: 'dev' | 'oidc' | 'email';
@@ -276,7 +277,7 @@ async function loadAccount() {
 /** Resolves once the person may use the app (signed in, or dev mode). In oidc mode it may navigate to sign-in. */
 export async function bootstrapAuth(): Promise<void> {
   let config: ({ mode: 'dev' } | { mode: 'email' } | { mode: 'oidc'; issuer: string; client_id: string; scopes: string })
-    & { workspaces?: Workspace[]; unavailable?: Partial<Record<Workspace, string>>; admin_only?: Workspace[]; blender_installed?: boolean; cad_server_wait?: boolean };
+    & { workspaces?: Workspace[]; unavailable?: Partial<Record<Workspace, string>>; admin_only?: Workspace[]; blender_installed?: boolean; cad_server_wait?: boolean; hosted_workspace?: boolean };
   installFetch();   // the workspace header in every mode; the sign-in's token too in oidc mode
   try {
     const response = await nativeFetch('/v1/auth/config');
@@ -286,6 +287,8 @@ export async function bootstrapAuth(): Promise<void> {
   }
   // Hosted CAD SI advertises this so the app waits for the CAD server after Access, before the workspace opens.
   setCadServerWait(!!config.cad_server_wait);
+  // Hosted CAD SI is the one workspace: no local-vs-Studio source switch and no Studio sign-in (those are the desktop app's).
+  setHostedWorkspace(!!(config.hosted_workspace || config.cad_server_wait));
   // Blender documents build on their own lane (compose.blender.yaml): new ones are offered only where it runs.
   useApp.setState({ blenderInstalled: !!config.blender_installed });
   if (config.workspaces?.length) {

@@ -1,5 +1,6 @@
 import StudioAccountItems from '@/studio/StudioAccountItems';
 import {refreshStudio,useStudio,useStudioStatus} from '@/studio/studio';
+import { isHostedWorkspace } from '@/hosted';
 import { HOSTED_SERVICES } from '@/localCapabilities';
 import { openDesktop } from '@/localDesktop';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -568,8 +569,10 @@ function AccountMenu() {
   const account = useAccount((state) => state.account);
   const reporting = useFeedback((state) => state.enabled);
   const unseen = useFeedback((state) => state.unseen);
-  const dev = !account || account.mode === 'dev';
-  const name = person ? person.name || person.email || 'Studio account' : account?.name || account?.username || 'Local user';
+  // Hosted CAD SI: the Cloudflare Access sign-in is the account; "local CAD" and the Studio connection are the desktop app's.
+  const hosted = isHostedWorkspace();
+  const dev = !hosted && (!account || account.mode === 'dev');
+  const name = person ? person.name || person.email || 'Studio account' : account?.name || account?.username || (hosted ? 'Signed in' : 'Local user');
   const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0]!.toUpperCase()).join('') || '?';
   const workspaces = useWorkspace((state) => state.workspaces);
   const team = useWorkspace((state) => state.team);
@@ -585,8 +588,9 @@ function AccountMenu() {
           <span className={styles.accountAvatar} aria-hidden="true"><AccountAvatar url={person?.avatar_url} initials={initials}/></span>
           <div>
             <strong>{name}</strong>
-            <span title={person?.email || person?.id}>{person ? person.email || person.id : dev ? 'CAD SI · local CAD' : account.email || account.username}</span>
+            <span title={person?.email || person?.id}>{person ? person.email || person.id : dev ? 'CAD SI · local CAD' : account?.email || account?.username || 'Signed in with Cloudflare Access'}</span>
             {person && <small>CAD SI Studio · Connected</small>}
+            {hosted && account && <small>Signed in with Cloudflare Access</small>}
             {team ? <small title={`Workspace ${team.workspace}`}>Working in {team.name} · {ROLE_NAMES[team.role]}</small>
               : account?.workspace && <small title={`Workspace ${account.workspace}`}>Workspace <code>{account.workspace.slice(0, 8)}</code>{account.admin && ' · admin'}</small>}
           </div>

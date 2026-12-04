@@ -12,6 +12,7 @@
  */
 import { create } from 'zustand';
 import { toast } from '@/state/store';
+import { runSyncRounds, type SyncAnswer } from './agentSync';
 
 export type AgentCadState = 'not_importable' | 'new' | 'changed' | 'current' | 'update_waiting' | 'failed';
 export interface AgentLibraryFile {
@@ -36,7 +37,6 @@ export async function refreshAgentLibrary(): Promise<AgentLibraryFile[] | null> 
   return useAgentLibrary.getState().files;
 }
 
-interface SyncAnswer { created: string[]; updated: string[]; waiting: string[]; failed: { path: string; error: string }[]; remaining: number; busy?: boolean; files: AgentLibraryFile[] }
 
 /**
  * Turns new or changed agent-library files into documents (and, with `take`, applies waiting updates over the person's
@@ -56,14 +56,17 @@ async function syncOnce(take: string[]): Promise<boolean> {
   useAgentLibrary.setState({ syncing: true });
   const done = { created: [] as string[], updated: [] as string[], waiting: [] as string[], failed: [] as { path: string; error: string }[] };
   try {
-    for (let round = 0; round < 50; round++) {
-      const response = await fetch(`${BASE}/sync`, { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify(round === 0 && take.length ? { take } : {}) });
-      if (!response.ok) throw new Error(`The library answered ${response.status}.`);
-      const answer = await response.json() as SyncAnswer;
-      done.created.push(...answer.created); done.updated.push(...answer.updated); done.waiting.push(...answer.waiting); done.failed.push(...answer.failed);
-      useAgentLibrary.setState({ files: answer.files });
-      if (!answer.remaining || answer.busy) break;
-    }
+    const run = await runSyncRounds({
+      take,
+      send: async (body) => {
+        const response = await fetch(`${BASE}/sync`, { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify(body) });
+        if (!response.ok) throw new Error(`The library answered ${response.status}.`);
+        return await response.json() as SyncAnswer;
+      },
+      onAnswer: (answer) => { if (Array.isArray(answer.files)) useAgentLibrary.setState({ files: answer.files as AgentLibraryFile[] }); },
+    });
+    done.created.push(...run.created); done.updated.push(...run.updated); done.waiting.push(...run.waiting); done.failed.push(...run.failed);
+    if (run.stillBusy) toast('info', 'Agent library', 'Another request is still adding the agent’s files. Open File → Open again in a minute.');
   } catch (error) {
     toast('danger', 'Agent library', `Couldn’t add the agent’s files: ${(error as Error).message}`);
   } finally {

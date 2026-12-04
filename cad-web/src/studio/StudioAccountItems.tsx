@@ -1,11 +1,13 @@
 import {Cloud, FolderOpen, LogIn, LogOut, X} from 'lucide-react';
 import {MenuItem, MenuLabel, MenuSeparator} from '@/ui';
 import {openStudioProjects, studioAction, useStudio} from './studio';
+import {isHostedWorkspace} from '@/hosted';
 import styles from './StudioProjects.module.css';
 
 export default function StudioAccountItems(){
  const state=useStudio(s=>s.state);const sending=useStudio(s=>s.sending);const error=useStudio(s=>s.error);
  const busy=!!state?.busy||sending;
+ if(isHostedWorkspace())return null;   // the desktop app's Studio connection only
  return <>
   <MenuSeparator/><MenuLabel>CAD SI Studio</MenuLabel>
   <p className={styles.accountStatus} role="status">{error||state?.error||(!state?'Checking Studio connection…':busy?state.message:state.connected?'Connected to CAD SI Studio':'Not connected to CAD SI Studio')||'Checking Studio connection…'}</p>
