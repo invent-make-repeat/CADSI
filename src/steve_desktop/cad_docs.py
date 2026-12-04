@@ -4,6 +4,8 @@ A project's docs live beside it as plain files (documents/<id>/docs/), built by 
 reads them through that package, writes the static site into the server's cache folder and serves it from there. A project without a
 docs/ folder answers {present: false} after one directory check, and nothing here changes how CADSI works.
 """
+import json
+import os
 import sys
 import threading
 from fastapi import HTTPException
@@ -62,6 +64,37 @@ def describe(report):
     return nodes
 
 
+def _has_revisions(folder):
+    try:
+        return bool(json.loads((folder / 'project.steve').read_text(encoding='utf-8')).get('revisions'))
+    except (OSError, ValueError):
+        return False
+
+
+def docs_project(server, document_id):
+    """The project folder the docs read their model from. A document's own folder when it holds revisions; otherwise
+    (the document's builds live in builds/<id>, as on the hosted server) a view in the cache folder that links the
+    document's latest preview build (project.steve, revisions) with the document's own docs/ folder. The docs files
+    themselves always live in documents/<id>/docs/."""
+    project = server.project_for(document_id).folder
+    if _has_revisions(project):
+        return project
+    build = server.state['documents'][document_id].get('preview_build_id')
+    source = server.folder / 'builds' / build if isinstance(build, str) and build else None
+    if source is None or not _has_revisions(source):
+        return project
+    view = server.folder / 'cache' / 'docs-project' / document_id
+    view.mkdir(parents=True, exist_ok=True)
+    for name, target in (('project.steve', source / 'project.steve'), ('revisions', source / 'revisions'), ('docs', project / 'docs')):
+        link = view / name
+        if link.is_symlink() and os.readlink(link) == str(target):
+            continue
+        if link.is_symlink() or link.is_file():
+            link.unlink()
+        link.symlink_to(target, target_is_directory=name != 'project.steve')
+    return view
+
+
 # The in-app Docs view is the owner's own screen on the owner's machine. It is not Grok, a share or an export;
 # nothing it builds leaves the cache folder. Those paths use their own, stricter profiles (steve_docs.policy).
 IN_APP = 'box-only'
@@ -71,7 +104,7 @@ def install(server):
     app = server.app
 
     def folders(document_id):
-        project = server.project_for(document_id).folder
+        project = docs_project(server, document_id)
         return project, server.folder / 'cache' / 'docs' / document_id
 
     def listing(document_id, built=None):
