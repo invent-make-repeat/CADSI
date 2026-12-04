@@ -1,27 +1,35 @@
 {
   "pages": {
     "/docs/local/start/": {
-      "source": "CADSI local guide",
+      "source": "CAD SI local guide",
       "sha256": null
     },
     "/docs/local/first-part/": {
-      "source": "CADSI local guide",
+      "source": "CAD SI local guide",
+      "sha256": null
+    },
+    "/docs/local/agent-library/": {
+      "source": "CAD SI local guide",
+      "sha256": null
+    },
+    "/docs/local/agent-tokens/": {
+      "source": "CAD SI local guide",
       "sha256": null
     },
     "/docs/local/history/": {
-      "source": "CADSI local guide",
+      "source": "CAD SI local guide",
       "sha256": null
     },
     "/docs/local/assistant/": {
-      "source": "CADSI local guide",
+      "source": "CAD SI local guide",
       "sha256": null
     },
     "/docs/local/settings/": {
-      "source": "CADSI local guide",
+      "source": "CAD SI local guide",
       "sha256": null
     },
     "/docs/local/shortcuts/": {
-      "source": "CADSI local guide",
+      "source": "CAD SI local guide",
       "sha256": null
     },
     "/docs/design/": {
@@ -317,7 +325,13 @@
   },
   "plain_text_references": [
     "/docs/agents/fusion-designs/",
+    "/docs/assemblies/",
     "/docs/collaborate/downloads/",
+    "/docs/design/features/",
+    "/docs/design/features/#hole",
+    "/docs/design/history/",
+    "/docs/design/selecting/",
+    "/docs/drawing/",
     "/docs/reference/limits/",
     "/docs/reference/mcp-tools/designs/",
     "/docs/simulate/",

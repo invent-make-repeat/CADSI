@@ -91,7 +91,7 @@ export default function HelpDialog({ open }: { open: boolean }) {
   const reader = useCallback((node: HTMLDivElement | null) => { scroll.current = node; if (node) requestAnimationFrame(position); }, [position]);
 
   return <Dialog open={open} onOpenChange={(value) => { if (!value) closeHelp(); }} fill className={styles.dialog}
-    title="CAD SI CAD help" description="Modeling guides and local workspace reference · available offline" icon={<BookOpen size={24} />}>
+    title="CAD SI help" description="Modeling guides and reference" icon={<BookOpen size={24} />}>
     <div className={styles.shell} id="cad-help">
       <aside className={styles.sidebar}>
         <div className={styles.search}><Search size={15} /><input ref={search} type="search" aria-label="Search CAD help" placeholder="Search the manual…" value={query} onChange={(event) => setQuery(event.target.value)} />
@@ -106,18 +106,18 @@ export default function HelpDialog({ open }: { open: boolean }) {
               data-help-path={item.path} onClick={() => navigate(item.path)}>{item.title}</button>)}
           </div>)}
         </nav>
-        <div className={styles.local}>On this device <span>{manual?.pages.length ?? '…'} topics</span></div>
+        <div className={styles.local}>CAD SI help <span>{manual?.pages.length ?? '…'} topics</span></div>
       </aside>
       <main className={styles.main}>
         <div className={styles.toolbar}>
           <IconButton label="Previous help page" disabled={history.index === 0} onClick={() => moveHelp(-1)}><ArrowLeft /></IconButton>
           <IconButton label="Next help page" disabled={history.index === history.urls.length - 1} onClick={() => moveHelp(1)}><ArrowRight /></IconButton>
           <IconButton label="Help home" onClick={() => navigate('/docs/local/start/')}><Home /></IconButton>
-          <span>{page?.group ?? 'CAD manual'}</span><small>Offline</small>
+          <span>{page?.group ?? 'CAD SI help'}</span>
         </div>
         {error ? <div className={styles.empty}><h2>Help could not be loaded</h2><p>{error}</p><Button onClick={() => setRetry(retry + 1)}>Try again</Button></div>
-          : !manual ? <div className={styles.empty}><Spinner /> Loading the local manual…</div>
-          : !page ? <div className={styles.empty}><h2>This topic is not included locally</h2><p>Choose a CAD topic from the sidebar or search the manual.</p><Button onClick={() => navigate('/docs/local/start/')}>Open CAD guide</Button></div>
+          : !manual ? <div className={styles.empty}><Spinner /> Loading help…</div>
+          : !page ? <div className={styles.empty}><h2>This topic is not in the help</h2><p>Choose a CAD topic from the sidebar or search the manual.</p><Button onClick={() => navigate('/docs/local/start/')}>Open CAD guide</Button></div>
           : <div className={styles.scroll} ref={reader} onScroll={(event) => positions.current.set(url, event.currentTarget.scrollTop)}>
             <article className={styles.article}>
               <header><h1>{page.title}</h1><p className={styles.lead}>{page.description}</p></header>
@@ -125,7 +125,7 @@ export default function HelpDialog({ open }: { open: boolean }) {
                 const link = (event.target as Element).closest('a[href]');
                 if (link) { event.preventDefault(); navigate(link.getAttribute('href')!); }
               }} />
-              <footer>CAD SI · CAD reference for the bundled Studio runtime</footer>
+              <footer>CAD SI · modeling reference</footer>
             </article>
           </div>}
       </main>
