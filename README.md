@@ -52,42 +52,6 @@ The published 3D and docs pages follow the CADSI app’s look. They are review o
 ## Not in this tree
 - Later docs-index, backlinks, and connector work from the private roadmap is not built.
 - Several app UI follow-ups are queued and not started: smoother document switching, snap close and collapse on side panels, correcting the Y section Flip, dragging the section arrow to move the cut, and hiding the model-edit toolbar while in docs (with the published viewer matching the app).
-
-## Download
-
-Prebuilt releases are published at https://dl.cadsi.studio. You don't need to build
-from source to use Steve:
-
-- Windows 10 and 11 (64-bit): the installer, `https://dl.cadsi.studio/windows/Steve-Setup-<version>-windows-x64.exe`
-- Linux (x86-64): the AppImage, `https://dl.cadsi.studio/linux/Steve-<version>-linux-x86_64.AppImage`
-
-The current version is in each platform's `latest.json`
-(https://dl.cadsi.studio/windows/latest.json, https://dl.cadsi.studio/linux/latest.json).
-Signed in to Steve Studio, the account menu's **Steve desktop** lists the same downloads.
-Installed copies update themselves from the same place.
-
-## Development on Windows
-
-Use Python 3.13 and Node.js with npm. Create a virtual environment, install
-`requirements.txt`, then run `npm ci` and `npm run build` inside `cad-web`.
-Install the desktop package with `python -m pip install --no-deps -e .`, then
-launch with `python -m steve_desktop`. The CadQuery dependency is pinned to its fork commit.
-`docs/UPSTREAM.txt` records the upstream runtime, frontend and solver provenance.
-
-Run focused Python tests with `python -m unittest tests.<test_module>` and the offline
-desktop smoke check with `python -m steve_desktop --smoke-test`.
-
-Build the desktop with `powershell -File tools/build.ps1 -Python <venv-python>`.
-The executable is `dist/Steve/Steve.exe`. PyInstaller is a build
-dependency and is not required to run the source application.
-
-User profiles, credentials, CAD documents, environments and generated builds are
-not repository content. Credentials use the operating system credential facilities.
-The previous profile is migrated while retaining the original as a recovery copy.
-
-Third-party code retains its notices in `THIRD-PARTY-LICENSES`, `vendor` and the
-frontend's public licenses. See `docs/UPSTREAM.txt` before changing vendored components.
-
 ## Repository layout
 
 - `src/steve_desktop/`: desktop host, assistant, CAD services, and integrations.
@@ -145,36 +109,6 @@ local CAD server and mocked Studio HTTP responses. Install `playwright` in a
 `PYTHONPATH=src python checks/check_studio_navigation.py --output <evidence-dir>`
 (on PowerShell set `$env:PYTHONPATH='src'` first). Real OAuth is blocked in this
 check; it does not use the installed application or account credentials.
-
-## Local Blender (Windows and Linux)
-
-Use **Settings → Local Blender** to install the verified official Blender 4.5 LTS
-runtime or select an existing 4.5 executable. Blender is optional and downloaded
-only when requested; CAD does not require it. Managed downloads support Windows
-x64/ARM64 and Linux x64. Other Linux architectures can use a compatible executable.
-
-Create a **Blender scene** from File → New. Python source uses the same `bpy` scene
-contract as Studio (one Blender unit is one millimetre). Complete CAD documents and
-assemblies can be linked as preview meshes; individual component links are not yet
-supported. Meshes do not preserve exact CAD solids. Save source to rebuild the local
-preview; unchanged inputs reuse cached results. The Animation ribbon provides
-playback, scene-camera inspection, video rendering and cancellation.
-
-The export menu offers **Render scene**, `.blend`, images and source packages.
-Render scene provides camera PNGs, inspection views and animation output when the
-source has an animated camera. **Open in Blender** saves a full native scene and
-launches the local editor without rendering an animation. Saving source never starts
-a background render. Changes in that editor do not rewrite CADSI's Python
-source. Rendering currently uses CPU Cycles, matching Studio's runtime. Local jobs
-have no hosted build deadline or video-resolution cap; resource use follows CADSI's
-CPU setting. Scripts run with the user's permissions, not inside an OS sandbox.
-
-Acceptance checks use temporary profiles: `checks/check_local_blender.py`,
-`checks/check_blender_ui.py` and `checks/check_blender_desktop_downloads.py`.
-Set `STEVE_BLENDER` to the executable, or use the first check's `--install` option.
-A frozen application can verify its actual bundled runtime with
-`Steve --blender-smoke <evidence-directory>` and `STEVE_BLENDER` set.
-
 ## License
 
 CADSI is licensed under the Apache License 2.0; see [LICENSE](LICENSE) and
