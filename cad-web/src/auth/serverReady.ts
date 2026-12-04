@@ -1,5 +1,5 @@
 /**
- * Hosted CAD SI only: after Cloudflare Access has let the person in, wait until the CAD server is
+ * Hosted CAD SI only: after the CAD SI email-code sign-in, wait until the CAD server is
  * ready before the app opens the workspace. The Worker advertises this with cad_server_wait on
  * /v1/auth/config. GET /studio/ready never starts the container; POST starts it if needed.
  * A server that doesn't implement the wait (404, or no flag) is treated as already ready.

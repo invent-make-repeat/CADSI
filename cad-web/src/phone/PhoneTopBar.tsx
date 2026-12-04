@@ -214,7 +214,7 @@ export function MoreSheet() {
   const unseen = useFeedback((state) => state.unseen);
   const theme = useThemeChoice((state) => state.choice);
   const fullscreen = useApp((state) => state.fullscreen);
-  // Hosted CAD SI: Cloudflare Access is the sign-in (same as the desktop account menu).
+  // Hosted CAD SI: the CAD SI email-code sign-in (same as the desktop account menu).
   const hosted = isHostedWorkspace();
   const dev = !hosted && (!account || account.mode === 'dev');
   const name = account?.name || account?.username || (hosted ? 'Signed in' : 'Local user');
@@ -223,8 +223,8 @@ export function MoreSheet() {
     <Sheet open={shown} onClose={closeSheet} label="More" title="CAD SI" size="full" id="phone-more-sheet">
       <section className={styles.account} id="account-card">
         <strong>{name}</strong>
-        <span>{hosted ? (account?.email || account?.username || 'Signed in with Cloudflare Access') : dev ? 'Development server · no sign-in' : account?.email || account?.username}</span>
-        {hosted && account && (account.email || account.username) ? <span>Signed in with Cloudflare Access</span> : null}
+        <span>{hosted ? (account?.email || account?.username || 'Signed in with an email code') : dev ? 'Development server · no sign-in' : account?.email || account?.username}</span>
+        {hosted && account && (account.email || account.username) ? <span>Signed in with an email code</span> : null}
       </section>
       <section className={styles.list}>
         <ActionRow icon={<Search size={19} />} label="Search commands" onClick={() => openSheet('tools', true)} />

@@ -569,7 +569,7 @@ function AccountMenu() {
   const account = useAccount((state) => state.account);
   const reporting = useFeedback((state) => state.enabled);
   const unseen = useFeedback((state) => state.unseen);
-  // Hosted CAD SI: the Cloudflare Access sign-in is the account; "local CAD" and the Studio connection are the desktop app's.
+  // Hosted CAD SI: the CAD SI email-code sign-in is the account; "local CAD" and the Studio connection are the desktop app's.
   const hosted = isHostedWorkspace();
   const dev = !hosted && (!account || account.mode === 'dev');
   const name = person ? person.name || person.email || 'Studio account' : account?.name || account?.username || (hosted ? 'Signed in' : 'Local user');
@@ -588,9 +588,9 @@ function AccountMenu() {
           <span className={styles.accountAvatar} aria-hidden="true"><AccountAvatar url={person?.avatar_url} initials={initials}/></span>
           <div>
             <strong>{name}</strong>
-            <span title={person?.email || person?.id}>{person ? person.email || person.id : dev ? 'CAD SI · local CAD' : account?.email || account?.username || 'Signed in with Cloudflare Access'}</span>
+            <span title={person?.email || person?.id}>{person ? person.email || person.id : dev ? 'CAD SI · local CAD' : account?.email || account?.username || 'Signed in with an email code'}</span>
             {person && <small>CAD SI Studio · Connected</small>}
-            {hosted && account && <small>Signed in with Cloudflare Access</small>}
+            {hosted && account && <small>Signed in with an email code</small>}
             {team ? <small title={`Workspace ${team.workspace}`}>Working in {team.name} · {ROLE_NAMES[team.role]}</small>
               : account?.workspace && <small title={`Workspace ${account.workspace}`}>Workspace <code>{account.workspace.slice(0, 8)}</code>{account.admin && ' · admin'}</small>}
           </div>

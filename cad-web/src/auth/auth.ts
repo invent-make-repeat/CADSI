@@ -16,7 +16,7 @@ import { create } from 'zustand';
 import { useApp, type Workspace } from '@/state/store';
 import { checkStaleWorkspace, HEADER as WORKSPACE_HEADER, isApi, loadWorkspaces, selectedWorkspace } from '@/teams/current';
 import { setCadServerWait } from './serverReady';
-import { signOutNext } from './accessLogout';
+import { signOutNext } from './signOutDestination';
 import { isHostedWorkspace, setHostedWorkspace } from '@/hosted';
 
 export interface Account {
@@ -37,7 +37,7 @@ export const useAccount = create<{ account: Account | null }>(() => ({ account: 
 
 let manager: UserManager | null = null;
 let ready = false;
-let emailMode = false;  // CADSI Studio's email + code sign-in: a 401 after signing in means the session ended.  // Signed in and the session started: from then on a 401 means the session ended.
+let emailMode = false;  // CAD SI's email + code sign-in: a 401 after signing in means the session ended.
 // globalThis is window in the browser; it also lets this module load where there's no window (Node tests).
 const nativeFetch = globalThis.fetch.bind(globalThis);
 
@@ -265,10 +265,9 @@ export async function verifyEmailCode(email: string, code: string): Promise<void
 }
 
 export async function signOut() {
-  // Clearing the unused email session cookie is harmless if none is set.
+  // Ends the CAD SI session (the server deletes it and clears the cookie); harmless if none is set.
   await nativeFetch('/v1/auth/session', { method: 'DELETE' }).catch(() => undefined);
-  const next = signOutNext({ hosted: isHostedWorkspace(), emailMode, oidc: !!manager, origin: location.origin });
-  if (next.kind === 'access') { location.assign(next.url); return; }
+  const next = signOutNext({ hosted: isHostedWorkspace(), emailMode, oidc: !!manager });
   if (next.kind === 'email-reload') { location.assign(next.url); return; }
   if (next.kind === 'oidc' && manager) await manager.signoutRedirect({ post_logout_redirect_uri: `${location.origin}/` });
 }
@@ -289,7 +288,7 @@ export async function bootstrapAuth(): Promise<void> {
   } catch {
     config = { mode: 'dev' };  // A server from before accounts, or briefly unreachable: it will say so itself.
   }
-  // Hosted CAD SI advertises this so the app waits for the CAD server after Access, before the workspace opens.
+  // Hosted CAD SI advertises this so the app waits for the CAD server after the email-code sign-in, before the workspace opens.
   setCadServerWait(!!config.cad_server_wait);
   // Hosted CAD SI is the one workspace: no local-vs-Studio source switch and no Studio sign-in (those are the desktop app's).
   setHostedWorkspace(!!(config.hosted_workspace || config.cad_server_wait));
