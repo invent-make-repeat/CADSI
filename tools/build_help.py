@@ -61,7 +61,7 @@ Export STEP for CAD exchange, STL or 3MF for printing, and PDF, SVG or DXF for d
 
 ## Sign in on cadsi.studio
 The hosted app at cadsi.studio uses Cloudflare Access for sign-in. Email and a one-time code are not used.
-After you sign in, you can [create agent tokens](/docs/local/agent-tokens/) and use your [Agent library](/docs/local/agent-library/).
+After you sign in, you can [create agent tokens](/docs/local/agent-tokens/) in Settings, the account menu, or at /agent-tokens, and use your [Agent library](/docs/local/agent-library/).
 '''),
     'first-part': ('Your first part', 'A plate with a hole, made with the human tools.', '''
 ## Create the plate
@@ -107,7 +107,7 @@ Agents use a token you create. See [Agent tokens](/docs/local/agent-tokens/).
 '''),
     'agent-tokens': ('Agent tokens', 'Create a token so an agent can upload to your library only.', '''
 ## Create, list and revoke
-On cadsi.studio, open **/agent-tokens** while you are signed in with Cloudflare Access. There you can create, list and revoke tokens for your account. The token value is shown once, when you create it. Store it for the agent; CAD SI will not show it again.
+On cadsi.studio, while you are signed in with Cloudflare Access, open **Settings → Agent tokens**, choose **Agent tokens…** in the account menu, or go to **/agent-tokens**. There you can create, list and revoke tokens for your account. The token value is shown once, when you create it. Store it for the agent; CAD SI will not show it again.
 
 ## How an agent uses a token
 The agent calls **/api/v1/agent** with an `Authorization: Bearer` token. That token can only list, read, upload and delete files in your agent library. It cannot reach another account's library, and it does not sign the agent into the CAD app.
@@ -173,7 +173,7 @@ Open Settings with **Ctrl+,** or the gear in the top bar. **Navigation** control
 
 ## Sign-in on cadsi.studio
 The hosted app uses Cloudflare Access for sign-in. Email and a one-time code are not used.
-Agent tokens are created, listed and revoked at **/agent-tokens**, not in Settings. See [Agent tokens](/docs/local/agent-tokens/).
+Agent tokens are created, listed and revoked in **Settings → Agent tokens**, from the account menu, or at **/agent-tokens**. See [Agent tokens](/docs/local/agent-tokens/).
 
 ## Performance
 **Performance** sets the shared CPU budget for CAD work, when that panel is available. The default is **80%**.

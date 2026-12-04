@@ -85,6 +85,7 @@ class CadHelpTests(unittest.TestCase):
         self.assertIn('pinned revision', library['search'])
         tokens = self.pages['/docs/local/agent-tokens/']
         self.assertIn('/agent-tokens', tokens['search'])
+        self.assertIn('Settings → Agent tokens', tokens['search'])
         self.assertIn('Authorization: Bearer', tokens['search'])
         self.assertIn('shown once', tokens['search'])
         self.assertNotIn('ChatGPT', self.pages['/docs/local/assistant/']['search'])

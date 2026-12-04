@@ -20,7 +20,7 @@ CAD operation is certified. See `CONTRIBUTING.md` to set up a development enviro
 
 The hosted app at cadsi.studio uses Cloudflare Access for sign-in. Email and a one-time code are not used.
 
-Agent tokens are created, listed, and revoked at `/agent-tokens` after you sign in. An agent calls `/api/v1/agent` with an `Authorization: Bearer` token. The token is shown once, and its scope is your agent library only.
+Agent tokens are created, listed, and revoked in Settings → Agent tokens, from the account menu, or at `/agent-tokens` after you sign in. An agent calls `/api/v1/agent` with an `Authorization: Bearer` token. The token is shown once, and its scope is your agent library only.
 
 Agents upload files to that library. Only `.step` or `.stp` files become CAD documents — external work always comes in as STEP so CAD SI generates the part or design code from the solids. One solid becomes a part. Several solids become a design (an assembly) with one component per solid. Those documents appear in the **Agent library** folder after you use File, Open, or Libraries.
 
