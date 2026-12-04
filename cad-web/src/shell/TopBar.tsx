@@ -543,7 +543,7 @@ function AccountMenu() {
   const account = useAccount((state) => state.account);
   const reporting = useFeedback((state) => state.enabled);
   const unseen = useFeedback((state) => state.unseen);
-  const dev = !account || account.mode !== 'oidc';
+  const dev = !account || account.mode === 'dev';
   const name = person ? person.name || person.email || 'Studio account' : account?.name || account?.username || 'Local user';
   const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0]!.toUpperCase()).join('') || '?';
   const workspaces = useWorkspace((state) => state.workspaces);

@@ -21,7 +21,8 @@ import { viewer } from './viewport/viewer';
 import { setCode, updateModel } from './state/actions';
 import { startAutoBuild } from './state/autobuild';
 import { loadFeedbackConfig } from './feedback/feedback';
-import { bootstrapAuth, retrySignIn, TEAMS_RETURN } from './auth/auth';
+import { bootstrapAuth, EmailSignInRequired, retrySignIn, TEAMS_RETURN } from './auth/auth';
+import EmailSignIn from './auth/EmailSignIn';
 import { applyTeamParam, installEventSource, takeWorkspaceNotice } from './teams/current';
 import { takeInviteFragment } from './teams/invite';
 import BeforeYouStart from './terms/BeforeYouStart';
@@ -124,6 +125,10 @@ void bootstrapAuth().then(async () => {
   else startApp(root);
 }, (error: unknown) => {
   // Signing in couldn't finish (or the server couldn't be reached): say so with a way out, never a blank page.
+  if (error instanceof EmailSignInRequired) {   // CADSI Studio: sign in with email + code, then load again
+    createRoot(document.getElementById('root')!).render(<StrictMode><EmailSignIn /></StrictMode>);
+    return;
+  }
   console.error(error);
   createRoot(document.getElementById('root')!).render(<SignInProblem />);
 });
