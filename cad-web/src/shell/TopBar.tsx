@@ -23,7 +23,7 @@ import { NO_LIBRARIES, openLibrary, refreshLibraries, useLibraries } from '@/sta
 import { agentFileName, syncAgentLibrary, useAgentLibrary } from '@/state/agentLibrary';
 import { sceneAnimated, setDesignTab, shownTab } from '@/state/designTab';
 import { modKey } from '@/lib/format';
-import mark from '@/steve/mark.svg';
+import BrandLockup from './BrandLockup';
 import BranchSwitcher from './BranchSwitcher';
 import GitBadge from './GitBadge';
 import CarbonBadge from './CarbonBadge';
@@ -50,11 +50,6 @@ const WORKSPACES: { id: Workspace; label: string; icon: typeof Box; hint: string
 
 /** A document kind's glyph: a part's box, a design's layers, a circuit's chip. */
 const kindIcon = (kind: string) => (kind === 'design' ? Layers3 : kind === 'circuit' ? CircuitIcon as unknown as typeof Box : kind === 'shop' ? Factory : kind === 'blender' ? Shapes : Box);
-
-/** The name beside the mark: plain text, the same in every workspace. */
-function Wordmark() {
-  return <span className={styles.wordmark} id="wordmark">CAD SI</span>;
-}
 
 /** File: new, open, import, save and export, where every CAD tool keeps them (top left). */
 function FileMenu() {
@@ -646,10 +641,7 @@ export default function TopBar() {
   const editing = useApp((state) => state.busy || !!state.sketching || !!state.pastVersion);
   return (
     <header className={styles.topbar}>
-      <a className={styles.brand} href="/" aria-label="CAD SI home" onClick={(event) => event.preventDefault()}>
-        <img src={mark} alt="" />
-        <Wordmark />
-      </a>
+      <BrandLockup />
       <FileMenu />
       <SaveButton />
       <IconButton label="Undo model edit" shortcut={`${modKey}+Z`} disabled={editing || !localHistory.undo} onClick={() => undoDocument()}><Undo2 /></IconButton>

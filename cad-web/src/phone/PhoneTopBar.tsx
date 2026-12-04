@@ -18,6 +18,7 @@ import { setThemeChoice, useThemeChoice, type ThemeChoice } from '@/state/theme'
 import { signOut, useAccount } from '@/auth/auth';
 import { isHostedWorkspace } from '@/hosted';
 import { openBugReport, openFeatureRequest, openMyReports, useFeedback } from '@/feedback/feedback';
+import BrandLockup from '@/shell/BrandLockup';
 import BranchSwitcher from '@/shell/BranchSwitcher';
 import ExportMenuItems from '@/shell/ExportMenu';
 import { ActionRow, CommandRow } from './CommandButtons';
@@ -72,6 +73,7 @@ export default function PhoneTopBar() {
   const WorkspaceIcon = current.icon;
   return (
     <header className={styles.topbar} id="phone-topbar">
+      <BrandLockup compact />
       <button type="button" className={styles.title} id="phone-title" aria-label={`Document: ${name}`} onClick={() => openSheet('document')}>
         <span className={styles.titleLine}>
           {open && <KindIcon size={15} className={styles.kind} />}
