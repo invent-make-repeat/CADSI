@@ -5,7 +5,7 @@ import { ChevronDown } from 'lucide-react';
 import clsx from 'clsx';
 import { Menu, MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuTrigger, Tip } from '@/ui';
 import { useApp, type AppState, type DesignTab, type Workspace } from '@/state/store';
-import { availability, command, RIBBONS, SKETCH_RIBBON, drawingRibbon, motionRibbon, sceneRibbon, sheetMetalRibbon, surfaceRibbon, type Command, type IconType, type RibbonGroup } from '@/commands';
+import { availability, command, isRemoved, RIBBONS, SKETCH_RIBBON, drawingRibbon, motionRibbon, sceneRibbon, sheetMetalRibbon, surfaceRibbon, type Command, type IconType, type RibbonGroup } from '@/commands';
 import { shownTab } from '@/state/designTab';
 import { displayShortcut } from '@/lib/format';
 import { useCommandEpoch } from '@/commandEpoch';
@@ -217,7 +217,18 @@ const blenderSceneRibbon: RibbonGroup[] = [
   {title:'Render',priority:100,items:['blender.render']},
   {title:'Export',priority:100,items:['export.blend','export.source']},
 ];
-const ribbonFor = (state: { workspace: Workspace; designTab: DesignTab; blender:boolean }, sketching: boolean) => {
+/** The groups without the controls that aren't drawn now (turned-off exports; in Review mode, everything that changes the model). */
+const drawn = (groups: RibbonGroup[]): RibbonGroup[] => groups.map((group) => ({
+  ...group,
+  items: group.items.flatMap((item): GroupItem[] => {
+    if (typeof item === 'string') return isRemoved(item) ? [] : [item];
+    if (item.menu === 'export') return [item];
+    const items = item.items.filter((id) => !isRemoved(id));
+    return items.length ? [{ ...item, items }] : [];
+  }),
+})).filter((group) => group.items.length > 0);
+const ribbonFor = (state: { workspace: Workspace; designTab: DesignTab; blender:boolean }, sketching: boolean) => drawn(ribbonLayout(state, sketching));
+const ribbonLayout = (state: { workspace: Workspace; designTab: DesignTab; blender:boolean }, sketching: boolean) => {
   if (sketching) return SKETCH_RIBBON;
   if (state.workspace !== 'design') return RIBBONS[state.workspace];
   if (state.blender && state.designTab !== 'animation') return blenderSceneRibbon;
@@ -229,6 +240,8 @@ export default function Ribbon() {
   const blender = useApp((state)=>state.doc.kind==='blender');
   const designTab = useApp(shownTab);
   const sketching = useApp((state) => !!state.sketching && !state.sketching.choosing);
+  // Review mode changes what is drawn (ribbonFor reads it): re-render when it flips.
+  useApp((state) => state.reviewing);
   const visibility = useApp((state) => ribbonFor({ workspace: state.workspace, designTab: shownTab(state), blender:state.doc.kind==='blender' }, sketching).map((group) => (group.visible ? (group.visible(state) ? 1 : 0) : 1)).join(''));
   // Per-button visibility, one mask per group ("1" shown, "0" hidden), so the ribbon re-renders only when it changes.
   const items = useApp((state) => ribbonFor({ workspace: state.workspace, designTab: shownTab(state), blender:state.doc.kind==='blender' }, sketching).map((group) => group.items.map((item) =>

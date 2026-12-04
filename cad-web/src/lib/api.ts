@@ -1,4 +1,5 @@
 import { recordFailedRequest } from './recentErrors';
+import { reviewBlocksRequest } from '@/review/review';
 import { bearer } from '@/auth/auth';
 import { workspaceHeaders } from '@/teams/current';
 import type { Waiting } from './waiting';
@@ -373,11 +374,14 @@ export interface DocumentSummary {
   /** Where it's filed (list responses): its folder and that folder's path ("Fixtures/Brackets"); null at the top level. */
   folder_id?: string | null;
   folder_path?: string | null;
+  /** Hosted CAD SI folder share: this person's role when it was shared with them; absent when it is theirs. */
+  share_role?: 'reviewer' | 'editor' | null;
 }
 
 /** A folder for documents (app/folders.py); the list is flat, parent_id null at the top level. `library`: the person
  *  marked it as a library of their reusable parts (File → Libraries). */
-export interface Folder { id: string; name: string; parent_id: string | null; library: boolean; created_at: string }
+/** `share_role`: shared with this person (hosted CAD SI folder share); absent when it is theirs. `share_count`: people the owner shared it with. */
+export interface Folder { id: string; name: string; parent_id: string | null; library: boolean; created_at: string; share_role?: 'reviewer' | 'editor' | null; share_count?: number }
 
 /** What the file list (GET /v1/files, app/files.py) holds: documents, simulation studies and CAM programs. */
 export type FileKind = Kind | 'study' | 'program';
@@ -537,7 +541,14 @@ export async function reachable<T>(request: () => Promise<T>, windowMs = 5 * 60_
   }
 }
 
+/** Review mode (review/review.ts) changes nothing: a request that would change the model isn't sent. */
+function reviewRefusal(url: string, method: string | undefined): ApiError | null {
+  return reviewBlocksRequest(url, (method ?? 'GET').toUpperCase()) ? new ApiError('You’re in Review mode: switch to Edit to change the model.', 403, 'reviewer') : null;
+}
+
 export async function api<T>(url: string, options: RequestInit = {}): Promise<T> {
+  const refused = reviewRefusal(url, options.method);
+  if (refused) throw refused;
   let response: Response;
   try { response = await fetch(url, options); } catch (error) {
     // Cancelled on purpose: the caller's to handle. Anything else is the browser's bare "Failed to fetch": say what it means.
@@ -781,6 +792,8 @@ export function uploadMcmaster(file: File, part: { partNumber?: string; title?: 
 
 /** Uploads a STEP file with progress (fetch has no upload progress). 202 means the kernel check is still running. */
 export async function uploadImport(file: File, onProgress: (fraction: number) => void, signal?: AbortSignal, url = '/v1/imports'): Promise<StepImport> {
+  const refused = reviewRefusal(url, 'POST');
+  if (refused) throw refused;
   const authorization = await bearer();  // XHR doesn't pass through the signed-in fetch (auth/auth.ts).
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();

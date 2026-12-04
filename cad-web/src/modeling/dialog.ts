@@ -72,7 +72,7 @@ function context(doc: ModelDoc | null): Context {
 export async function openFeature(kind: string) {
   const spec = SPECS[kind];
   const state = app();
-  if (!spec || !state.doc.open || state.busy) return;
+  if (!spec || !state.doc.open || state.busy || state.reviewing) return;  // Review mode opens no tool that changes the model.
   const doc = await parseModel(state.doc.code);
   const values: Values = {};
   for (const field of spec.fields) values[field.key] = field.initial ?? '';

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import * as THREE from 'three';
 import { Code2, ExternalLink, Eye, EyeOff, Focus, Image as ImageIcon, Layers, ListTree, MessageSquareText, Palette, Pencil, ScanSearch } from 'lucide-react';
+import { keptInReviewMenu } from '@/review/review';
 import { commentOnSelection } from '@/comments/comments';
 import { ChamferIcon, CircularPatternIcon, FilletIcon, FitIcon, HoleIcon, MaterialIcon, MeasureIcon, MoveIcon, OriginIcon, SectionIcon, ShadedEdgesIcon, ShellIcon, SketchIcon, XrayIcon } from '@/icons/cad';
 import { newSketch } from '@/sketch/actions';
@@ -122,6 +123,14 @@ export default function ContextMenu() {
       items.push('sep');
       items.push({ label: 'Open part document', icon: <ExternalLink size={15} />, run: () => openPart(documentId) });
     }
+  }
+
+  // Review mode: only rows that look or select (comments aren't built yet; every feature tool changes the model).
+  if (menu && get().reviewing) {
+    const kept = items.filter((item) => item === 'sep' || keptInReviewMenu(item.label));
+    items.length = 0;
+    for (const item of kept) if (item !== 'sep' || (items.length && items.at(-1) !== 'sep')) items.push(item);
+    if (items.at(-1) === 'sep') items.pop();
   }
 
   const x = menu ? Math.min(menu.x, window.innerWidth - 240) : 0;

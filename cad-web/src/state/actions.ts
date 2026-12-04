@@ -129,9 +129,11 @@ export function setCode(code: string) {
   // Every tool that rewrites the code comes through here; a circuit that's read-only on this server isn't changed.
   const locked = readOnlyReason(get());
   if (locked) { toast('info', readOnlyTitle(), locked); return; }
+  // Review mode (review/review.ts) changes nothing.
+  if (get().reviewing) { toast('info', 'Review mode', 'Switch to Edit to change the model.'); return; }
   patchDoc({ code }); saveDraft(); if (get().pastVersion) void leaveRevision();
 }
-export function setName(name: string) { patchDoc({ name }); saveDraft(); retitle(); if (get().pastVersion) void leaveRevision(); }
+export function setName(name: string) { if (get().reviewing) { toast('info', 'Review mode', 'Switch to Edit to change the model.'); return; } patchDoc({ name }); saveDraft(); retitle(); if (get().pastVersion) void leaveRevision(); }
 function retitle() {
   const { doc } = get();
   document.title = doc.open ? `${doc.name.trim() || 'Untitled'} — CAD SI` : 'CAD SI';
@@ -200,6 +202,7 @@ export async function saveDocument(message?: string): Promise<boolean> {
   if (!state.doc.open || state.busy) return false;
   const locked = readOnlyReason(state);
   if (locked) { toast('info', readOnlyTitle(), locked); return false; }
+  if (state.reviewing) { toast('info', 'Review mode', 'Switch to Edit to save.'); return false; }
   if (state.doc.saved && !isDirty(state)) { toast('success', 'Already saved', `${state.doc.name} is saved on this device.`); return true; }
   const source = stored(state.doc);
   const marked = Object.entries(source.files).concat([[MAIN, source.code]]).find(([, text]) => /^(<<<<<<<|>>>>>>>) /m.test(text));

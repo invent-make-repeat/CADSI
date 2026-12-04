@@ -18,7 +18,9 @@ const TABS: { id: 'model' | 'versions' | `panel:${string}`; label: string; icon:
 export default function LeftPanel() {
   const selected = useApp((state) => state.leftTab);
   const panels = usePanels((state) => state.panels).filter((panel) => panel.placement.includes('left'));
-  const tabs = [...TABS, ...panels.map((panel) => ({ id: panelTab(panel.id), label: panel.title, icon: Plug }))];
+  // Review mode: just the model browser (Versions restores; a connector's panel may change the model).
+  const reviewing = useApp((state) => state.reviewing);
+  const tabs = reviewing ? TABS.slice(0, 1) : [...TABS, ...panels.map((panel) => ({ id: panelTab(panel.id), label: panel.title, icon: Plug }))];
   // A panel removed since: back to the model.
   const tab = tabs.some((item) => item.id === selected) ? selected : 'model';
   const panel = panels.find((item) => item.id === panelOfTab(tab));

@@ -1,12 +1,14 @@
 import StudioProjects from '@/studio/StudioProjects';
 import { isHostedWorkspace } from '@/hosted';
+import { folderShown, useReview } from '@/review/review';
+import FolderShareDialog from '@/review/FolderShareDialog';
 import {finishStudioBrowserExit,useStudio} from '@/studio/studio';
 import { Fragment, memo, useEffect, useMemo, useRef, useState, type DragEvent, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Dialog as RDialog, DropdownMenu } from 'radix-ui';
 import {
   AlertTriangle, ArrowDownUp, ChevronDown, ChevronRight, Copy, CornerDownLeft, ExternalLink, FilePlus2, Files, Folder as FolderIcon, FolderInput, FolderOpen,
-  FolderPlus, GitBranch, LayoutGrid, Library, Link2, List, MoreHorizontal, PackagePlus, Pencil, RefreshCw, Search, Sparkles, SquareArrowOutUpRight, Trash2, X,
+  FolderPlus, GitBranch, Users, LayoutGrid, Library, Link2, List, MoreHorizontal, PackagePlus, Pencil, RefreshCw, Search, Sparkles, SquareArrowOutUpRight, Trash2, X,
 } from 'lucide-react';
 import {
   Button, ContextContent, ContextItem, ContextLabel, ContextRoot, ContextSeparator, ContextTrigger, Dialog, IconButton, Menu, MenuContent,
@@ -92,6 +94,9 @@ function useBranches(doc: FileSummary | null, delay = 0): Branch[] | null | unde
   return state?.key === key ? state.branches : undefined;
 }
 
+/** Shared with this person as a Reviewer: no rename, duplicate, move or delete (the server refuses them too). */
+const viewOnly = (doc: { share_role?: string | null }) => doc.share_role === 'reviewer';
+
 /** Open, branches, rename, duplicate, delete: the same items in the right-click menu and the card's ⋯ menu. `together`:
  * how many selected designs Delete applies to (this one among them). */
 function DocActions({ doc, menu, handlers, renamable, together = 1 }: { doc: FileSummary; menu: 'context' | 'dropdown'; handlers: Handlers; renamable: true | string; together?: number }) {
@@ -114,6 +119,7 @@ function DocActions({ doc, menu, handlers, renamable, together = 1 }: { doc: Fil
           ))}
         </>
       )}
+      {!viewOnly(doc) && <>
       <Separator />
       {menu === 'context'
         ? <ContextItem icon={<Pencil />} shortcut="F2" disabled={renamable !== true} reason={renamable === true ? undefined : renamable} onSelect={() => handlers.rename(doc)}>Rename</ContextItem>
@@ -123,6 +129,7 @@ function DocActions({ doc, menu, handlers, renamable, together = 1 }: { doc: Fil
       {isDocumentKind(doc.kind) && <Item icon={<FolderInput />} onSelect={() => handlers.move(doc)}>{together > 1 ? `Move ${together} to folder…` : 'Move to folder…'}</Item>}
       <Separator />
       <Item icon={<Trash2 />} shortcut="Del" danger onSelect={() => handlers.remove(doc)}>{together > 1 ? `Delete ${together}` : 'Delete'}</Item>
+      </>}
     </>
   );
 }
@@ -494,6 +501,8 @@ interface FolderOps {
   remove: (folder: Folder) => void;
   /** Use as library, or Stop using as library (File → Libraries lists them). */
   library: (folder: Folder) => void;
+  /** Share folder… (hosted CAD SI only): who can see this folder's live documents. */
+  share?: (folder: Folder) => void;
   edited: (name: string | null) => void;
   drop: (target: string | null) => DropTarget;
   dragFolder: (id: string, event: DragEvent) => void;
@@ -607,8 +616,9 @@ function FolderTree({ folders, here, counts, total, edit, dropOn, ops }: {
       </ContextTrigger>
       {menu !== undefined && (
         <ContextContent>
-          <ContextItem icon={<FolderPlus />} onSelect={() => ops.create(menu?.id ?? null)}>{menu ? 'New folder inside' : 'New folder'}</ContextItem>
-          {menu && <>
+          {!(menu && viewOnly(menu)) && <ContextItem icon={<FolderPlus />} onSelect={() => ops.create(menu?.id ?? null)}>{menu ? 'New folder inside' : 'New folder'}</ContextItem>}
+          {menu && ops.share && <ContextItem icon={<Users />} onSelect={() => ops.share?.(menu)}>{menu.share_role ? 'Who has access…' : 'Share folder…'}</ContextItem>}
+          {menu && !viewOnly(menu) && <>
             <ContextItem icon={<Pencil />} shortcut="F2" onSelect={() => ops.rename(menu)}>Rename</ContextItem>
             <ContextItem icon={<Library />} hint={menu.library ? undefined : 'File → Libraries'} onSelect={() => ops.library(menu)}>
               {menu.library ? 'Stop using as library' : 'Use as library'}
@@ -654,10 +664,11 @@ function FolderCrumbs({ folders, here, edit, dropOn, ops }: { folders: Folder[];
             {subs.map((folder) => <MenuItem key={folder.id} icon={<FolderIcon />} onSelect={() => ops.open(folder.id)}>{folder.name}</MenuItem>)}
             {ops.manage && <>
               {subs.length > 0 && <MenuSeparator />}
-              <MenuItem icon={<FolderPlus />} onSelect={() => ops.create(here)}>New folder</MenuItem>
-              {current && <MenuItem icon={<Pencil />} onSelect={() => ops.rename(current)}>Rename this folder</MenuItem>}
-              {current && <MenuItem icon={<Library />} onSelect={() => ops.library(current)}>{current.library ? 'Stop using as library' : 'Use as library'}</MenuItem>}
-              {current && <MenuItem icon={<Trash2 />} danger onSelect={() => ops.remove(current)}>Delete this folder</MenuItem>}
+              {!(current && viewOnly(current)) && <MenuItem icon={<FolderPlus />} onSelect={() => ops.create(here)}>New folder</MenuItem>}
+              {current && ops.share && <MenuItem icon={<Users />} onSelect={() => ops.share?.(current)}>{current.share_role ? 'Who has access…' : 'Share this folder…'}</MenuItem>}
+              {current && !viewOnly(current) && <MenuItem icon={<Pencil />} onSelect={() => ops.rename(current)}>Rename this folder</MenuItem>}
+              {current && !viewOnly(current) && <MenuItem icon={<Library />} onSelect={() => ops.library(current)}>{current.library ? 'Stop using as library' : 'Use as library'}</MenuItem>}
+              {current && !viewOnly(current) && <MenuItem icon={<Trash2 />} danger onSelect={() => ops.remove(current)}>Delete this folder</MenuItem>}
             </>}
           </MenuContent>
         </Menu>
@@ -786,9 +797,12 @@ function Browser({ mode }: { mode: BrowseMode }) {
   const [folders, setFolders] = useState<Folder[]>([]);
   const [foldersIn, setFoldersIn] = useState(false);
   // File → Libraries opens the link picker in that library.
-  const [here, setHere] = useState<string | null>(() => (linking ? get().linkFolder : null));
+  // A shared folder's link (?folder=) opens here once signed in; the address itself grants nothing, the folder must be shared with this person.
+  const [here, setHere] = useState<string | null>(() => (linking ? get().linkFolder : useReview.getState().folder));
+  useEffect(() => { if (!linking && useReview.getState().folder) folderShown(); }, [linking]);
   const [folderEdit, setFolderEdit] = useState<FolderEdit | null>(null);
   const [moving, setMoving] = useState<FileSummary[] | null>(null);
+  const [sharing, setSharing] = useState<Folder | null>(null);
   const [folderDelete, setFolderDelete] = useState<{ folder: Folder; folders: number; documents: number } | null>(null);
   const dragging = useRef<{ files: FileSummary[] } | { folder: string } | null>(null);
   /** The folder a drag is over ('' for All documents). */
@@ -916,11 +930,11 @@ function Browser({ mode }: { mode: BrowseMode }) {
       openTab({ id: doc.id, ...(branch && branch !== 'main' ? { branch } : {}) });
     },
     openHere: (doc) => { close(); if (isDocumentKind(doc.kind)) openHere({ id: doc.id }); else openStudyOrProgram(doc, true); },
-    rename: (doc) => { if (renamable(doc) === true) { if (visible.includes(doc)) setSelectedId(doc.id); setRenaming(doc.id); } },
+    rename: (doc) => { if (!viewOnly(doc) && renamable(doc) === true) { if (visible.includes(doc)) setSelectedId(doc.id); setRenaming(doc.id); } },
     renamed: (doc, name) => { void finishRename(doc, name); },
-    duplicate: (doc) => { void duplicate(doc); },
-    remove: (doc) => { void requestDelete(chosenIds.has(doc.id) ? chosen : [doc]); },
-    move: (doc) => { if (manage) setMoving((chosenIds.has(doc.id) ? chosen : [doc]).filter((item) => isDocumentKind(item.kind))); },
+    duplicate: (doc) => { if (!viewOnly(doc)) void duplicate(doc); },
+    remove: (doc) => { void requestDelete((chosenIds.has(doc.id) ? chosen : [doc]).filter((item) => !viewOnly(item))); },
+    move: (doc) => { if (manage) setMoving((chosenIds.has(doc.id) ? chosen : [doc]).filter((item) => isDocumentKind(item.kind) && !viewOnly(item))); },
     expand: (doc) => setToggled((map) => new Map(map).set(doc.id, !isOpen(doc))),
   };
   // Stable, so unchanged cards skip re-rendering while the selection moves.
@@ -1153,9 +1167,10 @@ function Browser({ mode }: { mode: BrowseMode }) {
     manage,
     open: (id) => { setHere(id); setSelectedId(null); clearMarks(); setFolderEdit(null); },
     create: (parent) => { if (manage) setFolderEdit({ create: parent }); },
-    rename: (folder) => { if (manage) setFolderEdit({ rename: folder.id }); },
-    remove: (folder) => { if (manage) void deleteFolder(folder); },
-    library: (folder) => { if (manage) void toggleLibrary(folder); },
+    rename: (folder) => { if (manage && !viewOnly(folder)) setFolderEdit({ rename: folder.id }); },
+    remove: (folder) => { if (manage && !viewOnly(folder)) void deleteFolder(folder); },
+    library: (folder) => { if (manage && !viewOnly(folder)) void toggleLibrary(folder); },
+    share: manage && isHostedWorkspace() ? (folder) => setSharing(folder) : undefined,
     edited: folderEdited,
     drop: dropTarget,
     dragFolder: (id, event) => {
@@ -1524,6 +1539,7 @@ function Browser({ mode }: { mode: BrowseMode }) {
           </footer>
           </>}
           <ConfirmDelete check={confirm} onCancel={() => setConfirm(null)} onConfirm={confirmed} />
+          {sharing && <FolderShareDialog folder={sharing} onClose={() => setSharing(null)} />}
           <MoveToFolder targets={moving} folders={folders} onCancel={() => setMoving(null)} onMove={(folder) => { if (moving) void moveFiles(moving, folder); }} />
           <ConfirmFolderDelete state={folderDelete} parentName={folderDelete?.folder.parent_id ? `“${folderName(folderDelete.folder.parent_id)}”` : 'the top level'}
             onCancel={() => setFolderDelete(null)} onConfirm={() => { if (folderDelete) void deleteFolder(folderDelete.folder, true); }} />

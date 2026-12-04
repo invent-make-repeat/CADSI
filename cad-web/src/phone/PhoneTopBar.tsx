@@ -12,7 +12,7 @@ import { Badge, MenuContent } from '@/ui';
 import { isDirty, set, useApp, type Workspace } from '@/state/store';
 import { setName } from '@/state/actions';
 import { activateTab, closeTab } from '@/state/tabs';
-import { command, fullscreenAvailable, runCommand, setWorkspace, toggleFullscreen } from '@/commands';
+import { command, fullscreenAvailable, isRemoved, runCommand, setWorkspace, toggleFullscreen } from '@/commands';
 import { openSettings } from '@/settings/registry';
 import { setThemeChoice, useThemeChoice, type ThemeChoice } from '@/state/theme';
 import { signOut, useAccount } from '@/auth/auth';
@@ -21,6 +21,7 @@ import { openBugReport, openFeatureRequest, openMyReports, useFeedback } from '@
 import BrandLockup from '@/shell/BrandLockup';
 import BranchSwitcher from '@/shell/BranchSwitcher';
 import ExportMenuItems from '@/shell/ExportMenu';
+import ReviewToggle from '@/shell/ReviewToggle';
 import { ActionRow, CommandRow } from './CommandButtons';
 import Sheet from './Sheet';
 import { closeSheet, openSheet, usePhoneUi } from './state';
@@ -64,7 +65,7 @@ export default function PhoneTopBar() {
   const name = useApp((state) => (state.doc.open ? state.doc.name || 'Untitled' : 'CAD SI'));
   const kind = useApp((state) => state.doc.kind);
   const open = useApp((state) => state.doc.open);
-  const dirty = useApp((state) => state.doc.open && isDirty(state));
+  const dirty = useApp((state) => state.doc.open && isDirty(state) && !state.reviewing);
   const canSave = useApp((state) => state.doc.open && !state.busy && state.phase !== 'saving');
   const workspace = useApp((state) => state.workspace);
   const tabs = useApp((state) => state.tabs.length);
@@ -116,7 +117,7 @@ function ExportRow() {
       <DropdownMenu.Trigger asChild>
         <button type="button" className={styles.row} id="phone-export">
           <Download size={19} strokeWidth={1.6} />
-          <span className={styles.rowText}><span>Export</span><small>STEP, 3MF, STL, print set, image, source</small></span>
+          <span className={styles.rowText}><span>Export</span><small>Turned off for now · STEP shown</small></span>
           <ChevronRight size={17} className={styles.rowEnd} />
         </button>
       </DropdownMenu.Trigger>
@@ -133,19 +134,22 @@ export function DocumentSheet() {
   const tabs = useApp((state) => state.tabs);
   const active = useApp((state) => state.activeTab);
   const circuits = useApp((state) => state.workspaces.includes('electronics'));
-  const row = (id: string) => <CommandRow cmd={command(id)} after={closeSheet} />;
+  // Rows not drawn now (Review mode's model changes, the turned-off exports) are left out.
+  const reviewing = useApp((state) => state.reviewing);
+  const row = (id: string) => (isRemoved(id) ? null : <CommandRow cmd={command(id)} after={closeSheet} />);
   return (
     <Sheet open={shown} onClose={() => { set({ renaming: false }); closeSheet(); }} label="Document" title={open ? undefined : 'Documents'} size="full" id="phone-document">
       {open && (
         <section className={styles.docHead}>
-          {renaming ? <RenameField /> : <button type="button" className={styles.docName} onClick={() => set({ renaming: true })} aria-label="Rename">{name || 'Untitled'}</button>}
+          {reviewing ? <span className={styles.docName}>{name || 'Untitled'}</span> : renaming ? <RenameField /> : <button type="button" className={styles.docName} onClick={() => set({ renaming: true })} aria-label="Rename">{name || 'Untitled'}</button>}
           <BranchSwitcher />
         </section>
       )}
       {open && (
         <section className={styles.list} aria-label="This document">
+          {/* Review | Edit, where Share was: a Reviewer stays in Review. */}
+          <div className={styles.row} id="phone-review-edit"><span className={styles.rowText}><span>Mode</span><small>{reviewing ? 'Review: nothing here changes the model' : 'Edit'}</small></span><ReviewToggle /></div>
           {row('doc.save')}
-          {row('doc.share')}
           <ExportRow />
           {row('branch.versions')}
           {row('doc.rename')}

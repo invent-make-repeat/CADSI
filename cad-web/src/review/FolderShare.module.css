@@ -1,0 +1,18 @@
+.add { display: flex; gap: 8px; margin-bottom: 10px; }
+.add input { flex: 1; min-width: 0; height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid rgba(127,127,127,0.45); background: transparent; color: inherit; font: inherit; }
+.columns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 560px) { .columns { grid-template-columns: 1fr; } }
+/* Blue marks Reviewer, orange marks Editor; the heading always says which (never colour alone). */
+.column { border: 1px solid rgba(127,127,127,0.35); border-top-width: 4px; border-radius: 8px; padding: 8px 10px; min-height: 120px; }
+.column[data-role="reviewer"] { border-top-color: #1f4fd6; }
+.column[data-role="editor"] { border-top-color: #c75a00; }
+.column h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; font-size: 13px; }
+.column h3 small { font-weight: 400; opacity: 0.7; margin-left: auto; font-size: 11px; }
+.column ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.column li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.who { flex: 1 1 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; }
+.actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.badge { font-size: 11px; padding: 1px 6px; border-radius: 10px; border: 1px solid #1f4fd6; color: inherit; }
+.none { margin: 0; opacity: 0.65; font-size: 12.5px; }
+.problem { margin: 0 0 8px; padding: 6px 8px; border-radius: 6px; border: 1px solid #c75a00; font-size: 12.5px; }
+.note { margin: 0; font-size: 13px; }

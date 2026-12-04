@@ -1,6 +1,6 @@
 /**
  * CAD SI's sign-in screen (auth mode "email"): enter an email address, get a 6-digit code by email, enter it
- * in six boxes. On the hosted app this is the second step after the network gate: that gate lets the page load,
+ * in six boxes. On the hosted app this is the only gate: the page loads for anyone,
  * the code makes the CAD SI session. Nothing here wakes the CAD server; the wait screen runs only after a
  * successful code. The server answers the same way whether or not an address may sign in, so this screen never
  * says which can. On success the server has set the session cookie and the page loads again, signed in (a

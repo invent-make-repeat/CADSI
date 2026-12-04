@@ -40,6 +40,7 @@ import { revealSource } from './FeatureTree';
 import { PARAMETERS_ID } from './featureEdit';
 import { planeTarget } from './modelPlanes';
 import styles from './ItemMenu.module.css';
+import { EXPORT_OFF_REASON, keptInReviewMenu } from '@/review/review';
 import { renamePlane } from '@/modeling/rename';
 import { editPlane } from './planeTool';
 
@@ -95,7 +96,7 @@ export function renameKey(target: ItemTarget): string | null {
   return null;
 }
 
-export const startRename = (target: ItemTarget, place: Place = 'tree') => { const key = renameKey(target); if (key) useRenaming.setState({ key, place }); };
+export const startRename = (target: ItemTarget, place: Place = 'tree') => { if (get().reviewing) return; const key = renameKey(target); if (key) useRenaming.setState({ key, place }); };
 export const stopRename = () => useRenaming.setState({ key: null });
 /** From a menu: once it has closed, so its focus handling doesn't pull focus out of the field. */
 const renameLater = (target: ItemTarget, place: Place) => { setTimeout(() => startRename(target, place), 0); };
@@ -848,9 +849,28 @@ function jointEntries(target: { kind: 'joint'; name: string }, place: Place, sta
   ];
 }
 
+/**
+ * Exports are turned off for now: a STEP row stays, disabled with the reason; other export rows go. In Review mode only
+ * rows that look or select stay (review/review.ts).
+ */
+function reviewedEntry(entry: Entry): Entry | null {
+  if (/^Export\b.*\bSTEP\b/.test(entry.label)) return { ...entry, reason: EXPORT_OFF_REASON };
+  if (/^Export\b/.test(entry.label)) return null;
+  return !get().reviewing || keptInReviewMenu(entry.label) ? entry : null;
+}
+function reviewed(line: Line): Line {
+  if (!line || line === 'sep') return line;
+  if ('items' in line) {
+    if (get().reviewing && !keptInReviewMenu(line.label)) return null;
+    return { ...line, items: line.items.map(reviewedEntry).filter((entry): entry is Entry => entry !== null) };
+  }
+  return reviewedEntry(line);
+}
+
 /** Separators only between groups that have items. */
-function tidy(lines: Line[]): (Entry | SubEntry | 'sep')[] {
+function tidy(given: Line[]): (Entry | SubEntry | 'sep')[] {
   const out: (Entry | SubEntry | 'sep')[] = [];
+  const lines = given.map(reviewed);
   for (const line of lines) {
     if (!line || (line !== 'sep' && 'items' in line && !line.items.length)) continue;
     if (line === 'sep' && (!out.length || out.at(-1) === 'sep')) continue;

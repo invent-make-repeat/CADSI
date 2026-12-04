@@ -1,4 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react';
+import { watchReview } from '@/review/watch';
+import { useReview } from '@/review/review';
+import { isHostedWorkspace } from '@/hosted';
 import { AnimatePresence, motion } from 'motion/react';
 import { TooltipProvider } from '@/ui';
 import { get, set, useApp } from '@/state/store';
@@ -67,7 +70,8 @@ export default function App() {
   const designOpen = useApp((state) => state.workspace === 'design' && state.doc.open);
   const docsOpen = useDocs((state) => !!state.viewing && state.viewing.documentId === documentId) && designOpen;
   const browserOpen = useApp((state) => state.browserOpen) && !docsOpen;
-  const dockOpen = useApp((state) => state.dockOpen) && !docsOpen;
+  // Review mode: the dock's every tab edits (properties, parts, source, CAD SI, comments, history restore), so it is put away.
+  const dockOpen = useApp((state) => state.dockOpen && !state.reviewing) && !docsOpen;
   const browserWidth = useApp((state) => state.browserWidth);
   const dockWidth = useApp((state) => state.dockWidth);
   const resizing = useApp((state) => state.resizing);
@@ -76,11 +80,14 @@ export default function App() {
   useBranchSync();
   const panelTransition = resizing ? { duration: 0 } : { type: 'spring' as const, stiffness: 420, damping: 42 };
 
+  // An invitation link (?folder=) names a folder: once the app is up (after CAD SI sign-in) Open shows it. The link grants nothing:
+  // the server lists only folders shared with this person.
+  useEffect(() => { if (useReview.getState().folder && isHostedWorkspace()) set({ dialog: 'open' }); }, []);
   useEffect(() => {
     installTheme();
     loadToolLibrary(DEFAULT_TOOLS);
     initSpaceMouse();
-    if (!booted) { booted = true; restorePanelPreference(); rememberPanels(); restoreTabs(); installTabs(); installModelingSync(); installToolDock(); installLinkWatch(); installDocumentWatch(); watchPanels(); installUpdateWatch(); installReportWatch(); installCommentWatch(); installSelectionPrep(); installDesignTabFollow(); installCircuitSync(); installRouting(); void boot(resumeActiveTab).then(startLocalDesktop); }
+    if (!booted) { booted = true; restorePanelPreference(); rememberPanels(); restoreTabs(); installTabs(); installModelingSync(); installToolDock(); installLinkWatch(); installDocumentWatch(); watchPanels(); installUpdateWatch(); installReportWatch(); installCommentWatch(); installSelectionPrep(); installDesignTabFollow(); installCircuitSync(); installRouting(); watchReview(); void boot(resumeActiveTab).then(startLocalDesktop); }
     const onKey = (event: KeyboardEvent) => {
       if (fromPopup(event)) return;  // A dropdown's own keys (its Esc closes just it).
       if (presenting() && handlePresentationKey(event)) return;

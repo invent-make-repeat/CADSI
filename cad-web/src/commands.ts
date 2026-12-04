@@ -1,5 +1,6 @@
 import {openInBlender} from '@/state/actions';
 import { HOSTED_COMMANDS, NON_CAD_COMMANDS } from './localCapabilities';
+import { EXPORT_OFF_REASON, STEP_EXPORTS, commandRemoved } from '@/review/review';
 import { setting, useSettings } from '@/settings/store';
 import { bindingLabel, resolveBindings } from '@/settings/keyboard';
 import { chooseProjectArchive, downloadProjectArchive } from '@/state/projectArchive';
@@ -367,6 +368,8 @@ function workspaceOf(cmd: Command): Workspace | null {
 /** Commands of a workspace this deployment has turned off: hidden from the palette and never runnable. */
 export function switchedOff(cmd: Command, state: AppState): boolean {
   if (HOSTED_COMMANDS.has(cmd.id) || NON_CAD_COMMANDS.has(cmd.id)) return true;
+  // Turned-off exports, and in Review mode every command that changes the model (review/review.ts): not drawn at all.
+  if (commandRemoved(cmd.id)) return true;
   // Blender scene playback/rendering is not a local CAD capability. Assembly
   // motion uses separate motion.* commands and remains available.
   if (cmd.id.startsWith('scene.')) return true;
@@ -376,6 +379,7 @@ export function switchedOff(cmd: Command, state: AppState): boolean {
 
 export function availability(cmd: Command, state: AppState): true | string {
   if (switchedOff(cmd, state)) return 'Not available yet.';
+  if (STEP_EXPORTS.has(cmd.id)) return EXPORT_OFF_REASON;
   if (cmd.soon) return cmd.soon;
   return cmd.enabled ? cmd.enabled(state) : true;
 }
@@ -564,3 +568,6 @@ export function handleShortcut(event: KeyboardEvent): boolean {
   if (availability(cmd, state) === true) cmd.run();
   return true;
 }
+
+/** A command whose control is not drawn now (Ribbon, menus, phone buttons): see review/review.ts. */
+export const isRemoved = (id: string) => commandRemoved(id);

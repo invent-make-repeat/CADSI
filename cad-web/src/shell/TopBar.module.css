@@ -327,3 +327,14 @@ button.toolMenu:hover, .toolMenu[data-state='open'] { background: var(--bg-3); c
 }
 
 .accountPhoto { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+
+/* Review | Edit (where Share was). Blue: Review; orange: Edit; a Reviewer's Edit is greyed out. Labels always shown. */
+.reviewToggle { display: inline-flex; align-items: stretch; height: 30px; border: 1px solid var(--border, rgba(127,127,127,0.35)); border-radius: 8px; overflow: hidden; flex: none; }
+.reviewSegment { display: inline-flex; align-items: center; gap: 5px; padding: 0 10px; border: 0; background: transparent; color: inherit; font: inherit; font-size: 12.5px; cursor: pointer; }
+.reviewSegment + .reviewSegment { border-left: 1px solid var(--border, rgba(127,127,127,0.35)); }
+.reviewSegment:hover:not([aria-disabled]) { background: rgba(127,127,127,0.12); }
+.reviewSegment[data-mode="review"][data-selected] { background: #1f4fd6; color: #fff; }
+.reviewSegment[data-mode="edit"][data-selected] { background: #c75a00; color: #fff; }
+.reviewSegment[data-locked] { opacity: 0.45; cursor: not-allowed; }
+.reviewSegment:focus-visible { outline: 2px solid #1f4fd6; outline-offset: -2px; }
+.reviewToggle[data-compact] .reviewSegment { padding: 0 8px; }

@@ -61,7 +61,7 @@ export function buildFailureReport(error: string) {
   return `Generating the model failed: ${line.length > 300 ? `${line.slice(0, 297).trimEnd()}…` : line}`;
 }
 
-export type DialogId = 'blender-renders' | 'help' | 'open' | 'unsaved' | 'insert' | 'new' | 'import' | 'palette' | 'shortcuts' | 'material' | 'tools' | 'branch' | 'merge' | 'conflict' | 'sheetRules' | 'sheetForms' | 'standardParts' | 'mcmaster' | 'settings' | 'bug' | 'reports' | 'share' | 'publish-share' | 'classify' | 'runAction' | 'carbon' | 'rmfg' | 'video' | null;
+export type DialogId = 'blender-renders' | 'help' | 'open' | 'unsaved' | 'insert' | 'new' | 'import' | 'palette' | 'shortcuts' | 'material' | 'tools' | 'branch' | 'merge' | 'conflict' | 'sheetRules' | 'sheetForms' | 'standardParts' | 'mcmaster' | 'settings' | 'bug' | 'reports' | 'share' | 'classify' | 'runAction' | 'carbon' | 'rmfg' | 'video' | null;
 
 export interface DocState {
   open: boolean;
@@ -146,6 +146,8 @@ export interface AppState {
   activeTab: string | null;
   /** The active tab's name is being edited. */
   renaming: boolean;
+  /** Review mode (review/review.ts): every model-changing control is removed. Mirrored here so selectors re-run. */
+  reviewing: boolean;
 
   doc: DocState;
   displayed: Build | null;
@@ -262,6 +264,7 @@ export const useApp = create<AppState>()(subscribeWithSelector((): AppState => (
   tabs: [],
   activeTab: null,
   renaming: false,
+  reviewing: false,
 
   doc: initialDoc,
   displayed: null,

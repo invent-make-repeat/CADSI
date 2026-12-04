@@ -17,7 +17,7 @@ const publish = () => useLocalHistory.setState({ undo: undo.length > 0, redo: re
 
 export function undoDocument(forward = false) {
   const state = get();
-  if (state.busy || state.sketching || state.pastVersion || !state.doc.open) return;
+  if (state.busy || state.sketching || state.pastVersion || !state.doc.open || state.reviewing) return;
   const from = forward ? redo : undo;
   const to = forward ? undo : redo;
   const previous = from.pop();
@@ -51,7 +51,8 @@ export function installLocalHistory() {
     publish();
   });
   document.addEventListener('keydown', (event) => {
-    if ((!event.ctrlKey && !event.metaKey) || event.altKey || get().sketching) return;
+    // Review mode changes nothing, undo included.
+    if ((!event.ctrlKey && !event.metaKey) || event.altKey || get().sketching || get().reviewing) return;
     if ((event.target as Element)?.closest('input, textarea, [contenteditable="true"], .cm-editor')) return;
     const key = event.key.toLowerCase();
     if (key !== 'z' && key !== 'y') return;

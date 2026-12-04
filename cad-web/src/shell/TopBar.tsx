@@ -3,10 +3,10 @@ import {refreshStudio,useStudio,useStudioStatus} from '@/studio/studio';
 import { isHostedWorkspace } from '@/hosted';
 import { HOSTED_SERVICES } from '@/localCapabilities';
 import { openDesktop } from '@/localDesktop';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useIsPresent } from 'motion/react';
 import { DropdownMenu } from 'radix-ui';
-import { Bolt, Box, Bug, ChevronDown, CircleHelp, Copy, Download, FolderInput, Hand, Factory, FolderOpen, Import, Inbox, KeyRound, Layers3, Library, Lightbulb, LogOut, Maximize2, MessageSquare, Minimize2, Monitor, Moon, Package, Plug, Save, Search, Settings, Shapes, Share2, ShieldCheck, Sparkles, Store, Sun, User, Users, Workflow, X } from 'lucide-react';
+import { Bolt, Box, Bug, ChevronDown, CircleHelp, Copy, Download, Eye, FolderInput, Hand, Factory, FolderOpen, Import, Inbox, KeyRound, Layers3, Library, Lightbulb, LogOut, Maximize2, MessageSquare, Minimize2, Monitor, Moon, Package, Pencil, Plug, Save, Search, Settings, Shapes, ShieldCheck, Sparkles, Store, Sun, User, Users, Workflow, X } from 'lucide-react';
 import { openDocs, openWhatsNew } from '@/lib/docs';
 import { usePendingRuns, watchPendingRuns } from '@/lib/pendingRuns';
 import { openRmfgOrders, ordersSummary, useRmfgOrders } from '@/lib/rmfgOrders';
@@ -29,8 +29,8 @@ import GitBadge from './GitBadge';
 import CarbonBadge from './CarbonBadge';
 import ExportMenuItems, { exportsCircuit } from './ExportMenu';
 import QuickButton from './QuickButton';
-import { EXPORT_FORMATS, useExportFormat } from '@/state/exportFormat';
-import { meshScope } from '@/state/meshExport';
+import { EXPORT_OFF_REASON, setReviewMode, useReview } from '@/review/review';
+import ReviewToggle from './ReviewToggle';
 import { signOut, useAccount } from '@/auth/auth';
 import { openBugReport, openFeatureRequest, openMyReports, useFeedback } from '@/feedback/feedback';
 import { useWorkspace } from '@/teams/current';
@@ -62,19 +62,25 @@ function FileMenu() {
   const movable = useApp((state) => !!state.doc.saved && ['part', 'design', 'circuit', 'blender'].includes(state.doc.kind));
   const blenderInstalled = useApp((state) => state.blenderInstalled);
   const blender = useApp((state) => state.doc.open && state.doc.kind === 'blender');
+  // Review mode: only opening, viewing, the (turned-off) exports and closing; nothing that changes a model.
+  const reviewing = useApp((state) => state.reviewing);
+  const role = useReview((state) => state.role);
+  const mode = useReview((state) => state.mode);
   return (
     <Menu onOpenChange={(open) => { if (open) void refreshLibraries(); }}>
       <MenuTrigger asChild>
         <button type="button" className={styles.fileMenu} id="file-menu" aria-label="File">File<ChevronDown size={13} className={styles.chevron} /></button>
       </MenuTrigger>
       <MenuContent align="start" className={styles.fileList}>
+        {!reviewing && <>
         <MenuItem icon={<Box size={15} />} shortcut="Alt+N" onSelect={() => runCommand('doc.new.part')}>New part</MenuItem>
         <MenuItem icon={<Layers3 size={15} />} onSelect={() => runCommand('doc.new.design')}>New design</MenuItem>
         {electronics && <MenuItem icon={<CircuitIcon size={15} />} onSelect={() => runCommand('doc.new.circuit')}>New circuit</MenuItem>}
         {blenderInstalled && <MenuItem icon={<Shapes size={15} />} onSelect={() => runCommand('doc.new.blender')}>New Blender scene</MenuItem>}
+        </>}
         <MenuItem icon={<FolderOpen size={15} />} shortcut={`${modKey}+O`} onSelect={() => runCommand('doc.open')}>Open…</MenuItem>
         {/* Mechanical imports: a circuit takes its parts from Place and JLCPCB instead. */}
-        {!circuit && !blender && <>
+        {!circuit && !blender && !reviewing && <>
           <MenuItem icon={<Import size={15} />} onSelect={chooseStepFile}>Import…</MenuItem>
           <MenuItem icon={<FolderOpen size={15} />} onSelect={() => runCommand('doc.importProject')}>Import project archive…</MenuItem>
           <MenuItem icon={<Bolt size={15} />} onSelect={() => set({ dialog: 'standardParts' })}>Standard parts…</MenuItem>
@@ -82,15 +88,19 @@ function FileMenu() {
           <AgentLibraryItems />
           <MenuItem icon={<Store size={15} />} onSelect={() => set({ dialog: 'mcmaster' })}>McMaster-Carr…</MenuItem>
         </>}
+        {!reviewing && <>
         <MenuSeparator />
         <MenuItem icon={<Save size={15} />} shortcut={`${modKey}+S`} disabled={!on(0)} onSelect={() => runCommand('doc.save')}>Save</MenuItem>
-        {elsewhere && <>
+        </>}
+        {elsewhere && !reviewing && <>
           <MenuItem icon={<Copy size={15} />} disabled={!movable} onSelect={() => openCopyDialog(false)}>Copy to…</MenuItem>
           <MenuItem icon={<FolderInput size={15} />} disabled={!movable} onSelect={() => openCopyDialog(true)}>Move to…</MenuItem>
         </>}
         <MenuSeparator />
-        <MenuItem icon={<ShieldCheck size={15} />} onSelect={() => set({ dialog: 'classify' })}>Model class…</MenuItem>
-        <MenuItem icon={<Share2 size={15} />} onSelect={() => set({ dialog: 'publish-share' })}>Share…</MenuItem>
+        {!reviewing && <MenuItem icon={<ShieldCheck size={15} />} onSelect={() => set({ dialog: 'classify' })}>Model class…</MenuItem>}
+        {/* Review | Edit (the top bar's toggle): a Reviewer can't switch to Edit; the row stays, disabled. */}
+        <MenuItem icon={<Eye size={15} />} checked={reviewing} onSelect={() => setReviewMode('review')}>Review</MenuItem>
+        <MenuItem icon={<Pencil size={15} />} checked={!reviewing && mode === 'edit'} disabled={role === 'reviewer'} reason={role === 'reviewer' ? 'You were shared this folder as a Reviewer.' : undefined} onSelect={() => setReviewMode('edit')}>Edit</MenuItem>
         <ExportMenuItems label="Export" />
         {HOSTED_SERVICES && <MenuItem icon={<Workflow size={15} />} onSelect={() => runCommand('app.runAction')}>Run an action…</MenuItem>}
         <MenuSeparator />
@@ -406,32 +416,18 @@ function DocumentTabs() {
 }
 
 /**
- * Export, top right: a compact split button, the download icon and the format. The main part repeats the last format used
- * (STEP until another is chosen, remembered per browser), or for a circuit its fabrication files; ▾ lists every export
- * (shell/ExportMenu.tsx). Narrow windows show the icon and ▾ only.
+ * Export, top right: a compact split button, the download icon and STEP. Exporting is turned off for now
+ * (review/review.ts): the button stays, disabled with the reason, and ▾ lists the (disabled) STEP rows and the drawing view.
  */
 function ExportButton() {
-  const remembered = useExportFormat((state) => state.format);
-  // A board's export is what the board house needs; the remembered format is for models.
   const circuit = useApp(exportsCircuit);
-  // A Blender scene's export is its .blend file.
-  const blender = useApp((state) => state.doc.open && state.doc.kind === 'blender');
-  const format = circuit ? 'gerbers' : blender ? 'blend' : remembered;
-  const { command: id, label } = circuit ? { command: 'circuit.export.fabrication', label: 'Gerbers' }
-    : blender ? { command: 'export.blend', label: '.blend' } : EXPORT_FORMATS[remembered];
-  const available = useApp((state) => availability(command(id), state));
-  const picks = useApp((state) => state.selection);
-  const selection = useMemo(() => (circuit || remembered === 'step' || !picks.length ? null : meshScope().selection), [circuit, remembered, picks]);
-  const description = circuit ? 'Gerbers and drill files, the bill of materials and pick-and-place, zipped for the board house.'
-    : blender ? 'The scene as a Blender (.blend) file.'
-    : remembered === 'step' ? 'The complete CAD model, including hidden components.'
-    : `${selection ? `The selection (${selection})` : 'The whole model'}${remembered === '3mf' ? ' for your slicer: each body a named object, placed as modelled.' : ' as one binary STL.'} Millimetres.`;
-  const enabled = available === true;
+  const id = circuit ? 'circuit.export.step' : 'export.step';
+  const label = 'STEP';
   return (
     <div className={styles.split} role="group" aria-label="Export">
-      <Tip label={`Export ${label}`} description={description} reason={enabled ? undefined : available}>
-        <Button id="download" variant="secondary" icon={<Download />} aria-label={`Export ${label}`} aria-disabled={!enabled} data-disabled={!enabled || undefined}
-          data-format={format} className={styles.export} onClick={() => (enabled ? runCommand(id) : toast('info', `Can’t export ${label} yet`, String(available)))}>
+      <Tip label={`Export ${label}`} description="The complete CAD model, including hidden components." reason={EXPORT_OFF_REASON}>
+        <Button id="download" variant="secondary" icon={<Download />} aria-label={`Export ${label} (turned off)`} aria-disabled data-disabled
+          data-format="step" data-command={id} className={styles.export} onClick={() => toast('info', 'Exporting is turned off', EXPORT_OFF_REASON)}>
           <span>{label}</span>
         </Button>
       </Tip>
@@ -639,13 +635,16 @@ export default function TopBar() {
   const fullscreen = useApp((state) => state.fullscreen);
   const localHistory = useLocalHistory();
   const editing = useApp((state) => state.busy || !!state.sketching || !!state.pastVersion);
+  const reviewing = useApp((state) => state.reviewing);
   return (
     <header className={styles.topbar}>
       <BrandLockup />
       <FileMenu />
+      {!reviewing && <>
       <SaveButton />
       <IconButton label="Undo model edit" shortcut={`${modKey}+Z`} disabled={editing || !localHistory.undo} onClick={() => undoDocument()}><Undo2 /></IconButton>
       <IconButton label="Redo model edit" shortcut={`${modKey}+Y`} disabled={editing || !localHistory.redo} onClick={() => undoDocument(true)}><Redo2 /></IconButton>
+      </>}
       <span className={styles.divider} />
       <WorkspaceMenu />
       <ToolMenu />
@@ -672,9 +671,7 @@ export default function TopBar() {
             {fullscreen ? <Minimize2 /> : <Maximize2 />}
           </IconButton>
         )}
-        <Tip label="Share a read-only snapshot" description="Publish this design for coworkers to view, measure and comment on.">
-          <Button id="share-button" variant="secondary" icon={<Share2 />} aria-label="Share" onClick={() => set({ dialog: 'publish-share' })}>Share</Button>
-        </Tip>
+        <ReviewToggle />
         <QuickButton fallback={<ExportButton />} />
         <IconButton label="Settings" shortcut={`${modKey}+,`} description="Everything you can change about CAD SI." onClick={() => openSettings()} id="settings-button" className={styles.settingsButton}>
           <Settings />

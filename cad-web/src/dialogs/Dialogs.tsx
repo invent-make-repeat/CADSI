@@ -16,7 +16,6 @@ import StandardPartsDialog from './StandardPartsDialog';
 import McMasterDialog from './McMasterDialog';
 import BugReportDialog from './BugReportDialog';
 import ReportsDialog from './ReportsDialog';
-import PublishShareDialog from './PublishShareDialog';
 import ClassifyDialog from './ClassifyDialog';
 import { loadClass, needsClass } from '@/state/documentClass';
 import ShareDialog, { pendingShare } from './ShareDialog';
@@ -66,7 +65,6 @@ export default function Dialogs() {
       <BugReportDialog open={dialog === 'bug'} />
       <ReportsDialog open={dialog === 'reports'} />
       <ShareDialog open={dialog === 'share'} />
-      <PublishShareDialog open={dialog === 'publish-share'} />
       <ClassifyDialog open={dialog === 'classify'} />
       <CarbonDialog open={dialog === 'carbon'} />
       <RmfgDialog open={dialog === 'rmfg'} />

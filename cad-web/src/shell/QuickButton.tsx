@@ -11,14 +11,15 @@
 import { useEffect, type ReactNode } from 'react';
 import { ChevronDown, Settings2, Workflow } from 'lucide-react';
 import { Button, Menu, MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuTrigger, Tip } from '@/ui';
-import { availability, command, commands, runCommand } from '@/commands';
+import { availability, command, commands, isRemoved, runCommand } from '@/commands';
+import { inReview } from '@/review/review';
 import { useSettings } from '@/settings/store';
 import { openSettings } from '@/settings/registry';
 import { useRunnableActions, watchRunnableActions } from '@/lib/runnableActions';
 import { EXPORT_FORMATS, useExportFormat } from '@/state/exportFormat';
 import { set, toast, useApp, type AppState } from '@/state/store';
 import type { RunnableAction } from '@/lib/actions';
-import ExportMenuItems, { exportsCircuit } from './ExportMenu';
+import ExportMenuItems from './ExportMenu';
 import styles from './TopBar.module.css';
 
 export interface QuickItem { id: string; label: string; icon: ReactNode; run: () => void; available: true | string; hint?: string }
@@ -31,22 +32,19 @@ export function runAction(actionId: string) {
 }
 
 /** The item an id names in this state (null: it no longer exists). */
-export function quickItem(id: string, state: AppState, remembered: keyof typeof EXPORT_FORMATS, actions: RunnableAction[]): QuickItem | null {
+export function quickItem(id: string, state: AppState, _remembered: keyof typeof EXPORT_FORMATS, actions: RunnableAction[]): QuickItem | null {
   {
-    if (id === 'export') {
-      const circuit = exportsCircuit(state);
-      const { command: commandId, label } = circuit ? { command: 'circuit.export.fabrication', label: 'Gerbers' } : EXPORT_FORMATS[remembered];
-      const Icon = command(commandId).icon;
-      return { id, label: `Export ${label}`, icon: <Icon size={15} />, run: () => runCommand(commandId), available: availability(command(commandId), state) };
-    }
+    // Exports are turned off for now: the export item is the fixed, disabled STEP button (TopBar's ExportButton).
+    if (id === 'export') return null;
     if (id.startsWith('command:')) {
       const commandId = id.slice('command:'.length);
-      if (!exists(commandId)) return null;
+      if (!exists(commandId) || isRemoved(commandId)) return null;
       const found = command(commandId);
       const Icon = found.icon;
       return { id, label: found.label, icon: <Icon size={15} />, run: () => runCommand(commandId), available: availability(found, state), hint: found.shortcut };
     }
     if (id.startsWith('action:')) {
+      if (inReview()) return null;
       const action = actions.find((item) => item.id === id.slice('action:'.length));
       if (!action) return null;
       return { id, label: `Run: ${action.title}`, icon: <Workflow size={15} />, run: () => runAction(action.id), available: true,
@@ -72,7 +70,8 @@ export default function QuickButton({ fallback }: { fallback: ReactNode }) {
   const actions = useRunnableActions((state) => state.actions);
   const custom = items.length > 0;
   const itemOf = useQuickItems(custom ? items : ['command:app.runAction']);
-  if (!custom && !actions.length) return <>{fallback}</>;
+  useApp((state) => state.reviewing);
+  if (!custom && (!actions.length || inReview())) return <>{fallback}</>;
   const chosen = custom ? items.map(itemOf).filter((item): item is QuickItem => item !== null) : [];
   const main = custom
     ? (chosen.find((item) => item.id === mainId) ?? chosen[0] ?? null)

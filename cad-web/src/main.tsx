@@ -25,6 +25,7 @@ import { bootstrapAuth, EmailSignInRequired, retrySignIn, TEAMS_RETURN } from '.
 import EmailSignIn from './auth/EmailSignIn';
 import { applyTeamParam, installEventSource, takeWorkspaceNotice } from './teams/current';
 import { takeInviteFragment } from './teams/invite';
+import { takeFolderParam } from './review/review';
 import BeforeYouStart from './terms/BeforeYouStart';
 import ServerReadyWait from './auth/ServerReadyWait';
 import { cadServerWaitEnabled } from './auth/serverReady';
@@ -60,6 +61,7 @@ applyThemeEarly();
 // Teams (docs/TEAMS.md): a deep link's team chooses this tab's workspace, and streams ask in it (teams/current.ts).
 applyTeamParam();
 takeInviteFragment();   // an invitation link's code: out of the address at once (teams/invite.ts)
+takeFolderParam();      // a shared folder's link (?folder=): opened in Open once signed in (review/review.ts); it grants nothing
 installEventSource();
 
 // Accounts (docs/ACCOUNTS.md): signed in (or dev mode) before anything loads data.
