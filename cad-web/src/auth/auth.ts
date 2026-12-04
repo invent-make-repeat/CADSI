@@ -16,7 +16,8 @@ import { create } from 'zustand';
 import { useApp, type Workspace } from '@/state/store';
 import { checkStaleWorkspace, HEADER as WORKSPACE_HEADER, isApi, loadWorkspaces, selectedWorkspace } from '@/teams/current';
 import { setCadServerWait } from './serverReady';
-import { setHostedWorkspace } from '@/hosted';
+import { signOutNext } from './accessLogout';
+import { isHostedWorkspace, setHostedWorkspace } from '@/hosted';
 
 export interface Account {
   mode: 'dev' | 'oidc' | 'email';
@@ -264,9 +265,12 @@ export async function verifyEmailCode(email: string, code: string): Promise<void
 }
 
 export async function signOut() {
+  // Clearing the unused email session cookie is harmless if none is set.
   await nativeFetch('/v1/auth/session', { method: 'DELETE' }).catch(() => undefined);
-  if (emailMode) { location.assign('/'); return; }
-  if (manager) await manager.signoutRedirect({ post_logout_redirect_uri: `${location.origin}/` });
+  const next = signOutNext({ hosted: isHostedWorkspace(), emailMode, oidc: !!manager, origin: location.origin });
+  if (next.kind === 'access') { location.assign(next.url); return; }
+  if (next.kind === 'email-reload') { location.assign(next.url); return; }
+  if (next.kind === 'oidc' && manager) await manager.signoutRedirect({ post_logout_redirect_uri: `${location.origin}/` });
 }
 
 async function loadAccount() {

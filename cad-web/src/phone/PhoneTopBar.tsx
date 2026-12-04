@@ -16,6 +16,7 @@ import { command, fullscreenAvailable, runCommand, setWorkspace, toggleFullscree
 import { openSettings } from '@/settings/registry';
 import { setThemeChoice, useThemeChoice, type ThemeChoice } from '@/state/theme';
 import { signOut, useAccount } from '@/auth/auth';
+import { isHostedWorkspace } from '@/hosted';
 import { openBugReport, openFeatureRequest, openMyReports, useFeedback } from '@/feedback/feedback';
 import BranchSwitcher from '@/shell/BranchSwitcher';
 import ExportMenuItems from '@/shell/ExportMenu';
@@ -213,14 +214,17 @@ export function MoreSheet() {
   const unseen = useFeedback((state) => state.unseen);
   const theme = useThemeChoice((state) => state.choice);
   const fullscreen = useApp((state) => state.fullscreen);
-  const dev = !account || account.mode !== 'oidc';
-  const name = account?.name || account?.username || 'Local user';
+  // Hosted CAD SI: Cloudflare Access is the sign-in (same as the desktop account menu).
+  const hosted = isHostedWorkspace();
+  const dev = !hosted && (!account || account.mode === 'dev');
+  const name = account?.name || account?.username || (hosted ? 'Signed in' : 'Local user');
   const then = (run: () => void) => () => { closeSheet(); run(); };
   return (
     <Sheet open={shown} onClose={closeSheet} label="More" title="CAD SI" size="full" id="phone-more-sheet">
       <section className={styles.account} id="account-card">
         <strong>{name}</strong>
-        <span>{dev ? 'Development server · no sign-in' : account.email || account.username}</span>
+        <span>{hosted ? (account?.email || account?.username || 'Signed in with Cloudflare Access') : dev ? 'Development server · no sign-in' : account?.email || account?.username}</span>
+        {hosted && account && (account.email || account.username) ? <span>Signed in with Cloudflare Access</span> : null}
       </section>
       <section className={styles.list}>
         <ActionRow icon={<Search size={19} />} label="Search commands" onClick={() => openSheet('tools', true)} />
