@@ -1,5 +1,5 @@
 /**
- * CADSI Studio's sign-in screen (auth mode "email"): enter an email address, get a 6-digit code by email, enter it.
+ * CAD SI Studio's sign-in screen (auth mode "email"): enter an email address, get a 6-digit code by email, enter it.
  * The server answers the same way whether or not an address may sign in, so this screen never says which can.
  * On success the server has set the session cookie and the page loads again, signed in (a pending desktop Connect
  * request kept in sessionStorage by main.tsx then shows its consent dialog).
@@ -47,7 +47,7 @@ export default function EmailSignIn() {
     <div id="email-sign-in" style={page}>
       {step === 'email' ? (
         <form style={card} onSubmit={(event) => void send(event)}>
-          <div style={{ fontSize: 18, fontWeight: 600 }}>Sign in to CADSI Studio</div>
+          <div style={{ fontSize: 18, fontWeight: 600 }}>Sign in to CAD SI Studio</div>
           <div style={{ fontSize: 13, color: 'var(--text-2)' }}>Enter your work email. We’ll send you a sign-in code.</div>
           <input id="email-sign-in-address" style={input} type="email" autoComplete="email" required autoFocus
                  value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@company.com" />
