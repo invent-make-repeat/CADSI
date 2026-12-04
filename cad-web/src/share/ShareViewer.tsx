@@ -196,7 +196,7 @@ export default function ShareViewer({ token }: { token: string }) {
       const data = (await response.json()) as Info;
       if (cancelled) return;
       setInfo(data);
-      document.title = `${data.name} · STEVE Studio`;
+      document.title = `${data.name} · CAD SI`;
       setDecalImageUrl((id) => `${data.decals}${encodeURIComponent(id)}`);
       setState('ready');
       // The canvas mounts with 'ready'; open the model once its camera controls exist.

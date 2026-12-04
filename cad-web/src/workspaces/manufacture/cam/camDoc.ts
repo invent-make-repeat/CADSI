@@ -223,7 +223,7 @@ export async function saveCamProgram(record: ProgramRecord, program: EditorProgr
   // Checked here first, so the form shows which field.
   camProgram(program, (pin) => shopKey(shop, pin), {});
   const saved = await changeSource(id, what, (doc) => {
-    if (doc.revision !== record.revision) return 'This program was changed since it was shown (in its code, or by CADSI). It’s reloaded: make the change again.';
+    if (doc.revision !== record.revision) return 'This program was changed since it was shown (in its code, or by CAD SI). It’s reloaded: make the change again.';
     const source = readProgram(doc.code);
     if (!source.program) return `${source.problem ?? 'main.py has no program.'} Edit it in the program’s Code (main.py line ${source.line}).`;
     const meant = camProgram(program, (pin) => shopKey(shop, pin), source.program);
@@ -325,8 +325,8 @@ export async function runCam(id: string, { announce = false }: { announce?: bool
       if (step.done) {
         const { loadJobs } = await import('./state');
         void loadJobs(step.program.id);
-        if (step.stage === 'verified') toast('success', 'Program verified', 'Every operation ran, the G-code is posted and CADSI’s checks passed.');
-        else if (step.stage === 'checked') toast('info', 'Program posted', 'Every operation ran and the G-code is posted; some of CADSI’s checks couldn’t be completed: see the run’s checks.');
+        if (step.stage === 'verified') toast('success', 'Program verified', 'Every operation ran, the G-code is posted and CAD SI’s checks passed.');
+        else if (step.stage === 'checked') toast('info', 'Program posted', 'Every operation ran and the G-code is posted; some of CAD SI’s checks couldn’t be completed: see the run’s checks.');
         else if (step.stage === 'failed') {
           const checks = step.error?.code === 'run_failed_checks' && step.verification ? ' The checks are listed in the program’s Run section, each with where it happened.' : '';
           failed(`${namedFailure(step.error, get().frozen[id], 'An operation failed: see the run in the program.')}${checks}`);

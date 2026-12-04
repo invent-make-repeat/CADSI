@@ -9,14 +9,16 @@ export const CLASS_CHOICES: { id: ModelClass; label: string; shape: string; colo
   { id: 'confidential', label: 'Confidential', shape: '●', color: '#6a3d9a', help: 'Grok cannot see it, and it cannot go in any share or export.' },
 ];
 
-/** The prompt opens only for a model still waiting for its class. A model from before the gate is public and is never asked. */
+/** The prompt opens for a model still waiting for its class: a new pending model, or one from before the gate (no key). */
 export function needsClass(info: ClassInfo | null): boolean {
-  return !!info && info.pending;
+  return !!info && (info.pending || info.legacy);
 }
 
 /** What the dialog says while the choice is open: the model stays closed until it is made. */
 export function pendingNote(info: ClassInfo | null): string {
-  return needsClass(info)
-    ? 'Until you choose, this model is treated as confidential: Grok cannot see it and it stays out of every share and export.'
+  if (!needsClass(info)) return '';
+  const prefix = info?.legacy
+    ? 'This model was made before classes existed, so it has no class chosen yet. '
     : '';
+  return prefix + 'Until you choose, this model is treated as confidential: Grok cannot see it and it stays out of every share and export.';
 }

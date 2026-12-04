@@ -113,7 +113,7 @@ class Service:
                 self.send_header('Content-Type', 'text/plain; charset=utf-8')
                 self.send_header('Cache-Control', 'no-store')
                 self.end_headers()
-                self.wfile.write(b'Return to CADSI to see the sign-in result. You may close this tab.')
+                self.wfile.write(b'Return to CAD SI to see the sign-in result. You may close this tab.')
 
             def log_message(self, *_):
                 pass

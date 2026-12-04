@@ -10,6 +10,7 @@ import { BookOpen, Check, ChevronDown, ChevronUp, Download, FileCode, ListTree, 
 import type { EditorView } from '@codemirror/view';
 import { Button, IconButton, Menu, MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuTrigger, Shortcut, Spinner, Switch } from '@/ui';
 import { buildFailureReport, get, isPreviewStale, readOnlyReason, set, useApp } from '@/state/store';
+import { openingDocument } from '@/state/opening';
 import { downloadSource, loadExample, openFile, openReferenceModel, saveDocument, setCode, updateModel } from '@/state/actions';
 import { fileLabel, filesOf, hasFiles, isTable, MAIN, PARAMS, sourceFiles } from '@/state/design';
 import { Api, type Kind } from '@/lib/api';
@@ -125,7 +126,7 @@ function useCircuitDiagnostics(fix: (line: number, message: string) => void): So
     const lines = code.split('\n').length;
     const add = (d: SourceDiagnostic) => {
       if (d.line < 1 || d.line > lines || out.some((other) => other.line === d.line && other.severity === d.severity)) return;
-      out.push(d.severity === 'error' ? { ...d, action: { label: 'Fix with CADSI', run: () => fix(d.line, d.message) } } : d);
+      out.push(d.severity === 'error' ? { ...d, action: { label: 'Fix with CAD SI', run: () => fix(d.line, d.message) } } : d);
     };
     if (error) add({ ...circuitError(error), severity: 'error' });
     for (const problem of problems) {
@@ -149,7 +150,7 @@ function useDiagnostics(fix: (line: number, message: string, feature?: string) =
     const out: SourceDiagnostic[] = [];
     const add = (d: SourceDiagnostic, feature?: string) => {
       if (out.some((other) => other.line === d.line && other.severity === d.severity)) return;
-      out.push(d.severity === 'error' ? { ...d, action: { label: 'Fix with CADSI', run: () => fix(d.line, d.message, feature) } } : d);
+      out.push(d.severity === 'error' ? { ...d, action: { label: 'Fix with CAD SI', run: () => fix(d.line, d.message, feature) } } : d);
     };
     if (error) for (const d of diagnosticsFromTraceback(error, blender ? 'main.py' : design ? `/work/${activeFile}` : '/work/model.py', code)) add(d);
     for (const d of modeling?.diagnostics ?? []) add({ line: d.line, message: d.message, severity: d.severity });
@@ -167,6 +168,7 @@ function useDiagnostics(fix: (line: number, message: string, feature?: string) =
 
 function DocumentSource() {
   const doc = useApp((state) => state.doc);
+  const opening = useApp(openingDocument);
   const busy = useApp((state) => state.busy);
   const locked = useApp((state) => readOnlyReason(state) !== null);
   const phase = useApp((state) => state.phase);
@@ -399,10 +401,10 @@ function DocumentSource() {
         if (v && (!hasFiles(get().doc.kind) || get().doc.activeFile === file)) v.dispatch({ effects: setBaseline.of(outcome.before) });
         else pendingBaseline.current = { file, text: outcome.before };
         if (outcome.reply) setNote({ tone: 'info', text: outcome.reply });
-      } else if (outcome.status === 'unchanged') setNote({ tone: 'info', text: outcome.reply ? `CADSI didn’t change ${shownFile}: ${outcome.reply}` : `CADSI didn’t change ${shownFile}.` });
-      else if (outcome.status === 'moved-on') setNote({ tone: 'info', text: 'CADSI finished, but the design changed meanwhile: its edit is in the design’s history (and CADSI’s chat).' });
-      else if (outcome.status === 'stopped') setNote({ tone: 'info', text: 'Stopped. Anything CADSI had already saved stays in the design’s history.' });
-      else setNote({ tone: 'error', text: outcome.error ?? 'CADSI could not finish.' });
+      } else if (outcome.status === 'unchanged') setNote({ tone: 'info', text: outcome.reply ? `CAD SI didn’t change ${shownFile}: ${outcome.reply}` : `CAD SI didn’t change ${shownFile}.` });
+      else if (outcome.status === 'moved-on') setNote({ tone: 'info', text: 'CAD SI finished, but the design changed meanwhile: its edit is in the design’s history (and CAD SI’s chat).' });
+      else if (outcome.status === 'stopped') setNote({ tone: 'info', text: 'Stopped. Anything CAD SI had already saved stays in the design’s history.' });
+      else setNote({ tone: 'error', text: outcome.error ?? 'CAD SI could not finish.' });
     } catch (error) {
       setNote({ tone: 'error', text: (error as Error).message });
     } finally {
@@ -442,6 +444,8 @@ function DocumentSource() {
     },
   }), []);
 
+  // Between one document and the next (a tab switch): blank, not a message that is gone a moment later.
+  if (!doc.open && opening) return <div className={styles.empty} aria-busy />;
   if (!doc.open) return <div className={styles.empty}><FileCode size={26} /><p>Open or create a design to edit its source.</p></div>;
 
   const status = busy ? 'Building…' : phase === 'failed' ? 'Build failed' : stale ? (live ? 'Waiting to build…' : 'Changes not built yet') : 'Up to date';
@@ -483,10 +487,10 @@ function DocumentSource() {
             <span className={styles.steveMark}>S</span>
             {task ? <>
               <Spinner size={12} />
-              <span className={styles.steveText}>CADSI is working on “{task.label}”…</span>
+              <span className={styles.steveText}>CAD SI is working on “{task.label}”…</span>
               <Button size="sm" variant="ghost" icon={<Square />} onClick={() => { task.signal.stopped = true; }} id="source-steve-stop">Stop</Button>
             </> : review > 0 ? <>
-              <span className={styles.steveText}>Review CADSI’s change · {review} {review === 1 ? 'place' : 'places'}{note ? ` — ${note.text.split('\n')[0]}` : ''}</span>
+              <span className={styles.steveText}>Review CAD SI’s change · {review} {review === 1 ? 'place' : 'places'}{note ? ` — ${note.text.split('\n')[0]}` : ''}</span>
               <Button size="sm" variant="ghost" icon={<Check />} onClick={() => { if (viewRef.current) resolveAll(viewRef.current, true); setNote(null); }} id="source-keep-all">Keep all</Button>
               <Button size="sm" variant="ghost" icon={<X />} onClick={() => { if (viewRef.current) resolveAll(viewRef.current, false); setNote(null); }} id="source-undo-all">Undo all</Button>
             </> : note && <>

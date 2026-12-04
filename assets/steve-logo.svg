@@ -1,5 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="STEVE">
-  <rect x="1" y="1" width="46" height="46" rx="11" fill="#1c3733" stroke="#2e4d49" stroke-width="1.25"/>
-  <path d="M34 15H18.5a4.5 4.5 0 0 0 0 9h11a4.5 4.5 0 0 1 0 9H13.5" fill="none" stroke="#addec7" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="34.6" cy="15" r="2.1" fill="#e1bb88"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img" aria-label="CAD SI">
+  <title>CAD SI</title>
+  <rect width="600" height="600" rx="118" fill="#2B2C30"/>
+  <g fill="none" stroke="#E07A2F" stroke-width="2.6" stroke-linecap="round">
+    <rect x="197" y="197" width="206" height="206"/>
+    <path d="M197 197L150 150M403 197L450 150M197 403L150 450M403 403L450 450"/>
+    <path d="M74 300H526M300 74V526" stroke-dasharray="22 7 4 7"/>
+    <path d="M100 287v26M500 287v26M287 100h26M287 500h26"/>
+  </g>
+  <rect x="132" y="132" width="336" height="336" rx="40" fill="none" stroke="#4C9BE8" stroke-width="17"/>
+  <circle cx="300" cy="300" r="85" fill="none" stroke="#4C9BE8" stroke-width="16"/>
 </svg>

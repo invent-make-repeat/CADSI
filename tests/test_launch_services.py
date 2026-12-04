@@ -96,7 +96,7 @@ class UpdateTests(unittest.TestCase):
                     updater.check()
                 self.assertEqual(calls,['https://dl.cadsi.studio/windows/latest.json'])
                 self.assertFalse(updater.status()['ready'])
-                self.assertEqual(updater.message,'CADSI is up to date.')
+                self.assertEqual(updater.message,'CAD SI is up to date.')
             finally:updater.close()
 
     def test_signed_manifest_tampering_expiry_and_host(self):

@@ -130,6 +130,8 @@ class ArchiveTests(unittest.TestCase):
         self.assertEqual(info['docs_written'], [])
 
     def test_exclude_redacted_export(self):
+        from helpers import set_class
+        set_class(self.project, 'public')
         out = self.root / 'public.zip'
         info = export_archive(self.project, out, exclude_redacted=True)
         self.assertEqual(sorted(info['excluded']), ['data/internal-cost.yaml', 'nodes/internal-cost-basis.md'])
@@ -168,9 +170,14 @@ class ModelClassArchiveTests(unittest.TestCase):
         from steve_desktop import doc_class
         doc_class.write_class(self.project / 'project.steve', level)
 
-    def test_a_model_from_before_the_gate_exports_as_before(self):
-        export_archive(self.project, self.root / 'old.zip')
-        self.assertTrue((self.root / 'old.zip').is_file())
+    def test_a_model_from_before_the_gate_is_refused_except_on_the_owners_box(self):
+        with self.assertRaises(DocsError) as ctx:
+            export_archive(self.project, self.root / 'old.zip')
+        self.assertIn('has not been given a class', str(ctx.exception))
+        self.assertFalse((self.root / 'old.zip').exists())
+        export_archive(self.project, self.root / 'box.zip', profile='box-only')
+        self.assertTrue((self.root / 'box.zip').is_file())
+        self.assertNotIn('classification', json.loads((self.project / 'project.steve').read_text()))
 
     def test_public_and_internal_by_profile(self):
         self.set_class('public')
@@ -183,10 +190,13 @@ class ModelClassArchiveTests(unittest.TestCase):
         self.assertTrue((self.root / 'c.zip').is_file())
 
     def test_confidential_and_unclassified_are_refused_everywhere_but_the_owners_own_box(self):
-        for level in ('confidential', 'pending'):
+        for level in ('confidential', 'pending', None):                 # None = no key, a pre-gate model
             path = self.project / 'project.steve'
             state = json.loads(path.read_text())
-            state['classification'] = level
+            if level is None:
+                state.pop('classification', None)
+            else:
+                state['classification'] = level
             path.write_text(json.dumps(state))
             for profile in ('share-coworker', 'access-site'):
                 with self.assertRaises(DocsError, msg=f'{level} {profile}'):

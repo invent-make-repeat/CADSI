@@ -11,12 +11,7 @@
 
 .brand { display: flex; align-items: center; gap: 9px; padding-right: 4px; }
 .brand img { width: 22px; height: 22px; border-radius: 5px; box-shadow: 0 0 0 1px var(--line-2); }
-.wordmark { font-size: 12.5px; font-weight: 700; letter-spacing: 0.2em; color: var(--text-1); white-space: nowrap; display: inline-grid; }
-/* The invisible full word sets the width; the visible letters (which may lose their T) sit over it, left-aligned. */
-.wordmark > .wordmarkSizer, .wordmark > .wordmarkText { grid-area: 1 / 1; justify-self: start; }
-.wordmarkSizer { visibility: hidden; }
-/* The T that drops out in Electronics (CADSI → SEVE): its box shrinks to nothing while the letter falls away. */
-.wordmarkT { display: inline-block; vertical-align: top; white-space: nowrap; }
+.wordmark { font-size: 12.5px; font-weight: 700; letter-spacing: 0.2em; color: var(--text-1); white-space: nowrap; }
 
 .fileMenu {
   display: flex;

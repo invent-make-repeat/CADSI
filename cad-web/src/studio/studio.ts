@@ -21,7 +21,7 @@ export function refreshStudio():Promise<void> {
   if(requestGeneration!==generation)return;
   const previous=useStudio.getState().state;
   useStudio.setState({state,error:''});
-  if(previous?.busy&&!state.busy)toast(state.error?'warning':'success',state.error?'Studio connection needs attention':'CADSI Studio',state.error||state.message);
+  if(previous?.busy&&!state.busy)toast(state.error?'warning':'success',state.error?'Studio connection needs attention':'CAD SI Studio',state.error||state.message);
  }).catch((e:Error)=>{if(requestGeneration===generation)useStudio.setState({error:e.message});}).finally(()=>{refresh=null;});
  return refresh;
 }
@@ -46,7 +46,7 @@ export async function studioAction(action:string,body:object={}) {
   const state=await api<StudioState>('/v1/local/studio/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   useStudio.setState({state});
   if(action==='connect')toast('info','Studio sign-in','Complete sign-in in your browser.');
- } catch(e) {const message=(e as Error).message;useStudio.setState({error:message,...(optimistic?{state:previous}:{})});toast('warning','CADSI Studio',message);}
+ } catch(e) {const message=(e as Error).message;useStudio.setState({error:message,...(optimistic?{state:previous}:{})});toast('warning','CAD SI Studio',message);}
  finally {useStudio.setState({sending:false});}
 }
 export function openStudioProjects(){useStudio.setState({source:'studio',accountMenuOpen:false});set({dialog:'open'});}

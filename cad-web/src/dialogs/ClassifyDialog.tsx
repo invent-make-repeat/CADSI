@@ -33,7 +33,6 @@ export default function ClassifyDialog({ open }: { open: boolean }) {
             <span><b>{choice.label}</b>{info?.classification === choice.id && !pending ? ' (current)' : ''}<br /><span style={{ fontSize: 13, opacity: 0.85 }}>{choice.help}</span></span>
           </button>
         ))}
-        {info?.legacy && <div style={{ fontSize: 13, opacity: 0.8 }}>This model was made before classes existed, so it is public. It stays public unless you choose another class.</div>}
         {error && <div role="alert" style={{ fontSize: 13, color: 'inherit', border: `1px solid ${ORANGE}`, borderRadius: 6, padding: '8px 10px' }}>{error}</div>}
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
           <Button onClick={() => set({ dialog: null })} disabled={saving}>{pending ? 'Ask me later' : 'Close'}</Button>

@@ -7,6 +7,7 @@ import { BrowserGroup } from '@/shell/Browser';
 import { useApp, type AppState } from '@/state/store';
 import { MAIN, filesOf } from '@/state/design';
 import { num } from '@/lib/format';
+import { sectionKeepsPositive } from '@/viewport/sectionCut';
 import { editSectionView, extent, holdsSections, parseSectionViews, removeSectionView, showSectionViewCode, toggleSectionView, type SectionView } from '@/viewport/sectionViews';
 import { MenuLines, type Line } from './ItemMenu';
 import styles from '@/shell/Browser.module.css';
@@ -37,7 +38,7 @@ function SectionRow({ view, depth }: { view: SectionView; depth: number }) {
   return (
     <TreeRow depth={depth} icon={<SectionIcon size={14} />} label={<span className={styles.mono}>{view.name}</span>} meta={where} item={`section-view:${view.name}`}
       selected={shown} dimmed={outside}
-      title={`Section ${view.name}: cut at ${where}, ${view.flip ? 'keeping the side above' : 'keeping the side below'}${outside && range ? ` · outside the model now (${num(range[0])} to ${num(range[1])} mm)` : ''} · click to ${shown ? 'clear' : 'show'} it · double-click for its code`}
+      title={`Section ${view.name}: cut at ${where}, ${sectionKeepsPositive(view.axis, view.flip) ? 'keeping the side above' : 'keeping the side below'}${outside && range ? ` · outside the model now (${num(range[0])} to ${num(range[1])} mm)` : ''} · click to ${shown ? 'clear' : 'show'} it · double-click for its code`}
       menu={<MenuLines lines={menu(view, shown, busy)} />} onClick={() => toggleSectionView(view)} onDoubleClick={() => showSectionViewCode(view)}
       actions={(
         <button type="button" className={styles.eye} data-hidden={!shown || undefined} data-section-view={view.name} aria-pressed={shown}

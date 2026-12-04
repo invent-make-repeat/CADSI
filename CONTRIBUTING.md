@@ -1,4 +1,4 @@
-# Contributing to CADSI
+# Contributing to CAD SI
 
 Thank you for helping. Contributions are accepted under the Apache License 2.0
 (see `LICENSE`); by submitting a change you agree it may be distributed under it.
@@ -49,9 +49,9 @@ The Windows build downloads the sketch solver's Node.js runtime with
 
 ## Issues and pull requests
 
-Steve Desktop is a local CAD app, and it gets fixes for things that don't work. We don't add new features to it; for
-more features, try Steve Studio (https://cadsi.studio). Support for a new platform (another operating system or
-architecture) is welcome, but please open an issue to discuss it before you start: a maintainer decides each one.
+The desktop app is a local CAD host. The hosted product at https://cadsi.studio is CAD SI, an independent public
+fork (invent-make-repeat/CADSI). It is not official upstream STEVE. Support for a new platform (another operating
+system or architecture) is welcome, but please open an issue to discuss it before you start: a maintainer decides each one.
 
 **One problem per issue.** If you've found several things, open one issue for each. An issue that covers several
 unrelated problems will be asked to be split before anything else happens.

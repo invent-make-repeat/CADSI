@@ -21,10 +21,13 @@ import { viewer } from './viewport/viewer';
 import { setCode, updateModel } from './state/actions';
 import { startAutoBuild } from './state/autobuild';
 import { loadFeedbackConfig } from './feedback/feedback';
-import { bootstrapAuth, retrySignIn, TEAMS_RETURN } from './auth/auth';
+import { bootstrapAuth, EmailSignInRequired, retrySignIn, TEAMS_RETURN } from './auth/auth';
+import EmailSignIn from './auth/EmailSignIn';
 import { applyTeamParam, installEventSource, takeWorkspaceNotice } from './teams/current';
 import { takeInviteFragment } from './teams/invite';
 import BeforeYouStart from './terms/BeforeYouStart';
+import ServerReadyWait from './auth/ServerReadyWait';
+import { cadServerWaitEnabled } from './auth/serverReady';
 import { loadTerms, type Terms } from './terms/terms';
 import { exportAnimatedGlb } from './motion/exportMotion';
 import { usePresent } from './present/state';
@@ -120,13 +123,27 @@ async function termsToAccept(): Promise<Terms | null> {
 void bootstrapAuth().then(async () => {
   const terms = await termsToAccept();
   const root = createRoot(document.getElementById('root')!);
-  if (terms) root.render(<StrictMode><BeforeYouStart terms={terms} onAccepted={() => startApp(root)} /></StrictMode>);
-  else startApp(root);
+  // Hosted CAD SI: after Access (and terms, if any), wait until the CAD server is ready before the workspace opens.
+  const enter = () => enterApp(root);
+  if (terms) root.render(<StrictMode><BeforeYouStart terms={terms} onAccepted={enter} /></StrictMode>);
+  else enter();
 }, (error: unknown) => {
   // Signing in couldn't finish (or the server couldn't be reached): say so with a way out, never a blank page.
+  if (error instanceof EmailSignInRequired) {   // CADSI Studio: sign in with email + code, then load again
+    createRoot(document.getElementById('root')!).render(<StrictMode><EmailSignIn /></StrictMode>);
+    return;
+  }
   console.error(error);
   createRoot(document.getElementById('root')!).render(<SignInProblem />);
 });
+
+function enterApp(root: Root) {
+  if (cadServerWaitEnabled()) {
+    root.render(<StrictMode><ServerReadyWait onReady={() => startApp(root)} /></StrictMode>);
+    return;
+  }
+  startApp(root);
+}
 
 function startApp(root: Root) {
   installSettings();  // The account's settings, before anything they shape (settings/install.ts).

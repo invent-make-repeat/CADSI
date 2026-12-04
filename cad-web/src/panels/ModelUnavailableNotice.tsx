@@ -11,7 +11,7 @@ export default function ModelUnavailableNotice({ id, model, offered, onChoose }:
 }) {
   return (
     <div className={styles.modelChoice} id={id} role="group" aria-label="Choose a model">
-      <span><b>{model}</b> isn’t offered any more. Choose the model CADSI uses:</span>
+      <span><b>{model}</b> isn’t offered any more. Choose the model CAD SI uses:</span>
       <div className={styles.modelOptions}>
         {offered.map((item) => (
           <button key={item.id} type="button" className={styles.modelOption} data-model={item.id} onClick={() => onChoose(item.id)}>{item.label}</button>

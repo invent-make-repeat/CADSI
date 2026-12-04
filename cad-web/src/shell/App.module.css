@@ -8,6 +8,9 @@
   background: var(--bg-0);
   overflow: hidden;
 }
+/* The docs view has no ribbon, so its row goes too and the page rises into it. */
+.app[data-docs] { grid-template-rows: var(--topbar-h) auto minmax(0, 1fr) var(--status-h); }
+
 
 .main {
   display: flex;

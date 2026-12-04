@@ -13,7 +13,7 @@ import styles from '../Settings.module.css';
 
 const metadata = () => useApp.getState().displayed?.metadata;
 registerCredit({ name: 'CadQuery (STEVE’s fork)', href: () => cadquerySourceHref(metadata()?.cadquery_source), license: 'Apache 2.0',
-  credit: <>STEVE’s fork of CadQuery, the open-source parametric CAD library CADSI runs. Upstream: <a className={styles.link} href="https://github.com/CadQuery/cadquery" target="_blank" rel="noreferrer">CadQuery/cadquery</a>, by the CadQuery contributors.</>,
+  credit: <>STEVE’s fork of CadQuery, the open-source parametric CAD library CAD SI runs. Upstream: <a className={styles.link} href="https://github.com/CadQuery/cadquery" target="_blank" rel="noreferrer">CadQuery/cadquery</a>, by the CadQuery contributors.</>,
   version: () => metadata()?.cadquery_version ?? null });
 registerCredit({ name: 'OCP (cadquery-ocp)', href: 'https://github.com/CadQuery/OCP', license: 'Apache 2.0',
   credit: 'The Python bindings to Open CASCADE that CadQuery runs on, by the CadQuery contributors.',
@@ -32,12 +32,12 @@ export default function AboutSection() {
   }, []);
   return (
     <SettingsPage section={section}>
-      <Card title="CADSI" id="about-version"
+      <Card title="CAD SI" id="about-version"
         description={<span id="about-build">{version ? <>Build <code className={styles.inlineCode}>{version}</code></> : 'Local CAD · Studio-compatible runtime'}</span>}
         actions={<span className={styles.aboutMark}><img src={mark} alt="" /></span>}>
-        <p className={styles.rowHint}>CADSI (Computer Aided Design Super Intelligence) builds and edits CAD on this machine.</p>
+        <p className={styles.rowHint}>CAD SI (Computer Aided Design Super Intelligence) builds and edits CAD on this machine.</p>
       </Card>
-      <Card title="Built on open source" id="about-credits" description="CADSI stands on these engines. Each name opens the source CADSI runs.">
+      <Card title="Built on open source" id="about-credits" description="CAD SI stands on these engines. Each name opens the source CAD SI runs.">
         {engineCredits().map((item) => (
           <div key={item.name} className={styles.credit} data-credit={item.name}>
             <a className={styles.link} href={typeof item.href === 'function' ? item.href() : item.href} target="_blank" rel="noreferrer"><b>{item.name}</b><ExternalLink size={11} /></a>

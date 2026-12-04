@@ -1,6 +1,8 @@
 /**
  * Accounts (docs/ACCOUNTS.md). Before the app renders, `bootstrapAuth` asks the server how people sign in:
  * - dev: one local person; nothing to do (labs, tests, a one-person install).
+ * - email: the hosted CADSI Studio's own sign-in (email + one-time code, the server sets an HttpOnly session cookie);
+ *   no session yet: bootstrapAuth rejects with EmailSignInRequired and main.tsx shows the sign-in screen.
  * - oidc: sign in with the deployment's provider (Keycloak) through oidc-client-ts: Authorization Code + PKCE, with
  *   tokens renewed by the refresh token before they expire. Every same-origin request then carries the access token
  *   (the fetch wrapper below, and `bearer()` for the XHR upload), and the server sets an HttpOnly cookie from it for
@@ -13,9 +15,10 @@ import { UserManager, WebStorageStateStore } from 'oidc-client-ts';
 import { create } from 'zustand';
 import { useApp, type Workspace } from '@/state/store';
 import { checkStaleWorkspace, HEADER as WORKSPACE_HEADER, isApi, loadWorkspaces, selectedWorkspace } from '@/teams/current';
+import { setCadServerWait } from './serverReady';
 
 export interface Account {
-  mode: 'dev' | 'oidc';
+  mode: 'dev' | 'oidc' | 'email';
   name: string;
   username: string;
   email: string;
@@ -31,7 +34,8 @@ export interface Account {
 export const useAccount = create<{ account: Account | null }>(() => ({ account: null }));
 
 let manager: UserManager | null = null;
-let ready = false;  // Signed in and the session started: from then on a 401 means the session ended.
+let ready = false;
+let emailMode = false;  // CADSI Studio's email + code sign-in: a 401 after signing in means the session ended.  // Signed in and the session started: from then on a 401 means the session ended.
 // globalThis is window in the browser; it also lets this module load where there's no window (Node tests).
 const nativeFetch = globalThis.fetch.bind(globalThis);
 
@@ -68,6 +72,11 @@ function installFetch() {
   window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = urlOf(input);
     const workspace = selectedWorkspace();   // the team this tab works in (teams/current.ts), in every mode
+    if (emailMode && sameOrigin(url)) {
+      const response = await nativeFetch(input, init);
+      if (ready && response.status === 401 && new URL(url, location.href).pathname.startsWith('/v1/')) location.reload();
+      return response;
+    }
     if (!sameOrigin(url) || (!manager && !(workspace && isApi(url)))) return nativeFetch(input, init);
     const headers = new Headers(init?.headers ?? (input instanceof Request ? input.headers : undefined));
     if (workspace && isApi(url) && !headers.has(WORKSPACE_HEADER)) headers.set(WORKSPACE_HEADER, workspace);
@@ -226,8 +235,36 @@ export function deleteSignInAccount(): boolean {
   return true;
 }
 
+/** No CADSI Studio session yet (email mode): main.tsx shows the email sign-in screen. */
+export class EmailSignInRequired extends Error {}
+
+async function postJson(path: string, body: unknown): Promise<{ ok: boolean; status: number; data: Record<string, unknown> }> {
+  const response = await nativeFetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  let data: Record<string, unknown> = {};
+  try { data = await response.json(); } catch { /* no body */ }
+  return { ok: response.ok, status: response.status, data };
+}
+const messageOf = (data: Record<string, unknown>, fallback: string) => {
+  const detail = data.detail as { message?: string } | string | undefined;
+  return (typeof detail === 'string' ? detail : detail?.message) || (typeof data.message === 'string' ? data.message : '') || fallback;
+};
+
+/** Asks for a sign-in code. The answer is the same whether or not the address may sign in. */
+export async function requestEmailCode(email: string): Promise<string> {
+  const answer = await postJson('/v1/auth/email/request', { email });
+  if (!answer.ok) throw new Error(messageOf(answer.data, 'Could not send a code. Try again.'));
+  return messageOf(answer.data, 'Check your email for a code.');
+}
+
+/** Checks the code; on success the server has set the session cookie. */
+export async function verifyEmailCode(email: string, code: string): Promise<void> {
+  const answer = await postJson('/v1/auth/email/verify', { email, code });
+  if (!answer.ok) throw new Error(messageOf(answer.data, "That code didn't work."));
+}
+
 export async function signOut() {
   await nativeFetch('/v1/auth/session', { method: 'DELETE' }).catch(() => undefined);
+  if (emailMode) { location.assign('/'); return; }
   if (manager) await manager.signoutRedirect({ post_logout_redirect_uri: `${location.origin}/` });
 }
 
@@ -238,8 +275,8 @@ async function loadAccount() {
 
 /** Resolves once the person may use the app (signed in, or dev mode). In oidc mode it may navigate to sign-in. */
 export async function bootstrapAuth(): Promise<void> {
-  let config: ({ mode: 'dev' } | { mode: 'oidc'; issuer: string; client_id: string; scopes: string })
-    & { workspaces?: Workspace[]; unavailable?: Partial<Record<Workspace, string>>; admin_only?: Workspace[]; blender_installed?: boolean };
+  let config: ({ mode: 'dev' } | { mode: 'email' } | { mode: 'oidc'; issuer: string; client_id: string; scopes: string })
+    & { workspaces?: Workspace[]; unavailable?: Partial<Record<Workspace, string>>; admin_only?: Workspace[]; blender_installed?: boolean; cad_server_wait?: boolean };
   installFetch();   // the workspace header in every mode; the sign-in's token too in oidc mode
   try {
     const response = await nativeFetch('/v1/auth/config');
@@ -247,6 +284,8 @@ export async function bootstrapAuth(): Promise<void> {
   } catch {
     config = { mode: 'dev' };  // A server from before accounts, or briefly unreachable: it will say so itself.
   }
+  // Hosted CAD SI advertises this so the app waits for the CAD server after Access, before the workspace opens.
+  setCadServerWait(!!config.cad_server_wait);
   // Blender documents build on their own lane (compose.blender.yaml): new ones are offered only where it runs.
   useApp.setState({ blenderInstalled: !!config.blender_installed });
   if (config.workspaces?.length) {
@@ -260,6 +299,16 @@ export async function bootstrapAuth(): Promise<void> {
     };
     apply(!!useAccount.getState().account?.admin);
     if (previewed.length) useAccount.subscribe((state) => apply(!!state.account?.admin));
+  }
+  if (config.mode === 'email') {
+    emailMode = true;
+    const me = await nativeFetch('/v1/me');
+    if (me.status === 401) throw new EmailSignInRequired('sign-in required');
+    if (!me.ok) throw new SignInError(`account: HTTP ${me.status}`);
+    useAccount.setState({ account: (await me.json()) as Account });
+    ready = true;
+    await loadWorkspaces().catch(() => undefined);
+    return;
   }
   if (config.mode !== 'oidc') {
     await loadWorkspaces().catch(() => undefined);   // before the account: a team this tab left falls back to Personal

@@ -92,7 +92,7 @@ class LocalAssistant(LocalSettings):
         deleted, skipped = [], []
         for identifier in identifiers:
             if self.panel.busy and self.panel.active['id'] == identifier:
-                skipped.append({'id': identifier, 'reason': 'CADSI is still working.'})
+                skipped.append({'id': identifier, 'reason': 'CAD SI is still working.'})
             elif any(s['id'] == identifier for s in self.panel.sessions):
                 self.panel.sessions[:] = [s for s in self.panel.sessions if s['id'] != identifier]
                 deleted.append(identifier)
@@ -200,7 +200,7 @@ class LocalAssistant(LocalSettings):
         if identifier in self.runs:
             return self.public(self.runs[identifier])
         if self.panel.busy:
-            raise HTTPException(409, 'CADSI is already working. Stop or wait before sending another message.')
+            raise HTTPException(409, 'CAD SI is already working. Stop or wait before sending another message.')
         attachments, content = self.images.resolve(body.get('attachments', []))
         message = str(body.get('message', '')).strip()
         if (not message and not attachments) or len(message) > 50000:

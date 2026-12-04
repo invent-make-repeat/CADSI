@@ -89,7 +89,7 @@ const needsDocument = (state: AppState) => state.doc.open || 'Open or create a d
 const needsModel = (state: AppState) => !!state.displayed || 'There’s no geometry yet.';
 const needsIdle = (state: AppState) => !state.busy || 'Wait for the current operation to finish.';
 const drawingDeclared = (state: AppState) => declaresDrawing(state.doc)
-  || 'No drawing yet: add a sheet in the Drawing tab, or ask CADSI for one (“make an ISO A3 drawing with a parts list”).';
+  || 'No drawing yet: add a sheet in the Drawing tab, or ask CAD SI for one (“make an ISO A3 drawing with a parts list”).';
 /** Opening another document needn't wait on an automatic rebuild or a document still opening (abandonQuietBuild). */
 const canNavigate = (state: AppState) => state.sketching ? 'Finish or cancel the sketch before changing documents.'
   : canLeave(state) || 'Wait for the current operation to finish.';
@@ -166,7 +166,7 @@ export const baseCommands: Command[] = [
 
   // Create
   { id: 'create.source', label: 'Source editor', short: 'Source', icon: Code2, category: 'Create', shortcut: 'Mod+E', keys: ['mod+e'], description: 'Edit the Python source that defines this document.', run: () => toggleDock('source'), active: (state) => state.dockOpen && state.dockTab === 'source', enabled: needsDocument },
-  { id: 'create.assistant', label: 'Ask CADSI', short: 'CADSI', icon: MessageSquare, category: 'Create', shortcut: 'Mod+I', keys: ['mod+i'], description: 'Describe a part or an edit; CADSI writes and generates it.', run: () => toggleDock('assistant'), active: (state) => state.dockOpen && state.dockTab === 'assistant' },
+  { id: 'create.assistant', label: 'Ask CAD SI', short: 'CAD SI', icon: MessageSquare, category: 'Create', shortcut: 'Mod+I', keys: ['mod+i'], description: 'Describe a part or an edit; CAD SI writes and generates it.', run: () => toggleDock('assistant'), active: (state) => state.dockOpen && state.dockTab === 'assistant' },
   { id: 'create.update', label: 'Update model', short: 'Update', icon: RefreshCw, category: 'Create', shortcut: 'Mod+Enter', keys: ['mod+enter'], description: 'Regenerate geometry from the current source.', run: () => { void updateModel(); }, enabled: all(needsDocument, needsIdle, (state) => !!state.doc.code.trim() || 'Add source first.'), active: (state) => isPreviewStale(state) },
   { id: 'create.stop', label: 'Stop build', short: 'Stop', icon: Square, category: 'Create', description: 'Stop the build in progress. Your source and saved revision stay as they are, and the last model stays shown.',
     run: () => { void stopBuild(); }, enabled: (state) => !!state.buildInFlight || 'No build is running.' },
@@ -269,7 +269,7 @@ export const baseCommands: Command[] = [
     enabled: all(needsIdle, needsModel, (state) => (state.doc.kind !== 'design' ? 'Print sets are for designs.'
       : printedRows(state.displayed?.metadata).length > 0 || 'Mark parts as printed first: design.add(part, print={"build_direction": "+Z"}) in main.py.')) },
   { id: 'export.drawing', label: 'Open drawing', short: 'Drawing', icon: FileText, category: 'Export',
-    description: 'Open the engineering drawing the code declares (ISO or ANSI sheet, views, title block, revision table, parts and cut lists) in a full-window preview, with sheet navigation and PDF, SVG and DXF downloads. Set it up in the Drawing tab, or ask CADSI to make or change one.',
+    description: 'Open the engineering drawing the code declares (ISO or ANSI sheet, views, title block, revision table, parts and cut lists) in a full-window preview, with sheet navigation and PDF, SVG and DXF downloads. Set it up in the Drawing tab, or ask CAD SI to make or change one.',
     run: () => { void exportDrawing('open'); }, enabled: all(needsIdle, needsModel, drawingDeclared) },
   { id: 'export.drawingPdf', label: 'Export drawing (PDF)', short: 'PDF', icon: FileText, category: 'Export',
     description: 'Download every drawing sheet as one PDF, a page each, at its paper size: ready to send or print, no print dialog.',
@@ -296,7 +296,7 @@ export const baseCommands: Command[] = [
   { id: 'doc.rmfg', label: 'Order from RMFG…', short: 'RMFG', icon: Package, category: 'Export', description: 'Have RMFG make this part or design: a quote with manufacturability findings, then a cart on rmfg.com.',
     run: () => set({ dialog: 'rmfg', rmfgOrder: null }),
     enabled: (state) => (state.doc.kind !== 'part' && state.doc.kind !== 'design' ? 'Only parts and designs are made at RMFG.' : state.doc.saved ? true : 'Save it first.') },
-  { id: 'doc.rmfgOrders', label: 'RMFG quotes and carts…', short: 'RMFG orders', icon: Package, category: 'Export', description: 'Every open RMFG quote, cart and order, whoever asked for it (you, CADSI or an AI agent): what’s in it, its price, and buying it.',
+  { id: 'doc.rmfgOrders', label: 'RMFG quotes and carts…', short: 'RMFG orders', icon: Package, category: 'Export', description: 'Every open RMFG quote, cart and order, whoever asked for it (you, CAD SI or an AI agent): what’s in it, its price, and buying it.',
     run: () => openRmfgOrders() },
   { id: 'doc.share', label: 'Share link…', short: 'Share', icon: Share2, category: 'Document', description: 'Share a read-only link to this saved version: you choose what people can do with it.', run: () => set({ dialog: 'share' }), enabled: (state) => (state.doc.kind === 'circuit' ? 'Circuits can’t be shared yet.' : state.doc.kind === 'blender' ? 'Blender scenes can’t be shared yet.' : state.doc.saved ? true : 'Save the design first.') },
   { id: 'branch.new', label: 'New branch', icon: GitBranchPlus, category: 'Versions', description: 'Start a variant of this design without touching main.', run: () => set({ dialog: 'branch', branchFrom: null }), enabled: (state) => (state.doc.saved ? (state.branches ? true : 'This server doesn’t support branches yet.') : 'Save the design first.') },
@@ -310,20 +310,20 @@ export const baseCommands: Command[] = [
 
   // App
   { id: 'app.palette', label: 'Command palette', icon: Keyboard, category: 'App', shortcut: 'Mod+K', keys: ['mod+k'], run: () => set((state) => ({ dialog: state.dialog === 'palette' ? null : 'palette', paletteQuery: '' })) },
-  { id: 'app.settings', label: 'Settings', icon: Settings, category: 'App', shortcut: 'Mod+,', keys: ['mod+,'], description: 'Configure CADSI, local CAD, tools and this workspace.', run: () => openSettings() },
+  { id: 'app.settings', label: 'Settings', icon: Settings, category: 'App', shortcut: 'Mod+,', keys: ['mod+,'], description: 'Configure CAD SI, local CAD, tools and this workspace.', run: () => openSettings() },
   ...settingsSections().map((section): Command => ({
     id: `app.settings.${section.id}`, label: `Settings: ${section.label}`, icon: section.icon, category: 'App', description: section.description, run: () => openSettings(section.id),
   })),
-  { id: 'app.mcp', label: 'MCP servers', icon: Plug, category: 'App', description: 'Connect CADSI to local or remote MCP servers and manage their sign-in.', run: () => { void openDesktop('mcp'); } },
-  { id: 'app.reportBug', label: 'Report a bug', icon: Bug, category: 'App', description: 'Tell the team what went wrong; your report goes to CADSI.', run: () => openBugReport(), hidden: () => !feedbackEnabled() },
-  { id: 'app.requestFeature', label: 'Request a feature', icon: Lightbulb, category: 'App', description: 'Tell the team what you’d like CADSI to do; your request goes to CADSI.', run: () => openFeatureRequest(), hidden: () => !feedbackEnabled() },
+  { id: 'app.mcp', label: 'MCP servers', icon: Plug, category: 'App', description: 'Connect CAD SI to local or remote MCP servers and manage their sign-in.', run: () => { void openDesktop('mcp'); } },
+  { id: 'app.reportBug', label: 'Report a bug', icon: Bug, category: 'App', description: 'Tell the team what went wrong; your report goes to CAD SI.', run: () => openBugReport(), hidden: () => !feedbackEnabled() },
+  { id: 'app.requestFeature', label: 'Request a feature', icon: Lightbulb, category: 'App', description: 'Tell the team what you’d like CAD SI to do; your request goes to CAD SI.', run: () => openFeatureRequest(), hidden: () => !feedbackEnabled() },
   { id: 'app.myReports', label: 'My reports', icon: Inbox, category: 'App', description: 'See whether your bug reports and feature requests were fixed, added or declined.', run: () => openMyReports(), hidden: () => !feedbackEnabled() },
   { id: 'app.runAction', label: 'Run an action…', icon: Workflow, category: 'App', description: 'Run something your own software offers through a connector: print, load a program, simulate on your hardware, check stock…', run: () => set({ dialog: 'runAction' }) },
-  { id: 'app.help', label: 'CAD help', icon: CircleHelp, category: 'App', shortcut: 'F1', keys: ['f1'], description: 'Open the offline CAD manual inside CADSI: modeling guides, assemblies, drawings and local settings.', run: () => openDocs() },
-  { id: 'app.whatsNew', label: "What's new", icon: Sparkles, category: 'App', description: 'See what changed in CADSI recently, newest first, in a new tab.', run: () => openWhatsNew() },
+  { id: 'app.help', label: 'CAD help', icon: CircleHelp, category: 'App', shortcut: 'F1', keys: ['f1'], description: 'Open the offline CAD manual inside CAD SI: modeling guides, assemblies, drawings and local settings.', run: () => openDocs() },
+  { id: 'app.whatsNew', label: "What's new", icon: Sparkles, category: 'App', description: 'See what changed in CAD SI recently, newest first, in a new tab.', run: () => openWhatsNew() },
   { id: 'app.shortcuts', label: 'Keyboard shortcuts', icon: Keyboard, category: 'App', shortcut: '?', keys: ['?'], run: () => set({ dialog: 'shortcuts' }) },
   { id: 'app.theme', label: 'Toggle light / dark', icon: Moon, category: 'App', run: () => setTheme(get().theme === 'dark' ? 'light' : 'dark') },
-  { id: 'app.fullscreen', label: 'Toggle full screen', icon: Maximize2, category: 'App', description: 'Fill the screen with CADSI, like a desktop CAD app. Esc leaves full screen.', run: () => toggleFullscreen(), active: (state) => state.fullscreen, hidden: () => !fullscreenAvailable() },
+  { id: 'app.fullscreen', label: 'Toggle full screen', icon: Maximize2, category: 'App', description: 'Fill the screen with CAD SI, like a desktop CAD app. Esc leaves full screen.', run: () => toggleFullscreen(), active: (state) => state.fullscreen, hidden: () => !fullscreenAvailable() },
   { id: 'app.browser', label: 'Toggle browser panel', icon: PanelLeft, category: 'App', shortcut: 'Mod+B', keys: ['mod+b'], run: () => set((state) => ({ browserOpen: !state.browserOpen })), active: (state) => state.browserOpen },
   { id: 'app.dock', label: 'Toggle inspector panel', icon: PanelRight, category: 'App', shortcut: 'Mod+.', keys: ['mod+.'], run: () => set((state) => ({ dockOpen: !state.dockOpen })), active: (state) => state.dockOpen },
   { id: 'workspace.design', label: 'Design workspace', icon: Box, category: 'Workspace', shortcut: 'Alt+1', keys: ['alt+1'], run: () => setWorkspace('design') },
@@ -469,7 +469,7 @@ function openPlaneTool(mode: 'offset' | 'midplane' | 'points') {
 export function toggleSection() {
   if (get().section.enabled) { set((state) => ({ section: { ...state.section, enabled: false } })); return; }
   // Open on the plane facing the camera. X and Z remove the near half so the cap looks at the viewer.
-  // A Y cut keeps the front of the part (-Y) by default; Flip side still shows the back.
+  // A Y cut starts with Flip off, which keeps the back (+Y) so the cap faces a Front or isometric viewer.
   const direction = viewer.cameraDirection();
   const axis = sectionAxisFromView(direction);
   set((state) => ({ section: { ...state.section, enabled: true, axis, flip: defaultSectionFlip(axis, direction), saved: null, at: null } }));

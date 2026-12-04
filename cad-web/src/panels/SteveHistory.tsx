@@ -43,7 +43,7 @@ export default function SteveHistory() {
         <b>Conversations</b>
         <button type="button" className={styles.textButton} disabled={busy} onClick={() => void open()} id="history-new-chat"><Plus size={14} />New chat</button>
       </div>
-      {busy && <p className={own.note} role="status">CADSI is still answering in the open conversation. You can switch when it finishes.</p>}
+      {busy && <p className={own.note} role="status">CAD SI is still answering in the open conversation. You can switch when it finishes.</p>}
       {error && <p className={styles.error} id="history-error" role="alert">{error}</p>}
       <Conversations active={current} disabled={busy || opening} onSelect={(id) => void open(id)} onDeleted={deleted} />
     </div>

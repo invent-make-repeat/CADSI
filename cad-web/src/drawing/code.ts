@@ -275,8 +275,8 @@ export function arg(call: DrawingCall, key: string): { raw: string | undefined; 
 
 /** Why the tab leaves a sheet's arguments as written (they're made by a loop, or have no value it can write out). */
 export function fixedNote(call: DrawingCall | undefined): string {
-  return call && call.args.some(([key]) => arg(call, key).loop) ? 'Made by a loop in the code: change it there, or ask CADSI.'
-    : 'Its value can’t be written out here: change it in the code, or ask CADSI.';
+  return call && call.args.some(([key]) => arg(call, key).loop) ? 'Made by a loop in the code: change it there, or ask CAD SI.'
+    : 'Its value can’t be written out here: change it in the code, or ask CAD SI.';
 }
 
 /** The arguments `changes` writes over that were expressions: each one's key and its text as it was. */

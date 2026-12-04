@@ -122,13 +122,14 @@ export default function App() {
 
   return (
     <TooltipProvider>
-      <div className={styles.app} data-workspace={workspace}>
+      <div className={styles.app} data-workspace={workspace} data-docs={docsOpen || undefined}>
         <TopBar />
         <div><UpdateNotice /></div>
         <OAuthConsent />
         <InvitationDialog />
         <CopyDialog />
-        <ErrorBoundary name="Ribbon"><Ribbon /></ErrorBoundary>
+        {/* The model edit toolbar (Sketch / Create…) has nothing to act on in the docs view; Back to model brings it back. */}
+        {docsOpen ? null : <ErrorBoundary name="Ribbon"><Ribbon /></ErrorBoundary>}
         <main className={styles.main}>
           {/* Phone width only (CSS): a tap beside an open drawer closes it. Not while a tool's options are open, whose picks are on the canvas. */}
           {(browserOpen || (dockOpen && !tools.length)) && <div className={styles.scrim} aria-hidden onClick={() => set({ browserOpen: false, ...(tools.length ? {} : { dockOpen: false }) })} />}

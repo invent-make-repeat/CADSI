@@ -187,6 +187,6 @@ def report_error(exc, directory, operation, config=None, source=None, provider='
         if source is not None and hasattr(source, 'vault'):
             secrets.extend(secret_values(source.vault.load()))
         identifier = Diagnostics(directory).record(exc, operation, secrets)
-        return f'{message} Details: Settings → CADSI → Diagnostics · {identifier}'
+        return f'{message} Details: Settings → CAD SI → Diagnostics · {identifier}'
     except Exception:
         return f'{message} Diagnostic log could not be saved.'

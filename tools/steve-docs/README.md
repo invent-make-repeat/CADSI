@@ -191,14 +191,15 @@ archive. `publish()` and `export_archive()` check it before writing anything.
 
 | `classification` in project.steve | Meaning |
 |---|---|
-| absent | made before the gate: **public**. Nothing writes this key for such models. |
+| absent | made before the gate: **no class chosen**, so **confidential**. Nothing writes this key for such models. |
 | `pending` | a new model nobody has classified: **closed** (counts as confidential) until the person chooses |
 | `public` / `internal` / `confidential` | the person's choice, made in CADSI's class dialog (or File > Model class…) |
 | anything else, or an unreadable project.steve | confidential |
 
-Every model created from now on starts as `pending`. There is no silent default: CADSI opens the class dialog
+Every model created from now on starts as `pending`. A model from before the gate has no key and is also closed
+until the person chooses. There is no silent default: CAD SI opens the class dialog
 (blue ○ public, orange ◐ internal, purple ● confidential, each with words) at File > New (and the other new-model
-paths), not at first save. If the person chooses a class, it is held in the session so Grok's CAD tools can use the
+paths), and when opening a model that still has no class, not at first save. If the person chooses a class, it is held in the session so Grok's CAD tools can use the
 model at that class immediately, and is written into `project.steve` on first save. If they dismiss the prompt or
 pick Ask me later, the model stays pending and closed. Grok cannot set or change the class. `internal` reaches Grok
 and a private share (`access-site`), never a public share. `confidential` reaches neither; only `box-only` (the

@@ -9,15 +9,15 @@
 </head>
 <body>
 <header class="topbar">
-  <svg class="logo" viewBox="0 0 80 80" width="22" height="22" aria-hidden="true"><rect x="1" y="1" width="78" height="78" rx="25" fill="#1c3733" stroke="#3e6960"/><path d="M57 25H31a7.5 7.5 0 0 0 0 15h18a7.5 7.5 0 0 1 0 15H23" fill="none" stroke="#addec7" stroke-width="5" stroke-linecap="round"/><circle cx="57" cy="25" r="3" fill="#e1bb88"/></svg>
-  <span class="wordmark">CADSI</span>
+  <svg class="logo" viewBox="0 0 600 600" width="22" height="22" aria-hidden="true"><rect width="600" height="600" rx="118" fill="#2B2C30"/><path d="M64 300H536M300 64V536M86 278v44M514 278v44M278 86h44M278 514h44" fill="none" stroke="#E07A2F" stroke-width="18" stroke-linecap="round"/><rect x="128" y="128" width="344" height="344" rx="44" fill="none" stroke="#4C9BE8" stroke-width="40"/><circle cx="300" cy="300" r="82" fill="#2B2C30" stroke="#4C9BE8" stroke-width="38"/><path d="M240 300H360M300 240V360" fill="none" stroke="#E07A2F" stroke-width="18" stroke-linecap="round"/></svg>
+  <span class="wordmark">CAD SI</span>
   <strong id="title">__TITLE__</strong>
   <span class="chip" id="snapshot"></span>
   <span class="chip" id="profile" title="What this published view is allowed to show"></span>
   <span class="chip ro" title="This published view cannot change the design">&#9673; Review only</span>
   <span class="grow"></span>
   <div class="right">
-    <button type="button" class="icon-btn" id="full" aria-label="Full screen" title="Full screen. Fill the screen with CADSI. Esc leaves full screen.">
+    <button type="button" class="icon-btn" id="full" aria-label="Full screen" title="Full screen. Fill the screen with CAD SI. Esc leaves full screen.">
       <svg class="icon-expand" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/><path d="M9 21H3v-6"/></svg>
       <svg class="icon-restore" hidden viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg>
     </button>
@@ -25,8 +25,12 @@
   </div>
 </header>
 <main>
+  <button type="button" id="browser-rail" class="panel-rail" data-side="left" hidden aria-label="Show browser"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/></svg></button>
   <aside id="browser" aria-label="Browser">
-    <div class="panelhead caps">Browser</div>
+    <div class="panelhead caps"><span>Browser</span><span class="head-actions">
+      <button type="button" id="tree-collapse" title="Collapse all" aria-label="Collapse all"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 20 5-5 5 5"/><path d="m7 4 5 5 5-5"/></svg></button>
+      <button type="button" id="browser-hide" title="Hide panel" aria-label="Hide browser panel"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/></svg></button>
+    </span></div>
     <section id="parts"><h2>Parts &amp; features</h2>
       <div class="row"><input id="tree-filter" type="search" placeholder="Filter" aria-label="Filter parts and features"><button id="show-all">Show all</button></div>
       <ul id="tree"></ul></section>
@@ -35,29 +39,33 @@
   <section id="stage">
     <canvas id="view" tabindex="0" aria-label="3D model. Drag to orbit, scroll to zoom, right-drag to pan."></canvas>
     <div id="labels"></div>
-    <div id="toolbar" role="toolbar" aria-label="Tools">
+    <div id="toolbar" role="toolbar" aria-label="View tools">
+      <button id="fit" title="Fit all. Fit the model in the view.">Fit all</button>
+      <select id="views" aria-label="Standard views" title="Standard views"></select>
+      <span class="sep"></span>
+      <button id="xray" aria-pressed="false" title="See through the model">&#9681; X-ray</button>
+      <button id="spin" aria-pressed="false" title="Turn the model slowly">&#8635; Spin</button>
+      <select id="light" aria-label="Lighting" title="Lighting"><option value="studio">Studio</option><option value="soft">Soft</option><option value="bright">Bright</option><option value="dark">Dark</option></select>
+      <input id="light-k" type="range" min="0.4" max="1.8" step="0.05" value="1" aria-label="Light intensity" title="Light intensity">
+      <span class="sep"></span>
       <button data-tool="select" aria-pressed="true" title="Click a face to read its docs">&#9679; Select</button>
       <button data-tool="distance" aria-pressed="false" title="Click two points on the model">&#9632; Distance</button>
       <button data-tool="edge" aria-pressed="false" title="Click an edge for its length or diameter">&#9650; Edge</button>
       <span class="sep"></span>
-      <select id="views" aria-label="Camera view" title="Camera view"></select>
-      <button id="fit" title="Fit the model">Fit</button>
-      <button id="spin" aria-pressed="false" title="Turn the model slowly">&#8635; Spin</button>
-      <button id="xray" aria-pressed="false" title="See through the model">&#9681; X-ray</button>
-      <select id="light" aria-label="Lighting" title="Lighting"><option value="studio">Studio</option><option value="soft">Soft</option><option value="bright">Bright</option><option value="dark">Dark</option></select>
-      <input id="light-k" type="range" min="0.4" max="1.8" step="0.05" value="1" aria-label="Light intensity" title="Light intensity">
-      <span class="sep"></span>
-      <button id="shot" title="Save a picture of the current view">&#128247; Image</button>
+      <button id="shot" title="Capture image. Save a picture of the current view.">&#128247; Image</button>
       <button id="link" title="Copy a link to this exact view">&#128279; View link</button>
       <button id="panel" aria-pressed="true" title="Show or hide the inspector">&#9776;</button>
     </div>
     </section>
   <aside id="inspector" aria-label="Inspector">
-    <div class="panelhead caps">Inspector</div>
+    <div class="panelhead caps"><span>Inspector</span><span class="head-actions">
+      <button type="button" id="inspector-hide" title="Hide panel" aria-label="Hide inspector panel"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18"/><path d="m8 9 3 3-3 3"/></svg></button>
+    </span></div>
     <section id="selection"><h2>Selection</h2><div id="sel-body" class="muted">Click a face of the model.</div></section>
     <section id="measure"><h2>Measure</h2><div id="measure-body" class="muted">Pick Distance or Edge in the toolbar.</div></section>
     <section id="sections"><h2>Section cuts</h2><div id="section-body"></div></section>
 </aside>
+  <button type="button" id="inspector-rail" class="panel-rail" data-side="right" hidden aria-label="Show inspector"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18"/><path d="m10 15-3-3 3-3"/></svg></button>
 </main>
 <footer class="status"><span id="hint" class="muted"></span><span class="grow"></span><span class="muted">Published view &middot; nothing here can be edited</span></footer>
 <script src="viewer.js"></script>

@@ -205,7 +205,7 @@ def wait_for_parent(pid, timeout=180, identity=None):
         except ProcessLookupError:return
         try:
             if not select.select([fd], [], [], timeout)[0]:
-                raise TimeoutError('CADSI is still running; the update remains staged.')
+                raise TimeoutError('CAD SI is still running; the update remains staged.')
         finally:os.close(fd)
         return
     # Some standalone Python builds lack pidfd_open. Linux start ticks protect
@@ -213,7 +213,7 @@ def wait_for_parent(pid, timeout=180, identity=None):
     deadline=time.monotonic()+timeout
     while process_identity(pid)==current:
         if time.monotonic()>=deadline:
-            raise TimeoutError('CADSI is still running; the update remains staged.')
+            raise TimeoutError('CAD SI is still running; the update remains staged.')
         time.sleep(.1)
 
 
@@ -254,7 +254,7 @@ def activate(profile, directory, parent_pid, parent_identity=None, restart=None)
     lock = QLockFile(str(profile / 'instance.lock'))
     lock.setStaleLockTime(0)
     if not lock.tryLock(1000):
-        write_report(profile, status='deferred', error='CADSI reopened; the update remains staged.')
+        write_report(profile, status='deferred', error='CAD SI reopened; the update remains staged.')
         return 0
     bundle = None
     installed = False
@@ -305,7 +305,7 @@ def activate(profile, directory, parent_pid, parent_identity=None, restart=None)
                 reopen(restart)
             except OSError as exc:
                 try:write_report(profile, status='installed', version=bundle['manifest']['version'],
-                                 error='CADSI could not be reopened: ' + str(exc))
+                                 error='CAD SI could not be reopened: ' + str(exc))
                 except OSError:pass
 
 

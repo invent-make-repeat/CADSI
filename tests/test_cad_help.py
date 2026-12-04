@@ -68,6 +68,40 @@ class CadHelpTests(unittest.TestCase):
         self.assertNotIn('Share link', self.pages['/docs/design/export/']['search'])
         self.assertIn('not implemented locally', self.pages['/docs/local/history/']['search'])
 
+    def test_hosted_product_and_agent_library(self):
+        start = self.pages['/docs/local/start/']
+        self.assertEqual(start['title'], 'CAD SI')
+        self.assertNotIn('CAD SI CAD', start['title'])
+        self.assertIn('Cloudflare Access', start['search'])
+        self.assertIn('Email and a one-time code are not used', start['search'])
+        self.assertNotIn('sign in with ChatGPT', start['search'])
+        self.assertNotIn('This desktop workspace', start['search'])
+        self.assertIn('/docs/local/agent-library/', self.pages)
+        self.assertIn('/docs/local/agent-tokens/', self.pages)
+        library = self.pages['/docs/local/agent-library/']
+        self.assertIn('Only `.step` or `.stp` files become CAD documents', library['search'])
+        self.assertIn('one solid becomes a **part**', library['search'])
+        self.assertIn('File → Take agent update', library['search'])
+        self.assertIn('pinned revision', library['search'])
+        tokens = self.pages['/docs/local/agent-tokens/']
+        self.assertIn('/agent-tokens', tokens['search'])
+        self.assertIn('Settings → Agent tokens', tokens['search'])
+        self.assertIn('Authorization: Bearer', tokens['search'])
+        self.assertIn('shown once', tokens['search'])
+        self.assertNotIn('ChatGPT', self.pages['/docs/local/assistant/']['search'])
+        self.assertNotIn('ChatGPT', self.pages['/docs/local/settings/']['search'])
+        self.assertIn('not implemented locally', self.pages['/docs/local/history/']['search'])
+        self.assertIn('Take agent update', self.pages['/docs/local/history/']['search'])
+        self.assertIn('Agent library', self.pages['/docs/assemblies/add-components/']['search'])
+        self.assertNotIn('drop it on STEVE', self.pages['/docs/assemblies/add-components/']['search'])
+        self.assertNotIn('you or STEVE write', self.pages['/docs/assemblies/fasteners/']['search'])
+        for page in self.pages.values():
+            self.assertNotEqual(page['title'], 'CAD SI CAD')
+            joined = f"{page['title']} {page['description']} {page['search']}"
+            self.assertNotIn('sign in with ChatGPT', joined)
+            self.assertNotRegex(joined, r'(?<![a-z])workers\.dev')
+
+
 
 if __name__ == '__main__':
     unittest.main()

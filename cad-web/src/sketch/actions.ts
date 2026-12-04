@@ -253,7 +253,7 @@ export async function editSketch(featureId: string) {
   const doc = await parseModel(get().doc.code);
   const feature = doc.features.find((f) => f.id === featureId && f.kind === 'sketch');
   if (!feature) return;
-  if (!feature.editable) { toast('info', 'This sketch is written as custom code', 'Edit it in Source; CADSI can convert it to an editable sketch.'); return; }
+  if (!feature.editable) { toast('info', 'This sketch is written as custom code', 'Edit it in Source; CAD SI can convert it to an editable sketch.'); return; }
   const on = feature.args?.[0] ?? feature.kwargs?.on;
   const source = on?.source ?? '"XY"';
   let target = targetForSource(source, doc);

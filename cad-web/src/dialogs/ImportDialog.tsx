@@ -101,7 +101,7 @@ export default function ImportDialog({ open }: { open: boolean }) {
               {record.format === 'f3d' && (
                 <p className={styles.note} id="import-fusion">
                   Fusion design: its exact solids come in; its timeline isn’t rebuilt.
-                  {record.fusion && ` The file lists ${record.fusion.parameters.length} parameter${record.fusion.parameters.length === 1 ? '' : 's'} and ${record.fusion.features.length} timeline feature${record.fusion.features.length === 1 ? '' : 's'}; CADSI can rebuild them as code if you ask.`}
+                  {record.fusion && ` The file lists ${record.fusion.parameters.length} parameter${record.fusion.parameters.length === 1 ? '' : 's'} and ${record.fusion.features.length} timeline feature${record.fusion.features.length === 1 ? '' : 's'}; CAD SI can rebuild them as code if you ask.`}
                 </p>
               )}
               <div className={styles.options} role="radiogroup" aria-label="What to do with the file">

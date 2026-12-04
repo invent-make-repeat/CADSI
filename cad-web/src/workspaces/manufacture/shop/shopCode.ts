@@ -182,7 +182,7 @@ export function withCatalogueMachine(source: ShopSource, options: {
   }
   const control = fitted!.variable;
   const controlImport = fitted!.module ? `from ${fitted!.module} import ${control}\n` : '';
-  files[`machines/${key}.py`] = `# ${oneLine(options.name)}: ${oneLine(options.model.name)} from CADSI's catalogue. Change what yours has in the clone,\n`
+  files[`machines/${key}.py`] = `# ${oneLine(options.name)}: ${oneLine(options.model.name)} from CAD SI's catalogue. Change what yours has in the clone,\n`
     + `# e.g. spindle={"max_rpm": 10_000} or tool_change=Changer.magazine(pockets=10, interface="bt30").\n`
     + `from links import ${options.alias}\nfrom steve.shop import *  # noqa: F403\n${controlImport}\n`
     + `${key}_model = ${linkedItem(options.alias, options.model.key)}.clone(${pyString(`${key}_model`)}, ${pyString(options.model.name)})\n`
@@ -216,7 +216,7 @@ function withCatalogueClone(source: ShopSource, alias: string, item: CatalogueIt
   const path = `${folder}/${key}.py`;
   const files = { ...source.files };
   if (files[path] === undefined) {
-    files[path] = `# ${oneLine(item.name)}, from CADSI's catalogue: ${note}.\n`
+    files[path] = `# ${oneLine(item.name)}, from CAD SI's catalogue: ${note}.\n`
       + `from links import ${alias}\n\n${key} = ${linkedItem(alias, item.key)}.clone(${pyString(key)}, ${pyString(item.name)})\n`;
   }
   return { source: { ...source, files }, item: { module: `${folder}.${key}`, variable: key } };

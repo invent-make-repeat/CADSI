@@ -38,7 +38,7 @@ export default function Dialogs() {
   // Back from signing in again to confirm a share: reopen it on the design it was for.
   const resumeShare = useApp((state) => { const pending = pendingShare(); return !!pending && state.doc.saved?.id === pending.document_id; });
   useEffect(() => { if (resumeShare) useApp.setState({ dialog: 'share' }); }, [resumeShare]);
-  // A new unsaved model (File > New) and a newly saved copy or import that is still pending both ask for a class.
+  // A new unsaved model (File > New), a newly saved copy or import that is still pending, and a model from before the gate (no class yet) all ask for a class.
   const savedId = useApp((state) => state.doc.saved?.id ?? null);
   const unsavedNew = useApp((state) => state.doc.open && !state.doc.saved);
   useEffect(() => {

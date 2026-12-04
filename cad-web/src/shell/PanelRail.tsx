@@ -17,9 +17,9 @@ const RIGHT: { id: DockTab; label: string; description: string; icon: typeof Lis
   { id: 'parts', label: 'Parts', description: 'Pick a part, then click in the schematic to place it.', icon: PackagePlus,
     visible: (state) => state.workspace === 'electronics' && state.doc.open && state.doc.kind === 'circuit' },
   { id: 'source', label: 'Source', description: 'The CadQuery Python behind this design.', icon: Code2 },
-  { id: 'assistant', label: 'CADSI', description: 'Ask for a part or an edit.', icon: MessageSquare },
+  { id: 'assistant', label: 'CAD SI', description: 'Ask for a part or an edit.', icon: MessageSquare },
   { id: 'comments', label: 'Comments', description: 'Notes pinned to faces, edges and corners, for your AI agent.', icon: MessageSquareText },
-  { id: 'history', label: 'History', description: 'Your conversations with CADSI.', icon: History },
+  { id: 'history', label: 'History', description: 'Your conversations with CAD SI.', icon: History },
 ];
 
 const RAIL_WIDTH = 40;

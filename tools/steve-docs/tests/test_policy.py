@@ -187,7 +187,7 @@ class CostTests(unittest.TestCase):
                 with self.assertRaises(DocsErrors) as ctx:
                     docs.load(t.project, profile=profile).errors and docs.build(t.project, t.out, profile=profile)
                 text = str(ctx.exception)
-                self.assertIn('cost data is not allowed in CADSI', text)
+                self.assertIn('cost data is not allowed in CAD SI', text)
                 self.assertIn('unit_cost', text)
                 self.assertNotIn('12', text.replace('dr-1', ''))     # the key is named, the value never is
 

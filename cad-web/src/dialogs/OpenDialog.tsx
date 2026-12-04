@@ -25,6 +25,7 @@ import { openHere, openTab } from '@/state/tabs';
 import { openStudyOrProgram } from '@/state/files';
 import { fileNewTab } from '@/state/newInFolder';
 import { adoptFolders } from '@/state/libraries';
+import { syncAgentLibrary } from '@/state/agentLibrary';
 import { deletionCheck, moveToTrash, onTrashChange, UNDO_MS, type DeletionCheck } from '@/state/trash';
 import { Trash } from '@/lib/trash';
 import { ANALYSES, count, ease, exactTime, KindIcon, Message, ScrollRoot, Thumb } from './LibraryParts';
@@ -802,6 +803,8 @@ function Browser({ mode }: { mode: BrowseMode }) {
     Api.folders().then(({ folders: list }) => { if (live) { setFolders(list); setFoldersIn(true); adoptFolders(list); } }).catch(() => undefined);
     return () => { live = false; };
   }, [attempt, linking]);
+  // Hosted CAD SI: files an agent added to the person's library become documents in the Agent library folder first.
+  useEffect(() => { let live = true; void syncAgentLibrary().then((changed) => { if (changed && live) setAttempt((n) => n + 1); }); return () => { live = false; }; }, []);
   // A folder deleted (here or elsewhere): back to All documents. (A library opened from File waits for the list.)
   useEffect(() => { if (foldersIn && here && !folders.some((folder) => folder.id === here)) setHere(null); }, [folders, foldersIn, here]);
   useEffect(() => { void loadSamples().then(setSampleList); }, []);
@@ -1272,7 +1275,7 @@ function Browser({ mode }: { mode: BrowseMode }) {
           <div>{sampleList.slice(0, 4).map((sample) => <button key={sample.id} type="button" onClick={() => { close(); void openReferenceModel(sample.id); }}><Sparkles size={12} />{sample.name}</button>)}</div>
         </div>
       )}>
-        Everything you save, and what CADSI makes for you, appears here with a preview of the model.
+        Everything you save, and what CAD SI makes for you, appears here with a preview of the model.
       </Message>
     );
   } else if (!visible.length && here !== null && !searching && kind === 'all') {
@@ -1428,7 +1431,7 @@ function Browser({ mode }: { mode: BrowseMode }) {
             </label>}
             <RDialog.Close asChild><IconButton label="Close" shortcut="Esc" className={styles.close}><X /></IconButton></RDialog.Close>
           </header>
-          {!linking&&<nav className={styles.toolbar} aria-label="Project locations"><Button variant={!studio?'primary':'ghost'} onClick={()=>{useStudio.setState({source:'local'});setAttempt(n=>n+1);}}>On this machine</Button><Button variant={studio?'primary':'ghost'} onClick={()=>{useStudio.setState({source:'studio'});setTrashOpen(false);}}>CADSI Studio</Button></nav>}
+          {!linking&&<nav className={styles.toolbar} aria-label="Project locations"><Button variant={!studio?'primary':'ghost'} onClick={()=>{useStudio.setState({source:'local'});setAttempt(n=>n+1);}}>On this machine</Button><Button variant={studio?'primary':'ghost'} onClick={()=>{useStudio.setState({source:'studio'});setTrashOpen(false);}}>CAD SI Studio</Button></nav>}
           {studio ? <StudioProjects /> : trashOpen ? <TrashView query={query} onBack={() => { setTrashOpen(false); searchRef.current?.focus(); }} onCount={setTrashCount} /> : <>
           <div className={styles.toolbar}>
             <AnimatePresence initial={false} mode="popLayout">

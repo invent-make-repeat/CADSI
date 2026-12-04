@@ -177,7 +177,7 @@ export default function PresetPicker({ cutter, material = null, operation, stick
             {!readOnly && <Button size="sm" variant="primary" data-apply-preset onClick={apply} disabled={limits?.rpm === null && feed === null}>{applyLabel}</Button>}
           </div>
           <small className={styles.muted}>
-            The highest settings within these limits{diameter ? ` for Ø${format(diameter)} mm` : ''}{flutes ? `, ${flutes} flutes` : ''}, rounded down. Limits, not recommendations: CADSI checks every posted feed move against them.
+            The highest settings within these limits{diameter ? ` for Ø${format(diameter)} mm` : ''}{flutes ? `, ${flutes} flutes` : ''}, rounded down. Limits, not recommendations: CAD SI checks every posted feed move against them.
             {limits?.missing.length ? ` Can’t use ${limits.missing.join(', ')}.` : ''}
           </small>
         </div>

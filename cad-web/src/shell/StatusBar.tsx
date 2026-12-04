@@ -133,7 +133,7 @@ function OutsideBuild() {
   const revision = useApp((state) => state.doc.saved?.revision);
   if (building === null || building !== revision) return null;
   return (
-    <Tip label="Building elsewhere" description="Saved by CADSI, your agent or another window. The model here updates when its build finishes.">
+    <Tip label="Building elsewhere" description="Saved by CAD SI, your agent or another window. The model here updates when its build finishes.">
       <span className={styles.job} data-tone="busy" id="outside-build-status"><span className={styles.dot} />Revision {building} saved elsewhere · building…</span>
     </Tip>
   );

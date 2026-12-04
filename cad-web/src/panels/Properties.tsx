@@ -5,6 +5,7 @@ import { shopMetadata } from '@/lib/api';
 import { kindLabel as libraryKindLabel } from '@/workspaces/manufacture/kinds';
 import { Button, Section } from '@/ui';
 import { get, set, toast, useApp, type Pick } from '@/state/store';
+import { openingDocument } from '@/state/opening';
 import { linkDocument, openPart, updateLink } from '@/state/actions';
 import { catalogue } from '@/workspaces/manufacture/api';
 import { openMaterials } from '@/materials/actions';
@@ -146,9 +147,9 @@ function ShopLinks() {
   const linkCatalogue = async () => {
     try {
       const listing = await catalogue();
-      if (!listing.document_id || !listing.revision) { toast('info', 'CADSI’s catalogue', 'It isn’t published on this server yet.'); return; }
+      if (!listing.document_id || !listing.revision) { toast('info', 'CAD SI’s catalogue', 'It isn’t published on this server yet.'); return; }
       await linkDocument(listing.document_id, listing.name, listing.revision, [0, 0, 0]);
-    } catch (error) { toast('danger', 'Couldn’t link CADSI’s catalogue', (error as Error).message); }
+    } catch (error) { toast('danger', 'Couldn’t link CAD SI’s catalogue', (error as Error).message); }
   };
   const status = doc.saved?.link_status ?? {};
   const catalogueLinked = links.some(([alias]) => status[alias]?.name === 'CADSI catalogue') || 'catalogue' in (doc.links ?? {});
@@ -164,7 +165,7 @@ function ShopLinks() {
             ? <> <Button size="sm" variant="ghost" disabled={busy} onClick={() => void updateLink(alias)}>Update to r{latest}</Button></> : null}</>,
         };
       })} /> : <p className={styles.muted} style={{ padding: '0 12px' }}>Link another shop to use its machines and tools here.</p>}
-      {!catalogueLinked && <div style={{ padding: '6px 12px 0' }}><Button size="sm" disabled={busy} onClick={() => void linkCatalogue()} id="shop-link-catalogue">Link CADSI’s catalogue</Button></div>}
+      {!catalogueLinked && <div style={{ padding: '6px 12px 0' }}><Button size="sm" disabled={busy} onClick={() => void linkCatalogue()} id="shop-link-catalogue">Link CAD SI’s catalogue</Button></div>}
     </Section>
   );
 }
@@ -240,7 +241,7 @@ function PickInspector({ picks }: { picks: Pick[] }) {
       <DocsSection />
       {!isComponent && info && <Section title="Geometry"><Rows rows={info.rows} /></Section>}
       <PickMaterial pick={pick} />
-      <Section title="Shared with CADSI" defaultOpen={false}>
+      <Section title="Shared with CAD SI" defaultOpen={false}>
         <p className={styles.muted} style={{ fontSize: 11.5, lineHeight: 1.55, userSelect: 'text' }}>{analyze(model, pick).description}</p>
       </Section>
       <Section title={isComponent ? 'Preview bounds' : 'Owner bounds'}>
@@ -260,6 +261,7 @@ function PickInspector({ picks }: { picks: Pick[] }) {
 
 export default function Properties() {
   const open = useApp((state) => state.doc.open);
+  const opening = useApp(openingDocument);
   const selection = useApp((state) => state.selection);
   const workspace = useApp((state) => state.workspace);
   const activeFeature = useApp((state) => state.activeFeature);
@@ -267,6 +269,8 @@ export default function Properties() {
   const joint = useMotion((state) => state.active);
   const kind = useApp((state) => state.doc.kind);
   const drawing = useDrawingSelection();
+  // Between one document and the next (a tab switch): blank, not a "No design open" message that is gone a moment later.
+  if (opening) return <div className={styles.empty} aria-busy />;
   if (!open && workspace === 'electronics') return <div className={styles.empty}><Box size={28} /><h3>No circuit open</h3><p>Open a circuit, or start a new one, to inspect its parts.</p></div>;
   if (!open) return <div className={styles.empty}><Box size={28} /><h3>No design open</h3><p>Open or create a design to inspect it.</p></div>;
   // A circuit's parts, pins and nets (docs/ELECTRONICS.md); the CAD inspectors below don't apply.

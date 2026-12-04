@@ -55,7 +55,7 @@ export default function PhoneActionBar() {
         onClick={() => set(browser ? { browserOpen: false } : { browserOpen: true, leftTab: 'model' })} />
       <BarButton id="phone-view-button" label="View" active={sheet === 'view'} icon={<Eye size={22} strokeWidth={1.6} />} onClick={() => openSheet(sheet === 'view' ? null : 'view')} />
       <Primary />
-      <BarButton id="phone-steve-button" label="CADSI" active={assistant} icon={<MessageSquare size={22} strokeWidth={1.6} />} onClick={() => runCommand('create.assistant')} />
+      <BarButton id="phone-steve-button" label="CAD SI" active={assistant} icon={<MessageSquare size={22} strokeWidth={1.6} />} onClick={() => runCommand('create.assistant')} />
       <BarButton id="phone-tools-button" label="Tools" active={sheet === 'tools'} icon={<LayoutGrid size={22} strokeWidth={1.6} />} onClick={() => openSheet(sheet === 'tools' ? null : 'tools')} />
     </nav>
   );

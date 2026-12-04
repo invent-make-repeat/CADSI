@@ -85,7 +85,7 @@ export default function OAuthConsent() {
         <div style={{ display: 'grid', gap: 12 }}>
           {!described.app.own && !described.app.verified && (
             <p role="note" data-new-app style={{ color: 'var(--warning)', display: 'flex', gap: 6, lineHeight: 1.5 }}><TriangleAlert size={14} style={{ flex: 'none', marginTop: 3 }} />
-              {described.app.new ? 'This app is new' : 'CADSI hasn’t verified this app'}: made by {described.app.developer} on{' '}
+              {described.app.new ? 'This app is new' : 'CAD SI hasn’t verified this app'}: made by {described.app.developer} on{' '}
               {new Date(described.app.created_at).toLocaleDateString(undefined, { dateStyle: 'medium' })}. Allow it only if you know and trust who made it.
               It can do what’s listed below with your designs until you disconnect it (Settings → Connected apps).</p>
           )}

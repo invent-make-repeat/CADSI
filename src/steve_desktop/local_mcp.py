@@ -108,7 +108,7 @@ async def serve_stdio():
                     if name == 'stderr':
                         sys.stderr = open(os.devnull, 'w', encoding='utf-8')
                         continue
-                    raise RuntimeError('Launch CADSI --mcp from an MCP client with stdin/stdout pipes.')
+                    raise RuntimeError('Launch CAD SI --mcp from an MCP client with stdin/stdout pipes.')
                 fd = msvcrt.open_osfhandle(handle, (os.O_RDONLY if mode == 'r' else os.O_WRONLY) | os.O_BINARY)
                 setattr(sys, name, os.fdopen(fd, mode, encoding='utf-8', buffering=1))
     import httpx
@@ -120,7 +120,7 @@ async def serve_stdio():
 
     async def request(method, path, body=None):
         config = vault.load()
-        if not config: raise ValueError('Start the local MCP server in CADSI Settings → Tools & MCP.')
+        if not config: raise ValueError('Start the local MCP server in CAD SI Settings → Tools & MCP.')
         from urllib.parse import urlsplit
         url = urlsplit(config['url'])
         if url.scheme != 'http' or url.hostname != '127.0.0.1': raise ValueError('Invalid local endpoint')

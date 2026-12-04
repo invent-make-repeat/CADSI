@@ -236,7 +236,7 @@ function Form({ action, onRun }: { action: RunnableAction; onRun: (run: Run) => 
         <Button variant="primary" icon={<Play size={13} />} disabled={busy || missing.length > 0 || invalid || (action.needs_confirmation && !confirmed)} onClick={() => void run()} id="run-action">
           {busy ? (waiting ? 'Generating…' : 'Preparing…') : 'Run'}
         </Button>
-        {waiting && <><span className={styles.muted}>CADSI is generating the documents first: it starts as soon as they’re ready.</span>
+        {waiting && <><span className={styles.muted}>CAD SI is generating the documents first: it starts as soon as they’re ready.</span>
           <Button size="sm" variant="ghost" onClick={() => { stop.current = true; setBusy(false); setWaiting(false); }}>Stop</Button></>}
         {missing.length > 0 && <span className={styles.muted}>Fill in {missing.map((name) => action.inputs.properties[name].title ?? name).join(', ')}.</span>}
       </div>

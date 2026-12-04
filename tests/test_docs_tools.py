@@ -23,6 +23,8 @@ class DocsToolTests(unittest.TestCase):
         self.data = Path(self.tmp.name)
         self.doc = self.data / 'documents' / 'plate'
         shutil.copytree(SAMPLE, self.doc, ignore=shutil.ignore_patterns('.cache', '__pycache__'))
+        from steve_desktop import doc_class
+        doc_class.write_class(self.doc / 'project.steve', 'internal')   # the sample has no class key; Grok may not see it until one is set
         record(self.doc, 'DR-170', 'internal', 'Old rule', 'tags: [trim]\nmeta:\n  size: S5\n')
         record(self.doc, 'DR-190', 'internal', 'Newer rule', 'links:\n  supersedes: [DR-170]\n  relates: [DR-191]\n')
         record(self.doc, 'DR-191', 'confidential', 'Hidden sibling')
@@ -81,7 +83,10 @@ class DocsToolTests(unittest.TestCase):
         self.assertIn('not available to Grok', self.tools['docs_list']('plate')['error'])
         state['classification'] = 'pending'
         (self.doc / 'project.steve').write_text(json.dumps(state))
-        self.assertIn('error', self.tools['docs_list']('plate'))
+        self.assertIn('has not been given a class', self.tools['docs_list']('plate')['error'])
+        state.pop('classification')                                    # a pre-gate model: no key, still closed
+        (self.doc / 'project.steve').write_text(json.dumps(state))
+        self.assertIn('has not been given a class', self.tools['docs_list']('plate')['error'])
         for bad in ('../plate', 'documents/plate', '', '.hidden'):
             self.assertIn('error', self.tools['docs_list'](bad), bad)
 

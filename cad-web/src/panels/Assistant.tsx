@@ -41,7 +41,7 @@ function NoKey({ provider }: { provider: string; storage?: AssistantConfig['key_
       <Button onClick={() => void openDesktop('account')}>Sign in with xAI</Button></div>;
   }
   return <div className={styles.noKey} role="status"><strong>Connect your ChatGPT account</strong>
-    <p>CADSI uses your subscription and the tools enabled on this machine.</p>
+    <p>CAD SI uses your subscription and the tools enabled on this machine.</p>
     <Button onClick={() => void openDesktop('account')}>Sign in or refresh models</Button></div>;
 }
 
@@ -70,8 +70,8 @@ const SUGGESTIONS: Record<string, { label: string; prompt: string }[]> = {
 
 /** What CADSI does, as the empty conversation introduces it, per workspace. */
 const INTRO: Record<string, string> = {
-  design: 'Describe what you want to build, inspect or change. CADSI writes CadQuery, generates the geometry and saves it as a document.',
-  electronics: 'Describe the board you need, or ask about the open one. CADSI writes the circuit, picks real in-stock parts and checks it’s ready to order.',
+  design: 'Describe what you want to build, inspect or change. CAD SI writes CadQuery, generates the geometry and saves it as a document.',
+  electronics: 'Describe the board you need, or ask about the open one. CAD SI writes the circuit, picks real in-stock parts and checks it’s ready to order.',
 };
 
 function Message({ turn, onOpen, onView, currentId }: { turn: ChatTurn; onOpen: (id: string) => void; onView: (image: AttachmentMeta) => void; currentId?: string | null }) {
@@ -81,7 +81,7 @@ function Message({ turn, onOpen, onView, currentId }: { turn: ChatTurn; onOpen: 
   }, [turn.assistant]);
   return (
     <>
-      {turn.steered && turn.user && <div className={styles.steeredNote}><CornerDownRight size={11} />Sent while CADSI was working</div>}
+      {turn.steered && turn.user && <div className={styles.steeredNote}><CornerDownRight size={11} />Sent while CAD SI was working</div>}
       {!!turn.attachments?.length && (
         <motion.div className={styles.userImages} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22 }}>
           <MessageImages images={turn.attachments} onOpen={onView} />
@@ -103,24 +103,24 @@ function Message({ turn, onOpen, onView, currentId }: { turn: ChatTurn; onOpen: 
             {(turn.stopped || turn.failed || turn.usage) && <div className={styles.meta}>
               {turn.stopped && !turn.error && <span className={styles.stopped} data-testid="stopped"><Square size={8} fill="currentColor" />{turn.assistant ? 'Stopped' : 'Stopped before replying'}</span>}
               {turn.stopped && turn.error && (
-                <Tip label="CADSI reached its time limit" description={turn.error}>
+                <Tip label="CAD SI reached its time limit" description={turn.error}>
                   <span className={styles.stopped} data-testid="stopped"><Square size={8} fill="currentColor" />Stopped at its time limit · say “continue”</span>
                 </Tip>
               )}
               {turn.failed && (
-                <Tip label="CADSI couldn't finish" description={turn.error}>
+                <Tip label="CAD SI couldn't finish" description={turn.error}>
                   <span className={styles.stopped} data-testid="failed"><X size={9} />{turn.assistant ? 'Didn’t finish' : 'Failed before replying'}</span>
                 </Tip>
               )}
               {turn.usage && (
-                <Tip label={turn.stopped || turn.failed ? 'What CADSI used before it stopped' : 'What this answer used'} description={`${turn.usage.input_tokens.toLocaleString()} input · ${turn.usage.output_tokens.toLocaleString()} output · ${turn.usage.cache_read_tokens.toLocaleString()} cached tokens · ${turn.usage.requests} model calls · ${turn.usage.tool_calls} tool calls${turn.usage.cost_usd === null ? ' · price unknown for this model' : ''}${turn.usage.effort ? ` · ${effortLabel(turn.usage.effort)} reasoning effort` : ''}${turn.usage.effort_note ? `. ${turn.usage.effort_note}` : ''}`}>
+                <Tip label={turn.stopped || turn.failed ? 'What CAD SI used before it stopped' : 'What this answer used'} description={`${turn.usage.input_tokens.toLocaleString()} input · ${turn.usage.output_tokens.toLocaleString()} output · ${turn.usage.cache_read_tokens.toLocaleString()} cached tokens · ${turn.usage.requests} model calls · ${turn.usage.tool_calls} tool calls${turn.usage.cost_usd === null ? ' · price unknown for this model' : ''}${turn.usage.effort ? ` · ${effortLabel(turn.usage.effort)} reasoning effort` : ''}${turn.usage.effort_note ? `. ${turn.usage.effort_note}` : ''}`}>
                   <span className={styles.usage}>{tokens(turn.usage.input_tokens + turn.usage.output_tokens)} tokens{usd(turn.usage.cost_usd) ? ` · ${usd(turn.usage.cost_usd)}` : ''}{turn.usage.effort && turn.usage.effort !== 'auto' ? ` · ${effortLabel(turn.usage.effort)} effort` : ''}</span>
                 </Tip>
               )}
             </div>}
             {/* Only offer navigation when CADSI worked on a different design than the one open. */}
             {turn.document_id && turn.document_id !== currentId && (
-              <button type="button" className={styles.openDesign} onClick={() => onOpen(turn.document_id!)}><ExternalLink size={12} />Open the design CADSI worked on</button>
+              <button type="button" className={styles.openDesign} onClick={() => onOpen(turn.document_id!)}><ExternalLink size={12} />Open the design CAD SI worked on</button>
             )}
           </div>
         </motion.div>
@@ -140,7 +140,7 @@ function ModelPicker({ config, value, preferred, fallback, busy, onChange, onMak
   const isMarked = (choice: Choice | null) => !!choice && !!marked && choiceKey(choice) === choiceKey(marked);
   return (
     <DropdownMenu.Root modal={false}>
-      <Tip label="CADSI's AI model" description={busy ? 'A change applies to your next message; CADSI finishes this one with its current model.' : 'Choose the provider and model CADSI uses for your next message.'}>
+      <Tip label="CAD SI's AI model" description={busy ? 'A change applies to your next message; CAD SI finishes this one with its current model.' : 'Choose the provider and model CAD SI uses for your next message.'}>
         <DropdownMenu.Trigger asChild>
           <button type="button" className={styles.modelTrigger} id="model-picker" aria-label={`AI model: ${providerName(value?.provider)} ${label}`}>
             <span className={styles.modelText}>
@@ -160,7 +160,7 @@ function ModelPicker({ config, value, preferred, fallback, busy, onChange, onMak
                 <span className="caps">{providerName(provider.id)}</span>
                 {provider.configured ? <span className={styles.modelUnit}>{provider.id === 'xai' ? 'Signed in with xAI' : 'ChatGPT subscription'}</span> : <span className={styles.modelMissing}>{provider.id === 'xai' ? 'Not signed in' : 'No API key'}</span>}
               </DropdownMenu.Label>
-              {!provider.configured && <p className={styles.modelReason}>{provider.id === 'xai' ? 'Click Sign in with xAI in Settings → CADSI to use these models.' : `Add your ${providerName(provider.id)} API key in Settings → CADSI to use these models.`}</p>}
+              {!provider.configured && <p className={styles.modelReason}>{provider.id === 'xai' ? 'Click Sign in with xAI in Settings → CAD SI to use these models.' : `Add your ${providerName(provider.id)} API key in Settings → CAD SI to use these models.`}</p>}
               {modelsOf(provider).map((model) => {
                 const choice = { provider: provider.id, model: model.id };
                 const price = model.price_per_million;
@@ -180,7 +180,7 @@ function ModelPicker({ config, value, preferred, fallback, busy, onChange, onMak
           <Star /><span>{preferred && isMarked(value) ? `${label} is your default` : `Make ${label} my default`}</span>
         </DropdownMenu.Item>
         {preferred && <DropdownMenu.Item className={ui.menuItem} onSelect={() => onMakeDefault(null)}><RotateCcw /><span>Use the server default</span></DropdownMenu.Item>}
-        <p className={styles.modelFootnote}>CADSI keeps using the model you last picked. Your default applies on a new device. If a model is no longer offered, CADSI asks you to pick another.</p>
+        <p className={styles.modelFootnote}>CAD SI keeps using the model you last picked. Your default applies on a new device. If a model is no longer offered, CAD SI asks you to pick another.</p>
       </MenuContent>
     </DropdownMenu.Root>
   );
@@ -193,7 +193,7 @@ function QueuedBubble({ item, note, onRemove, onView }: { item: QueuedMessage; n
       transition={{ type: 'spring', stiffness: 460, damping: 36 }} data-queued={item.id}>
       <div className={styles.queuedHead}>
         <Clock3 size={11} /><span>{note}</span>
-        <Tip label="Remove" description="Take this message back before CADSI sees it.">
+        <Tip label="Remove" description="Take this message back before CAD SI sees it.">
           <button type="button" className={styles.queuedRemove} aria-label="Remove queued message" onClick={onRemove}><X size={12} /></button>
         </Tip>
       </div>
@@ -334,12 +334,12 @@ export default function Assistant() {
   const queuedNote = (item: QueuedMessage) => {
     const run = live.run;
     const same = !run?.provider || (item.provider === run.provider && (item.model || config?.providers.find((p) => p.id === item.provider)?.model) === run.model);
-    return same ? 'Queued · CADSI will see this at its next step' : `Queued · runs next with ${labelOf(item)}`;
+    return same ? 'Queued · CAD SI will see this at its next step' : `Queued · runs next with ${labelOf(item)}`;
   };
   const stopping = !!live.run?.stop_requested || (!!chat?.active_run_id && stopAsked === chat.active_run_id);
 
   const hasDraft = !!message.trim() || !!images.ready.length;
-  const status = stopping ? 'Stopping CADSI…' : live.reconnecting ? 'Reconnecting — CADSI keeps working' : live.run?.status === 'queued' ? 'Waiting to start' : statusOf(live.activity, live.writing);
+  const status = stopping ? 'Stopping CAD SI…' : live.reconnecting ? 'Reconnecting — CAD SI keeps working' : live.run?.status === 'queued' ? 'Waiting to start' : statusOf(live.activity, live.writing);
   const liveBlocks = useMemo(() => live.timeline.reduce<({ kind: 'text'; key: string; text: string } | { kind: 'steer'; key: string; message: QueuedMessage })[]>((blocks, item) => {
     const last = blocks[blocks.length - 1];
     if (item.kind === 'text' && last?.kind === 'text') return [...blocks.slice(0, -1), { ...last, text: last.text + '\n\n' + item.text }];
@@ -529,7 +529,7 @@ export default function Assistant() {
           <motion.div className={styles.dropZone} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.14 }}>
             <motion.div initial={{ scale: 0.94, y: 6 }} animate={{ scale: 1, y: 0 }} transition={{ type: 'spring', stiffness: 420, damping: 30 }}>
               <ImagePlus size={26} strokeWidth={1.5} />
-              <strong>Show CADSI</strong>
+              <strong>Show CAD SI</strong>
               <span>Drop screenshots, sketches or photos · up to {MAX_IMAGES}</span>
             </motion.div>
           </motion.div>
@@ -573,7 +573,7 @@ export default function Assistant() {
             ? <Message key={block.key} turn={{ user: block.message.message, attachments: block.message.attachments, assistant: '', steered: true }} onOpen={() => {}} onView={setViewing} />
             : <Message key={block.key} turn={{ user: '', assistant: block.text }} onOpen={() => {}} onView={setViewing} />)}
           {!!live.activity.length && <Steps steps={live.activity} />}
-          <WaitingRuns kinds={['assistant']} title="CADSI asked your connector: waiting for you" />
+          <WaitingRuns kinds={['assistant']} title="CAD SI asked your connector: waiting for you" />
           <AnimatePresence>
             {(pending || live.run) && (
               <motion.div className={styles.thinking} id="assistant-thinking" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
@@ -590,7 +590,7 @@ export default function Assistant() {
             {queued.map((item) => <QueuedBubble key={item.id} item={item} note={queuedNote(item)} onRemove={() => void unqueue(item)} onView={setViewing} />)}
           </AnimatePresence>
         </div>
-        {chat?.busy && !pending && !live.run && <p className={styles.historyHint} role="status">{live.reconnecting ? 'Reconnecting to CADSI…' : 'CADSI is working. This conversation will update when it finishes.'}</p>}
+        {chat?.busy && !pending && !live.run && <p className={styles.historyHint} role="status">{live.reconnecting ? 'Reconnecting to CAD SI…' : 'CAD SI is working. This conversation will update when it finishes.'}</p>}
         {!!chat?.plan.length && <details className={styles.plan}><summary>Task plan</summary><ol>{chat.plan.map((item) => <li key={item.id} data-status={item.status}>{item.content} <small>({item.status.replaceAll('_', ' ')})</small></li>)}</ol></details>}
         {config && !configured && <NoKey provider={provider} storage={config.key_storage} />}
         {provider === 'xai' && <ContextPackBar documentId={currentDocumentId} />}
@@ -605,21 +605,21 @@ export default function Assistant() {
         <div className={styles.context}>
           <span id="assistant-context">{docName ? `Working with ${docName}` : 'No design open'}</span>
           {selection.length > 0 && (
-            <Tip label={`CADSI will see ${selection.length === 1 ? 'this selection' : `these ${selection.length} selections`}`} description={<span style={{ display: 'flex', flexDirection: 'column', gap: 6, maxWidth: 260 }}>{selection.slice(0, 4).map((item, index) => <span key={index}>{item.description}</span>)}</span>}>
+            <Tip label={`CAD SI will see ${selection.length === 1 ? 'this selection' : `these ${selection.length} selections`}`} description={<span style={{ display: 'flex', flexDirection: 'column', gap: 6, maxWidth: 260 }}>{selection.slice(0, 4).map((item, index) => <span key={index}>{item.description}</span>)}</span>}>
               <span className={styles.selectionChip}><MousePointer2 size={10} />{selection[0].headline}{selection.length > 1 ? ` +${selection.length - 1}` : ''}</span>
             </Tip>
           )}
         </div>
         <div className={styles.inputWrap}>
           <DraftTray drafts={images.drafts} onRemove={images.remove} />
-          <label htmlFor="chat-message" className="sr-only">Message CADSI</label>
+          <label htmlFor="chat-message" className="sr-only">Message CAD SI</label>
           <textarea
             ref={input}
             id="chat-message"
             rows={2}
             disabled={loading || (working && !config?.steering)}
             maxLength={20000}
-            placeholder={working ? 'Add to what CADSI is doing — it reads this at its next step' : images.drafts.length ? 'What should CADSI look for?' : 'What are we making?'}
+            placeholder={working ? 'Add to what CAD SI is doing — it reads this at its next step' : images.drafts.length ? 'What should CAD SI look for?' : 'What are we making?'}
             value={message}
             onPaste={onPaste}
             onChange={(event) => setMessage(event.target.value)}
@@ -631,14 +631,14 @@ export default function Assistant() {
                 onChange={(event) => { if (event.target.files) addFiles(event.target.files); event.target.value = ''; }} />
               <IconButton small label="Attach images" description="Screenshots, sketches, photos or drawings. You can also paste or drop them here." disabled={full} onClick={() => picker.current?.click()} id="attach-image"><ImagePlus /></IconButton>
               <IconButton small label="Attach the current view" description="A snapshot of the 3D viewport, exactly as you see it." disabled={full || !hasModel} onClick={() => { void attachView(); }} id="attach-view"><Camera /></IconButton>
-              <span className={styles.hint}>{working ? 'CADSI sees new messages at its next step' : 'Ctrl + Enter to send · Enter for a new line'}</span>
+              <span className={styles.hint}>{working ? 'CAD SI sees new messages at its next step' : 'Ctrl + Enter to send · Enter for a new line'}</span>
             </div>
             <div className={styles.actions}>
               <AnimatePresence initial={false}>
                 {working && (
                   <motion.span key="stop" initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.8 }} transition={{ duration: 0.14 }}>
-                    <Tip label={stopping ? 'Stopping…' : 'Stop CADSI'} description="Ends this run. Design changes CADSI already made stay saved, and so does what it wrote so far. Queued messages come back to your draft.">
-                      <button type="button" id="stop-steve" className={styles.stop} onClick={() => void stop()} disabled={stopping || !chat?.active_run_id} aria-label={stopping ? 'Stopping CADSI' : 'Stop CADSI'}>
+                    <Tip label={stopping ? 'Stopping…' : 'Stop CAD SI'} description="Ends this run. Design changes CAD SI already made stay saved, and so does what it wrote so far. Queued messages come back to your draft.">
+                      <button type="button" id="stop-steve" className={styles.stop} onClick={() => void stop()} disabled={stopping || !chat?.active_run_id} aria-label={stopping ? 'Stopping CAD SI' : 'Stop CAD SI'}>
                         {stopping ? <Spinner size={12} /> : <Square size={10} fill="currentColor" strokeWidth={0} />}
                       </button>
                     </Tip>
@@ -646,8 +646,8 @@ export default function Assistant() {
                 )}
                 {(!working || (hasDraft && config?.steering)) && (
                   <motion.span key="send" initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.8 }} transition={{ duration: 0.14 }}>
-                    <Tip label={working ? 'Send to CADSI now' : 'Send'} description={working ? 'CADSI reads it before its next step.' : undefined} disabled={!working}>
-                      <button type="submit" id="send-chat" className={styles.send} disabled={!configured || !!unavailable || loading || images.uploading || !hasDraft || (!working && (!!pending || designBusy))} aria-label={working ? 'Send to CADSI while it works' : 'Send'}><ArrowUp size={15} strokeWidth={2.2} /></button>
+                    <Tip label={working ? 'Send to CAD SI now' : 'Send'} description={working ? 'CAD SI reads it before its next step.' : undefined} disabled={!working}>
+                      <button type="submit" id="send-chat" className={styles.send} disabled={!configured || !!unavailable || loading || images.uploading || !hasDraft || (!working && (!!pending || designBusy))} aria-label={working ? 'Send to CAD SI while it works' : 'Send'}><ArrowUp size={15} strokeWidth={2.2} /></button>
                     </Tip>
                   </motion.span>
                 )}
@@ -670,7 +670,7 @@ function Steps({ steps }: { steps: (Step & { call_id: string })[] }) {
     else rows.push({ key: step.agent + ':' + step.call_id, step, label, count: 1 });
   }
   return (
-    <ol className={styles.steps} aria-label="CADSI's steps" id="assistant-steps">
+    <ol className={styles.steps} aria-label="CAD SI's steps" id="assistant-steps">
       {rows.map(({ key, step, label, count }) => (
         <motion.li key={key} data-status={step.status} initial={{ opacity: 0, x: -4 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.18 }}>
           <span className={styles.stepIcon}>{step.status === 'started' ? <Spinner size={10} /> : step.status === 'failed' ? <X size={11} /> : step.skill ? <BookOpenCheck size={11} /> : <Check size={11} />}</span>

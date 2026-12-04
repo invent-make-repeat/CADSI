@@ -68,7 +68,7 @@ export async function loadIntegrationStatus() {
 }
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-const localSections = new Set(['local-blender', 'local-git', 'local-updates', 'local-performance', 'local-mcp', 'local-instructions', 'local-skills', 'local-memory', 'local-cloud-storage', 'steve', 'navigation', 'keyboard', 'display', 'editor', 'about']);
+const localSections = new Set(['local-blender', 'local-git', 'local-updates', 'local-performance', 'local-mcp', 'local-instructions', 'local-skills', 'local-memory', 'local-cloud-storage', 'steve', 'navigation', 'keyboard', 'display', 'editor', 'about', 'agent-tokens']);
 export const settingsSections = () => sections.filter((section) => localSections.has(section.id))
   .map((section) => ({ ...section, docs: docsUrl('local', section.id === 'steve' ? 'assistant' : 'settings') }))
   .sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group) || a.order - b.order);
@@ -77,15 +77,15 @@ registerSection({ id: 'local-performance', label: 'Performance', icon: Cpu, grou
   keywords: ['cpu', 'workers', 'parallel', 'speed', 'memory'], description: 'CPU budget and local CAD workers.',
   panel: lazy(() => import('./sections/LocalPerformance')) });
 
-registerSection({ id: 'steve', label: 'CADSI', icon: Bot, group: 'CADSI', order: 10, keywords: ['api key', 'model', 'limits', 'anthropic', 'openai', 'xai', 'google', 'gemini', 'openrouter', 'cost'],
+registerSection({ id: 'steve', label: 'CAD SI', icon: Bot, group: 'CADSI', order: 10, keywords: ['api key', 'model', 'limits', 'anthropic', 'openai', 'xai', 'google', 'gemini', 'openrouter', 'cost'],
   description: 'Your ChatGPT subscription, local tools, MCP connections, system prompt, skills and memory.',
   panel: lazy(() => import('./sections/LocalPreferences')) });
 const LocalAgentSettings = lazy(() => import('./sections/LocalAgentSettings'));
 for (const [id, label, icon, description, order] of [
   ['local-mcp', 'Tools & MCP', Plug, 'Local file access and connected MCP services.', 11],
   ['local-instructions', 'Instructions', Bot, 'System prompt and script execution.', 12],
-  ['local-skills', 'Skills', Sparkles, 'Trusted instruction libraries available to CADSI.', 13],
-  ['local-memory', 'Memory', BookOpen, 'Review and control CADSI’s local notes.', 14],
+  ['local-skills', 'Skills', Sparkles, 'Trusted instruction libraries available to CAD SI.', 13],
+  ['local-memory', 'Memory', BookOpen, 'Review and control CAD SI’s local notes.', 14],
 ] as const) registerSection({ id, label, icon, description, group: 'CADSI', order,
   panel: () => createElement(LocalAgentSettings, { section: id }) });
 
@@ -95,11 +95,11 @@ registerSection({ id: 'local-cloud-storage', label: 'Cloud Storage / Server', ic
   panel: lazy(() => import('./sections/LocalCloudStorage')) });
 
 registerSection({ id: 'skills', label: 'Skills', icon: Sparkles, group: 'CADSI', order: 20, keywords: ['instructions', 'skill.md'],
-  description: 'What CADSI knows how to do: built-in skills you can turn off, and your own.',
+  description: 'What CAD SI knows how to do: built-in skills you can turn off, and your own.',
   panel: lazy(() => import('./sections/SkillsSection')) });
 registerSection({ id: INTEGRATIONS, label: 'All integrations', icon: LayoutGrid, group: 'Integrations', order: 0,
   keywords: ['integration', 'connect', 'erp', 'git', 'mcp', 'fabrication', 'apps'],
-  description: 'Connect CADSI to the tools you already use: your git host, your ERP, other MCP servers and AI clients.',
+  description: 'Connect CAD SI to the tools you already use: your git host, your ERP, other MCP servers and AI clients.',
   docs: docsUrl('integrations'),
   panel: lazy(() => import('./sections/IntegrationsSection')) });
 registerSection({ id: 'version-control', teamAdmin: true, label: 'Version control', icon: GitBranch, group: 'Integrations', order: 10,
@@ -137,9 +137,9 @@ registerSection({ id: 'rmfg', teamAdmin: true, label: 'RMFG', icon: Package, gro
   panel: lazy(() => import('./sections/RmfgSection')) });
 registerSection({ id: 'mcp-servers', teamAdmin: true, label: 'MCP servers', icon: Network, group: 'Integrations', order: 30,
   keywords: ['mcp', 'server', 'tools', 'erp', 'carbon', 'integration', 'connect', 'oauth', 'remote', 'outside'],
-  description: 'Connect other MCP servers (your ERP, a vendor’s tools, your own) for CADSI and your AI tools to use.',
+  description: 'Connect other MCP servers (your ERP, a vendor’s tools, your own) for CAD SI and your AI tools to use.',
   docs: docsUrl('integrations', 'mcp-servers'),
-  integration: { summary: 'Other products’ MCP tools, for CADSI’s assistant and the AI tools you connect to CADSI.',
+  integration: { summary: 'Other products’ MCP tools, for CAD SI’s assistant and the AI tools you connect to CAD SI.',
     status: async () => {
       const { servers } = await api<{ servers: { status: string }[] }>('/v1/mcp-servers');
       return { connected: servers.length > 0, label: servers.length ? plural(servers.length, 'server') : 'Not connected',
@@ -149,19 +149,19 @@ registerSection({ id: 'mcp-servers', teamAdmin: true, label: 'MCP servers', icon
 registerSection({ id: 'mcp', label: 'MCP', icon: Plug, group: 'CADSI', order: 15, keywords: ['agents', 'claude', 'chatgpt', 'codex', 'tools', 'connect', 'ai clients'],
   description: 'Connect Claude, ChatGPT, Codex or any MCP client to your designs, and choose which tools they can use.',
   docs: docsUrl('agents'),
-  integration: { title: 'AI clients (MCP)', summary: 'Claude, ChatGPT, Codex or any MCP client designing in CADSI as you.',
+  integration: { title: 'AI clients (MCP)', summary: 'Claude, ChatGPT, Codex or any MCP client designing in CAD SI as you.',
     status: async () => {
       const { connections } = await api<{ connections: unknown[] }>('/v1/oauth/connections');
       return { connected: connections.length > 0, label: connections.length ? plural(connections.length, 'app') + ' connected' : 'Not connected' };
     } },
   panel: lazy(() => import('./sections/McpSection')) });
-registerSection({ id: 'developers', teamAdmin: true, label: 'CADSI API', icon: KeyRound, group: 'Developers', order: 10, keywords: ['api', 'api key', 'service account', 'integration', 'sdk', 'rest', 'token', 'developers', 'webhooks', 'apps'],
-  description: 'Keys for your own software to use the CADSI API, and what they did.',
+registerSection({ id: 'developers', teamAdmin: true, label: 'CAD SI API', icon: KeyRound, group: 'Developers', order: 10, keywords: ['api', 'api key', 'service account', 'integration', 'sdk', 'rest', 'token', 'developers', 'webhooks', 'apps'],
+  description: 'Keys for your own software to use the CAD SI API, and what they did.',
   docs: docsUrl('developers', 'steve-api'),
   panel: lazy(() => import('./sections/DevelopersSection')) });
 registerSection({ id: 'connectors', teamAdmin: true, label: 'Connectors', icon: Cable, group: 'Developers', order: 20,
   keywords: ['machine', 'cnc', 'printer', 'robot', 'simulation', 'erp', 'action', 'run', 'pair', 'shop', 'g-code', 'send', 'local'],
-  description: 'Your own software on your network: the actions it offers CADSI, who may run them, and what they did.',
+  description: 'Your own software on your network: the actions it offers CAD SI, who may run them, and what they did.',
   docs: docsUrl('developers', 'connectors'),
   panel: lazy(() => import('./sections/ConnectorsSection')) });
 registerSection({ id: 'quick-button', label: 'Quick button', icon: MousePointerClick, group: 'Workspace', order: 5,
@@ -181,7 +181,7 @@ registerSection({ id: 'editor', label: 'Code editor', icon: Code2, group: 'Works
   description: 'The Source panel: building as you type and the text size.',
   panel: lazy(() => import('./sections/EditorSection')) });
 registerSection({ id: 'notifications', label: 'Notifications', icon: Bell, group: 'General', order: 10, keywords: ['reports', 'bug', 'alerts'],
-  description: 'What CADSI tells you about while you work.',
+  description: 'What CAD SI tells you about while you work.',
   panel: lazy(() => import('./sections/NotificationsSection')) });
 registerSection({ id: 'teams', label: 'Teams', icon: Users, group: 'General', order: 15,
   keywords: ['team', 'company', 'members', 'invite', 'invitation', 'roles', 'admin', 'viewer', 'workspace', 'organization', 'mfa'],
@@ -191,12 +191,16 @@ registerSection({ id: 'teams', label: 'Teams', icon: Users, group: 'General', or
 registerSection({ id: 'connected-apps', label: 'Connected apps', icon: AppWindow, group: 'General', order: 20, keywords: ['oauth', 'apps', 'integrations', 'disconnect', 'authorized'],
   description: 'Apps you allowed to work in your workspace, and disconnecting them.',
   panel: lazy(() => import('./sections/ConnectedAppsSection')) });
+registerSection({ id: 'agent-tokens', label: 'Agent tokens', icon: KeyRound, group: 'General', order: 25,
+  keywords: ['agent', 'token', 'library', 'api', 'revoke'],
+  description: 'Tokens an agent uses to read and write your CAD SI library, and revoking them.',
+  panel: lazy(() => import('./sections/AgentTokensSection')) });
 registerSection({ id: 'account', label: 'Account', icon: UserCog, group: 'General', order: 30, keywords: ['download', 'export', 'data', 'delete', 'account', 'gdpr', 'privacy', 'close'],
   description: 'Download all your data, or delete your account.',
   docs: docsUrl('start', 'your-data'),
   panel: lazy(() => import('./sections/AccountSection')) });
 registerSection({ id: 'about', label: 'About', icon: Info, group: 'General', order: 90, keywords: ['version', 'license', 'credits', 'cadquery'],
-  description: 'CADSI and the open-source engines behind its local CAD tools.',
+  description: 'CAD SI and the open-source engines behind its local CAD tools.',
   panel: lazy(() => import('./sections/AboutSection')) });
 
 export const useSettingsDialog = create<{ section: string }>(() => ({ section: 'steve' }));

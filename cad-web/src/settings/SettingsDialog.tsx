@@ -40,7 +40,7 @@ export default function SettingsDialog({ open }: { open: boolean }) {
   const phone = isPhone();
   return (
     <SectionedDialog open={open} onOpenChange={(value) => { if (!value) set({ dialog: null }); }} width={phone ? 1120 : undefined} height={phone ? 800 : undefined}
-      icon={<Settings size={18} />} title="Settings" description="Make CADSI work your way. Preferences stay on this machine."
+      icon={<Settings size={18} />} title="Settings" description="Make CAD SI work your way. Preferences stay on this machine."
       id="settings" className={styles.dialog} navLabel="Settings sections" active={current.id} onSelect={(id) => useSettingsDialog.setState({ section: id })}
       navHead={(
         <div className={styles.navSearch}>
@@ -49,7 +49,8 @@ export default function SettingsDialog({ open }: { open: boolean }) {
         </div>
       )}
       nav={GROUP_ORDER.map((group) => ({
-        title: group,
+        // The group's key stays CADSI (an identifier); its heading is the name as people read it.
+        title: group === 'CADSI' ? 'CAD SI' : group,
         items: shown.filter((section) => section.group === group).map((section) => {
           const Icon = section.icon;
           return { id: section.id, label: section.label, icon: <Icon size={15} />, count: status[section.id]?.attention ? '!' : undefined,

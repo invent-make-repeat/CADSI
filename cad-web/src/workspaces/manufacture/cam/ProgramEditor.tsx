@@ -192,7 +192,7 @@ function SetupTab({ draft }: { draft: ProgramDraft }) {
           <RecordChoice ariaLabel="Machine" value={setup.machine} records={machines} none="Choose a machine…" hint={machineHint}
             onChange={(record) => { patch({ machine: record ? pinOf(record) : null, post: null }, ['machine', 'tooling']); void loadMachine(); }} />
         </Row>
-        {!machines.length && <p className={styles.note}>No machines in your shop yet. <button type="button" className={styles.quick} style={{ display: 'inline' }} onClick={() => openLibrary('catalogue')}>Add yours from CADSI’s catalogue</button>.</p>}
+        {!machines.length && <p className={styles.note}>No machines in your shop yet. <button type="button" className={styles.quick} style={{ display: 'inline' }} onClick={() => openLibrary('catalogue')}>Add yours from CAD SI’s catalogue</button>.</p>}
         {machine && (
           <div className={styles.spec} id="cam-machine-spec">
             <span><b>{model?.name}</b></span>
@@ -215,7 +215,7 @@ function SetupTab({ draft }: { draft: ProgramDraft }) {
         )}
         {controller && !builtIn && !posts.length && (
           <p className={styles.hint} data-tone="warn" id="cam-no-post">
-            {controller.name ?? 'This controller'} is saved only: plan and simulate here; posting waits until CADSI supports its G-code.{' '}
+            {controller.name ?? 'This controller'} is saved only: plan and simulate here; posting waits until CAD SI supports its G-code.{' '}
             <button type="button" className={styles.quick} style={{ display: 'inline' }} onClick={() => openLibrary('shop')}>Change the controller in your shop</button>
             {' '}or{' '}
             <button type="button" className={styles.quick} style={{ display: 'inline' }} onClick={() => openLibrary('post_processor')}>add a post</button>.

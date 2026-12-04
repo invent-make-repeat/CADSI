@@ -255,12 +255,12 @@ def read_archive(raw):
             raise ValueError('Archive contains duplicate entries or too many files/bytes.')
         for name in names:safe_path(name)
         if MANIFEST not in names:
-            raise ValueError('This ZIP has no CADSI project manifest. Use Export → Project archive. Studio source-only exports do not include linked documents or imported assets.')
+            raise ValueError('This ZIP has no CAD SI project manifest. Use Export → Project archive. Studio source-only exports do not include linked documents or imported assets.')
         if z.getinfo(MANIFEST).file_size>8*1024**2:raise ValueError('Project manifest is too large.')
         manifest=json.loads(z.read(MANIFEST))
         from steve_desktop.legacy_profile import ARCHIVE_FORMATS
         if not isinstance(manifest,dict) or manifest.get('format') not in ARCHIVE_FORMATS or manifest.get('version') not in (1,2):
-            raise ValueError('Unsupported CADSI project archive version.')
+            raise ValueError('Unsupported CAD SI project archive version.')
         if not isinstance(manifest.get('documents'),list) or not 1<=len(manifest['documents'])<=100 or not isinstance(manifest.get('assets'),list):
             raise ValueError('Archive must contain 1–100 CAD documents and an asset list.')
         def take(ref):
@@ -317,7 +317,7 @@ def read_archive(raw):
         if not need_images<=found_images or not need_steps<=found_steps:
             raise ValueError('Archive is missing referenced decal images or imported STEP files.')
         if not need_materials<=found_materials:
-            raise ValueError('Archive is missing custom material definitions. Export it again from a CADSI version that includes materials.')
+            raise ValueError('Archive is missing custom material definitions. Export it again from a CAD SI version that includes materials.')
         return docs,assets
 
 

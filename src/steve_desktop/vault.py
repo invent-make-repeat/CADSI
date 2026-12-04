@@ -60,7 +60,7 @@ class Vault:
         from cryptography.fernet import Fernet
         backend = keyring.get_keyring()
         if not type(backend).__module__.startswith(('keyring.backends.macOS', 'keyring.backends.SecretService')):
-            raise RuntimeError('CADSI needs macOS Keychain or Linux Secret Service for encrypted storage.')
+            raise RuntimeError('CAD SI needs macOS Keychain or Linux Secret Service for encrypted storage.')
         key = keyring.get_password('Steve', 'vault-encryption-key')
         if key is None:
             from steve_desktop.legacy_profile import legacy_keyring_key

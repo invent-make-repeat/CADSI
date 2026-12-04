@@ -64,6 +64,26 @@ def face_nodes(topology_faces, nodes):
 PROFILE_LABELS = {'share-coworker': 'Public', 'access-site': 'Internal', 'box-only': 'Owner only', 'connector-grok': 'Internal'}
 
 
+BACK_LINK = '<a class="back" href="../index.html" title="Back to the 3D model">&larr; Back to model</a>'
+BACK_CSS = ('\n/* published only: the way back to the 3D model, like the app\'s docs view */\n'
+            'header.top a.back{color:var(--soft);text-decoration:none;padding:3px 8px;border-radius:6px;font-size:11.5px}'
+            'header.top a.back:hover{background:var(--hover);color:var(--ink)}html.embed header.top a.back{display:none}\n')
+
+
+def add_back_to_model(docs_dir):
+    """The app's docs view has Back to model; a published docs page is its own page, so give each one a link to the viewer.
+    Added here, not in the docs build, so the app's own docs and Open in browser pages (which have no viewer page) are unchanged."""
+    docs_dir = Path(docs_dir)
+    for page in docs_dir.glob('*.html'):
+        text = page.read_text(encoding='utf-8')
+        if 'class="back"' not in text and '<header class="top">' in text:
+            page.write_text(text.replace('<header class="top">', '<header class="top">' + BACK_LINK, 1), encoding='utf-8')
+    style = docs_dir / 'style.css'
+    if style.is_file() and 'a.back' not in style.read_text(encoding='utf-8'):
+        with style.open('a', encoding='utf-8') as fh:
+            fh.write(BACK_CSS)
+
+
 def viewer_data(topology, nodes, snapshot, title, revision, geometry_hash, profile=None):
     mesh = topology['meshes']['0']
     faces = [{'ref': f.get('ref'), 'type': f['type'], 'area': f['area'], 'radius': f.get('radius'), 'center': f.get('center'),
@@ -79,7 +99,7 @@ def viewer_data(topology, nodes, snapshot, title, revision, geometry_hash, profi
 
 
 NEEDED = ('preview.glb', 'topology.json', 'model.brep')
-REBUILD_FAILED = 'The 3D model could not be prepared for sharing. Open the design in CADSI, let it finish building, then try again.'
+REBUILD_FAILED = 'The 3D model could not be prepared for sharing. Open the design in CAD SI, let it finish building, then try again.'
 
 
 def kernel_runner(args):
@@ -126,6 +146,7 @@ def publish(project, out, *, name=None, snapshot=None, slug=None, run=None, dest
         public = staging / 'public'
         public.mkdir()
         report = docs.build(project, public / 'docs', profile=profile)
+        add_back_to_model(public / 'docs')
         summary = json.loads((public / 'docs' / 'summary.json').read_text(encoding='utf-8'))['nodes']
         pages = set(report['pages'])
         nodes = {n: s for n, s in summary.items() if n in pages}   # a node without a built page is redacted

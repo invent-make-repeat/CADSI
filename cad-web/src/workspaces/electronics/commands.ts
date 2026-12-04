@@ -63,7 +63,7 @@ export const electronicsCommands: Command[] = [
   { id: 'circuit.source', label: 'Circuit code', short: 'Code', icon: Code2, category: 'Electronics', description: 'The TSX that is the circuit: every tool edits it.',
     run: () => set((state) => (state.dockOpen && state.dockTab === 'source' ? { dockOpen: false } : { dockOpen: true, dockTab: 'source' })), enabled: inCircuit,
     active: (state) => state.dockOpen && state.dockTab === 'source' },
-  { id: 'circuit.assistant', label: 'Ask CADSI', short: 'CADSI', icon: MessageSquare, category: 'Electronics', description: 'Describe a circuit or a change; CADSI writes the TSX and builds it.',
+  { id: 'circuit.assistant', label: 'Ask CAD SI', short: 'CAD SI', icon: MessageSquare, category: 'Electronics', description: 'Describe a circuit or a change; CAD SI writes the TSX and builds it.',
     run: () => set((state) => (state.dockOpen && state.dockTab === 'assistant' ? { dockOpen: false } : { dockOpen: true, dockTab: 'assistant' })),
     active: (state) => state.dockOpen && state.dockTab === 'assistant' },
   { id: 'circuit.route', label: 'Route board', short: 'Route', icon: Route, category: 'Electronics',

@@ -114,7 +114,7 @@ export async function createShop() {
 export async function loadCatalogue(force = false) {
   if (get().catalogue && !force) return;
   const [listing, capabilities] = await Promise.all([
-    fetchCatalogue().catch((error) => { toast('danger', 'Couldn’t read CADSI’s catalogue', (error as Error).message); return null; }),
+    fetchCatalogue().catch((error) => { toast('danger', 'Couldn’t read CAD SI’s catalogue', (error as Error).message); return null; }),
     mfg<{ operations?: { output_interpreters?: string[] }[] }>('/capabilities').catch(() => null),
   ]);
   const executable = [...new Set((capabilities?.operations ?? []).flatMap((operation) => operation.output_interpreters ?? []))];

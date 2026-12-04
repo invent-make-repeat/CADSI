@@ -32,10 +32,10 @@ _cache: dict[str, dict] = {}
 
 NOT_ELIGIBLE = ('xAI did not approve this sign-in. Signing in needs an eligible Grok subscription (for example SuperGrok or X Premium+). '
                 'If the request was cancelled in the browser, try again.')
-PLAN_BLOCKED = ('You are signed in, but your xAI plan is not allowed to use Grok through CADSI. Sign out, then sign in with another account '
+PLAN_BLOCKED = ('You are signed in, but your xAI plan is not allowed to use Grok through CAD SI. Sign out, then sign in with another account '
                 'or upgrade your Grok plan.')
 LIMIT_REACHED = 'xAI says your Grok usage limit is reached (for subscriptions this can be the weekly limit). Try again later.'
-NOT_SIGNED_IN = 'You are not signed in to xAI. Open Settings → CADSI and click Sign in with xAI to use Grok.'
+NOT_SIGNED_IN = 'You are not signed in to xAI. Open Settings → CAD SI and click Sign in with xAI to use Grok.'
 RELOGIN = 'Your xAI sign-in has expired or was revoked. Click Sign in with xAI to sign in again.'
 
 

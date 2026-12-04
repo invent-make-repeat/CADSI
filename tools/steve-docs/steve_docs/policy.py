@@ -153,7 +153,7 @@ def cost_violations(nodes: dict, datasets: dict, policy: Policy) -> list:
     def scan(pairs, path, where):
         for dotted, key in pairs:
             if any(p.search(key.replace('_', ' ').replace('-', ' ')) for p in patterns):
-                errors.append(PolicyError(f'cost data is not allowed in CADSI: {where} key {dotted!r} matches the cost key list', path))
+                errors.append(PolicyError(f'cost data is not allowed in CAD SI: {where} key {dotted!r} matches the cost key list', path))
     for ds in datasets.values():
         scan(_keys(ds.values), ds.path, f'dataset {ds.id}')
     for node in nodes.values():
@@ -199,6 +199,6 @@ def require_model(project_folder, profile: str):
     state = doc_class.read_state(project_folder)
     level = doc_class.document_class(state)
     if rank(level) > rank(BUILTIN_PROFILES[profile] if profile in BUILTIN_PROFILES else 'public'):
-        if doc_class.is_pending(state):
-            raise PolicyError('This model has not been given a class yet. Choose public, internal or confidential for it in CADSI, then try again.')
+        if doc_class.unchosen(state):
+            raise PolicyError('This model has not been given a class yet. Choose public, internal or confidential for it in CAD SI, then try again.')
         raise PolicyError(f'This model is {level}, which the {profile} profile does not allow, so none of its 3D output was written.')

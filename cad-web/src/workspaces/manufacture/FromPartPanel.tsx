@@ -87,7 +87,7 @@ function FrameCard({ frame, live }: { frame: FrameKey; live: boolean }) {
         <div className={styles.callout} data-smooth-tip>
           <Info size={13} />
           <div>
-            <span>A {tip.face === 'sphere' ? 'ball' : 'bull-nose'} tip has no vertex or edge at its tip. CADSI can write a construction point at the axis extreme,
+            <span>A {tip.face === 'sphere' ? 'ball' : 'bull-nose'} tip has no vertex or edge at its tip. CAD SI can write a construction point at the axis extreme,
               ({tip.point.toArray().map((v) => Number(v.toFixed(3))).join(', ')}), into the part and use it as the tip origin{tip.axisRef ? <> with axis <code>{tip.axisRef}</code></> : '; then pick the axis (a circular edge on the shank)'}.</span>
             <Button size="sm" icon={busy === 'tip' ? <Spinner size={11} /> : <MapPin />} disabled={!!busy} id="add-tip-point" onClick={() => void addTipPoint(frame)}>Add tip point</Button>
           </div>

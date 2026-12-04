@@ -99,7 +99,7 @@ class LocalUpdates:
         if saved and saved!=self.config:
             # Older releases saved a GitHub feed, its key and a release token: none apply now.
             self.vault.save(self.config)
-        self.busy=False;self.message='CADSI checks for updates automatically.' if self.trust().get('source') else 'No update source configured.';self.pending=None;self.apply_requested=False
+        self.busy=False;self.message='CAD SI checks for updates automatically.' if self.trust().get('source') else 'No update source configured.';self.pending=None;self.apply_requested=False
         self.restart_requested=False
         self.linux_pending=None
         self.update_error=False
@@ -107,7 +107,7 @@ class LocalUpdates:
             from steve_desktop.windows_updates import pending
             try:
                 self.pending=pending(server.folder.parent)
-                if self.pending:self.message='An update is ready. ' + ('It will install after you close CADSI.' if self.config.get('automatic',True) or self.config.get('apply_requested',False) else 'Choose Install on next exit to apply it.')
+                if self.pending:self.message='An update is ready. ' + ('It will install after you close CAD SI.' if self.config.get('automatic',True) or self.config.get('apply_requested',False) else 'Choose Install on next exit to apply it.')
             except Exception as exc:
                 self.message='The staged update could not be verified. '+str(exc)
                 self.update_error=True
@@ -130,7 +130,7 @@ class LocalUpdates:
                 if pending and Version(pending['manifest']['version']) > Version(VERSION):
                     self.linux_pending=pending
                     self.pending=verify_bundle(server.folder.parent,pending)
-                    self.message=f"CADSI {pending['manifest']['version']} is ready to install after you close CADSI."
+                    self.message=f"CAD SI {pending['manifest']['version']} is ready to install after you close CAD SI."
                 try:prune_bundles(server.folder.parent)
                 except OSError:pass
                 report=self.root/'last-update.json'
@@ -146,7 +146,7 @@ class LocalUpdates:
                     state_vault(server.folder.parent).save(state)
                 self.message='Stored update state could not be opened. '+str(exc)
         if not supports_portable_updates():
-            self.message='Download a new release to update CADSI. Your projects and settings are kept separately.'
+            self.message='Download a new release to update CAD SI. Your projects and settings are kept separately.'
         self.lock=threading.Lock();self.closed=threading.Event()
         app=server.app
         @app.get('/v1/local/updates')
@@ -167,31 +167,31 @@ class LocalUpdates:
             return self.status()
         @app.post('/v1/local/updates/install')
         def install():
-            if not supports_portable_updates():raise ValueError('Download a new release to update CADSI on this platform.')
+            if not supports_portable_updates():raise ValueError('Download a new release to update CAD SI on this platform.')
             if self.pending is None:raise ValueError('Check for an update first')
             self.apply_requested=True
             if self.platform=='windows-x64':
                 self.config['apply_requested']=True
                 self.vault.save(self.config)
-            self.message='Update will install after you close CADSI.'
+            self.message='Update will install after you close CAD SI.'
             return self.status()
         @app.post('/v1/local/updates/restart')
         def restart():
             # Same session/origin protection as every local route (LocalCadServer's middleware). Closing goes through
             # the window's normal close: an unsaved chat draft is kept and a running request finishes first. The
             # restart flag stays set, so a deferred close still installs and reopens once CADSI does close.
-            if not self.can_apply():raise ValueError('Restart and update is available in packaged CADSI.')
+            if not self.can_apply():raise ValueError('Restart and update is available in packaged CAD SI.')
             if self.pending is None or (self.platform=='linux-x64' and not self.linux_pending):
                 raise ValueError('No update is ready to install.')
             actions=getattr(self.server,'desktop_actions',None)
-            if actions is None:raise ValueError('Close CADSI to install the update.')
+            if actions is None:raise ValueError('Close CAD SI to install the update.')
             if self.platform=='windows-x64' and Path(sys.executable).resolve().parent.name!='Steve':
                 raise ValueError('Update ready; the installed application folder must be named Steve.')
             self.apply_requested=True;self.restart_requested=True
             if self.platform=='windows-x64':
                 self.config['apply_requested']=True
                 self.vault.save(self.config)
-            self.message='CADSI will install the update and open again as soon as it closes.'
+            self.message='CAD SI will install the update and open again as soon as it closes.'
             actions.put('close')
             return self.status()
         self.thread=threading.Thread(target=self.background,daemon=True,name='CADSI updates');self.thread.start()
@@ -240,14 +240,14 @@ class LocalUpdates:
                 if Version(verified['version'])<=Version(VERSION):
                     self.update_error=False
                     (self.root/'last-update.json').unlink(missing_ok=True)
-                    self.message='CADSI is up to date.'
+                    self.message='CAD SI is up to date.'
                     return
                 if self.platform=='linux-x64':
                     from steve_desktop.linux_updates import state_vault
                     if verified['sha256'] in state_vault(self.server.folder.parent).load().get('failed',[]):
-                        self.message='This update failed startup checks. CADSI will keep your working version and wait for a corrected release.'
+                        self.message='This update failed startup checks. CAD SI will keep your working version and wait for a corrected release.'
                         return
-                new=verified['version'];self.message=f'Downloading CADSI {new}…'
+                new=verified['version'];self.message=f'Downloading CAD SI {new}…'
                 staging=self.root/str(uuid.uuid4());staging.mkdir()
                 archive=staging/('update.tar.gz' if self.platform=='linux-x64' else 'update.zip');digest=hashlib.sha256();size=0
                 with client.stream('GET',verified['url'],headers={'Accept':'application/octet-stream'}) as response:
@@ -261,8 +261,8 @@ class LocalUpdates:
                             digest.update(chunk);out.write(chunk)
                             mb=size//1048576
                             if mb!=shown:   # the settings page reads this every 2 s: the person sees the download move
-                                shown=mb;self.message=f'Downloading CADSI {new}: {mb} of {total//1048576} MB' if total else f'Downloading CADSI {new}: {mb} MB'
-                self.message=f'Preparing CADSI {new}…'
+                                shown=mb;self.message=f'Downloading CAD SI {new}: {mb} of {total//1048576} MB' if total else f'Downloading CAD SI {new}: {mb} MB'
+                self.message=f'Preparing CAD SI {new}…'
                 if digest.hexdigest()!=verified['sha256']:raise ValueError('Update checksum does not match signed manifest')
                 if self.platform=='linux-x64':
                     from steve_desktop.linux_updates import stage_bundle,executable
@@ -278,10 +278,10 @@ class LocalUpdates:
                 self.pending=package
                 self.update_error=False
                 (self.root/'last-update.json').unlink(missing_ok=True)
-                self.message=f"CADSI {verified['version']} is ready. " + ('It will install after you close CADSI.' if self.config.get('automatic',True) else 'Choose Install on next exit to apply it.')
+                self.message=f"CAD SI {verified['version']} is ready. " + ('It will install after you close CAD SI.' if self.config.get('automatic',True) else 'Choose Install on next exit to apply it.')
         except httpx.HTTPStatusError as exc:
             self.update_error=True
-            self.message=f'Update server returned HTTP {exc.response.status_code}; CADSI will try again automatically.'
+            self.message=f'Update server returned HTTP {exc.response.status_code}; CAD SI will try again automatically.'
             if staging and staging.resolve().parent==self.root.resolve() and staging.exists():
                 shutil.rmtree(staging)
         except Exception as exc:

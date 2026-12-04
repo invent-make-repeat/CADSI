@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { ARROW_GRAB_PIXELS, arrowTip, distanceToSegment2d, draggedPosition, rayAxisParameter } from './sectionDrag.js';
 
 // Colorblind-safe palette; each state also has a shape or a text label.
 const COLORS = { base: 0x8fa5ba, hover: 0xf0e442, selected: 0xe69f00, measure: 0x7b4bb7 };
@@ -8,7 +9,7 @@ const STATUS = { current: '\u25CF Current', moved: '\u25C6 Moved', stale: '\u25B
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 
-const state = { groups: [], hidden: new Set(), isolated: null, planes: [{ on: false, flip: false, v: 0 }, { on: false, flip: false, v: 0 }, { on: false, flip: false, v: 0 }], bbox: null, xray: false, data: null, tool: 'select', faces: [], selected: -1, hover: -1, measure: [], edge: null };
+const state = { groups: [], hidden: new Set(), isolated: null, collapsed: new Set(), planes: [{ on: false, flip: false, v: 0 }, { on: false, flip: false, v: 0 }, { on: false, flip: false, v: 0 }], bbox: null, xray: false, data: null, tool: 'select', faces: [], selected: -1, hover: -1, measure: [], edge: null };
 const canvas = $('view');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, alpha: true, stencil: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -174,7 +175,7 @@ $('fit').addEventListener('click', fit);
 const cadDir = (x, y, z) => new THREE.Vector3(x, z, -y);   // CAD (Z up) to the viewer's Y up
 
 // Section cut look, matching the app's SectionLayer: a hatched solid cap (stencil), a plane outline, and an arrow
-// pointing into the removed half. Review only: the sliders still move the plane; there is no drag handle.
+// pointing into the removed half. Review only: the sliders move the plane, and so does dragging the plane or its arrow.
 const SECTION_STENCIL = 1, SECTION_CAP = 2;   // layers 2, 3, 4 for the X, Y, Z caps
 const capVertex = /* glsl */ `
   varying vec3 vWorld;
@@ -211,8 +212,11 @@ function sectionTheme() {
     hatch: new THREE.Color(dark ? '#7a3510' : '#b4500f'),
   };
 }
+// Flip off keeps the negative-axis side, except Y: Flip's meaning is swapped so unchecked keeps +Y (the back).
+// From Front / isometric, that removes the half toward the camera so the cap faces the viewer.
+function keepsPositive(i, flip) { return i === 1 ? !flip : flip; }
 function clipPlaneFor(i, p) {
-  const n = [0, 0, 0]; n[i] = p.flip ? 1 : -1;   // flip off keeps the negative-axis side (for Y, the front of the part)
+  const n = [0, 0, 0]; n[i] = keepsPositive(i, p.flip) ? 1 : -1;
   const at = [0, 0, 0]; at[i] = p.v;
   return new THREE.Plane().setFromNormalAndCoplanarPoint(cadDir(...n), cadDir(...at));
 }
@@ -287,7 +291,7 @@ function updateSectionVisuals() {
     }
     sectionHandles.add(frameGroup);
 
-    const toward = state.planes[i].flip ? -1 : 1;
+    const toward = keepsPositive(i, state.planes[i].flip) ? -1 : 1;
     const arrow = new THREE.Group();
     arrow.position.copy(frame.center); arrow.quaternion.copy(frame.quaternion);
     arrow.rotateX(toward > 0 ? Math.PI / 2 : -Math.PI / 2);
@@ -325,6 +329,7 @@ function applyClip() {
   if (state.edgeLines) setClips(state.edgeLines.material, planes);
   updateSectionVisuals();
 }
+const sectionUi = [];   // per axis: its slider, which a drag on the model sets so the model and the slider always agree
 function buildSections() {
   const body = $('section-body'); body.replaceChildren();
   ['X', 'Y', 'Z'].forEach((ax, i) => {
@@ -334,12 +339,72 @@ function buildSections() {
     const sl = el('input', { type: 'range', min: lo, max: hi, step: (hi - lo) / 400 || 0.1, value: p.v, ariaLabel: `${ax} position` });
     const fl = el('input', { type: 'checkbox', checked: p.flip, ariaLabel: `Flip the ${ax} cut` });
     const read = el('span', { className: 'mini', textContent: `${fmt(p.v)} mm` });
+    sectionUi[i] = { sl };
     const upd = () => { p.on = cb.checked; p.v = Number(sl.value); p.flip = fl.checked; read.textContent = `${fmt(p.v)} mm`; applyClip(); };
     cb.onchange = sl.oninput = fl.onchange = upd;
     body.append(el('div', { className: 'sec' }, el('label', {}, cb, ` ${ax}`), sl, el('label', { className: 'mini', title: 'Flip' }, fl, ' flip')), read);
   });
   applyClip();
 }
+// ---- drag the section plane or its arrow along its axis, the same as the slider (the app's SectionLayer drag) ----
+function rayInCad(event) {
+  const r = canvas.getBoundingClientRect();
+  raycaster.setFromCamera({ x: ((event.clientX - r.left) / r.width) * 2 - 1, y: -((event.clientY - r.top) / r.height) * 2 + 1 }, camera);
+  const ray = raycaster.ray.clone().applyMatrix4(new THREE.Matrix4().copy(cad.matrixWorld).invert());
+  return { origin: ray.origin.toArray(), direction: ray.direction.toArray(), ray };
+}
+// The cut under the pointer: its arrow first (a few pixels around its line, so it works edge-on too), then its plane.
+function sectionAt(event) {
+  if (!state.bbox || !state.faces.length) return null;
+  const rect = canvas.getBoundingClientRect();
+  const px = [event.clientX - rect.left, event.clientY - rect.top];
+  const screen = (c) => { const v = cad.localToWorld(new THREE.Vector3(...c)).project(camera); return v.z > 1 ? null : [(v.x + 1) / 2 * rect.width, (1 - v.y) / 2 * rect.height]; };
+  const { ray } = rayInCad(event);
+  let onPlane = null;
+  for (let i = 0; i < 3; i++) {
+    const p = state.planes[i]; if (!p.on) continue;
+    const frame = sectionFrame(i);
+    const toward = keepsPositive(i, p.flip) ? -1 : 1;
+    const from = screen(frame.center.toArray()), to = screen(arrowTip(frame.center.toArray(), frame.axis.toArray(), toward, frame.handle));
+    if (from && to && distanceToSegment2d(px, from, to) <= ARROW_GRAB_PIXELS) return { i, frame };
+    if (onPlane) continue;
+    const at = ray.intersectPlane(new THREE.Plane().setFromNormalAndCoplanarPoint(frame.axis, frame.center), new THREE.Vector3());
+    if (!at) continue;
+    const local = at.sub(frame.center);
+    if (Math.abs(local.dot(frame.u)) <= frame.w / 2 && Math.abs(local.dot(frame.v)) <= frame.h / 2) onPlane = { i, frame };
+  }
+  return onPlane;
+}
+let sectionDrag = null;
+canvas.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0) return;
+  const hit = sectionAt(e); if (!hit) return;
+  e.stopImmediatePropagation(); e.preventDefault();   // a press on the plane or arrow never orbits; a press without movement still selects
+  const origin = hit.frame.center.toArray(), axis = hit.frame.axis.toArray();
+  sectionDrag = { id: e.pointerId, i: hit.i, x: e.clientX, y: e.clientY, origin, axis, t0: rayAxisParameter(rayInCad(e), origin, axis), start: state.planes[hit.i].v, moved: false };
+  down = [e.clientX, e.clientY];
+  controls.enabled = false; canvas.setPointerCapture(e.pointerId);
+}, true);
+canvas.addEventListener('pointermove', (e) => {
+  const d = sectionDrag;
+  if (!d) { if (!e.buttons) canvas.style.cursor = sectionAt(e) ? 'grab' : ''; return; }
+  if (e.pointerId !== d.id) return;
+  if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 3) return;
+  d.moved = true; down = null; canvas.style.cursor = 'grabbing';
+  const lo = state.bbox.min.getComponent(d.i), hi = state.bbox.max.getComponent(d.i);
+  const t = rayAxisParameter(rayInCad(e), d.origin, d.axis);
+  // Looking straight down the axis: fall back to vertical mouse travel.
+  const position = t !== null && d.t0 !== null ? draggedPosition(d.start, d.t0, t, lo, hi) : draggedPosition(d.start, 0, (d.y - e.clientY) * (hi - lo) / 300, lo, hi);
+  const { sl } = sectionUi[d.i]; sl.value = position; sl.dispatchEvent(new Event('input'));   // exactly what moving the slider does
+});
+function endSectionDrag(e) {
+  if (!sectionDrag || e.pointerId !== sectionDrag.id) return;
+  sectionDrag = null; controls.enabled = true; canvas.style.cursor = '';
+  if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
+}
+canvas.addEventListener('pointerup', endSectionDrag);
+canvas.addEventListener('pointercancel', endSectionDrag);
+
 function groupKey(face) { return (face.ref || '').split('.', 1)[0] || 'other'; }
 function buildGroups() {
   const bodies = new Map();
@@ -380,9 +445,16 @@ function buildTree() {
       const iso = el('button', { textContent: state.isolated === f.key ? '\u25A0' : '\u25A1', title: 'Isolate (click again to restore)', ariaLabel: `Isolate ${label}`, onclick: () => isolate(f.key) });
       kids.append(el('li', { className: off ? 'off' : '' }, el('div', { className: 'node' }, eye, iso, name)));
     }
-    if (kids.children.length) ul.append(el('li', {}, el('div', { className: 'node' }, el('b', { textContent: `Body: ${g.name}` })), kids));
+    if (!kids.children.length) continue;
+    const open = !state.collapsed.has(g.name);
+    const twist = el('button', { className: 'twist', textContent: open ? '\u25BE' : '\u25B8', title: open ? 'Collapse' : 'Expand', ariaLabel: `${open ? 'Collapse' : 'Expand'} ${g.name}`, ariaExpanded: String(open), onclick: () => { open ? state.collapsed.add(g.name) : state.collapsed.delete(g.name); buildTree(); } });
+    const row = el('li', {}, el('div', { className: 'node' }, twist, el('b', { textContent: `Body: ${g.name}` })));
+    if (open) row.append(kids);
+    ul.append(row);
   }
 }
+function collapseAll() { for (const g of state.groups) state.collapsed.add(g.name); buildTree(); }
+
 function buildDocsList() {
   const nodes = state.data.nodes, kids = (p) => Object.keys(nodes).filter((n) => (nodes[n].parent || null) === p).sort((a, b) => nodes[a].title.localeCompare(nodes[b].title));
   const roots = Object.keys(nodes).filter((n) => !nodes[n].parent || !nodes[nodes[n].parent]);
@@ -415,7 +487,18 @@ function wireViewer() {
     history.replaceState(null, '', hash);
     try { await navigator.clipboard.writeText(location.href); $('hint').textContent = 'View link copied.'; } catch { $('hint').textContent = 'View link is in the address bar.'; }
   };
-  $('panel').onclick = () => { const on = $('inspector').classList.toggle('hidden'); $('panel').setAttribute('aria-pressed', String(!on)); resize(); };
+  function showPanel(id, on) {
+  $(id).classList.toggle('hidden', !on);
+  $(`${id}-rail`).hidden = on;
+  if (id === 'inspector') $('panel').setAttribute('aria-pressed', String(on));
+  resize();
+}
+$('panel').onclick = () => showPanel('inspector', $('inspector').classList.contains('hidden'));
+$('inspector-hide').onclick = () => showPanel('inspector', false);
+$('inspector-rail').onclick = () => showPanel('inspector', true);
+$('browser-hide').onclick = () => showPanel('browser', false);
+$('browser-rail').onclick = () => showPanel('browser', true);
+$('tree-collapse').onclick = collapseAll;
 }
 
 /** The Full Screen control lives in the top bar, like the app: hide when the browser cannot, swap the icon and label on fullscreenchange (including Esc). */
@@ -431,7 +514,7 @@ function installFullscreen() {
     if (expand) expand.toggleAttribute('hidden', on);
     if (restore) restore.toggleAttribute('hidden', !on);
     btn.setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen');
-    btn.title = on ? 'Exit full screen. Or press Esc.' : 'Full screen. Fill the screen with CADSI. Esc leaves full screen.';
+    btn.title = on ? 'Exit full screen. Or press Esc.' : 'Full screen. Fill the screen with CAD SI. Esc leaves full screen.';
   };
   btn.onclick = () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); };
   document.addEventListener('fullscreenchange', sync);

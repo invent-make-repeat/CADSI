@@ -260,7 +260,7 @@ class XaiTests(unittest.TestCase):
                 lambda *args: True, activity.append, provider='xai'))
         chatgpt.assert_not_called()
         self.assertEqual(output, 'Built the plate.')
-        self.assertEqual(project.calls, [(PLATE, 'rev-7', 'CADSI updated the model')])
+        self.assertEqual(project.calls, [(PLATE, 'rev-7', 'CAD SI updated the model')])
         self.assertTrue(any('Completed · CAD / cad_build' in line for line in activity))
         self.assertIn(f'Bearer {TOKEN}', self.api.authorizations)
         self.assert_secret_hidden(output, json.dumps(activity))

@@ -234,7 +234,7 @@ async function threeMf(meshes: Mesh[], title: string): Promise<Blob> {
 export function package3mf(title: string, objects: string[], items: string[], description?: string): Promise<Blob> {
   const model = '<?xml version="1.0" encoding="UTF-8"?>\n'
     + '<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">\n'
-    + `<metadata name="Title">${escape(title)}</metadata>\n<metadata name="Application">CADSI</metadata>\n`
+    + `<metadata name="Title">${escape(title)}</metadata>\n<metadata name="Application">CAD SI</metadata>\n`
     + (description ? `<metadata name="Description">${escape(description)}</metadata>\n` : '')
     + `<resources>\n${objects.join('\n')}\n</resources>\n<build>\n${items.join('\n')}\n</build>\n</model>\n`;
   return zip([
@@ -251,7 +251,7 @@ export function package3mf(title: string, objects: string[], items: string[], de
 function mergedStl(meshes: Mesh[], title: string): Blob {
   const count = meshes.reduce((sum, { stl }) => sum + triangles(stl), 0);
   const head = new Uint8Array(84);
-  head.set(new TextEncoder().encode(`CADSI ${title} (mm)`.slice(0, 80)));
+  head.set(new TextEncoder().encode(`CAD SI ${title} (mm)`.slice(0, 80)));
   new DataView(head.buffer).setUint32(80, count, true);
   const records = meshes.map(({ stl }) => new Uint8Array(stl.buffer, stl.byteOffset + 84, 50 * triangles(stl)));
   return new Blob([head, ...records] as BlobPart[], { type: 'model/stl' });

@@ -147,7 +147,7 @@ def export_archive(project_folder, out_path, *, exclude_redacted=False, server=N
         names = src.namelist()
         clash = [n for n in names if n.startswith(DOCS_PREFIX)]
         if clash:
-            raise DocsError(f'the CADSI archive already has {clash[0]}; a source file under docs/ would collide')
+            raise DocsError(f'the CAD SI archive already has {clash[0]}; a source file under docs/ would collide')
         for name in names:
             dst.writestr(src.getinfo(name), src.read(name))
         for rel, data in sorted(files.items()):
@@ -202,7 +202,7 @@ def import_archive(raw: bytes, server, docs_dest=None) -> dict:
     root_id = (result.get('root') or {}).get('id')
     if docs_dest is None:
         if not root_id:
-            raise DocsError('CADSI did not report the restored document id; pass a docs destination')
+            raise DocsError('CAD SI did not report the restored document id; pass a docs destination')
         docs_dest = Path(server.folder) / 'documents' / root_id / 'docs'
     dest = Path(docs_dest)
     written = []

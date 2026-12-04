@@ -304,17 +304,17 @@ export default function SetupAssistant({ kind, draft, provenance, notes, onDraft
   const label = about?.label ?? 'record';
 
   return (
-    <aside className={styles.pane} id="setup-assistant" aria-label="Set up with CADSI">
+    <aside className={styles.pane} id="setup-assistant" aria-label="Set up with CAD SI">
       <header className={styles.paneHead}>
         <span className={styles.steveMark}>S</span>
-        <span className={styles.paneTitle}>Set up with CADSI</span>
-        {options && <span className={styles.modelChip} title={`${options.model.label} (CADSI’s model in this browser)`}>{options.model.label}</span>}
-        <button type="button" className={styles.close} aria-label="Close Set up with CADSI" onClick={() => { stop(); onClose(); }} style={options ? undefined : { marginLeft: 'auto' }}><X size={14} /></button>
+        <span className={styles.paneTitle}>Set up with CAD SI</span>
+        {options && <span className={styles.modelChip} title={`${options.model.label} (CAD SI’s model in this browser)`}>{options.model.label}</span>}
+        <button type="button" className={styles.close} aria-label="Close Set up with CAD SI" onClick={() => { stop(); onClose(); }} style={options ? undefined : { marginLeft: 'auto' }}><X size={14} /></button>
       </header>
       {options && (options.web.search ? (
         <div className={styles.webNote} id="setup-web"><Globe size={12} />{options.web.fetch ? 'Searches the web and reads spec sheets.' : 'Searches the web (this model can’t open pages directly).'} Every value cites its page or is marked as an estimate.</div>
       ) : (
-        <div className={styles.webNote} data-off id="setup-web"><TriangleAlert size={12} />{options.model.label} can’t search the web. CADSI drafts from what you paste and marks the rest as estimates. A Claude model in CADSI’s settings can research.</div>
+        <div className={styles.webNote} data-off id="setup-web"><TriangleAlert size={12} />{options.model.label} can’t search the web. CAD SI drafts from what you paste and marks the rest as estimates. A Claude model in CAD SI’s settings can research.</div>
       ))}
       <div className={styles.transcript} ref={transcript}>
         {optionsError && <div className={styles.error}><span>{optionsError}</span><CopyMessage text={optionsError} /></div>}
@@ -326,7 +326,7 @@ export default function SetupAssistant({ kind, draft, provenance, notes, onDraft
           <div className={styles.intro}>
             <span><b>Which {label}?</b> {about?.hint ?? 'Describe it, give a link to its spec sheet, or paste the specs.'}</span>
             <ul className={styles.introList}>
-              <li>CADSI fills the form as a draft. <span style={{ color: 'var(--ws)' }}>◆</span> shows the pages a value came from; <span style={{ color: 'var(--warning)' }}>estimate</span> marks a value to check.</li>
+              <li>CAD SI fills the form as a draft. <span style={{ color: 'var(--ws)' }}>◆</span> shows the pages a value came from; <span style={{ color: 'var(--warning)' }}>estimate</span> marks a value to check.</li>
               <li>Follow up to change it: options, your shop’s settings, a better source.</li>
               <li>Nothing is saved until you save.</li>
             </ul>
@@ -363,7 +363,7 @@ export default function SetupAssistant({ kind, draft, provenance, notes, onDraft
       </div>
       <form className={styles.composer} onSubmit={(event) => { event.preventDefault(); send(input); }}>
         <div className={styles.inputRow}>
-          <textarea ref={field} className={styles.input} id="setup-input" rows={1} value={input} aria-label={`Tell CADSI about the ${label}`}
+          <textarea ref={field} className={styles.input} id="setup-input" rows={1} value={input} aria-label={`Tell CAD SI about the ${label}`}
             placeholder={turns.at(-1)?.question ? 'Your answer' : turns.some((turn) => turn.draft || turn.bundled) ? 'Ask for changes, e.g. “it has the 12k spindle”' : `Model, link or specs of the ${label}`}
             onChange={(event) => { setInput(event.target.value); const node = event.target; node.style.height = 'auto'; node.style.height = `${Math.min(node.scrollHeight, 150)}px`; }}
             onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); send(input); } }} />

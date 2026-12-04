@@ -519,7 +519,7 @@ export class ApiError extends Error {
 let termsReload = false;
 
 /** A request that never got an answer (the local CAD service was restarting, or the computer slept). */
-export const NETWORK_ERROR = 'Couldn’t reach CADSI’s local CAD service. Try again; the work already done is kept.';
+export const NETWORK_ERROR = 'Couldn’t reach CAD SI’s local CAD service. Try again; the work already done is kept.';
 export const unreachable = (error: unknown) => error instanceof ApiError && error.code === 'network';
 
 /**

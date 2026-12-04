@@ -49,7 +49,7 @@ export default function BeforeYouStart({ terms, onAccepted }: { terms: Terms; on
         </label>
         {error && <p className={css.error} role="alert">{error}</p>}
         <div className={css.actions}>
-          <Button variant="primary" id="terms-accept" disabled={!agreed || busy || deleting} onClick={() => void accept()}>Start using CADSI</Button>
+          <Button variant="primary" id="terms-accept" disabled={!agreed || busy || deleting} onClick={() => void accept()}>Start using CAD SI</Button>
         </div>
 
         <div className={css.leave}>

@@ -13,7 +13,7 @@ sys.path.insert(0, str(SHARE))
 sys.path.insert(0, str(SHARE.parent / 'steve-docs' / 'tests'))
 
 import publish  # noqa: E402
-from helpers import REDACTED_STRINGS, SAMPLE, copy_sample  # noqa: E402
+from helpers import REDACTED_STRINGS, SAMPLE, copy_sample, copy_public_sample, set_class  # noqa: E402
 
 
 BUILT = (SAMPLE / 'revisions' / 'afef1684f074' / 'preview.glb').is_file()   # kernel outputs are not committed (see steve-docs/sample/.gitignore)
@@ -24,8 +24,9 @@ class PublishTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.mkdtemp()
+        cls.project = copy_public_sample(cls.tmp)
         cls.out = Path(cls.tmp) / 'share'
-        cls.info = publish.publish(SAMPLE, cls.out, name='Docs sample plate', snapshot='rev2-test')
+        cls.info = publish.publish(cls.project, cls.out, name='Docs sample plate', snapshot='rev2-test')
         cls.public = cls.out / 'public'
         cls.data = json.loads((cls.public / 'viewer-data.json').read_text())
 
@@ -81,18 +82,18 @@ class PublishTests(unittest.TestCase):
         os.environ[publish.LEAK_STRINGS_ENV] = 'Mounting holes'
         try:
             with self.assertRaises(publish.DocsError):
-                publish.publish(SAMPLE, Path(self.tmp) / 'blocked', snapshot='x')
+                publish.publish(self.project, Path(self.tmp) / 'blocked', snapshot='x')
         finally:
             del os.environ[publish.LEAK_STRINGS_ENV]
         self.assertFalse((Path(self.tmp) / 'blocked').exists())
 
     def test_snapshot_ids_carry_the_design_slug(self):
-        info = publish.publish(SAMPLE, Path(self.tmp) / 'slugged', slug='plate-abc123')
+        info = publish.publish(self.project, Path(self.tmp) / 'slugged', slug='plate-abc123')
         self.assertRegex(info['snapshot'], r'^plate-abc123-afef1684f074-\d{8}-\d{4}$')
 
     def test_bad_snapshot_id_is_refused(self):
         with self.assertRaises(publish.DocsError):
-            publish.publish(SAMPLE, Path(self.tmp) / 'bad', snapshot='a b/../c')
+            publish.publish(self.project, Path(self.tmp) / 'bad', snapshot='a b/../c')
 
     def test_viewer_has_no_comment_ui_and_calls_no_api(self):
         html = (self.public / 'index.html').read_text().lower()
@@ -177,10 +178,92 @@ class SectionCutLookTests(unittest.TestCase):
         self.assertIn('CylinderGeometry', src)
         self.assertIn('function renderScene', src)
         self.assertIn('renderer.clippingPlanes = []', src)
-        # The Y cut still keeps the front of the part until Flip is checked.
+        # Y Flip is swapped like the app: unchecked keeps +Y (the back) so the cap faces a Front or isometric viewer.
         self.assertIn('planes: [{ on: false, flip: false, v: 0 }, { on: false, flip: false, v: 0 }, { on: false, flip: false, v: 0 }]', src)
-        self.assertIn('n[i] = p.flip ? 1 : -1;', src)
-        self.assertIn('for Y, the front of the part', src)
+        self.assertIn('function keepsPositive(i, flip)', src)
+        self.assertIn('i === 1 ? !flip : flip', src)
+        self.assertIn('n[i] = keepsPositive(i, p.flip) ? 1 : -1;', src)
+
+    def test_viewer_drags_the_plane_and_arrow_like_the_slider(self):
+        """Dragging the section plane or its arrow sets the same slider the Position control uses; no second handle."""
+        src = (SHARE / 'viewer' / 'src' / 'main.js').read_text()
+        bundled = (SHARE / 'viewer' / 'viewer.js').read_text()
+        self.assertIn("from './sectionDrag.js'", src)
+        self.assertIn('function sectionAt(event)', src)
+        self.assertIn("sl.dispatchEvent(new Event('input'))", src)   # the drag goes through the slider's own handler
+        self.assertIn('controls.enabled = false', src)               # a press on the plane or arrow never orbits
+        self.assertIn('stopImmediatePropagation', src)
+        self.assertIn('keepsPositive(i, p.flip) ? -1 : 1', src)      # the grab line follows the arrow, STE-14's Y meaning
+        self.assertEqual(src.count('new THREE.ConeGeometry'), 1)     # still one arrow, not a second handle
+        self.assertIn('arrowTip', src)
+        for needle in ('stopImmediatePropagation', 'grabbing', 'releasePointerCapture'):
+            self.assertIn(needle, bundled)   # the committed bundle was rebuilt with the drag
+
+
+class ToolbarAndNavigationTests(unittest.TestCase):
+    """The published toolbar and navigation follow the app's, and stay review only (no modeling tools)."""
+
+    def test_toolbar_is_the_apps_nav_bar_order_and_has_no_edit_tools(self):
+        html = (SHARE / 'viewer' / 'index.html').read_text()
+        bar = html[html.index('id="toolbar"'):html.index('</div>', html.index('id="toolbar"'))]
+        order = [bar.index(m) for m in ('id="fit"', 'id="views"', 'id="xray"', 'data-tool="select"', 'data-tool="distance"', 'id="shot"')]
+        self.assertEqual(order, sorted(order), 'Fit all, Standard views, display, measure, then capture, as in the app')
+        self.assertIn('>Fit all<', bar)
+        for edit in ('Sketch', 'Extrude', 'Revolve', 'Sweep', 'Loft', 'Boundary fill', 'Primitive', 'ribbon'):
+            self.assertNotIn(edit, html)
+        css = (SHARE / 'viewer' / 'viewer.css').read_text()
+        rule = css[css.index('#toolbar {'):css.index('}', css.index('#toolbar {'))]
+        for part in ('bottom:16px', 'left:50%', 'translate:-50% 0'):
+            self.assertIn(part, rule)   # floats at the bottom centre like the app's nav bar
+
+    def test_the_top_bar_keeps_full_screen_left_of_step_and_has_no_docs_button(self):
+        html = (SHARE / 'viewer' / 'index.html').read_text()
+        self.assertLess(html.index('id="full"'), html.index('id="step"'))
+        self.assertNotIn('id="docs"', html)
+
+    def test_every_published_docs_page_can_go_back_to_the_model(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            docs = Path(tmp)
+            page = '<html><body><header class="top"><span class="brand">Plate</span></header><main>x</main></body></html>'
+            (docs / 'a.html').write_text(page)
+            (docs / 'b.html').write_text(page)
+            (docs / 'style.css').write_text('body{margin:0}')
+            publish.add_back_to_model(docs)
+            publish.add_back_to_model(docs)   # twice changes nothing more
+            for name in ('a.html', 'b.html'):
+                text = (docs / name).read_text()
+                self.assertEqual(text.count('class="back"'), 1)
+                self.assertIn('href="../index.html"', text)
+                self.assertIn('Back to model', text)
+                self.assertLess(text.index('class="back"'), text.index('class="brand"'))
+            css = (docs / 'style.css').read_text()
+            self.assertEqual(css.count('a.back{color'), 1)
+            self.assertIn('html.embed header.top a.back{display:none}', css)   # the app's embedded docs keep their own Back to model
+
+    def test_the_apps_own_docs_pages_get_no_viewer_link(self):
+        src = (SHARE.parent / 'steve-docs' / 'steve_docs' / 'render.py').read_text()
+        self.assertNotIn('Back to model', src)   # only a publish adds it: a page opened outside a share has no viewer to go back to
+
+
+    def test_side_panels_have_the_apps_hide_and_collapse_actions(self):
+        """Hide panel on both asides, Collapse all on the browser tree; a slim rail brings a hidden panel back. No modeling tools."""
+        html = (SHARE / 'viewer' / 'index.html').read_text()
+        src = (SHARE / 'viewer' / 'src' / 'main.js').read_text()
+        css = (SHARE / 'viewer' / 'viewer.css').read_text()
+        self.assertIn('id="tree-collapse"', html)
+        self.assertIn('aria-label="Collapse all"', html)
+        self.assertIn('id="browser-hide"', html)
+        self.assertIn('id="inspector-hide"', html)
+        self.assertIn('aria-label="Hide browser panel"', html)
+        self.assertIn('aria-label="Hide inspector panel"', html)
+        self.assertIn('id="browser-rail"', html)
+        self.assertIn('id="inspector-rail"', html)
+        self.assertIn("function collapseAll()", src)
+        self.assertIn("function showPanel(id, on)", src)
+        self.assertIn("state.collapsed.has(g.name)", src)
+        self.assertIn('.panel-rail', css)
+        for edit in ('Sketch', 'Extrude', 'Revolve'):
+            self.assertNotIn(edit, html)
 
 
 @unittest.skipUnless(BUILT, 'the sample plate has no built kernel outputs; run tools/steve-docs/make_sample.py')
@@ -190,8 +273,9 @@ class AppLookTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.mkdtemp()
+        cls.project = copy_public_sample(cls.tmp)
         cls.out = Path(cls.tmp) / 'share'
-        publish.publish(SAMPLE, cls.out, name='Docs sample plate', snapshot='look-test', destination='private', profile='access-site')
+        publish.publish(cls.project, cls.out, name='Docs sample plate', snapshot='look-test', destination='private', profile='access-site')
         cls.public = cls.out / 'public'
 
     @classmethod
@@ -254,7 +338,7 @@ class PublishGateTests(unittest.TestCase):
 
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
-        self.project = copy_sample(self.tmp)
+        self.project = copy_public_sample(self.tmp)
 
     def tearDown(self):
         shutil.rmtree(self.tmp, ignore_errors=True)
@@ -309,7 +393,7 @@ class ModelClassPublishTests(unittest.TestCase):
 
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
-        self.project = copy_sample(self.tmp)       # a model from before the gate: no class key, so public
+        self.project = copy_sample(self.tmp)       # a model from before the gate: no class key, so confidential
 
     def tearDown(self):
         shutil.rmtree(self.tmp, ignore_errors=True)
@@ -328,11 +412,13 @@ class ModelClassPublishTests(unittest.TestCase):
     def gone(self, name):
         self.assertFalse((self.tmp / name).exists(), 'no 3D output may be written for a refused model')
 
-    def test_a_model_from_before_the_gate_still_shares_publicly(self):
-        info = publish.publish(self.project, self.tmp / 'old', snapshot='cls')
-        self.assertTrue((self.tmp / 'old' / 'public' / 'model.step').is_file())
-        self.assertTrue((self.tmp / 'old' / 'public' / 'model.glb').is_file())
-        self.assertIn('comp-plate', info['nodes'])
+    def test_a_model_from_before_the_gate_is_in_no_share(self):
+        for name, kwargs in (('pub', {}), ('priv', {'destination': 'private', 'profile': 'access-site'})):
+            with self.assertRaises(publish.DocsError) as ctx:
+                publish.publish(self.project, self.tmp / name, snapshot='cls', **kwargs)
+            self.assertIn('has not been given a class', str(ctx.exception))
+            self.gone(name)
+        self.assertNotIn('classification', json.loads((self.project / 'project.steve').read_text()))
 
     def test_public_model_is_allowed_publicly_and_privately(self):
         self.set_class('public')
@@ -388,6 +474,7 @@ class RebuildTests(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
         self.project = Path(self.tmp) / 'project'
         shutil.copytree(SAMPLE, self.project, ignore=shutil.ignore_patterns('preview.glb', 'topology.json', 'model.brep', 'studio-metadata.json', 'model.py', '__pycache__', '.cache'))
+        set_class(self.project, 'public')
         self.rev = self.project / 'revisions' / 'afef1684f074'
         self.before = {p.relative_to(self.project).as_posix(): p.read_bytes() for p in self.project.rglob('*') if p.is_file()}
 
@@ -417,7 +504,7 @@ class RebuildTests(unittest.TestCase):
             self.skipTest('needs the built sample plate')
         def never(args):
             raise AssertionError('kernel called although outputs exist')
-        publish.publish(SAMPLE, Path(self.tmp) / 'share2', run=never)
+        publish.publish(copy_public_sample(self.tmp), Path(self.tmp) / 'share2', run=never)
 
     def test_a_failed_rebuild_is_a_short_plain_message_without_paths(self):
         def broken(args):
@@ -445,6 +532,7 @@ class TreeSyncTests(unittest.TestCase):
         with _tf.TemporaryDirectory() as tmp:
             project = Path(tmp) / 'plate'
             _sh.copytree(SAMPLE, project)
+            set_class(project, 'public')
             info = publish.publish(project, Path(tmp) / 'out', destination='public')
             tree = Path(tmp) / 'out' / 'public' / 'tree'
             manifest = _json.loads((tree / 'manifest.json').read_text())
@@ -461,7 +549,7 @@ class EmbedMountTests(unittest.TestCase):
     def setUp(self):
         from helpers import edit, node_path
         self.tmp = Path(tempfile.mkdtemp())
-        self.project = copy_sample(self.tmp)
+        self.project = copy_public_sample(self.tmp)
         (self.project / 'docs' / 'data' / 'illum.yaml').write_text('id: illum\nvalues:\n  cases:\n    A: {lux: 300}\n')
         edit(node_path(self.project, 'study-hole-size'), 'caption: Candidate diameters\n```\n',
              'caption: Candidate diameters\n```\n\n```steve-embed\ntype: illumination-view\ndataset: illum\ncase: A\nview: illumination-v1\n```\n')

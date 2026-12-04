@@ -99,7 +99,7 @@ export default function TeamsSection() {
           </Card>
         )}
 
-        <Card title="Your teams" id="teams-list" description="Each team has a workspace of its own: its documents, history, builds, CAM programs and integrations. Your CADSI chats, AI keys and settings stay yours wherever you work.">
+        <Card title="Your teams" id="teams-list" description="Each team has a workspace of its own: its documents, history, builds, CAM programs and integrations. Your CAD SI chats, AI keys and settings stay yours wherever you work.">
           {!list ? <Spinner /> : !list.teams.length ? <p className={own.empty}>You’re not in a team yet. Create one, or join one with an invitation code.</p> : list.teams.map((item) => (
             <div key={item.id} className={own.key} data-team={item.name}>
               <div>
@@ -232,7 +232,7 @@ function TeamCards({ team, list, busy, perform, confirm }: { team: TeamDetail; l
                     <Button size="sm" variant="ghost" disabled={busy} onClick={() => confirm({ title: self ? `Leave ${team.name}?` : 'Remove from the team?', action: self ? 'Leave team' : 'Remove', danger: true,
                       run: () => teams.remove(team, member.principal_id), done: self ? `You left ${team.name}.` : `${member.display_name} was removed.`,
                       text: self ? `You lose access to ${team.name}'s workspace at once. What you made there stays the team's.`
-                        : `${who(member)} loses access to ${team.name}'s workspace at once, and their work CADSI or their AI clients still had queued there stops. What they made stays the team's.` })}>{self ? 'Leave team' : 'Remove'}</Button>
+                        : `${who(member)} loses access to ${team.name}'s workspace at once, and their work CAD SI or their AI clients still had queued there stops. What they made stays the team's.` })}>{self ? 'Leave team' : 'Remove'}</Button>
                   )}
                 </div>
               </div>
@@ -269,7 +269,7 @@ function InviteCard({ team, busy, perform }: { team: TeamDetail; busy: boolean; 
   const pending = team.invitations.filter((item) => !item.revoked_at && !item.accepted_at && Date.parse(item.expires_at) > Date.now());
   const past = team.invitations.filter((item) => !pending.includes(item));
   return (
-    <Card title="Invite people" id="team-invite" description="An invitation is a link (or its code) you give the person yourself: it works once, for 48 hours, and only for someone signed in with that verified email. CADSI sends no email.">
+    <Card title="Invite people" id="team-invite" description="An invitation is a link (or its code) you give the person yourself: it works once, for 48 hours, and only for someone signed in with that verified email. CAD SI sends no email.">
       <form className={own.form} onSubmit={(event) => { event.preventDefault(); void perform(async () => {
         setIssued(null);
         const made = await teams.invite(team, email.trim(), role);
@@ -316,7 +316,7 @@ function InviteCard({ team, busy, perform }: { team: TeamDetail; busy: boolean; 
 function MfaCard({ team, list, busy, confirm }: { team: TeamDetail; list: TeamList; busy: boolean; confirm: (confirmation: Confirmation) => void }) {
   const available = list.mfa_available;
   return (
-    <Card title="Admin actions" id="team-mfa" description="Making an admin, handing over ownership and deleting the team are done only by you, in CADSI's web app (never by an AI client, app, API key or script), after you confirm them here.">
+    <Card title="Admin actions" id="team-mfa" description="Making an admin, handing over ownership and deleting the team are done only by you, in CAD SI's web app (never by an AI client, app, API key or script), after you confirm them here.">
       <div className={styles.switchRow}>
         <div>
           <b>Require MFA for admin actions</b>
@@ -421,7 +421,7 @@ function AiClients({ teams: mine }: { teams: Team[] }) {
     finally { setSaving(''); }
   };
   return (
-    <Card title="AI clients" id="team-ai-clients" description="Which of your teams each AI client (Claude, ChatGPT, Codex… connected over MCP) may work in. Without a tick it works in your personal workspace only. An agent picks a team with the workspace argument of CADSI's tools. A client is told apart by the sign-in it registered with CADSI: if several of your AI tools share one (a server set up with a single MCP client), allowing it allows them all. Its name here comes from what the client says it is, so check when you last used it.">
+    <Card title="AI clients" id="team-ai-clients" description="Which of your teams each AI client (Claude, ChatGPT, Codex… connected over MCP) may work in. Without a tick it works in your personal workspace only. An agent picks a team with the workspace argument of CAD SI's tools. A client is told apart by the sign-in it registered with CAD SI: if several of your AI tools share one (a server set up with a single MCP client), allowing it allows them all. Its name here comes from what the client says it is, so check when you last used it.">
       {error && <Note tone="warning">{error}</Note>}
       {!clients ? <Spinner /> : !clients.length ? <p className={own.empty}>No AI client has used your account yet. Connect one in Settings → MCP; it shows here after its first call.</p> : clients.map((client) => (
         <div key={client.client} className={own.key} data-ai-client={client.label}>
@@ -456,7 +456,7 @@ function WorkCard({ team }: { team: TeamDetail }) {
   useEffect(() => { load(); }, [load]);
   const open = (document: string, branch?: string | null) => openIn(team.workspace_id, document, branch ?? 'main');
   return (
-    <Card title="Team activity" id="team-work" description="What changed in the team's workspace, who did it and how: in the web app, through an AI client, or with CADSI. Agents work on branches; a member reviews and merges them."
+    <Card title="Team activity" id="team-work" description="What changed in the team's workspace, who did it and how: in the web app, through an AI client, or with CAD SI. Agents work on branches; a member reviews and merges them."
       actions={<Button size="sm" variant="ghost" onClick={load}>Refresh</Button>}>
       {error && <Note tone="warning">{error}</Note>}
       {!data && !error && <Spinner />}

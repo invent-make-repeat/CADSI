@@ -94,7 +94,7 @@ class LocalGit:
             if action=='pull':
                 self.git(item,'fetch','origin')
                 self.git(item,'merge','--ff-only','origin/'+item['branch'])
-                item['message']='Fetched source. Import as copies to open it in CADSI; existing CAD work is preserved.'
+                item['message']='Fetched source. Import as copies to open it in CAD SI; existing CAD work is preserved.'
             elif action=='import':
                 item['message']=self.import_sources(item)
             elif action=='push':
@@ -103,7 +103,7 @@ class LocalGit:
                 paths=self.export_sources(item)
                 self.git(item,'add','--',*paths)
                 if self.git(item,'diff','--cached','--quiet',check=False).returncode:
-                    self.git(item,'-c','user.name=CADSI','-c','user.email=steve@localhost','commit','-m',message)
+                    self.git(item,'-c','user.name=CAD SI','-c','user.email=steve@localhost','commit','-m',message)
                 self.git(item,'push','-u','origin','HEAD:refs/heads/'+item['branch'])
                 item['message']='Source committed and pushed. No force push was used.'
             elif action=='status':

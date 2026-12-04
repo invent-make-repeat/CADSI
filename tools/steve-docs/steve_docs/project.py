@@ -82,7 +82,7 @@ class Project:
         self.folder = Path(folder).resolve()
         self.path = self.folder / 'project.steve'
         if not self.path.is_file():
-            raise DocsError('not a CADSI project (no project.steve)', self.folder)
+            raise DocsError('not a CAD SI project (no project.steve)', self.folder)
         self.state = json.loads(self.path.read_text(encoding='utf-8'))
         if self.state.get('schema') != 1:
             raise DocsError('unsupported project.steve schema', self.path)

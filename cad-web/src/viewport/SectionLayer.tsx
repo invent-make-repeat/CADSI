@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { get, set, useApp, viewportTheme } from '@/state/store';
 import { viewer } from './viewer';
 import { perFrame } from './dragStep';
-import { sectionPlane } from './sectionCut';
+import { ARROW_GRAB_PIXELS, distanceToSegment2d, rayAxisParameter, sectionArrowTip, sectionKeepsPositive, sectionPlane } from './sectionCut';
 
 export { sectionPlane } from './sectionCut';
 
@@ -37,7 +37,7 @@ const capFragment = /* glsl */ `
 `;
 
 /** Section view: clips the model and fills solid interiors with hatched caps using the stencil buffer.
- *  The plane can be dragged along its axis; the clip updates live without rebuilding anything. A saved section view
+ *  The plane or its arrow can be dragged along the axis (the same offset the Section analysis slider sets); the clip updates live without rebuilding anything. A saved section view
  *  (`section.saved`) is fixed: just the cut and its caps, no plane to drag. */
 export default function SectionLayer() {
   const section = useApp((state) => state.section);
@@ -149,22 +149,30 @@ export default function SectionLayer() {
       const local = hit.sub(f.center);
       return Math.abs(local.dot(f.u)) <= f.w / 2 && Math.abs(local.dot(f.v)) <= f.h / 2;
     };
-    // Parameter along the section axis closest to the pointer ray, measured from a fixed origin.
-    // The origin must not move with the plane during a drag, or each step undoes the last one.
-    const axisParameter = (event: PointerEvent, origin: THREE.Vector3, axis: THREE.Vector3) => {
-      const ray = rayAt(event);
-      const w0 = ray.origin.clone().sub(origin);
-      const b = ray.direction.dot(axis);
-      const denominator = 1 - b * b;
-      if (denominator < 1e-4) return null;
-      return (w0.dot(axis) - b * w0.dot(ray.direction)) / denominator;
+    // The arrow is a grab target too: a press within a few pixels of its line drags the cut like a press on the plane,
+    // which matters when the plane is nearly edge-on and the arrow is the part you can see.
+    const onArrow = (event: PointerEvent) => {
+      const f = frameRef.current;
+      const camera = viewer.camera;
+      if (!f || !camera) return false;
+      const rect = canvas.getBoundingClientRect();
+      const screen = (point: THREE.Vector3): [number, number] | null => {
+        const projected = point.clone().project(camera);
+        return projected.z > 1 ? null : [(projected.x + 1) / 2 * rect.width, (1 - projected.y) / 2 * rect.height];
+      };
+      const from = screen(f.center), to = screen(sectionArrowTip(f.center, f.axis, get().section.axis, get().section.flip, f.handle));
+      if (!from || !to) return false;
+      return distanceToSegment2d([event.clientX - rect.left, event.clientY - rect.top], from, to) <= ARROW_GRAB_PIXELS;
     };
+    const onHandle = (event: PointerEvent) => onArrow(event) || onPlane(event);
+    // Parameter along the section axis closest to the pointer ray, measured from a fixed origin.
+    const axisParameter = (event: PointerEvent, origin: THREE.Vector3, axis: THREE.Vector3) => rayAxisParameter(rayAt(event), origin, axis);
     let drag: { id: number; x: number; y: number; origin: THREE.Vector3; axis: THREE.Vector3; t0: number | null; start: number; moved: boolean; button: number } | null = null;
     const frames = perFrame((offset: number) => { const current = get().section; if (current.offset !== offset) set({ section: { ...current, offset } }); });
 
     const onDown = (event: PointerEvent) => {
       const f = frameRef.current;
-      if (event.button !== 0 || !f || !onPlane(event)) return;
+      if (event.button !== 0 || !f || !onHandle(event)) return;
       event.stopPropagation();
       event.preventDefault();
       const state = get();
@@ -201,7 +209,7 @@ export default function SectionLayer() {
     };
     const onHover = (event: PointerEvent) => {
       if (drag || event.buttons) return;
-      const over = onPlane(event);
+      const over = onHandle(event);
       viewer.sectionHot = over;
       setHot((current) => (current === over ? current : over));
       canvas.style.cursor = over ? 'grab' : canvas.style.cursor === 'grab' ? '' : canvas.style.cursor;
@@ -232,7 +240,7 @@ export default function SectionLayer() {
   const accent = theme === 'dark' ? '#8fdcc0' : '#1f9a73';
   const active = hot || dragging;
   // The handle points into the removed half, the side the viewer is looking from.
-  const toward = section.flip ? -1 : 1;
+  const toward = sectionKeepsPositive(section.axis, section.flip) ? -1 : 1;
   const cap = (
     <mesh material={capMaterial} renderOrder={21} onUpdate={(mesh) => { mesh.raycast = () => {}; }}>
       <planeGeometry args={[frame.span, frame.span]} />

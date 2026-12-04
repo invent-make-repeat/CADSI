@@ -3,9 +3,9 @@ import {refreshStudio,useStudio,useStudioStatus} from '@/studio/studio';
 import { HOSTED_SERVICES } from '@/localCapabilities';
 import { openDesktop } from '@/localDesktop';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion, useIsPresent, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, useIsPresent } from 'motion/react';
 import { DropdownMenu } from 'radix-ui';
-import { Bolt, Box, Bug, ChevronDown, CircleHelp, Copy, Download, FolderInput, Hand, Factory, FolderOpen, Import, Inbox, Layers3, Library, Lightbulb, LogOut, Maximize2, MessageSquare, Minimize2, Monitor, Moon, Package, Plug, Save, Search, Settings, Shapes, Share2, ShieldCheck, Sparkles, Store, Sun, User, Users, Workflow, X } from 'lucide-react';
+import { Bolt, Box, Bug, ChevronDown, CircleHelp, Copy, Download, FolderInput, Hand, Factory, FolderOpen, Import, Inbox, KeyRound, Layers3, Library, Lightbulb, LogOut, Maximize2, MessageSquare, Minimize2, Monitor, Moon, Package, Plug, Save, Search, Settings, Shapes, Share2, ShieldCheck, Sparkles, Store, Sun, User, Users, Workflow, X } from 'lucide-react';
 import { openDocs, openWhatsNew } from '@/lib/docs';
 import { usePendingRuns, watchPendingRuns } from '@/lib/pendingRuns';
 import { openRmfgOrders, ordersSummary, useRmfgOrders } from '@/lib/rmfgOrders';
@@ -19,6 +19,7 @@ import { openSettings } from '@/settings/registry';
 import { setThemeChoice, useThemeChoice, type ThemeChoice } from '@/state/theme';
 import { chooseStepFile } from '@/state/imports';
 import { NO_LIBRARIES, openLibrary, refreshLibraries, useLibraries } from '@/state/libraries';
+import { agentFileName, syncAgentLibrary, useAgentLibrary } from '@/state/agentLibrary';
 import { sceneAnimated, setDesignTab, shownTab } from '@/state/designTab';
 import { modKey } from '@/lib/format';
 import mark from '@/steve/mark.svg';
@@ -49,29 +50,9 @@ const WORKSPACES: { id: Workspace; label: string; icon: typeof Box; hint: string
 /** A document kind's glyph: a part's box, a design's layers, a circuit's chip. */
 const kindIcon = (kind: string) => (kind === 'design' ? Layers3 : kind === 'circuit' ? CircuitIcon as unknown as typeof Box : kind === 'shop' ? Factory : kind === 'blender' ? Shapes : Box);
 
-/**
- * The wordmark. In Electronics the T drops out and CADSI reads SEVE, for tscircuit's author Seve Ibarluzea; it comes
- * back on leaving. Reduced motion swaps it without the fall.
- */
+/** The name beside the mark: plain text, the same in every workspace. */
 function Wordmark() {
-  const seve = useApp((state) => state.workspace === 'electronics');
-  const reduced = useReducedMotion();
-  const spring = reduced ? { duration: 0 } : { type: 'spring' as const, stiffness: 380, damping: 26 };
-  return (
-    <span className={styles.wordmark} aria-label={seve ? 'SEVE' : 'CADSI'} data-seve={seve || undefined} id="wordmark">
-      {/* Always as wide as CADSI: when the T drops out, the space it leaves stays at the end and nothing beside it moves. */}
-      <span aria-hidden="true" className={styles.wordmarkSizer}>CADSI</span>
-      <span aria-hidden="true" className={styles.wordmarkText}>
-        S
-        <motion.span className={styles.wordmarkT} initial={false}
-          animate={{ width: seve ? 0 : 'auto' }} transition={reduced ? { duration: 0 } : { duration: 0.42, ease: [0.4, 0, 0.2, 1], delay: seve ? 0.12 : 0 }}>
-          <motion.span initial={false} style={{ display: 'inline-block', transformOrigin: '30% 90%' }}
-            animate={seve ? { y: 9, rotate: 28, opacity: 0 } : { y: 0, rotate: 0, opacity: 1 }} transition={spring}>T</motion.span>
-        </motion.span>
-        EVE
-      </span>
-    </span>
-  );
+  return <span className={styles.wordmark} id="wordmark">CAD SI</span>;
 }
 
 /** File: new, open, import, save and export, where every CAD tool keeps them (top left). */
@@ -102,6 +83,7 @@ function FileMenu() {
           <MenuItem icon={<FolderOpen size={15} />} onSelect={() => runCommand('doc.importProject')}>Import project archive…</MenuItem>
           <MenuItem icon={<Bolt size={15} />} onSelect={() => set({ dialog: 'standardParts' })}>Standard parts…</MenuItem>
           <LibraryItems />
+          <AgentLibraryItems />
           <MenuItem icon={<Store size={15} />} onSelect={() => set({ dialog: 'mcmaster' })}>McMaster-Carr…</MenuItem>
         </>}
         <MenuSeparator />
@@ -135,6 +117,29 @@ function LibraryItems() {
       <MenuLabel>Libraries</MenuLabel>
       {list.map((library) => (
         <MenuItem key={library.id} icon={<Library size={15} />} command="insert.library" onSelect={() => openLibrary(library.id)}>{library.name}</MenuItem>
+      ))}
+    </>
+  );
+}
+
+/** File → agent library: only what needs the person. Files an agent uploads become documents in the Agent library
+ * folder (listed under Libraries, opened from Open); this shows the work in progress, updates waiting because the
+ * person edited the document, and files that couldn't be read. */
+function AgentLibraryItems() {
+  const files = useAgentLibrary((state) => state.files);
+  const syncing = useAgentLibrary((state) => state.syncing);
+  const waiting = files?.filter((file) => file.cad?.state === 'update_waiting') ?? [];
+  const failed = files?.filter((file) => file.cad?.state === 'failed') ?? [];
+  if (!syncing && !waiting.length && !failed.length) return null;
+  return (
+    <>
+      {syncing && <MenuItem icon={<Library size={15} />} disabled reason="Turning the agent’s new files into documents.">Agent library: adding…</MenuItem>}
+      {waiting.map((file) => (
+        <MenuItem key={file.path} icon={<Download size={15} />} reason="You edited it; this saves the agent’s file as a new revision (yours stays in Versions)."
+          onSelect={() => { void syncAgentLibrary([file.path]); }}>{`Take agent update: ${agentFileName(file.path)}`}</MenuItem>
+      ))}
+      {failed.map((file) => (
+        <MenuItem key={file.path} icon={<Library size={15} />} disabled reason={file.cad?.error ?? 'Couldn’t read this file.'}>{`Agent library: ${agentFileName(file.path)} not added`}</MenuItem>
       ))}
     </>
   );
@@ -501,7 +506,7 @@ function WaitingRunsButton() {
   useEffect(() => { watchPendingRuns(); }, []);
   if (!count) return null;
   return (
-    <Tip label={`${count} waiting for you`} description="The CADSI assistant, an AI agent, a key or an app asked a connector, an outside MCP server or RMFG to do something. Confirm or cancel it.">
+    <Tip label={`${count} waiting for you`} description="The CAD SI assistant, an AI agent, a key or an app asked a connector, an outside MCP server or RMFG to do something. Confirm or cancel it.">
       <button type="button" className={styles.mcp} data-waiting-runs-button
               onClick={() => (runs ? set({ dialog: 'runAction' }) : calls ? openSettings('mcp-servers') : openRmfgOrders())}>
         <Hand size={14} />
@@ -519,7 +524,7 @@ function RmfgButton() {
   if (!orders.length) return null;
   const waiting = orders.some((order) => order.state === 'awaiting_confirmation');
   return (
-    <Tip label={`RMFG: ${ordersSummary(orders)}`} description="Your quotes, carts and orders at RMFG, from you, CADSI or your AI agents. See what's in them and their prices, and buy.">
+    <Tip label={`RMFG: ${ordersSummary(orders)}`} description="Your quotes, carts and orders at RMFG, from you, CAD SI or your AI agents. See what's in them and their prices, and buy.">
       <button type="button" className={styles.mcp} data-rmfg-button data-attention={waiting || undefined} onClick={() => openRmfgOrders()}>
         <Package size={14} />
         <span>RMFG · {orders.length}</span>
@@ -563,7 +568,7 @@ function AccountMenu() {
   const account = useAccount((state) => state.account);
   const reporting = useFeedback((state) => state.enabled);
   const unseen = useFeedback((state) => state.unseen);
-  const dev = !account || account.mode !== 'oidc';
+  const dev = !account || account.mode === 'dev';
   const name = person ? person.name || person.email || 'Studio account' : account?.name || account?.username || 'Local user';
   const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0]!.toUpperCase()).join('') || '?';
   const workspaces = useWorkspace((state) => state.workspaces);
@@ -580,8 +585,8 @@ function AccountMenu() {
           <span className={styles.accountAvatar} aria-hidden="true"><AccountAvatar url={person?.avatar_url} initials={initials}/></span>
           <div>
             <strong>{name}</strong>
-            <span title={person?.email || person?.id}>{person ? person.email || person.id : dev ? 'CADSI · local CAD' : account.email || account.username}</span>
-            {person && <small>CADSI Studio · Connected</small>}
+            <span title={person?.email || person?.id}>{person ? person.email || person.id : dev ? 'CAD SI · local CAD' : account.email || account.username}</span>
+            {person && <small>CAD SI Studio · Connected</small>}
             {team ? <small title={`Workspace ${team.workspace}`}>Working in {team.name} · {ROLE_NAMES[team.role]}</small>
               : account?.workspace && <small title={`Workspace ${account.workspace}`}>Workspace <code>{account.workspace.slice(0, 8)}</code>{account.admin && ' · admin'}</small>}
           </div>
@@ -606,6 +611,7 @@ function AccountMenu() {
         )}
         <MenuSeparator />
         <MenuItem icon={<Settings size={14} />} shortcut={`${modKey}+,`} onSelect={() => openSettings()}>Settings…</MenuItem>
+        <MenuItem icon={<KeyRound size={14} />} onSelect={() => openSettings('agent-tokens')}>Agent tokens…</MenuItem>
         <MenuItem icon={<User size={14} />} onSelect={() => void openDesktop('account')}>Subscription account</MenuItem>
         <MenuItem icon={<CircleHelp size={14} />} shortcut="F1" onSelect={() => openDocs()}>Documentation</MenuItem>
         <MenuSeparator />
@@ -636,7 +642,7 @@ export default function TopBar() {
   const editing = useApp((state) => state.busy || !!state.sketching || !!state.pastVersion);
   return (
     <header className={styles.topbar}>
-      <a className={styles.brand} href="/" aria-label="STEVE Studio home" onClick={(event) => event.preventDefault()}>
+      <a className={styles.brand} href="/" aria-label="CAD SI home" onClick={(event) => event.preventDefault()}>
         <img src={mark} alt="" />
         <Wordmark />
       </a>
@@ -656,7 +662,7 @@ export default function TopBar() {
         <IconButton label="Documentation" shortcut="F1" description="How-tos, concepts and reference, in a new tab." onClick={() => openDocs()} id="docs-button">
           <CircleHelp />
         </IconButton>
-        <Tip label="MCP servers" description="Connect CADSI to your configured MCP tools">
+        <Tip label="MCP servers" description="Connect CAD SI to your configured MCP tools">
           <button type="button" className={styles.mcp} onClick={() => void openDesktop('mcp')} data-mcp-button>
             <Plug size={14} />
             <span>MCP</span>
@@ -666,7 +672,7 @@ export default function TopBar() {
         {HOSTED_SERVICES && <WaitingRunsButton />}
         {HOSTED_SERVICES && <FeedbackMenu />}
         {fullscreenAvailable() && (
-          <IconButton label={fullscreen ? 'Exit full screen' : 'Full screen'} description={fullscreen ? 'Or press Esc.' : 'Fill the screen with CADSI. Esc leaves full screen.'} onClick={toggleFullscreen}>
+          <IconButton label={fullscreen ? 'Exit full screen' : 'Full screen'} description={fullscreen ? 'Or press Esc.' : 'Fill the screen with CAD SI. Esc leaves full screen.'} onClick={toggleFullscreen}>
             {fullscreen ? <Minimize2 /> : <Maximize2 />}
           </IconButton>
         )}
@@ -674,7 +680,7 @@ export default function TopBar() {
           <Button id="share-button" variant="secondary" icon={<Share2 />} aria-label="Share" onClick={() => set({ dialog: 'publish-share' })}>Share</Button>
         </Tip>
         <QuickButton fallback={<ExportButton />} />
-        <IconButton label="Settings" shortcut={`${modKey}+,`} description="Everything you can change about STEVE Studio." onClick={() => openSettings()} id="settings-button" className={styles.settingsButton}>
+        <IconButton label="Settings" shortcut={`${modKey}+,`} description="Everything you can change about CAD SI." onClick={() => openSettings()} id="settings-button" className={styles.settingsButton}>
           <Settings />
         </IconButton>
         {HOSTED_SERVICES && <TeamChip />}

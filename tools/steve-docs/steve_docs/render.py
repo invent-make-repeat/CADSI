@@ -188,7 +188,7 @@ def page(ctx, node, report):
 <div class="layout">{nav(ctx.nodes, ctx.root, node.id)}
 <main data-layer="detail"><div class="kind">{html.escape(node.type)} · {html.escape(node.id)}</div><h1>{title}</h1>{''.join(body)}</main>
 {aside}</div>
-<footer>Built from CADSI revision {html.escape(rev.id)}, geometry hash {html.escape(ctx.facts.values['rev.geometry_hash'].value)}. Numbers are resolved from the model and docs data at build time.</footer>
+<footer>Built from CAD SI revision {html.escape(rev.id)}, geometry hash {html.escape(ctx.facts.values['rev.geometry_hash'].value)}. Numbers are resolved from the model and docs data at build time.</footer>
 </body></html>
 """
 

@@ -131,7 +131,7 @@ function shopTarget(): CodeTarget | null {
     const { changeShop } = await import('@/workspaces/manufacture/shop/state');
     const base = JSON.stringify(files);
     const ok = await changeShop('Code saved', (latest) => {
-      if (JSON.stringify({ ...latest.files, 'main.py': latest.code }) !== base) return 'The shop was saved meanwhile (by a form, or by CADSI). Copy your edits; the new revision is shown.';
+      if (JSON.stringify({ ...latest.files, 'main.py': latest.code }) !== base) return 'The shop was saved meanwhile (by a form, or by CAD SI). Copy your edits; the new revision is shown.';
       const { 'main.py': code, ...rest } = next;
       return { ...latest, code: code ?? latest.code, files: rest };
     });
