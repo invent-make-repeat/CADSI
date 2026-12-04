@@ -19,8 +19,7 @@ import { openSettings } from '@/settings/registry';
 import { setThemeChoice, useThemeChoice, type ThemeChoice } from '@/state/theme';
 import { chooseStepFile } from '@/state/imports';
 import { NO_LIBRARIES, openLibrary, refreshLibraries, useLibraries } from '@/state/libraries';
-import { AGENT_LIBRARY_EMPTY, agentFileImportable, importAgentFile, refreshAgentLibrary, useAgentLibrary } from '@/state/agentLibrary';
-import { formatBytes } from '@/state/imports';
+import { agentFileName, syncAgentLibrary, useAgentLibrary } from '@/state/agentLibrary';
 import { sceneAnimated, setDesignTab, shownTab } from '@/state/designTab';
 import { modKey } from '@/lib/format';
 import mark from '@/steve/mark.svg';
@@ -68,7 +67,7 @@ function FileMenu() {
   const blenderInstalled = useApp((state) => state.blenderInstalled);
   const blender = useApp((state) => state.doc.open && state.doc.kind === 'blender');
   return (
-    <Menu onOpenChange={(open) => { if (open) { void refreshLibraries(); void refreshAgentLibrary(); } }}>
+    <Menu onOpenChange={(open) => { if (open) void refreshLibraries(); }}>
       <MenuTrigger asChild>
         <button type="button" className={styles.fileMenu} id="file-menu" aria-label="File">File<ChevronDown size={13} className={styles.chevron} /></button>
       </MenuTrigger>
@@ -123,24 +122,25 @@ function LibraryItems() {
   );
 }
 
-/** File → Libraries → Agent library: files an agent uploaded to the person's library (hosted CAD SI only; hidden where
- * there is none). A STEP or Fusion file opens in Import; other files are listed but can't be opened here yet. */
+/** File → agent library: only what needs the person. Files an agent uploads become documents in the Agent library
+ * folder (listed under Libraries, opened from Open); this shows the work in progress, updates waiting because the
+ * person edited the document, and files that couldn't be read. */
 function AgentLibraryItems() {
   const files = useAgentLibrary((state) => state.files);
-  const total = useAgentLibrary((state) => state.total);
-  if (!files) return null;
-  if (!files.length) return <MenuItem icon={<Library size={15} />} disabled reason={AGENT_LIBRARY_EMPTY}>Agent library</MenuItem>;
+  const syncing = useAgentLibrary((state) => state.syncing);
+  const waiting = files?.filter((file) => file.cad?.state === 'update_waiting') ?? [];
+  const failed = files?.filter((file) => file.cad?.state === 'failed') ?? [];
+  if (!syncing && !waiting.length && !failed.length) return null;
   return (
     <>
-      <MenuLabel>Agent library</MenuLabel>
-      {files.map((file) => {
-        const importable = agentFileImportable(file.path);
-        return (
-          <MenuItem key={file.path} icon={<Import size={15} />} disabled={!importable} hint={formatBytes(file.size)}
-            reason={importable ? undefined : 'Only STEP and Fusion files open here.'} onSelect={() => { void importAgentFile(file.path); }}>{file.path}</MenuItem>
-        );
-      })}
-      {total > files.length && <MenuItem icon={<Library size={15} />} disabled reason="Only the first files are listed here.">{`${total - files.length} more`}</MenuItem>}
+      {syncing && <MenuItem icon={<Library size={15} />} disabled reason="Turning the agent’s new files into documents.">Agent library: adding…</MenuItem>}
+      {waiting.map((file) => (
+        <MenuItem key={file.path} icon={<Download size={15} />} reason="You edited it; this saves the agent’s file as a new revision (yours stays in Versions)."
+          onSelect={() => { void syncAgentLibrary([file.path]); }}>{`Take agent update: ${agentFileName(file.path)}`}</MenuItem>
+      ))}
+      {failed.map((file) => (
+        <MenuItem key={file.path} icon={<Library size={15} />} disabled reason={file.cad?.error ?? 'Couldn’t read this file.'}>{`Agent library: ${agentFileName(file.path)} not added`}</MenuItem>
+      ))}
     </>
   );
 }

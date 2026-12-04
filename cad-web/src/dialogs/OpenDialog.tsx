@@ -25,6 +25,7 @@ import { openHere, openTab } from '@/state/tabs';
 import { openStudyOrProgram } from '@/state/files';
 import { fileNewTab } from '@/state/newInFolder';
 import { adoptFolders } from '@/state/libraries';
+import { syncAgentLibrary } from '@/state/agentLibrary';
 import { deletionCheck, moveToTrash, onTrashChange, UNDO_MS, type DeletionCheck } from '@/state/trash';
 import { Trash } from '@/lib/trash';
 import { ANALYSES, count, ease, exactTime, KindIcon, Message, ScrollRoot, Thumb } from './LibraryParts';
@@ -802,6 +803,8 @@ function Browser({ mode }: { mode: BrowseMode }) {
     Api.folders().then(({ folders: list }) => { if (live) { setFolders(list); setFoldersIn(true); adoptFolders(list); } }).catch(() => undefined);
     return () => { live = false; };
   }, [attempt, linking]);
+  // Hosted CAD SI: files an agent added to the person's library become documents in the Agent library folder first.
+  useEffect(() => { let live = true; void syncAgentLibrary().then((changed) => { if (changed && live) setAttempt((n) => n + 1); }); return () => { live = false; }; }, []);
   // A folder deleted (here or elsewhere): back to All documents. (A library opened from File waits for the list.)
   useEffect(() => { if (foldersIn && here && !folders.some((folder) => folder.id === here)) setHere(null); }, [folders, foldersIn, here]);
   useEffect(() => { void loadSamples().then(setSampleList); }, []);

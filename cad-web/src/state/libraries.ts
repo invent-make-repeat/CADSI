@@ -8,6 +8,7 @@ import { create } from 'zustand';
 import { Api, type Folder } from '@/lib/api';
 import { folderPath } from '@/lib/library';
 import { get, set, toast, type AppState } from '@/state/store';
+import { syncAgentLibrary } from '@/state/agentLibrary';
 
 export interface LibraryFolder { id: string; name: string }
 
@@ -30,11 +31,17 @@ export function libraryFolders(folders: Folder[]): LibraryFolder[] {
 /** Keeps the list in step with a folder list just read (the Open dialog's). */
 export const adoptFolders = (folders: Folder[]) => useLibraries.setState({ list: libraryFolders(folders) });
 
-export async function refreshLibraries(): Promise<LibraryFolder[] | null> {
+const readFolders = async () => {
   try {
     const { folders } = await Api.folders();
     adoptFolders(folders);
   } catch { /* The last list stays; the next open reads it again. */ }
+};
+
+/** The library folders now; the agent library's new files (hosted CAD SI) are added after, and the list follows. */
+export async function refreshLibraries(): Promise<LibraryFolder[] | null> {
+  await readFolders();
+  void syncAgentLibrary().then((changed) => { if (changed) void readFolders(); });
   return useLibraries.getState().list;
 }
 
