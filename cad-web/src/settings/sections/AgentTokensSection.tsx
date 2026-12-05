@@ -12,6 +12,7 @@ import { ApiError, api, json } from '@/lib/api';
 import { askConfirm } from '@/ui/confirm';
 import { settingsSections } from '../registry';
 import { Card, Note, Past, SettingsPage } from '../ui';
+import { CONNECT_NOTE } from '@/panels/WorkWithBot';
 import styles from './AgentTokens.module.css';
 
 interface AgentToken {
@@ -20,6 +21,19 @@ interface AgentToken {
   scope: string;
   created_at: string;
   expires_at: string;
+  last_used: string | null;
+  revoked_at: string | null;
+  active: boolean;
+}
+
+/** A Bot that signed in to CAD SI through https://cadsi.studio/mcp (MCP OAuth) and was allowed on the consent page. */
+interface ConnectedBot {
+  id: string;
+  client_id: string;
+  name: string;
+  redirect_host: string;
+  scope: string;
+  created_at: string;
   last_used: string | null;
   revoked_at: string | null;
   active: boolean;
@@ -75,6 +89,8 @@ export default function AgentTokensSection() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [secret, setSecret] = useState<string | null>(null);
+  const [bots, setBots] = useState<ConnectedBot[] | null>(null);
+  const [botError, setBotError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -90,7 +106,31 @@ export default function AgentTokensSection() {
     }
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+  const loadBots = useCallback(async () => {
+    try {
+      const answer = await api<{ grants: ConnectedBot[] }>('/v1/auth/mcp-grants');
+      setBots(answer.grants);
+    } catch {
+      setBots(null);   // signed out or not hosted: the token card above already says so
+    }
+  }, []);
+
+  useEffect(() => { void load(); void loadBots(); }, [load, loadBots]);
+
+  const disconnect = async (bot: ConnectedBot) => {
+    if (!await askConfirm({
+      title: `Disconnect “${bot.name}”?`,
+      detail: 'The Bot loses access to your library right away. To connect it again, add the connector in the Bot and allow it again.',
+      action: 'Revoke',
+    })) return;
+    setBotError(null);
+    try {
+      await api(`/v1/auth/mcp-grants/${bot.id}`, { method: 'DELETE' });
+      await loadBots();
+    } catch (failure) {
+      setBotError(messageOf(failure));
+    }
+  };
 
   const create = async () => {
     const trimmed = label.trim();
@@ -131,11 +171,13 @@ export default function AgentTokensSection() {
   const active = tokens?.filter((item) => item.active) ?? [];
   const past = tokens?.filter((item) => !item.active) ?? [];
   const labelOk = LABEL_OK.test(label.trim());
+  const liveBots = bots?.filter((item) => item.active) ?? [];
+  const pastBots = bots?.filter((item) => !item.active) ?? [];
 
   return (
     <SettingsPage section={section}>
       <Card title="Create a token" id="agent-tokens-create-card"
-        description="An agent token lets an agent read and write your CAD SI library only, through /api/v1/agent/library. It can't open your CAD workspace or anyone else's library, and it never starts the CAD server.">
+        description={`${CONNECT_NOTE} An agent token lets a Bot or agent read and write your CAD SI library only, through that MCP server or /api/v1/agent/library. It can't open your CAD workspace or anyone else's library, and it never starts the CAD server.`}>
         {unavailable && <Note tone="warning">{unavailable}</Note>}
         {secret && <Secret secret={secret} onDone={() => setSecret(null)} />}
         {!unavailable && (
@@ -159,6 +201,33 @@ export default function AgentTokensSection() {
             </div>
           </div>
         )}
+      </Card>
+
+      <Card title="Connected Bots" id="agent-tokens-bots-card" description="Bots you allowed after they signed in through https://cadsi.studio/mcp. The client name is the Bot's own claim. Revoking stops it at once.">
+        {bots === null && !unavailable && <div className={styles.loading}><Spinner size={16} /> Loading Bots…</div>}
+        {bots && !liveBots.length && <p className={styles.empty}>No Bots connected yet.</p>}
+        {botError && <Note tone="warning">{botError}</Note>}
+        {liveBots.map((item) => (
+          <div key={item.id} className={styles.row} data-bot-name={item.name}>
+            <div>
+              <b>{item.name}</b>
+              <p>Client {item.redirect_host} (unverified) · connected {when(item.created_at)} · last used {when(item.last_used)}</p>
+            </div>
+            <div className={styles.actions}>
+              <Button size="sm" onClick={() => void disconnect(item)} data-action="revoke-bot">Revoke</Button>
+            </div>
+          </div>
+        ))}
+        <Past label="Revoked" count={pastBots.length}>
+          {pastBots.map((item) => (
+            <div key={item.id} className={styles.row} data-inactive="">
+              <div>
+                <b>{item.name}</b>
+                <p>Client {item.redirect_host} · revoked {when(item.revoked_at)} · connected {when(item.created_at)}</p>
+              </div>
+            </div>
+          ))}
+        </Past>
       </Card>
 
       <Card title="Your tokens" id="agent-tokens-list-card" description="The secret is never listed again. Revoking a token stops agents that use it at once.">

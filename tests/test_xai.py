@@ -50,6 +50,14 @@ CATALOG = {
 PLATE = {'kind': 'part', 'name': 'plate', 'code': 'result = 1'}
 
 
+def classified_folder(base, level='internal'):
+    """A saved model folder whose project.steve has a class Grok may use, for fake projects (the class gate reads it)."""
+    folder = Path(base) / ('classified-' + level)
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / 'project.steve').write_text(json.dumps({'schema': 1, 'name': 'plate', 'revisions': [], 'cursor': -1, 'classification': level}), encoding='utf-8')
+    return folder
+
+
 class _Api(ThreadingHTTPServer):
     def __init__(self):
         super().__init__(('127.0.0.1', 0), _Handler)
@@ -245,7 +253,7 @@ class XaiTests(unittest.TestCase):
         self.assertNotIn(xai_auth.LEGACY_KEY_FIELD, self.vault.load())
 
     def test_tool_call_builds_and_errors_hide_the_token(self):
-        project = type('Project', (), {'calls': []})()
+        project = type('Project', (), {'calls': [], 'folder': classified_folder(self.temp.name)})()
         def build(document, expected_revision=None, message='Model updated', cancel=None):
             project.calls.append((document, expected_revision, message))
             return {'revision': 'rev-8', 'status': 'built'}
@@ -287,7 +295,7 @@ class XaiTests(unittest.TestCase):
         from steve_desktop.cad_service import cad_tools
         self.assertEqual((runtime.usage_limits('xai').request_limit, runtime.usage_limits('xai').tool_calls_limit), (32, 40))
         self.assertEqual((runtime.usage_limits('openai').request_limit, runtime.usage_limits('openai').tool_calls_limit), (16, 20))
-        project = type('Project', (), {})()
+        project = type('Project', (), {'folder': classified_folder(self.temp.name)})()
         def build(document, expected_revision=None, message='', cancel=None):
             raise ValueError("Sketch.rect() got an unexpected keyword argument 'centered'")
         project.build = build
@@ -321,7 +329,7 @@ class XaiTests(unittest.TestCase):
             self.assertIn(word, reference('Sketch')['notes'])
         self.assertNotIn('notes', reference('Component'))
         self.assertNotIn('notes', reference('Model', 'feature'))
-        stale = type('Project', (), {'read': lambda self: {'revision': 'rev-9'}})()
+        stale = type('Project', (), {'read': lambda self: {'revision': 'rev-9'}, 'folder': classified_folder(self.temp.name)})()
         def build_stale(document, expected_revision=None, message='', cancel=None):
             raise ValueError('The open document changed or is still updating. Read it again before editing.')
         stale.build = build_stale
@@ -372,9 +380,10 @@ class XaiTests(unittest.TestCase):
         self.assertIsNotNone(edit_warning(old_part, {**lost, **footprint(80)}))
         self.assertIsNone(edit_warning(old_part, {**lost, **footprint(60)}))  # different footprint: a replacement
         self.assertIsNone(edit_warning(before, {'faces': [wall(0, 0)]}))  # nothing survived: a replacement
+        folder = classified_folder(self.temp.name)
         class Project:
             def __init__(self, after):
-                self.geometry, self.after = before, after
+                self.geometry, self.after, self.folder = before, after, folder
             def inspect(self, entity=None, expected_revision=None, cancel=None):
                 return self.geometry
             def build(self, document, expected_revision=None, message='', cancel=None):
