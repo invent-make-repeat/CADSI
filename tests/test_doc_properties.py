@@ -163,6 +163,57 @@ class ReportTests(unittest.TestCase):
         plain = drawing._bom_row({'item': 'signage', 'name': 'K02', 'kind': 'part', 'link': True, 'revision': 2, 'quantity': 1})
         self.assertEqual((plain['part_number'], plain['description']), ('', 'Linked part, revision 2'))
 
+    def test_bom_accepts_metadata_length_and_names_an_overflow(self):
+        design, drawing = self.modules()
+        long = ("Steel acc rail, powder coated, with mounting slots and captive fasteners. " * 8)[:400]
+        self.assertEqual(len(long), 400)
+        row = drawing._bom_row({'item': 'acc_rail', 'name': 'Acc Rail', 'kind': 'part', 'link': True, 'revision': 3,
+                                'quantity': 1, 'part_number': 'NGP-ACC-RAIL', 'description': long})
+        self.assertEqual(row['description'], long)
+        self.assertEqual(row['part_number'], 'NGP-ACC-RAIL')
+        overflow = 'x' * (drawing.BOM_DESCRIPTION_LIMIT + 1)
+        with self.assertRaises(ValueError) as caught:
+            drawing._bom_row({'item': 'acc_rail', 'name': 'Acc Rail', 'kind': 'part', 'link': True, 'revision': 3,
+                              'quantity': 1, 'part_number': 'NGP-ACC-RAIL', 'description': overflow})
+        message = str(caught.exception)
+        self.assertIn('bom description', message)
+        self.assertIn('acc_rail', message)
+        self.assertIn('NGP-ACC-RAIL', message)
+        self.assertIn(f'{len(overflow)} characters', message)
+        self.assertIn(f'longer than {drawing.BOM_DESCRIPTION_LIMIT}', message)
+        with self.assertRaises(ValueError) as caught:
+            drawing._bom_row({'item': 'acc_rail', 'name': 'Acc Rail', 'part_number': 'N' * 65, 'description': 'ok', 'quantity': 1})
+        self.assertIn('bom part number', str(caught.exception))
+        self.assertIn('65 characters', str(caught.exception))
+        self.assertIn('longer than 64', str(caught.exception))
+        with self.assertRaises(ValueError) as caught:
+            drawing._bom_row({'item': 'acc_rail', 'name': 'A' * 121, 'description': 'ok', 'quantity': 1})
+        self.assertIn('bom name', str(caught.exception))
+        self.assertIn('121 characters', str(caught.exception))
+        self.assertIn('longer than 120', str(caught.exception))
+
+    def test_bom_cell_wraps_then_ellipsis_and_keeps_full_text(self):
+        design, drawing = self.modules()
+        long = "Word " * 80  # 400 characters including trailing space, stripped by _bom_row
+        row = drawing._bom_row({'item': 'acc_rail', 'name': 'Acc Rail', 'part_number': 'NGP-ACC-RAIL',
+                                'description': long, 'quantity': 1})
+        self.assertEqual(len(row['description']), 399)  # trailing space stripped
+        lines = drawing._wrap_lines(row['description'], 67.6, 3.0, drawing.BOM_CELL_MAX_LINES)
+        self.assertLessEqual(len(lines), drawing.BOM_CELL_MAX_LINES)
+        self.assertTrue(lines[-1].endswith('…'))
+        self.assertLess(sum(len(line) for line in lines), len(row['description']))
+        short = drawing._wrap_lines('Fits on one line', 67.6, 3.0, drawing.BOM_CELL_MAX_LINES)
+        self.assertEqual(short, ['Fits on one line'])
+        sheet = drawing.Sheet((420, 297), drawing.STANDARDS['ISO'])
+        height = drawing._table(sheet, 0, 0, [10, 12, 30, 58, 70],
+                                [["ITEM", "QTY", "PART NO", "NAME", "DESCRIPTION"],
+                                 ["1", "1", "NGP-ACC-RAIL", "Acc Rail", row['description']]], wrap=True)
+        self.assertGreater(height, 12)  # header plus a wrapped data row, taller than two 6 mm rows sometimes; at least > header
+        self.assertGreater(height, 6)
+        texts = [t[2] for t in sheet.texts]
+        self.assertTrue(any(t.endswith('…') for t in texts))
+        self.assertFalse(any(row['description'] == t for t in texts), 'the sheet must not draw the full 400 characters as one line')
+
 
 class DrawingBuildTests(unittest.TestCase):
     """A real build: a design linking a part with a Part number and Description, and its drawing's parts list."""
@@ -207,6 +258,33 @@ class DrawingBuildTests(unittest.TestCase):
                     svg = next(files.read(n).decode() for n in files.namelist() if n.endswith('.svg'))
                     self.assertIn('PART NO', svg)
                     self.assertIn('K02-A', svg)
+            finally:
+                server.close()
+
+    def test_long_inherited_description_builds_and_csv_keeps_the_full_text(self):
+        try:
+            import cadquery  # noqa: F401
+        except ImportError:
+            self.skipTest('the CAD engine (CadQuery) is not installed here')
+        description = ('Steel acc rail, powder coated, with mounting slots and captive fasteners. ' * 8)[:400]
+        self.assertEqual(len(description), 400)
+        with tempfile.TemporaryDirectory() as folder:
+            server = LocalCadServer(folder)
+            try:
+                with TestClient(server.app, headers={'x-steve-session': server.token}) as client:
+                    part = client.post('/v1/documents', json=bracket()).json()
+                    part = client.put(f"/v1/documents/{part['id']}/properties",
+                                      json={'part_number': 'NGP-ACC-RAIL', 'description': description}).json()
+                    self.assertEqual(len(part['description']), 400)
+                    build, files = self.build(client, part)
+                    design = build['metadata']['modeling']['design']
+                    self.assertEqual(design['bom'][0]['description'], description)
+                    self.assertEqual(design['links']['signage']['description'], description)
+                    csv = next(files.read(n).decode() for n in files.namelist() if n.endswith('parts-list.csv'))
+                    self.assertIn(description, csv)
+                    svg = next(files.read(n).decode() for n in files.namelist() if n.endswith('.svg'))
+                    self.assertIn('NGP-ACC-RAIL', svg)
+                    self.assertTrue('…' in svg or description[:20] in svg)
             finally:
                 server.close()
 

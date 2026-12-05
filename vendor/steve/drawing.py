@@ -70,6 +70,13 @@ GAP = 15.0  # mm of paper between views
 DIM_SPACE = 16.0  # mm of paper a view keeps below and to its right for its overall dimensions
 TITLE_WIDTH = 180.0  # ISO 7200's largest title block; the tables above it share its width
 TEXT_LIMIT = 200
+# Bill-of-materials fields follow the document metadata limits (part number 64, name 120, description 500).
+# A value over its limit still fails the build, and the error names the item and the length. On the sheet a
+# cell wraps to BOM_CELL_MAX_LINES, then ends with an ellipsis; the full text stays in the data and CSV.
+BOM_PART_NUMBER_LIMIT = 64
+BOM_NAME_LIMIT = 120
+BOM_DESCRIPTION_LIMIT = 500
+BOM_CELL_MAX_LINES = 4
 # A sheet's own title block layout (title_block=): rows of cells, bottom row first, in place of the ISO 7200 one. A
 # cell shows a field (one of `fields`, or one of TITLE_VALUES the sheet fills in), fixed text, or is left blank.
 TITLE_ROWS, TITLE_CELLS = 12, 12
@@ -182,13 +189,88 @@ HOLE_ID = re.compile(r"[a-z][a-z0-9_]*")
 HOLE_WIDTHS = [14, 24, 24, 24, 22, 72]
 
 
-def _text(value, what: str) -> str:
+def _text(value, what: str, limit: int = TEXT_LIMIT, item: str | None = None, keep_newlines: bool = False) -> str:
+    """Plain text of at most `limit` characters. `item` (a component id or part number) is named in a refusal
+    together with the length. Newlines stay only when `keep_newlines` is set (a BOM description may wrap)."""
     if not isinstance(value, (str, int, float)) or isinstance(value, bool):
-        raise ValueError(f"Drawing: {what} must be text, not {value!r}.")
-    text = re.sub(r"[\x00-\x1f\x7f]+", " ", str(value)).strip()  # One line, and nothing XML can't carry.
-    if len(text) > TEXT_LIMIT:
-        raise ValueError(f"Drawing: {what} is longer than {TEXT_LIMIT} characters.")
+        raise ValueError(f"Drawing: {what} must be text, not {value!r}{_item_clause(item)}.")
+    raw = str(value)
+    if keep_newlines:
+        raw = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]+", " ", raw)
+        text = "\n".join(line.rstrip() for line in raw.splitlines()).strip()
+    else:
+        text = re.sub(r"[\x00-\x1f\x7f]+", " ", raw).strip()  # One line, and nothing XML can't carry.
+    if len(text) > limit:
+        raise ValueError(f"Drawing: {what}{_item_clause(item)} is {len(text)} characters, longer than {limit}.")
     return text
+
+
+def _item_clause(item: str | None) -> str:
+    return f" of {item}" if item else ""
+
+
+def _bom_item(row: dict) -> str | None:
+    """A short name for a parts-list row, for a validation error: the component/instance id and its part number."""
+    ident = row.get("item") or (row.get("instances") or [None])[0] or ""
+    ident = str(ident).strip() if ident else ""
+    number = str(row.get("part_number") or "").strip()
+    name = str(row.get("name") or "").strip()
+    bits = []
+    if ident:
+        bits.append(ident)
+    if number:
+        bits.append(f"part number {number}")
+    elif name and name != ident:
+        bits.append(name)
+    return " / ".join(bits) or None
+
+
+def _chars_fit(width: float, size: float, bold: bool = False) -> int:
+    """How many characters fit in `width` mm at `size` mm (the same 0.6/0.65 em estimate Sheet.text uses)."""
+    return max(1, int(width / ((0.65 if bold else 0.6) * size)))
+
+
+def _wrap_lines(text: str, width: float, size: float, max_lines: int = BOM_CELL_MAX_LINES, bold: bool = False) -> list[str]:
+    """Word-wrap `text` to `width` mm, at most `max_lines` lines. The last line ends with an ellipsis if anything
+    is left off. An empty string yields no lines."""
+    if not text:
+        return []
+    fits = _chars_fit(width, size, bold)
+    raw: list[str] = []
+    paragraphs = str(text).splitlines() or [""]
+    for para in paragraphs:
+        words = para.split()
+        if not words:
+            raw.append("")
+            continue
+        current = ""
+        for word in words:
+            while len(word) > fits:
+                if current:
+                    raw.append(current)
+                    current = ""
+                raw.append(word[:fits])
+                word = word[fits:]
+            if not word:
+                continue
+            if not current:
+                current = word
+            elif len(current) + 1 + len(word) <= fits:
+                current = f"{current} {word}"
+            else:
+                raw.append(current)
+                current = word
+        if current:
+            raw.append(current)
+    if len(raw) <= max_lines:
+        return raw
+    kept = raw[:max_lines]
+    last = kept[-1]
+    room = max(1, fits - 1)
+    if len(last) > room:
+        last = last[:room]
+    kept[-1] = last.rstrip() + "…"
+    return kept
 
 
 class Drawing:
@@ -367,9 +449,12 @@ class Drawing:
             for row in bom:
                 if not isinstance(row, dict) or "name" not in row:
                     raise ValueError("Drawing: bom rows are dicts with name, and optionally quantity and description.")
-                self.bom.append({"name": _text(row["name"], "bom name"), "quantity": _text(row.get("quantity", 1), "bom quantity"),
-                                 "part_number": _text(row.get("part_number", ""), "bom part number"),
-                                 "description": _text(row.get("description", ""), "bom description"), "instances": None})
+                item = _bom_item(row)
+                self.bom.append({"name": _text(row["name"], "bom name", BOM_NAME_LIMIT, item),
+                                 "quantity": _text(row.get("quantity", 1), "bom quantity"),
+                                 "part_number": _text(row.get("part_number", ""), "bom part number", BOM_PART_NUMBER_LIMIT, item),
+                                 "description": _text(row.get("description", ""), "bom description", BOM_DESCRIPTION_LIMIT, item, keep_newlines=True),
+                                 "instances": None})
         elif bom:
             if self.design is None:
                 raise ValueError("Drawing: bom=True needs a design's result; give bom rows to list parts yourself.")
@@ -1417,9 +1502,12 @@ def _bom_row(row: dict) -> dict:
         description = f"{description}, {row['note']}" if description else row["note"][:1].upper() + row["note"][1:]
     if isinstance(row.get("description"), str) and row["description"].strip():  # The part's own Description (its document record) wins.
         description = row["description"].strip()
-    return {"name": _text(row.get("name") or row.get("item") or "", "bom name"), "quantity": str(row.get("quantity", 1)),
-            "part_number": _text(row.get("part_number") or "", "bom part number"),
-            "description": _text(description, "bom description"), "instances": list(row.get("instances") or [])}
+    item = _bom_item(row)
+    return {"name": _text(row.get("name") or row.get("item") or "", "bom name", BOM_NAME_LIMIT, item),
+            "quantity": str(row.get("quantity", 1)),
+            "part_number": _text(row.get("part_number") or "", "bom part number", BOM_PART_NUMBER_LIMIT, item),
+            "description": _text(description, "bom description", BOM_DESCRIPTION_LIMIT, item, keep_newlines=True),
+            "instances": list(row.get("instances") or [])}
 
 
 def _cut_list(drawing: Drawing) -> list[dict]:
@@ -2614,17 +2702,44 @@ def _projection_symbol(sheet: Sheet, cx: float, cy: float, projection: str):
     sheet.circles += [(circle_x, cy, 3.0, "visible"), (circle_x, cy, 1.5, "visible")]
 
 
-def _table(sheet: Sheet, x, y, widths, rows, height=6.0, upward=True, size=None):
-    """Rows of cells from (x, y), the first row there and the rest above it (or below with upward=False)."""
+def _table_row_height(row, widths, size, height=6.0, wrap=False, header=False, max_lines=BOM_CELL_MAX_LINES):
+    """How tall a table row is (mm): the default `height` unless `wrap` and a cell needs more than one line."""
+    if not wrap or header:
+        return height
+    n = 1
+    for width, value in zip(widths, row):
+        n = max(n, len(_wrap_lines(str(value), width - 2.4, size, max_lines)) or 1)
+    return max(height, n * size * 1.4 + 1.6)
+
+
+def _table(sheet: Sheet, x, y, widths, rows, height=6.0, upward=True, size=None, wrap=False, max_lines=BOM_CELL_MAX_LINES):
+    """Rows of cells from (x, y), the first row there and the rest above it (or below with upward=False).
+    With `wrap`, a data cell word-wraps inside its width (at most `max_lines`, then an ellipsis) and the row grows."""
     size = size or sheet.style["small"] + 0.5
+    used = 0.0
     for index, row in enumerate(rows):
-        top = y + (index + 1) * height if upward else y - index * height
-        left = x
+        header = index == 0
+        cells = []
         for width, value in zip(widths, row):
-            sheet.rect(left, top - height, width, height)
-            sheet.text(left + 1.2, top - height / 2 - size * 0.35, value, size, width=width - 2.4)
+            text = "" if value is None else str(value)
+            if wrap and not header:
+                cells.append(_wrap_lines(text, width - 2.4, size, max_lines))
+            else:
+                cells.append([text] if text else [])
+        row_h = _table_row_height(row, widths, size, height, wrap, header, max_lines)
+        top = y + used + row_h if upward else y - used
+        left = x
+        for width, lines in zip(widths, cells):
+            sheet.rect(left, top - row_h, width, row_h)
+            if wrap and not header and len(lines) > 1:
+                first = top - 0.8 - size * 0.72
+                for i, line in enumerate(lines):
+                    sheet.text(left + 1.2, first - i * size * 1.4, line, size)
+            else:
+                sheet.text(left + 1.2, top - row_h / 2 - size * 0.35, lines[0] if lines else "", size, width=width - 2.4)
             left += width
-    return len(rows) * height
+        used += row_h
+    return used
 
 
 def _title_place(left, bottom, width, height, size, align, valign, lines=1):
@@ -2758,17 +2873,33 @@ def _stack(sheet: Sheet, drawing: Drawing, x1, bottom, top, hole_tables=()):
     for index, title, rows in hole_tables:
         sections.append(("hole-table", index, title, HOLE_WIDTHS, ["TAG", f"X ({drawing.units})", f"Y ({drawing.units})", "⌀", "DEPTH", "CALLOUT"], rows))
     for kind, index, title, widths, header, rows in sections:
-        room = int((top - bottom - used - 13) // 6)
-        if room < 1:
+        cols = _widths(drawing, widths)
+        size = sheet.style["small"] + 0.5
+        space = top - bottom - used - 13  # title bar (7 mm) plus a little margin, as before
+        if space < 12:
             break
-        if len(rows) > room:
+        # Header plus as many wrapped data rows as fit; leftover rows become one summary line.
+        fitted, taken = [], 6.0  # header is one default-height row
+        for row in rows:
+            h = _table_row_height(row, cols, size, wrap=True)
+            if taken + h <= space:
+                fitted.append(row)
+                taken += h
+            else:
+                break
+        if not fitted:
+            break
+        if len(fitted) < len(rows):
             wide = next(i for i, w in enumerate(widths) if i >= 2 and w >= 60)  # The summary: in the first wide column.
             more = [""] * len(widths)
-            more[wide] = f"… {len(rows) - room + 1} more in the drawing's CSV"
-            rows = rows[:room - 1] + [more]
+            more[wide] = f"… {len(rows) - len(fitted) + (0 if taken + 6 <= space else 1)} more in the drawing's CSV"
+            if taken + 6 <= space:
+                fitted = fitted + [more]
+            else:
+                fitted = fitted[:-1] + [more] if fitted else [more]
         start = used
         with sheet.layer("titleblock"):  # The tables beside the title block; the notes stay on TEXT.
-            used += _table(sheet, x, bottom + used, _widths(drawing, widths), [header] + rows)
+            used += _table(sheet, x, bottom + used, cols, [header] + fitted, wrap=True)
             sheet.rect(x, bottom + used, drawing.table_width, 7)
             sheet.text(x + 1.2, bottom + used + 2.2, title, sheet.style["small"] + 0.5)
         used += 7
