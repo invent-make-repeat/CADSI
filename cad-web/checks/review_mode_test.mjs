@@ -91,3 +91,35 @@ test('the top bar Export is STEP and disabled; menus keep the STEP rows disabled
   const menu = readFileSync(new URL('../src/shell/ExportMenu.tsx', import.meta.url), 'utf8');
   assert.match(menu, /disabled=\{!on\(id\) \|\| STEP_EXPORTS\.has\(id\)\}/);
 });
+
+test('Review keeps the right dock, and comments and properties writes are still blocked', () => {
+  as('owner', 'review');
+  assert.equal(reviewBlocksRequest('/v1/documents/d1/comments', 'POST'), true);
+  assert.equal(reviewBlocksRequest('/v1/documents/d1/comments/c1', 'PATCH'), true);
+  assert.equal(reviewBlocksRequest('/v1/documents/d1/comments/c1', 'DELETE'), true);
+  assert.equal(reviewBlocksRequest('/v1/documents/d1/properties', 'PUT'), true);
+  assert.equal(reviewBlocksRequest('/v1/documents/d1/history/restore', 'POST'), true);
+  assert.equal(reviewBlocksRequest('/v1/documents/d1/comments', 'GET'), false);
+  assert.equal(reviewBlocksRequest('/v1/documents/d1/history', 'GET'), false);
+  as('reviewer', 'review');
+  assert.equal(reviewBlocksRequest('/v1/documents/d1/comments', 'POST'), true);
+  assert.equal(reviewBlocksRequest('/v1/documents/d1/comments', 'GET'), false);
+});
+
+test('the right dock opens in Review, with comments in the tab list, and write controls stay hidden', () => {
+  const app = readFileSync(new URL('../src/shell/App.tsx', import.meta.url), 'utf8');
+  assert.match(app, /the right dock stays available, read-only/);
+  assert.doesNotMatch(app, /dockOpen && !state\.reviewing/);
+  const dock = readFileSync(new URL('../src/shell/Dock.tsx', import.meta.url), 'utf8');
+  assert.match(dock, /id: 'comments', label: 'Comments'/);
+  assert.doesNotMatch(dock, /id: 'comments'[^]*visible: \(\) => false/);
+  const comments = readFileSync(new URL('../src/panels/Comments.tsx', import.meta.url), 'utf8');
+  assert.match(comments, /\{!reviewing && <Composer \/>\}/);
+  const properties = readFileSync(new URL('../src/panels/Properties.tsx', import.meta.url), 'utf8');
+  assert.match(properties, /!readOnly && !reviewing/);
+  const source = readFileSync(new URL('../src/panels/SourcePanel.tsx', import.meta.url), 'utf8');
+  assert.match(source, /readOnlyReason\(state\) !== null\) \|\| reviewMode/);
+  const history = readFileSync(new URL('../src/panels/SteveHistory.tsx', import.meta.url), 'utf8');
+  assert.match(history, /\{!reviewing && <button[^]*history-new-chat/);
+  assert.match(history, /readOnly=\{reviewing\}/);
+});

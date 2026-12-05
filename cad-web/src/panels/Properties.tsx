@@ -5,6 +5,7 @@ import { shopMetadata } from '@/lib/api';
 import { kindLabel as libraryKindLabel } from '@/workspaces/manufacture/kinds';
 import { Button, CollapsedSections, Section } from '@/ui';
 import { get, readOnlyReason, set, toast, useApp, type Pick } from '@/state/store';
+import { useInReview } from '@/review/review';
 import { openingDocument } from '@/state/opening';
 import { linkDocument, openPart, updateLink } from '@/state/actions';
 import { catalogue } from '@/workspaces/manufacture/api';
@@ -67,9 +68,10 @@ function DocumentInspector() {
   const metadata = displayed?.metadata;
   const units = useSetting('display.units');
   const readOnly = useApp((state) => readOnlyReason(state));
+  const reviewing = useInReview();
   const Icon = doc.kind === 'design' ? Layers3 : Box;
   // Edit (in the header) is offered only where the person can write this document's own part number and description.
-  const canEditDoc = !!doc.saved && doc.branch === 'main' && !pastVersion && !readOnly;
+  const canEditDoc = !!doc.saved && doc.branch === 'main' && !pastVersion && !readOnly && !reviewing;
   const docKey = `doc:${doc.saved?.id ?? ''}`;
   // A Blender scene (blender/blender_run.py) is measured from its meshes: objects, no faces or material mass.
   const blender = doc.kind === 'blender';
@@ -222,6 +224,7 @@ function PickInspector({ picks }: { picks: Pick[] }) {
   const units = useSetting('display.units');
   const model = viewer.model;
   const info = useMemo(() => (model && picks.length === 1 ? describe(model, picks[0]) : null), [model, picks, version, units]); // eslint-disable-line react-hooks/exhaustive-deps
+  const reviewing = useInReview();
   if (!model) return null;
   if (picks.length > 1) {
     const box = new THREE.Box3();
@@ -243,7 +246,7 @@ function PickInspector({ picks }: { picks: Pick[] }) {
   const isComponent = pick.kind === 'component';
   const part = isComponent ? infoForNode(pick.node) : null;
   const instanceName = isComponent ? model.instanceOf(pick.node)?.name : undefined;
-  const canEditInstance = !!get().doc.saved && get().doc.branch === 'main' && !readOnlyReason();
+  const canEditInstance = !!get().doc.saved && get().doc.branch === 'main' && !readOnlyReason() && !reviewing;
   const instanceKey = `instance:${get().doc.saved?.id ?? ''}:${instanceName ?? ''}`;
   const box = model.bounds(false, pick.node);
   const size = box.getSize(new THREE.Vector3());

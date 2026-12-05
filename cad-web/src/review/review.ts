@@ -4,6 +4,8 @@
  * Folder share on cadsi.studio gives each person a role for the open document: owner, Editor or Reviewer (the Worker
  * answers GET /studio/access). Owner and Editor switch between Review and Edit with the top-bar toggle; a Reviewer is
  * always in Review. In Review every control that changes the model is removed (not merely disabled); viewing stays.
+ * The right dock stays available: Inspector, source, comments, history and the Bot guide open read-only (no Edit, Save,
+ * run, restore or other write actions). Comments stay as they are: readable, and writing is still refused.
  * The server refuses a Reviewer's changes too; reviewBlocksRequest is the app's own net for Review mode.
  *
  * Exports that take model data off the server are turned off for now. STEP keeps its menu items and buttons, disabled

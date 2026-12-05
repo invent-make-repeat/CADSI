@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { TriangleAlert } from 'lucide-react';
 import { Section } from '@/ui';
 import { useApp, type Pick } from '@/state/store';
+import { useInReview } from '@/review/review';
 import { mass, volumeText } from '@/lib/format';
 import { useSetting } from '@/settings/store';
 import { currentLooks, finishOf, formatQuantity, lookOf, type Assignment, type Library, type Material, type Quantity } from '@/lib/materials';
@@ -16,27 +17,33 @@ import styles from './Materials.module.css';
 const summary = (material: Material) => [material.properties.youngs_modulus && `E ${formatQuantity(material.properties.youngs_modulus)}`,
   material.properties.yield_strength && `σy ${formatQuantity(material.properties.yield_strength)}`].filter(Boolean).join(' · ') || material.designations[0] || '';
 
-function MaterialCard({ library, body, onClick, id }: { library: Library; body: { material: Material | null; assignment: Assignment | null }; onClick: () => void; id?: string }) {
+function MaterialCard({ library, body, onClick, id, readOnly }: { library: Library; body: { material: Material | null; assignment: Assignment | null }; onClick: () => void; id?: string; readOnly?: boolean }) {
   const { material, assignment } = body;
   if (!material) {
-    return (
-      <button type="button" className={styles.material} onClick={onClick} id={id} style={{ borderStyle: 'dashed' }}>
+    const inner = (
+      <>
         <span className={styles.materialText}><span className={styles.materialName}>No material</span><span className={styles.materialMeta}>Mass needs a density</span></span>
-        <span className={styles.change}>Assign…</span>
-      </button>
+        {!readOnly && <span className={styles.change}>Assign…</span>}
+      </>
     );
+    return readOnly
+      ? <div className={styles.material} id={id} style={{ borderStyle: 'dashed' }}>{inner}</div>
+      : <button type="button" className={styles.material} onClick={onClick} id={id} style={{ borderStyle: 'dashed' }}>{inner}</button>;
   }
   const finish = finishOf(library, material, assignment?.finish);
-  return (
-    <button type="button" className={styles.material} onClick={onClick} id={id}>
+  const inner = (
+    <>
       <Swatch surface={{ material, finish, color: assignment?.color ?? null }} size={30} />
       <span className={styles.materialText}>
         <span className={styles.materialName} data-testid="material-name">{material.name}</span>
         <span className={styles.materialMeta}>{[finish?.name, summary(material)].filter(Boolean).join(' · ')}</span>
       </span>
-      <span className={styles.change}>Change</span>
-    </button>
+      {!readOnly && <span className={styles.change}>Change</span>}
+    </>
   );
+  return readOnly
+    ? <div className={styles.material} id={id}>{inner}</div>
+    : <button type="button" className={styles.material} onClick={onClick} id={id}>{inner}</button>;
 }
 
 /** A body's appearance in a few words: "Painted · 40% opacity". */
@@ -64,9 +71,11 @@ function KeyProperties({ material }: { material: Material }) {
 /** The part's mass stat: from each body's volume and material density. */
 export function PartMass() {
   const physical = usePhysical();
+  const reviewing = useInReview();
   if (physical.mass !== null) return <span className={panel.statValue} id="selection-mass">{mass(physical.mass)}</span>;
   if (!physical.library && (physical.assignments.part || Object.keys(physical.assignments.bodies).length)) return <span className={panel.statValue}>…</span>;
   const missing = physical.bodies.filter((body) => !body.material).length;
+  if (reviewing) return <span className={panel.statValue} id="selection-mass">—</span>;
   return missing < physical.bodies.length && physical.bodies.length > 1
     ? <button type="button" className={panel.statAction} onClick={() => openMaterials()}>{missing} of {physical.bodies.length} bodies unassigned</button>
     : <button type="button" className={panel.statAction} onClick={() => openMaterials('part')} id="assign-material">Assign material</button>;
@@ -75,6 +84,7 @@ export function PartMass() {
 /** Materials of the displayed part: one card when they agree, a per-body list with masses when they don't. */
 export function PartMaterial() {
   const physical = usePhysical();
+  const reviewing = useInReview();
   const placement = useApp((state) => state.doc.kind === 'design' && !state.doc.activeFile.startsWith('components/'));
   const materialProblems = useApp((state) => modelingOf(state.displayed)?.materials?.problems) ?? [];
   const lookProblems = useApp((state) => modelingOf(state.displayed)?.appearances?.problems) ?? [];
@@ -87,16 +97,19 @@ export function PartMaterial() {
     <div className={panel.stack} data-section="materials">
       {mixed ? (
         <div className={styles.bodies} id="body-materials">
-          {bodies.map((body) => (
-            <button key={body.id} type="button" className={styles.body} onClick={() => openMaterials([body.id])}>
+          {bodies.map((body) => {
+            const inner = <>
               {body.material ? <Swatch surface={{ material: body.material, finish: finishOf(library, body.material, body.assignment?.finish), color: body.assignment?.color ?? null }} size={16} /> : <span className={panel.swatch} />}
               <span className={styles.bodyName}>{body.label}<small>{body.material?.name ?? 'No material'}</small></span>
               <span className={styles.bodyMass}>{body.mass !== null ? mass(body.mass) : '—'}</span>
-            </button>
-          ))}
+            </>;
+            return reviewing
+              ? <div key={body.id} className={styles.body}>{inner}</div>
+              : <button key={body.id} type="button" className={styles.body} onClick={() => openMaterials([body.id])}>{inner}</button>;
+          })}
         </div>
       ) : (
-        <MaterialCard library={library} body={{ material: physical.uniform ?? physical.part, assignment: physical.bodies[0]?.assignment ?? physical.assignments.part }} onClick={() => openMaterials('part')} id="part-material" />
+        <MaterialCard library={library} body={{ material: physical.uniform ?? physical.part, assignment: physical.bodies[0]?.assignment ?? physical.assignments.part }} onClick={() => openMaterials('part')} id="part-material" readOnly={reviewing} />
       )}
       {physical.uniform && <KeyProperties material={physical.uniform} />}
       {problems.map((problem) => <div key={problem} className={panel.note} data-tone="warning"><TriangleAlert size={14} /><span>{problem}</span></div>)}
@@ -107,6 +120,7 @@ export function PartMaterial() {
 /** Material, volume and mass of the body a pick belongs to. */
 export function PickMaterial({ pick }: { pick: Pick }) {
   const physical = usePhysical();
+  const reviewing = useInReview();
   const kind = useApp((state) => state.doc.kind);
   const doc = useApp((state) => state.pastVersion ? null : state.modeling);
   const displayed = useApp((state) => state.displayed);
@@ -119,18 +133,25 @@ export function PickMaterial({ pick }: { pick: Pick }) {
   return (
     <Section title="Material" id="pick-material">
     <div className={panel.stack} id="body-material">
-      <MaterialCard library={physical.library} body={body} onClick={() => openMaterials(body.id ? [body.id] : 'part')} />
+      <MaterialCard library={physical.library} body={body} onClick={() => openMaterials(body.id ? [body.id] : 'part')} readOnly={reviewing} />
       <dl className={panel.rows}>
         <div><dt>Body</dt><dd>{body.label}</dd></div>
         <div><dt>Volume</dt><dd>{volumeText(body.volume, units)}</dd></div>
         <div data-emphasis><dt>Mass</dt><dd id="body-mass">{body.mass !== null ? mass(body.mass) : '—'}</dd></div>
         {body.material?.properties.density && <div><dt>Density</dt><dd>{formatQuantity(body.material.properties.density)}</dd></div>}
         <div><dt>Appearance</dt><dd>
+          {reviewing ? (
+            <span id="body-appearance">
+              {look?.color && <span className={panel.swatch} style={{ background: look.color, display: 'inline-block', verticalAlign: 'middle', marginRight: 5 }} />}
+              {look ? describeLook(look, physical.library) : 'From the material'}
+            </span>
+          ) : (
           <button type="button" className={panel.statAction} id="body-appearance" onClick={() => openAppearance(body.id ? [body.id] : 'part')}
             title="Color, finish and opacity apart from the material: never a mass">
             {look?.color && <span className={panel.swatch} style={{ background: look.color, display: 'inline-block', verticalAlign: 'middle', marginRight: 5 }} />}
             {look ? describeLook(look, physical.library) : 'From the material'}
           </button>
+          )}
         </dd></div>
       </dl>
     </div>

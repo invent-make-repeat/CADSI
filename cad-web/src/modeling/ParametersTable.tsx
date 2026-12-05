@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import { Plus, Trash2, Variable } from 'lucide-react';
 import { Button, IconButton, Tip } from '@/ui';
 import { get, set, toast, useApp } from '@/state/store';
+import { useInReview } from '@/review/review';
 import { setCode, updateModel } from '@/state/actions';
 import { ANGLE_UNITS, hasLengthUnit } from '@/lib/lengths';
 import { addParameter, evaluate, evaluateLength, lengthParameter, lengthSource, parameterLine, parseModel, removeParameter, replaceSpan, setParameter, validParameterName, type ModelDoc, type ModelParameter } from '@/lib/modeling';
@@ -57,6 +58,7 @@ async function apply(edit: (code: string, doc: ModelDoc) => string) {
 }
 
 function Row({ parameter, doc, users }: { parameter: ModelParameter; doc: ModelDoc; users: string[] }) {
+  const reviewing = useInReview();
   const [text, setText] = useState(parameter.expression);
   const [editing, setEditing] = useState(false);
   const earlier = { ...doc, parameters: doc.parameters.filter((p) => p.line < parameter.line) };
@@ -80,7 +82,7 @@ function Row({ parameter, doc, users }: { parameter: ModelParameter; doc: ModelD
       <td className={styles.name} title={parameter.description}>{parameter.name}{parameter.description && <small>{parameter.description}</small>}</td>
       <td>
         <input className={styles.expression} data-invalid={editing && invalid ? true : undefined} value={shown} spellCheck={false} aria-label={`${parameter.name} value`}
-          onFocus={() => { setEditing(true); setText(parameter.expression); }} onChange={(event) => setText(event.target.value)} onBlur={commit}
+          readOnly={reviewing} onFocus={() => { if (reviewing) return; setEditing(true); setText(parameter.expression); }} onChange={(event) => setText(event.target.value)} onBlur={commit}
           onKeyDown={(event) => { if (event.key === 'Enter') (event.target as HTMLInputElement).blur(); if (event.key === 'Escape') { setText(parameter.expression); setEditing(false); (event.target as HTMLInputElement).blur(); } }} />
       </td>
       <td className={styles.value}>{derived || editing ? (value === null ? '—' : Number(value.toFixed(4))) : ''}<em>{parameter.unit ?? ''}</em></td>
@@ -88,10 +90,10 @@ function Row({ parameter, doc, users }: { parameter: ModelParameter; doc: ModelD
         {users.length ? <Tip label="Used by" description={users.join(', ')}><span>{users.length}</span></Tip> : <span className={styles.unused}>—</span>}
       </td>
       <td>
-        <IconButton small label={users.length ? 'In use: remove its uses first' : `Delete ${parameter.name}`} disabled={users.length > 0}
+        {!reviewing && <IconButton small label={users.length ? 'In use: remove its uses first' : `Delete ${parameter.name}`} disabled={users.length > 0}
           onClick={() => void apply((code, current) => { const fresh = current.parameters.find((p) => p.name === parameter.name); return fresh ? removeParameter(code, fresh) : code; })}>
           <Trash2 />
-        </IconButton>
+        </IconButton>}
       </td>
     </motion.tr>
   );
@@ -100,6 +102,7 @@ function Row({ parameter, doc, users }: { parameter: ModelParameter; doc: ModelD
 /** Document-wide parameters: named values and expressions the whole design is built from. */
 export default function ParametersTable() {
   const doc = useApp((state) => state.modeling);
+  const reviewing = useInReview();
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState({ name: '', expression: '', unit: 'mm', description: '' });
   const users = useMemo(() => (doc ? usage(doc) : new Map<string, string[]>()), [doc]);
@@ -126,7 +129,7 @@ export default function ParametersTable() {
       <div className={styles.head}>
         <Variable size={16} />
         <div><b>Parameters</b><span>{doc.parameters.length} named value{doc.parameters.length === 1 ? '' : 's'} · used anywhere in the design</span></div>
-        <Button size="sm" icon={<Plus />} onClick={() => setAdding(true)} id="parameter-add">Add</Button>
+        {!reviewing && <Button size="sm" icon={<Plus />} onClick={() => setAdding(true)} id="parameter-add">Add</Button>}
       </div>
       {doc.parameters.length > 0 && (
         <table className={styles.table}>
@@ -135,7 +138,7 @@ export default function ParametersTable() {
         </table>
       )}
       {!doc.parameters.length && !adding && <p className={styles.hint}>Name the numbers that drive the design (thickness, hole spacing, blade count) and use them in sketch dimensions and features. Expressions like <code>width / 2 + 3</code> work everywhere, and lengths take units like <code>1in</code> or <code>3cm</code> (kept in mm).</p>}
-      {adding && (
+      {adding && !reviewing && (
         <div className={styles.add} onKeyDown={(event) => { if (event.key === 'Enter') add(); if (event.key === 'Escape') setAdding(false); }}>
           <input autoFocus placeholder="name" value={draft.name} data-invalid={nameCheck !== true || undefined} aria-label="New parameter name" onChange={(event) => setDraft({ ...draft, name: event.target.value.trim() })} />
           <input placeholder="value or expression" value={draft.expression} data-invalid={(!!draft.expression && draftValue === null) || undefined} aria-label="New parameter value" onChange={(event) => setDraft({ ...draft, expression: event.target.value })} />

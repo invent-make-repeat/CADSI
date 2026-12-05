@@ -5,6 +5,7 @@
 import { useEffect, useState } from 'react';
 import { ChevronRight, SlidersHorizontal } from 'lucide-react';
 import { get, useApp } from '@/state/store';
+import { useInReview } from '@/review/review';
 import { setCode, openFile } from '@/state/actions';
 import { lengthParameter, lengthSource, setParameter, type ModelParameter } from '@/lib/modeling';
 import { PARAMS } from '@/state/design';
@@ -15,6 +16,7 @@ const NONE: never[] = [];
 const remembered = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
 
 function ParamInput({ parameter, onEdit }: { parameter: ModelParameter; onEdit: (code: string) => void }) {
+  const reviewing = useInReview();
   const [draft, setDraft] = useState(parameter.expression);
   useEffect(() => { setDraft(parameter.expression); }, [parameter.expression]);
   const commit = () => {
@@ -30,7 +32,7 @@ function ParamInput({ parameter, onEdit }: { parameter: ModelParameter; onEdit: 
   return (
     <label className={styles.param} title={parameter.description || parameter.name} data-param={parameter.name}>
       <span className={styles.paramName}>{parameter.name}</span>
-      <input value={draft} spellCheck={false} aria-label={`Parameter ${parameter.name}`}
+      <input value={draft} spellCheck={false} aria-label={`Parameter ${parameter.name}`} readOnly={reviewing}
         onChange={(event) => setDraft(event.target.value)} onBlur={commit}
         onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); (event.target as HTMLInputElement).blur(); } if (event.key === 'Escape') setDraft(parameter.expression); }} />
       {parameter.unit && <span className={styles.paramUnit}>{parameter.unit}</span>}

@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import { MousePointerClick } from 'lucide-react';
 import { Segmented } from '@/ui';
 import { useApp } from '@/state/store';
+import { useInReview } from '@/review/review';
 import { setCode } from '@/state/actions';
 import { selectSoon } from '../state';
 import { stopPlacing, useSchematicTool } from '../schematicEdits';
@@ -18,6 +19,7 @@ import { setPartsList, usePartsTab, type PartsList } from './partsTab';
 import styles from './Palette.module.css';
 
 export default function PartsPanel() {
+  const reviewing = useInReview();
   const list = usePartsTab((state) => state.list);
   const focus = usePartsTab((state) => state.focus);
   const jlcQuery = usePartsTab((state) => state.query);
@@ -26,9 +28,9 @@ export default function PartsPanel() {
   const code = useApp((state) => state.doc.code);
   const circuit = useApp((state) => state.doc.open && state.doc.kind === 'circuit');
   const placing = useSchematicTool((state) => state.placing);
-  const arm = (part: PartSpec, props?: Record<string, unknown>) => { void armPart(part, props); };
+  const arm = (part: PartSpec, props?: Record<string, unknown>) => { if (!reviewing) void armPart(part, props); };
   // Without aiming: placed where tscircuit's layout puts it (the double-click's first click had picked it up).
-  const place = (part: PartSpec, props?: Record<string, unknown>) => { stopPlacing(); void placeNow(part, props); };
+  const place = (part: PartSpec, props?: Record<string, unknown>) => { if (reviewing) return; stopPlacing(); void placeNow(part, props); };
   if (!circuit) return <p className={styles.partsEmpty}>Open a circuit to place parts in it.</p>;
   return (
     // Esc with the search focused (after picking with Enter) still stops placing; the app's Esc skips text fields.
@@ -44,7 +46,9 @@ export default function PartsPanel() {
       </div>
       <p className={styles.partsHelp} id="parts-help" data-placing={placing ? true : undefined}>
         <MousePointerClick size={13} />
-        {placing
+        {reviewing
+          ? <span>This circuit is view only: parts can be browsed, not placed.</span>
+          : placing
           ? <span>Placing <b>{placing.name ?? placing.label}</b>: click in the schematic to put it there, again for the next one. Esc or a right-click stops.</span>
           : <span>Pick a part, then click in the schematic to place it (double-click adds it without aiming). Parts appear on the board by themselves; arrange them in the PCB view.</span>}
       </p>

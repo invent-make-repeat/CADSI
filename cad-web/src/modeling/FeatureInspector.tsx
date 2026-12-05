@@ -1,6 +1,7 @@
 import { Code2, EyeOff, Pencil, Trash2, TriangleAlert } from 'lucide-react';
 import { Button } from '@/ui';
 import { get, set, toast, useApp } from '@/state/store';
+import { useInReview } from '@/review/review';
 import { setCode, updateModel } from '@/state/actions';
 import { parseModel, replaceSpan } from '@/lib/modeling';
 import { modelingIcon, openRow, useFeatureRows } from './features';
@@ -50,6 +51,7 @@ export async function deleteFeature(featureId: string) {
 export default function ModelingFeatureInspector() {
   const active = useApp((state) => state.activeFeature);
   const doc = useApp((state) => state.modeling);
+  const reviewing = useInReview();
   const rows = useFeatureRows() ?? [];
   const row = rows.find((item) => item.id === active);
   if (!row || !doc) return null;
@@ -68,10 +70,10 @@ export default function ModelingFeatureInspector() {
       {users.length > 0 && <p className={styles.note}>Used by {users.join(', ')}.</p>}
       <pre className={styles.code}>{source}</pre>
       <div className={styles.actions}>
-        <Button size="sm" variant="primary" icon={<Pencil />} onClick={() => openRow(row)} disabled={!row.editable && row.kind !== 'code'}>{row.kind === 'sketch' ? 'Edit sketch' : 'Edit'}</Button>
+        {!reviewing && <Button size="sm" variant="primary" icon={<Pencil />} onClick={() => openRow(row)} disabled={!row.editable && row.kind !== 'code'}>{row.kind === 'sketch' ? 'Edit sketch' : 'Edit'}</Button>}
         <Button size="sm" icon={<Code2 />} onClick={() => set({ sourceReveal: { from: row.feature.span[0], to: row.feature.span[1], nonce: Date.now() }, dockOpen: true, dockTab: 'source' })}>Code</Button>
-        {row.id && <Button size="sm" icon={<EyeOff />} onClick={() => { void toggleSuppressed(row.id!); }}>{row.status === 'suppressed' ? 'Unsuppress' : 'Suppress'}</Button>}
-        {row.id && <Button size="sm" variant="danger" icon={<Trash2 />} onClick={() => { void deleteFeature(row.id!); }}>Delete</Button>}
+        {!reviewing && row.id && <Button size="sm" icon={<EyeOff />} onClick={() => { void toggleSuppressed(row.id!); }}>{row.status === 'suppressed' ? 'Unsuppress' : 'Suppress'}</Button>}
+        {!reviewing && row.id && <Button size="sm" variant="danger" icon={<Trash2 />} onClick={() => { void deleteFeature(row.id!); }}>Delete</Button>}
       </div>
     </div>
   );

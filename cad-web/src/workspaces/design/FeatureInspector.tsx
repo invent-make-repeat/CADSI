@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { CircleAlert, Code2, Lock } from 'lucide-react';
 import { Badge, Button, NumberField, Section } from '@/ui';
 import { set, useApp } from '@/state/store';
+import { useInReview } from '@/review/review';
 import { canEdit, clampToLimits, featureValue, isNumeric, type Feature } from '@/lib/features';
 import { applyFeatureEdit, PARAMETERS_ID } from './featureEdit';
 import { featureIcon } from './featureIcons';
@@ -12,6 +13,7 @@ import styles from '@/panels/Panels.module.css';
 export default function FeatureInspector() {
   const features = useApp((state) => state.features);
   const activeId = useApp((state) => state.activeFeature);
+  const reviewing = useInReview();
   const [draft, setDraft] = useState<Record<string, number>>({});
   const [error, setError] = useState<string | null>(null);
   const [applying, setApplying] = useState(false);
@@ -21,7 +23,7 @@ export default function FeatureInspector() {
   const tree = features.tree;
   const feature: Feature | undefined = tree.features.find((item) => item.id === activeId);
   if (!feature) return null;
-  const treeEditable = tree.editable && tree.execution_verified;
+  const treeEditable = tree.editable && tree.execution_verified && !reviewing;
   const captured = tree.status === 'captured' || tree.status === 'partial';
   const labelOf = (id: string) => tree.features.find((item) => item.id === id)?.label ?? id;
   const Icon = featureIcon(feature.operation, feature.category);

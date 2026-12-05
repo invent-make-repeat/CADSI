@@ -10,6 +10,7 @@ import { BookOpen, Check, ChevronDown, ChevronUp, Download, FileCode, ListTree, 
 import type { EditorView } from '@codemirror/view';
 import { Button, IconButton, Menu, MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuTrigger, Shortcut, Spinner, Switch } from '@/ui';
 import { buildFailureReport, get, isPreviewStale, readOnlyReason, set, useApp } from '@/state/store';
+import { useInReview } from '@/review/review';
 import { openingDocument } from '@/state/opening';
 import { downloadSource, loadExample, openFile, openReferenceModel, saveDocument, setCode, updateModel } from '@/state/actions';
 import { fileLabel, filesOf, hasFiles, isTable, MAIN, PARAMS, sourceFiles } from '@/state/design';
@@ -170,7 +171,8 @@ function DocumentSource() {
   const doc = useApp((state) => state.doc);
   const opening = useApp(openingDocument);
   const busy = useApp((state) => state.busy);
-  const locked = useApp((state) => readOnlyReason(state) !== null);
+  const reviewMode = useInReview();
+  const locked = useApp((state) => readOnlyReason(state) !== null) || reviewMode;
   const phase = useApp((state) => state.phase);
   const stale = useApp((state) => isPreviewStale(state));
   const reveal = useApp((state) => state.sourceReveal);
@@ -446,7 +448,7 @@ function DocumentSource() {
 
   // Between one document and the next (a tab switch): blank, not a message that is gone a moment later.
   if (!doc.open && opening) return <div className={styles.empty} aria-busy />;
-  if (!doc.open) return <div className={styles.empty}><FileCode size={26} /><p>Open or create a design to edit its source.</p></div>;
+  if (!doc.open) return <div className={styles.empty}><FileCode size={26} /><p>{reviewMode ? 'Open a design to view its source.' : 'Open or create a design to edit its source.'}</p></div>;
 
   const status = busy ? 'Building…' : phase === 'failed' ? 'Build failed' : stale ? (live ? 'Waiting to build…' : 'Changes not built yet') : 'Up to date';
   const tone = busy ? 'busy' : phase === 'failed' ? 'error' : stale ? 'stale' : 'ok';
@@ -467,16 +469,16 @@ function DocumentSource() {
               ? <Button size="sm" variant="ghost" icon={<BookOpen />} id="example">Samples</Button>
               : <IconButton small label="Samples" description="Example parts and reference designs" id="example"><BookOpen /></IconButton>}</MenuTrigger>
             <MenuContent align="end">
-              {circuit ? <MenuItem onSelect={() => onEdit(DIVIDER_EXAMPLE)}>Voltage divider (example)</MenuItem> : <>
-                <MenuItem onSelect={() => loadExample('plate')} disabled={doc.kind !== 'part' && !!doc.saved}>Mounting plate (part)</MenuItem>
-                <MenuItem onSelect={() => loadExample('design')} disabled={doc.kind !== 'design' && !!doc.saved}>Spacer stack (design)</MenuItem>
+              {circuit ? <MenuItem onSelect={() => onEdit(DIVIDER_EXAMPLE)} disabled={reviewMode}>Voltage divider (example)</MenuItem> : <>
+                <MenuItem onSelect={() => loadExample('plate')} disabled={reviewMode || (doc.kind !== 'part' && !!doc.saved)}>Mounting plate (part)</MenuItem>
+                <MenuItem onSelect={() => loadExample('design')} disabled={reviewMode || (doc.kind !== 'design' && !!doc.saved)}>Spacer stack (design)</MenuItem>
               </>}
               {shownReferences.length > 0 && <MenuSeparator />}
               {shownReferences.length > 0 && <MenuLabel>Reference designs · open in a new tab</MenuLabel>}
               {shownReferences.map((item) => <MenuItem key={item.id} onSelect={() => { void openReferenceModel(item.id); }}>{item.name}</MenuItem>)}
             </MenuContent>
           </Menu>
-          <IconButton small label={sourceFiles(doc).length > 1 ? 'Download source (.zip)' : circuit ? 'Download .tsx' : 'Download .py'} onClick={() => void downloadSource()} disabled={!doc.code}><Download /></IconButton>
+          {!reviewMode && <IconButton small label={sourceFiles(doc).length > 1 ? 'Download source (.zip)' : circuit ? 'Download .tsx' : 'Download .py'} onClick={() => void downloadSource()} disabled={!doc.code}><Download /></IconButton>}
           <IconButton small label={expanded ? 'Back to the side pane' : 'Expand the editor'} description={expanded ? 'Esc' : 'A wide editor beside the model, with the outline.'}
             onClick={expand} id="source-expand" data-expanded={expanded || undefined}>{expanded ? <Minimize2 /> : <Maximize2 />}</IconButton>
         </div>
@@ -531,6 +533,7 @@ function DocumentSource() {
       <Diagnostics />
       <div className={styles.footer}>
         <span className={styles.status} data-tone={tone} id="source-status"><span className={styles.statusDot} />{status}</span>
+        {!reviewMode && <>
         <span className={styles.liveToggle} title="Rebuild the model a moment after you stop typing" id="source-live">
           <Switch checked={live} onCheckedChange={setLiveBuild} label="Live rebuild" />
           <span>Live</span>
@@ -539,6 +542,7 @@ function DocumentSource() {
         <Button id="build" size="sm" variant={live ? 'ghost' : 'primary'} icon={busy ? <Spinner size={13} /> : <RefreshCw />} disabled={busy || !doc.code.trim()} onClick={() => { void updateModel(); }} data-stale={stale || undefined}>
           {busy ? 'Working…' : 'Update model'}<Shortcut keys={`${modKey}+↵`} />
         </Button>
+        </>}
       </div>
     </div>
   );

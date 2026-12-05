@@ -11,8 +11,10 @@ export function watchReview() {
   const sync = () => {
     const reviewing = inReview();
     if (get().reviewing !== reviewing) {
-      // Leaving a sketch or a tool that changes the model, and the panels that edit it, when Review starts.
-      set(reviewing ? { reviewing, renaming: false, dockTab: 'properties', leftTab: 'model' } : { reviewing });
+      // Leave a tool that changes the model when Review starts. The right dock stays, read-only, on the tab already open.
+      set(reviewing
+        ? { reviewing, renaming: false, leftTab: 'model', ...(get().dockTab === 'tool' ? { dockTab: 'properties' as const } : {}) }
+        : { reviewing });
     }
     touchCommands();
   };

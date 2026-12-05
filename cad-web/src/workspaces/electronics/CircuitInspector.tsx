@@ -14,6 +14,7 @@ import { PartInspector } from './slots';
 import PickInspector from './PickInspector';
 import { directFix, fixWithSteve, mergeProblems, useReadinessView } from './readiness';
 import { useApp } from '@/state/store';
+import { useInReview } from '@/review/review';
 import type { CircuitProblem } from './circuit';
 import styles from './Electronics.module.css';
 
@@ -23,8 +24,10 @@ const ftypeLabel = (ftype: string) => ftype.replace(/^simple_/, '').replace(/_/g
 function IssueFix({ problem }: { problem: CircuitProblem }) {
   const json = useCircuit((state) => state.json);
   const code = useApp((state) => state.doc.code);
+  const reviewing = useInReview();
   const quick = problem.issue ? directFix(problem.issue, code, json) : null;
-  return quick ? <button type="button" className={styles.issueQuick} data-fix onClick={quick.apply}><Wand2 size={12} />{quick.label}</button> : null;
+  if (reviewing || !quick) return null;
+  return <button type="button" className={styles.issueQuick} data-fix onClick={quick.apply}><Wand2 size={12} />{quick.label}</button>;
 }
 
 function PartFacts({ part, model }: { part: CircuitPart; model: CircuitModel }) {
@@ -34,6 +37,7 @@ function PartFacts({ part, model }: { part: CircuitPart; model: CircuitModel }) 
     return map;
   }, [model]);
   const readiness = useReadinessView();
+  const reviewing = useInReview();
   const problems = mergeProblems(model, readiness).filter((problem) => problem.parts.includes(part.name));
   const PartGlyph = iconFor(part.group);
   return (
@@ -67,7 +71,7 @@ function PartFacts({ part, model }: { part: CircuitPart; model: CircuitModel }) 
             {problem.fix && <small><b>Fix</b> {problem.fix}</small>}
             <span className={styles.issueActions}>
               <IssueFix problem={problem} />
-              {problem.issue && problem.severity !== 'info' && <button type="button" className={styles.issueSteve} onClick={() => { void fixWithSteve([problem.issue!]); }}><Sparkles size={12} />Fix with CAD SI</button>}
+              {!reviewing && problem.issue && problem.severity !== 'info' && <button type="button" className={styles.issueSteve} onClick={() => { void fixWithSteve([problem.issue!]); }}><Sparkles size={12} />Fix with CAD SI</button>}
             </span>
           </span>
         </div>

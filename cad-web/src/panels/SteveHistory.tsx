@@ -3,12 +3,14 @@ import { useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { Api } from '@/lib/api';
 import { set } from '@/state/store';
+import { useInReview } from '@/review/review';
 import Conversations from './Conversations';
 import { CONVERSATION_KEY, drafts, store, stored, useSteve } from './steve';
 import styles from './Assistant.module.css';
 import own from './Steve.module.css';
 
 export default function SteveHistory() {
+  const reviewing = useInReview();
   const [current, setCurrent] = useState(() => stored(CONVERSATION_KEY) ?? undefined);
   const [busy, setBusy] = useState(false);
   const [opening, setOpening] = useState(false);
@@ -41,11 +43,11 @@ export default function SteveHistory() {
     <div className={styles.panel} id="steve-history">
       <div className={own.head}>
         <b>Conversations</b>
-        <button type="button" className={styles.textButton} disabled={busy} onClick={() => void open()} id="history-new-chat"><Plus size={14} />New chat</button>
+        {!reviewing && <button type="button" className={styles.textButton} disabled={busy} onClick={() => void open()} id="history-new-chat"><Plus size={14} />New chat</button>}
       </div>
       {busy && <p className={own.note} role="status">CAD SI is still answering in the open conversation. You can switch when it finishes.</p>}
       {error && <p className={styles.error} id="history-error" role="alert">{error}</p>}
-      <Conversations active={current} disabled={busy || opening} onSelect={(id) => void open(id)} onDeleted={deleted} />
+      <Conversations active={current} disabled={busy || opening} onSelect={(id) => void open(id)} onDeleted={reviewing ? undefined : deleted} readOnly={reviewing} />
     </div>
   );
 }

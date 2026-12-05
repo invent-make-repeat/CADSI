@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { CircleAlert, Variable } from 'lucide-react';
 import { Button, NumberField, Section } from '@/ui';
 import { set, useApp } from '@/state/store';
+import { useInReview } from '@/review/review';
 import { applyFeatureEdit } from './featureEdit';
 import { clampToLimits } from '@/lib/features';
 import { revealSource } from './FeatureTree';
@@ -11,6 +12,7 @@ import styles from '@/panels/Panels.module.css';
 export default function ParametersInspector() {
   const features = useApp((state) => state.features);
   const focus = useApp((state) => state.parameterFocus);
+  const reviewing = useInReview();
   const [draft, setDraft] = useState<Record<string, number>>({});
   const [error, setError] = useState<string | null>(null);
   const [applying, setApplying] = useState(false);
@@ -19,7 +21,7 @@ export default function ParametersInspector() {
 
   const tree = features?.state === 'ready' ? features.tree : null;
   const parameters = tree?.design_parameters ?? [];
-  const treeEditable = !!tree && tree.editable && tree.execution_verified;
+  const treeEditable = !!tree && tree.editable && tree.execution_verified && !reviewing;
   const changes = Object.entries(draft).filter(([name, value]) => parameters.find((item) => item.name === name)?.value !== value);
   const labelOf = (id: string) => tree?.features.find((feature) => feature.id === id)?.label ?? id;
 

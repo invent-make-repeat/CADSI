@@ -30,7 +30,7 @@ const TABS: { id: DockTab; label: string; icon: typeof Code2; iconOnly?: boolean
   { id: 'parts', label: 'Parts', icon: PackagePlus, visible: partsTabShown },
   { id: 'source', label: 'Source', icon: Code2 },
   { id: 'assistant', label: 'Bot', icon: Bot },
-  { id: 'comments', label: 'Comments', icon: MessageSquareText, iconOnly: true, visible: () => false },
+  { id: 'comments', label: 'Comments', icon: MessageSquareText },
   { id: 'history', label: 'History', icon: History },
 ];
 

@@ -78,8 +78,8 @@ export default function App() {
   const productOpen = useProducts((state) => !!state.viewing);
   const productId = useProducts((state) => state.viewing?.product.id ?? null);
   const browserOpen = useApp((state) => state.browserOpen) && (!docsOpen || productOpen);
-  // Review mode: the dock's every tab edits (properties, parts, source, CAD SI, comments, history restore), so it is put away.
-  const dockOpen = useApp((state) => state.dockOpen && !state.reviewing) && (!docsOpen || productOpen);
+  // Review mode: the right dock stays available, read-only (Inspector, source, comments, history, and the Bot guide).
+  const dockOpen = useApp((state) => state.dockOpen) && (!docsOpen || productOpen);
   const browserWidth = useApp((state) => state.browserWidth);
   const dockWidth = useApp((state) => state.dockWidth);
   const resizing = useApp((state) => state.resizing);

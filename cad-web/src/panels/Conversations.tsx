@@ -10,8 +10,8 @@ const BUSY = 'CAD SI is working in this conversation. Stop it first.';
 const DAY = 24 * 60 * 60 * 1000;
 
 /** CADSI's past conversations: search, open, delete one, or select several and delete them together. */
-export default function Conversations({ active, disabled, onSelect, onDeleted }: {
-  active?: string; disabled: boolean; onSelect: (id: string) => void; onDeleted?: (ids: string[]) => void;
+export default function Conversations({ active, disabled, onSelect, onDeleted, readOnly = false }: {
+  active?: string; disabled: boolean; onSelect: (id: string) => void; onDeleted?: (ids: string[]) => void; readOnly?: boolean;
 }) {
   const [search, setSearch] = useState('');
   const [rows, setRows] = useState<ConversationSummary[]>([]);
@@ -95,7 +95,7 @@ export default function Conversations({ active, disabled, onSelect, onDeleted }:
   return <div className={styles.history}>
     <label className="sr-only" htmlFor="conversation-search">Search conversations</label>
     <input id="conversation-search" className={styles.search} placeholder="Search conversations…" maxLength={100} value={search} onChange={(event) => setSearch(event.target.value)} />
-    <div className={own.selectBar} data-selecting={selecting || undefined}>
+    {!readOnly && <div className={own.selectBar} data-selecting={selecting || undefined}>
       {!selecting ? <button type="button" className={styles.textButton} id="history-select" disabled={!deletable.length} onClick={() => startSelecting()}><CheckSquare size={13} />Select</button> : <>
         <span className={own.count} id="history-selected-count">{selected.size} selected</span>
         <button type="button" className={styles.textButton} id="history-select-all" onClick={() => setSelected(new Set(deletable.map((row) => row.conversation_id)))}>All</button>
@@ -105,7 +105,7 @@ export default function Conversations({ active, disabled, onSelect, onDeleted }:
         <Button size="sm" variant="danger" icon={<Trash2 />} id="history-delete-selected" disabled={!selected.size || deleting} onClick={() => setBulk(true)}>Delete {selected.size || ''}</Button>
         <button type="button" className={styles.textButton} id="history-select-done" onClick={stopSelecting}>Done</button>
       </>}
-    </div>
+    </div>}
     {note && <p className={own.note} role="status" id="history-delete-note">{note}</p>}
     <div className={styles.historyList} aria-busy={loading}>
       {rows.map((row) => {
@@ -129,13 +129,13 @@ export default function Conversations({ active, disabled, onSelect, onDeleted }:
               <span>{row.preview || 'No messages yet'}</span>
               <small>{new Date(row.updated_at).toLocaleString()} · {row.turn_count} {row.turn_count === 1 ? 'exchange' : 'exchanges'}{row.busy ? ' · Working' : ''}</small>
             </button>
-            {!selecting && !row.busy && <button type="button" className={own.trash} data-delete-conversation={id} aria-label={`Delete ${row.title}`} title="Delete"
+            {!readOnly && !selecting && !row.busy && <button type="button" className={own.trash} data-delete-conversation={id} aria-label={`Delete ${row.title}`} title="Delete"
               onClick={() => setConfirming(id)}><Trash2 size={14} /></button>}
           </div>
         }>
           <ContextItem icon={<MessageSquare size={15} />} disabled={disabled} onSelect={() => onSelect(id)}>Open</ContextItem>
-          <ContextItem icon={<CheckSquare size={15} />} disabled={row.busy} onSelect={() => startSelecting(id)}>Select</ContextItem>
-          <ContextItem icon={<Trash2 size={15} />} danger disabled={row.busy} reason={row.busy ? BUSY : undefined} onSelect={() => setConfirming(id)}>Delete…</ContextItem>
+          {!readOnly && <ContextItem icon={<CheckSquare size={15} />} disabled={row.busy} onSelect={() => startSelecting(id)}>Select</ContextItem>}
+          {!readOnly && <ContextItem icon={<Trash2 size={15} />} danger disabled={row.busy} reason={row.busy ? BUSY : undefined} onSelect={() => setConfirming(id)}>Delete…</ContextItem>}
         </ContextMenu>;
       })}
       {loading && <p className={styles.historyHint} role="status">Loading conversations…</p>}
