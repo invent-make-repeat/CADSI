@@ -24,27 +24,25 @@
 }
 .track::-webkit-scrollbar { display: none; }
 .step {
-  --c: var(--text-2);
   position: relative;
   flex-shrink: 0;
   display: grid;
   place-items: center;
   width: 26px;
   height: 26px;
+  border: 0;
   border-radius: 7px;
-  color: var(--c);
-  background: color-mix(in srgb, var(--c) 10%, var(--bg-2));
-  border: 1px solid color-mix(in srgb, var(--c) 28%, transparent);
-  transition: transform var(--t-fast) var(--ease-standard), background var(--t-fast), box-shadow var(--t-base);
+  color: var(--text-2);
+  background: var(--bg-3);
+  box-shadow: none;
+  transition: background var(--t-fast);
 }
-.step[data-category='sketch'] { --c: var(--azure); }
-.step[data-category='solid'] { --c: var(--mint); }
-.step[data-category='transform'] { --c: var(--amber); }
-.step:hover { transform: translateY(-1px); background: color-mix(in srgb, var(--c) 22%, var(--bg-2)); }
-.step[data-active] { background: color-mix(in srgb, var(--c) 30%, var(--bg-2)); box-shadow: 0 0 0 2px var(--bg-1), 0 0 0 3.5px var(--c); }
+.step:hover { background: var(--bg-4); }
+.step[data-active] { background: var(--bg-4); color: var(--text-1); }
+.step:focus-visible { outline: 2px solid var(--text-3); outline-offset: 1px; }
 .step[data-unexecuted] { opacity: 0.4; }
 .end { flex-shrink: 0; width: 3px; height: 22px; margin-left: 6px; border-radius: 2px; background: var(--ws); box-shadow: 0 0 10px var(--ws-glow); }
-.step[data-error] { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 55%, transparent); background: var(--danger-soft); }
+.step[data-error] { color: var(--danger); }
 .status[data-tone='error'] { color: var(--danger); background: var(--danger-soft); }
 
 /* Steps past the history marker are rolled back: shown, not built. */
