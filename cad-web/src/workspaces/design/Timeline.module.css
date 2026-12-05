@@ -40,7 +40,6 @@
 .step[data-category='sketch'] { --c: var(--azure); }
 .step[data-category='solid'] { --c: var(--mint); }
 .step[data-category='transform'] { --c: var(--amber); }
-.step[data-category='opaque'] { --c: var(--iris); }
 .step:hover { transform: translateY(-1px); background: color-mix(in srgb, var(--c) 22%, var(--bg-2)); }
 .step[data-active] { background: color-mix(in srgb, var(--c) 30%, var(--bg-2)); box-shadow: 0 0 0 2px var(--bg-1), 0 0 0 3.5px var(--c); }
 .step[data-unexecuted] { opacity: 0.4; }

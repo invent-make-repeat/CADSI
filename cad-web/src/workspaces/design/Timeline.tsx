@@ -37,7 +37,7 @@ function ModelingSteps({ rows, marker, preview }: { rows: FeatureRow[]; marker: 
         const target: ItemTarget = { kind: 'feature', row };
         return (
           <Step key={row.key} target={target} name={row.name} description={row.error ?? (row.kind === 'code' ? 'Custom code: double-click to see it in Source.' : `${row.kind.replace('_', ' ')} · double-click to edit · right-click for more`)}>
-            <motion.button type="button" className={styles.step} data-category={row.kind === 'sketch' ? 'sketch' : row.kind === 'code' ? 'opaque' : 'solid'}
+            <motion.button type="button" className={styles.step} data-category={row.kind === 'sketch' ? 'sketch' : 'solid'}
               data-active={active === row.id || undefined} data-error={row.status === 'error' || undefined} data-unexecuted={row.status === 'suppressed' && index < shown ? true : undefined}
               data-rolled={index >= shown || undefined}
               aria-label={row.name} aria-haspopup="menu" data-feature={row.id ?? undefined} data-step style={{ order: index * 2 }}
@@ -172,7 +172,7 @@ export default function Timeline() {
                   <motion.button
                     type="button"
                     className={styles.step}
-                    data-category={feature.category}
+                    data-category={feature.category === 'opaque' ? 'solid' : feature.category}
                     data-active={active === feature.id || undefined}
                     data-unexecuted={feature.executed === false || undefined}
                     aria-label={feature.label}
