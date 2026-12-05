@@ -63,6 +63,7 @@
   text-overflow: ellipsis;
 }
 .row:hover { background: var(--bg-3); }
+.row[data-selected] { background: var(--bg-3); box-shadow: inset 3px 0 0 #0072b2; }
 .kind { margin-left: auto; padding-left: 6px; font-size: var(--fs-xs, 12px); color: var(--text-3); }
 /* Outlined Product entry at the top of every left panel (Product, Part, and Design). Purple outline and a filled
    "Product" badge, never colour alone. */

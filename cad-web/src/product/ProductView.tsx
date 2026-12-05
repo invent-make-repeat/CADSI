@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen, Box, ChevronDown, ChevronRight, Folder as FolderIcon, Layers3, Library, Package, PanelLeftClose, X } from 'lucide-react';
 import { IconButton } from '@/ui';
 import { set } from '@/state/store';
@@ -7,12 +7,13 @@ import type { DocumentSummary, Folder } from '@/lib/api';
 import { closeProduct, useProducts, type Product } from '@/state/products';
 import { openPageDoc, usePageDocs, type PageDoc } from '@/state/pageDocs';
 import { openTab } from '@/state/tabs';
+import { docsFrameSrc, leaveProductToDocument, readProductPlace, rememberProductTree, restoreProductChrome, restoreProductFrame } from '@/state/viewPlace';
 import { ProductEntry } from './ProductNav';
 import dock from '@/shell/Dock.module.css';
 import styles from './ProductView.module.css';
 
 /** Opens a Part or Design from the Product view: the Product view closes and the document opens in its tab. */
-const openDocument = (id: string) => { closeProduct(); openTab({ id }); };
+const openDocument = (id: string) => { leaveProductToDocument(); openTab({ id }); };
 
 /** The Product view's toolbar (where the model's ribbon is): no CAD tools, only what a Product does.
  *  Panel snap and Trash use the same controls as a Part or Design (the standard Hide panel buttons / File → Open). */
@@ -40,12 +41,21 @@ export function ProductToolbar() {
 /** Docs in the center of the Product view (the same center area a Part or Design uses for the model). */
 export function ProductDocs() {
   const viewing = useProducts((state) => state.viewing);
+  const frame = useRef<HTMLIFrameElement>(null);
+  const place = viewing ? readProductPlace(viewing.product) : null;
+  const src = viewing ? docsFrameSrc(viewing, place) : null;
+  useEffect(() => {
+    const node = frame.current;
+    if (!node || !place) return;
+    const timer = window.setTimeout(() => restoreProductFrame(node, place), 50);
+    return () => clearTimeout(timer);
+  }, [src, place?.path, place?.hash, place?.scroll.x, place?.scroll.y]);
   if (!viewing) return null;
   const { product, docs } = viewing;
   return (
     <div className={styles.docsPane} id="product-docs-pane">
-      {docs
-        ? <iframe key={docs.url} id="product-docs" className={styles.frame} title={`${product.name} docs`} src={docs.url} sandbox="allow-scripts" referrerPolicy="no-referrer" />
+      {docs && src
+        ? <iframe ref={frame} key={docs.id} id="product-docs" className={styles.frame} title={`${product.name} docs`} src={src} sandbox="allow-scripts" referrerPolicy="no-referrer" onLoad={() => restoreProductFrame(frame.current, place)} />
         : <div className={styles.empty}><BookOpen size={14} aria-hidden="true" /> This Product has no docs yet.</div>}
     </div>
   );
@@ -54,6 +64,7 @@ export function ProductDocs() {
 /** Left panel in the Product view: the same chrome as a Part or Design (tab bar, Hide panel, Product entry), listing the library. */
 export function ProductLeftPanel() {
   const viewing = useProducts((state) => state.viewing);
+  useEffect(() => { if (viewing) restoreProductChrome(viewing.product); }, [viewing?.product.id]);
   if (!viewing) return null;
   const { product } = viewing;
   return (
@@ -70,7 +81,9 @@ export function ProductLeftPanel() {
       </div>
       <ProductEntry product={product} current />
       <div className={dock.body}>
-        <div className={styles.treeWrap}><LibraryTree product={product} /></div>
+        <div className={styles.treeWrap} id="product-library-scroll" onScroll={(event) => rememberProductTree({ treeScroll: { x: event.currentTarget.scrollLeft, y: event.currentTarget.scrollTop } }, product)}>
+          <LibraryTree product={product} />
+        </div>
       </div>
     </div>
   );
@@ -81,35 +94,54 @@ function LibraryTree({ product }: { product: Product }) {
   const folders = useProducts((state) => state.folders);
   const documents = useProducts((state) => state.documents);
   const pages = usePageDocs((state) => state.list);
+  const saved = readProductPlace(product);
+  const [open, setOpen] = useState<Record<string, boolean>>(() => saved?.foldersOpen ?? {});
+  const [selected, setSelected] = useState(saved?.treeSelected ?? null);
+  const setFolderOpen = (id: string, value: boolean) => {
+    setOpen((prev) => {
+      const next = { ...prev, [id]: value };
+      rememberProductTree({ foldersOpen: next }, product);
+      return next;
+    });
+  };
+  const select = (treeSelected: { kind: 'folder' | 'doc' | 'page'; id: string }) => {
+    setSelected(treeSelected);
+    rememberProductTree({ treeSelected }, product);
+  };
   const root = folders.find((folder) => folder.id === product.folder_id);
   if (!root) return <div className={styles.empty}>Reading the library…</div>;
   return (
     <div role="tree" aria-label="Library" id="product-library-tree">
-      <FolderNode folder={root} folders={folders} documents={documents} pages={pages ?? []} depth={0} />
+      <FolderNode folder={root} folders={folders} documents={documents} pages={pages ?? []} depth={0} openMap={open} setFolderOpen={setFolderOpen} selected={selected} onSelect={select} />
     </div>
   );
 }
 
-function FolderNode({ folder, folders, documents, pages, depth }: { folder: Folder; folders: Folder[]; documents: DocumentSummary[]; pages: PageDoc[]; depth: number }) {
-  const [open, setOpen] = useState(true); // everything listed, for getting to any item quickly
+function FolderNode({ folder, folders, documents, pages, depth, openMap, setFolderOpen, selected, onSelect }: {
+  folder: Folder; folders: Folder[]; documents: DocumentSummary[]; pages: PageDoc[]; depth: number;
+  openMap: Record<string, boolean>; setFolderOpen: (id: string, value: boolean) => void;
+  selected: { kind: 'folder' | 'doc' | 'page'; id: string } | null;
+  onSelect: (item: { kind: 'folder' | 'doc' | 'page'; id: string }) => void;
+}) {
+  const open = openMap[folder.id] ?? true;
   const children = useMemo(() => folders.filter((f) => f.parent_id === folder.id).sort((a, b) => a.name.localeCompare(b.name)), [folders, folder.id]);
   const docs = useMemo(() => documents.filter((d) => d.folder_id === folder.id).sort((a, b) => a.name.localeCompare(b.name)), [documents, folder.id]);
   const here = pages.filter((p) => p.state === 'present' && p.folder?.id === folder.id);
   const pad = { paddingLeft: 8 + depth * 14 };
   return (
     <div role="group">
-      <button type="button" role="treeitem" aria-expanded={open} className={styles.row} style={pad} data-folder-id={folder.id} onClick={() => setOpen(!open)}>
+      <button type="button" role="treeitem" aria-expanded={open} aria-selected={selected?.kind === 'folder' && selected.id === folder.id} data-selected={selected?.kind === 'folder' && selected.id === folder.id || undefined} className={styles.row} style={pad} data-folder-id={folder.id} onClick={() => { onSelect({ kind: 'folder', id: folder.id }); setFolderOpen(folder.id, !open); }}>
         {open ? <ChevronDown size={13} aria-hidden="true" /> : <ChevronRight size={13} aria-hidden="true" />}<FolderIcon size={14} aria-hidden="true" /> {folder.name}{folder.library && <span className={styles.kind}>Library</span>}
       </button>
       {open && <>
-        {children.map((child) => <FolderNode key={child.id} folder={child} folders={folders} documents={documents} pages={pages} depth={depth + 1} />)}
+        {children.map((child) => <FolderNode key={child.id} folder={child} folders={folders} documents={documents} pages={pages} depth={depth + 1} openMap={openMap} setFolderOpen={setFolderOpen} selected={selected} onSelect={onSelect} />)}
         {docs.map((doc) => (
-          <button key={doc.id} type="button" role="treeitem" className={styles.row} style={{ paddingLeft: 22 + (depth + 1) * 14 }} data-doc-id={doc.id} title={`Open ${doc.name}`} onClick={() => openDocument(doc.id)}>
+          <button key={doc.id} type="button" role="treeitem" aria-selected={selected?.kind === 'doc' && selected.id === doc.id} data-selected={selected?.kind === 'doc' && selected.id === doc.id || undefined} className={styles.row} style={{ paddingLeft: 22 + (depth + 1) * 14 }} data-doc-id={doc.id} title={`Open ${doc.name}`} onClick={() => { onSelect({ kind: 'doc', id: doc.id }); openDocument(doc.id); }}>
             {doc.kind === 'design' ? <Layers3 size={14} aria-hidden="true" /> : <Box size={14} aria-hidden="true" />} {doc.name}<span className={styles.kind}>{doc.kind === 'design' ? 'Design' : doc.kind === 'part' ? 'Part' : doc.kind}</span>
           </button>
         ))}
         {here.map((page) => (
-          <button key={page.id} type="button" role="treeitem" className={styles.row} style={{ paddingLeft: 22 + (depth + 1) * 14 }} data-page-id={page.id} title={`Open ${page.name} (stored pages)`} onClick={() => { void openPageDoc(page); }}>
+          <button key={page.id} type="button" role="treeitem" aria-selected={selected?.kind === 'page' && selected.id === page.id} data-selected={selected?.kind === 'page' && selected.id === page.id || undefined} className={styles.row} style={{ paddingLeft: 22 + (depth + 1) * 14 }} data-page-id={page.id} title={`Open ${page.name} (stored pages)`} onClick={() => { onSelect({ kind: 'page', id: page.id }); void openPageDoc(page); }}>
             <BookOpen size={14} aria-hidden="true" color="#0072b2" /> {here.length === 1 ? 'Docs' : page.name}<span className={styles.kind}>Docs</span>
           </button>
         ))}

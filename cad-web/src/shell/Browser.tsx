@@ -1,4 +1,4 @@
-import { type ReactNode } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Box, Boxes, Component, ExternalLink, Eye, EyeOff, Layers } from 'lucide-react';
 import { CircuitIcon, OriginIcon, ShadedEdgesIcon, XrayIcon } from '@/icons/cad';
@@ -7,6 +7,7 @@ import { get, isNodeSeeThrough, isNodeVisible, samePick, set, useApp, type Pick,
 import { openingDocument } from '@/state/opening';
 import { toggleExpanded, toggleHidden, toggleSeeThrough } from '@/state/actions';
 import { useGroupOpen } from '@/state/treeOpen';
+import { captureCadPlace, readCadPlace } from '@/state/viewPlace';
 import { viewer } from '@/viewport/viewer';
 import TreeRow from './TreeRow';
 import StudyTree from '@/workspaces/simulate/StudyTree';
@@ -152,11 +153,22 @@ export default function Browser() {
   const open = useApp((state) => state.doc.open);
   const workspace = useApp((state) => state.workspace);
   const kind = useApp((state) => state.doc.kind);
+  const documentId = useApp((state) => state.doc.saved?.id ?? null);
   const opening = useApp(openingDocument);
   const drawing = useApp(drawingShown);
+  const scroller = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const node = scroller.current;
+    if (!node || !open) return;
+    const place = readCadPlace();
+    if (place && (place.documentId === documentId || !place.documentId) && place.treeScroll) {
+      node.scrollLeft = place.treeScroll.x;
+      node.scrollTop = place.treeScroll.y;
+    }
+  }, [documentId, open]);
   return (
     <div className={styles.browser}>
-      <div className={styles.scroll} id="model-tree">
+      <div className={styles.scroll} id="model-tree" ref={scroller} onScroll={() => { if (open) captureCadPlace(); }}>
         {/* Between one document and the next (a tab switch) the tree is blank, not a message that is gone a moment later. */}
         {!open && !opening && <p className={styles.empty}>{workspace === 'electronics' ? 'No circuit open' : 'No design open'}</p>}
         {open && kind === 'circuit' && <CircuitTree />}

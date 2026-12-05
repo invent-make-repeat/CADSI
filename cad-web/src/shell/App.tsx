@@ -45,6 +45,7 @@ import DrawingTab from '@/drawing/DrawingTab';
 import DocsView from '@/workspaces/design/DocsView';
 import { ProductDocs, ProductLeftPanel, ProductToolbar } from '@/product/ProductView';
 import { refreshLibraryTree, useProducts } from '@/state/products';
+import { installViewPlace } from '@/state/viewPlace';
 import { refreshPageDocs } from '@/state/pageDocs';
 import { useDocs } from '@/state/docsTree';
 import { useFeatureSync } from '@/workspaces/design/FeatureTree';
@@ -95,7 +96,7 @@ export default function App() {
     installTheme();
     loadToolLibrary(DEFAULT_TOOLS);
     initSpaceMouse();
-    if (!booted) { booted = true; restorePanelPreference(); rememberPanels(); restoreTabs(); installTabs(); installModelingSync(); installToolDock(); installLinkWatch(); installDocumentWatch(); watchPanels(); installUpdateWatch(); installReportWatch(); installCommentWatch(); installSelectionPrep(); installDesignTabFollow(); installCircuitSync(); installRouting(); watchReview(); void boot(resumeActiveTab).then(startLocalDesktop); }
+    if (!booted) { booted = true; restorePanelPreference(); rememberPanels(); restoreTabs(); installViewPlace(); installTabs(); installModelingSync(); installToolDock(); installLinkWatch(); installDocumentWatch(); watchPanels(); installUpdateWatch(); installReportWatch(); installCommentWatch(); installSelectionPrep(); installDesignTabFollow(); installCircuitSync(); installRouting(); watchReview(); void boot(resumeActiveTab).then(startLocalDesktop); }
     const onKey = (event: KeyboardEvent) => {
       if (fromPopup(event)) return;  // A dropdown's own keys (its Esc closes just it).
       if (presenting() && handlePresentationKey(event)) return;
@@ -159,17 +160,23 @@ export default function App() {
                 exit={{ width: 0, opacity: 0 }}
                 transition={panelTransition}
               >
-                <div className={styles.sideInner} style={{ width: browserWidth }}><ErrorBoundary name={productOpen ? 'Product library' : 'Browser'}>{productOpen ? <ProductLeftPanel /> : <LeftPanel />}</ErrorBoundary></div>
+                <div className={styles.sideInner} style={{ width: browserWidth }}>
+                  <div className={styles.keep} data-idle={productOpen || undefined} inert={productOpen ? true : undefined} aria-hidden={productOpen || undefined}>
+                    <ErrorBoundary name="Browser"><LeftPanel /></ErrorBoundary>
+                  </div>
+                  {productOpen ? <div className={styles.keep}><ErrorBoundary name="Product library"><ProductLeftPanel /></ErrorBoundary></div> : null}
+                </div>
                 <Resizer side="left" />
               </motion.aside>
             ) : <PanelRail key="browser-rail" side="left" transition={panelTransition} />}
           </AnimatePresence>
           <section className={styles.center} aria-label={productOpen ? 'Docs' : undefined}>
-            {productOpen ? <ProductDocs /> : (
+            <div className={styles.keep} data-idle={productOpen || undefined} inert={productOpen ? true : undefined} aria-hidden={productOpen || undefined}>
               <Fragment key="cad-center">
                 <ErrorBoundary name="Viewport"><Viewport /></ErrorBoundary><ErrorBoundary name="Timeline"><Timeline /></ErrorBoundary><ErrorBoundary name="Animation"><AnimationStrip /></ErrorBoundary><ErrorBoundary name="Scene animation"><SceneAnimationStrip /></ErrorBoundary><ErrorBoundary name="Drawing"><DrawingTab /></ErrorBoundary><ErrorBoundary name="Docs"><DocsView /></ErrorBoundary>
               </Fragment>
-            )}
+            </div>
+            {productOpen ? <ProductDocs /> : null}
           </section>
           <AnimatePresence initial={false}>
             {!productOpen && docsOpen ? null : dockOpen ? (

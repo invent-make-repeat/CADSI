@@ -18,7 +18,7 @@ export interface Product {
   docs: { id: string; name: string | null; state: string }[];
   role: 'owner' | 'editor' | 'reviewer';
 }
-export interface ProductViewing { product: Product; docs: { id: string; name: string; url: string } | null }
+export interface ProductViewing { product: Product; docs: { id: string; name: string; url: string; root?: string } | null }
 
 interface ProductsState {
   list: Product[] | null;

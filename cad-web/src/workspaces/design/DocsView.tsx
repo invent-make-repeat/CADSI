@@ -3,6 +3,7 @@ import { ArrowLeft, ExternalLink, RefreshCw } from 'lucide-react';
 import { Button } from '@/ui';
 import { useApp } from '@/state/store';
 import { closeDocsView, openDocsInBrowser, rebuildDocs, selectDocsNode, siteUrl, useDocs } from '@/state/docsTree';
+import { captureCadPlace, readCadPlace } from '@/state/viewPlace';
 import { DocsMark } from './DocsGroup';
 import marks from './DocsView.module.css';
 
@@ -42,11 +43,22 @@ export default function DocsView() {
     try {
       win.document.documentElement.classList.add('embed');
       const id = nodeOf(win.location.pathname);
-      if (id) selectDocsNode(id);
+      if (id) {
+        selectDocsNode(id);
+        const current = useDocs.getState().viewing;
+        if (current && current.page !== id) useDocs.setState({ viewing: { ...current, page: id } });
+      }
+      const place = readCadPlace();
+      if (place?.docs && place.docs.documentId === viewing.documentId && (place.docs.page ?? null) === (id ?? viewing.page)) {
+        win.scrollTo(place.docs.scroll.x, place.docs.scroll.y);
+      }
+      const persist = () => captureCadPlace();
+      win.document.addEventListener('scroll', persist, { passive: true });
       win.document.addEventListener('click', (event) => {
         const link = (event.target as Element | null)?.closest?.('a');
         if (link && new URL(link.href, win.location.href).origin !== win.location.origin) event.preventDefault();
       }, true);
+      persist();
     } catch { /* A page that isn't ours can't be read; the sandbox keeps it harmless. */ }
   };
 
