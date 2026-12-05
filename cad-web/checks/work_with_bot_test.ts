@@ -3,6 +3,7 @@
  * Bot can do, limits) on cadsi.studio and on desktop; desktop also says a Bot only works on files hosted on cadsi.studio.
  * The AI-provider sign-in cards are gone and Explain never calls the old assistant route. Source checks; no network.
  */
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -39,7 +40,11 @@ check('guide says a Bot sets the class the owner asks for and never picks one', 
 check('chat-only settings pages are no longer listed', !/'local-mcp', 'local-instructions', 'local-skills', 'local-memory'/.test(registry));
 check('Explain never calls the old assistant route', !/\/v1\/assistant/.test(explain) && /BOT_INSTEAD_NOTE/.test(explain));
 check('guide styling has no red or green', !/danger|--mint|#(?:f00|ff0000|0f0|00ff00|22c55e|ef4444)\b|red|green/i.test(css));
-check('no names or token values in the guide', !/cadsi_ag_[A-Za-z0-9_-]{10}/.test(guide) && !/steelcase|sculley|darrin/i.test(guide + css));
+// Names that must never ship, kept only as SHA-256 hashes of the lowercased word (so this file names nobody).
+const BLOCKED = new Set(['35bb5ed33c7b211b8558a16c18d2f7069ab5dbd0911382e44e84a3d149c115b6', '812064605e40a532aeb6c782115c96c2d8dabb74438d14fe2ee6fc4d0f9b520b', '5118f1f381c12d8870a6b0063afedefb10a27da4e6616f12038eecaf641f3ddc']);
+const words = (text: string) => text.toLowerCase().match(/[a-z0-9]+/g) ?? [];
+const named = (text: string) => words(text).some((w) => BLOCKED.has(createHash('sha256').update(w).digest('hex')));
+check('no names or token values in the guide', !/cadsi_ag_[A-Za-z0-9_-]{10}/.test(guide) && !named(guide + ' ' + css));
 
 if (failed) { console.log(`\n${failed} failed`); process.exit(1); }
 console.log('\nall passed');
