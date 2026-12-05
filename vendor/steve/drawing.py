@@ -1263,8 +1263,49 @@ def _hole_table(drawing: Drawing, item, index: int) -> dict:
     return {"index": index + 1, "view": view, "holes": holes, "origin": origin}
 
 
+def _bodies_only(shape):
+    """Solid and surface bodies only: drop loose wires, edges and vertices (sketches, construction
+    lines, axes) so a newly opened drawing shows the part's bodies, not its construction geometry.
+    An empty model (`_steve_empty`) is left as it is. Attributes that name the model stay on the
+    shape so dimensions and picks still find their geometry."""
+    import cadquery as cq
+    if getattr(shape, "_steve_empty", False):
+        return shape
+    bodies = []
+
+    def walk(item):
+        kind = item.ShapeType()
+        if kind in ("Compound", "CompSolid"):
+            for child in item:
+                walk(child)
+        elif item.Solids() or item.Faces():
+            bodies.append(item)
+
+    walk(shape)
+    if not bodies:
+        empty = cq.Compound.makeCompound([])
+        for key in ("_steve_model", "_steve_empty"):
+            if hasattr(shape, key):
+                setattr(empty, key, getattr(shape, key))
+        return empty
+
+    def leftover(item):
+        kind = item.ShapeType()
+        if kind in ("Compound", "CompSolid"):
+            return any(leftover(child) for child in item)
+        return not (item.Solids() or item.Faces())
+
+    if not leftover(shape):
+        return shape
+    out = bodies[0] if len(bodies) == 1 else cq.Compound.makeCompound(bodies)
+    for key in ("_steve_model", "_steve_empty"):
+        if hasattr(shape, key):
+            setattr(out, key, getattr(shape, key))
+    return out
+
+
 def _source(source):
-    """(shape, design or None, model or None, name) of what a drawing shows."""
+    """(shape, design or None, model or None, name) of what a drawing shows: bodies only."""
     import cadquery as cq
     from .design import Component
     from .links import Link, LinkedInstance
@@ -1279,10 +1320,10 @@ def _source(source):
         shape = source.shape()
         if shape is None:
             raise ValueError(f"Drawing: component {source.name!r} has no bodies yet.")
-        return shape, None, source, source.name
+        return _drawable(shape), None, source, source.name
     if isinstance(source, cq.Assembly):
         design = getattr(source, "_steve_design", None)
-        return source.toCompound(), design, None, design.name if design is not None else source.name
+        return _drawable(source.toCompound()), design, None, design.name if design is not None else source.name
     if isinstance(source, cq.Workplane):
         values = [v for v in source.vals() if isinstance(v, cq.Shape)]
         if not values:
@@ -1290,9 +1331,17 @@ def _source(source):
         source = values[0] if len(values) == 1 else cq.Compound.makeCompound(values)
     if isinstance(source, cq.Shape):
         model = getattr(source, "_steve_model", None)
-        return source, None, model, getattr(model, "name", None)
+        return _drawable(source), None, model, getattr(model, "name", None)
     raise ValueError("Drawing: draw your `result`, a Component, a linked part or design, or a CadQuery shape or Workplane "
                      f"(this is a {type(source).__name__}).")
+
+
+def _drawable(shape):
+    """The bodies of `shape`, or an error when only sketches or construction geometry are there."""
+    shape = _bodies_only(shape)
+    if getattr(shape, "_steve_empty", False) or shape.Solids() or shape.Faces():
+        return shape
+    raise ValueError("Drawing: there is no solid or surface body to draw (sketches and construction are hidden).")
 
 
 def _sheet_bodies(drawing: Drawing) -> dict:
