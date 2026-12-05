@@ -59,7 +59,7 @@ function StepRow({ step, index, count, active, auto }: { step: DraftStep; index:
           </div>
           <div className={motionStyles.moveFields} data-explode-move>
             {(['X', 'Y', 'Z'] as const).map((axis, k) => (
-              <NumberField key={axis} value={uniform(step) ? move[k] : 0} prefix={axis} prefixColor={['var(--axis-x, #e5484d)', 'var(--axis-y, #30a46c)', 'var(--axis-z, #3e63dd)'][k]}
+              <NumberField key={axis} value={uniform(step) ? move[k] : 0} prefix={axis} prefixColor={['var(--axis-x, #ff9f1a)', 'var(--axis-y, #f0e442)', 'var(--axis-z, #4aa3ff)'][k]}
                 step={1} ariaLabel={`Move ${axis}`} disabled={!parts.length}
                 onChange={(value) => setStepMove(index, move.map((v, i) => (i === k ? value : uniform(step) ? v : 0)) as [number, number, number])} />
             ))}

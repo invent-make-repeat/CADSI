@@ -106,9 +106,15 @@ class LocalCadServer:
     def create_document(self, body):
         from steve_desktop.doc_class import LEVELS, PENDING
         validate(body)
-        body = {k: v for k, v in body.items() if k != 'classification'}  # Grok (or any client) cannot set the class this way
+        from steve_desktop import doc_properties
+        asked = body
+        body = {k: v for k, v in body.items() if k not in ('classification', 'instance_properties', *doc_properties.FIELDS)}  # Grok (or any client) cannot set the class this way
+        try:  # A new document may start with a Part number and Description (nothing else of its properties).
+            properties = doc_properties.plan({}, {key: asked[key] for key in doc_properties.FIELDS if key in asked})['fields'] if any(key in asked for key in doc_properties.FIELDS) else {}
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from None
         identifier = str(uuid.uuid4())
-        doc = {**body, 'id': identifier, 'revision': 1, 'created_at': now(), 'updated_at': now(),
+        doc = {**body, **{key: text for key, text in properties.items() if text}, 'id': identifier, 'revision': 1, 'created_at': now(), 'updated_at': now(),
                'preview_build_id': self.matching_preview(body, body.get('preview_build_id')),
                'message': (body.get('message') or '').strip() or None,
                'files': body.get('files', {}), 'links': body.get('links', {}),
@@ -340,6 +346,7 @@ class LocalCadServer:
 
         @app.get('/v1/documents/{document_id}')
         def document(document_id: str):
+            from steve_desktop import doc_properties
             with self.lock:
                 self.project_for(document_id)
                 self.state['active'] = document_id
@@ -352,6 +359,7 @@ class LocalCadServer:
                         'latest': latest['revision'] if latest else None,
                         'name': latest['name'] if latest else None,
                         'kind': latest['kind'] if latest else None,
+                        **(doc_properties.of(latest) if latest else {}),
                         **({'trashed': True} if latest and latest.get('deleted_at') else {}),
                     }
                 if status:

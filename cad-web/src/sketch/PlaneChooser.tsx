@@ -8,9 +8,9 @@ import { useSketch } from './session';
 import styles from './Sketch.module.css';
 
 const PLANES: { name: string; color: string; rotation: [number, number, number] }[] = [
-  { name: 'XY', color: '#5aa9ff', rotation: [0, 0, 0] },
-  { name: 'XZ', color: '#7ed47c', rotation: [Math.PI / 2, 0, 0] },
-  { name: 'YZ', color: '#ff6b6b', rotation: [0, Math.PI / 2, 0] },
+  { name: 'XY', color: '#4aa3ff', rotation: [0, 0, 0] },
+  { name: 'XZ', color: '#f0e442', rotation: [Math.PI / 2, 0, 0] },
+  { name: 'YZ', color: '#ff9f1a', rotation: [0, Math.PI / 2, 0] },
 ];
 
 const meshes = new Map<string, THREE.Mesh>();

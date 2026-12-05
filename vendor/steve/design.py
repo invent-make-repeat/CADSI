@@ -2155,6 +2155,7 @@ class Design:
                 key = ("link", part.alias, json.dumps(part.overrides, sort_keys=True), settings)
                 row = rows.setdefault(key, {"item": part.alias, "name": part.name, "kind": part.source.get("kind", "part"), "link": True,
                                             "document_id": part.source.get("document_id"), "revision": part.source.get("revision"),
+                                            **_document_properties(part.source),
                                             "parameters": part.overrides, "quantity": 0})
             else:
                 row = rows.setdefault(("component", part.id, settings), {"item": part.id, "name": part.name, "kind": "component", "link": False, "quantity": 0})
@@ -2249,10 +2250,17 @@ class Design:
                 "links": {i["component"].alias: {"name": i["component"].name, "kind": i["component"].source.get("kind"),
                                                  **({} if is_hardware(i["component"]) else {"hardware": False}),
                                                  "document_id": i["component"].source.get("document_id"), "revision": i["component"].source.get("revision"),
+                                                 **_document_properties(i["component"].source),
                                                  "summary": i["component"].summary}
                           for i in self.instances if not isinstance(i["component"], Component)},
                 "bom": self.bom(), **({"kinematics": self.kinematics} if self.kinematics else {}),
                 **({"fasteners": self.fastener_report} if self.fastener_report else {}), "errors": self.errors}
+
+
+def _document_properties(source: dict) -> dict:
+    """A linked document's own Part number and Description (kept in its document record, not its code), as they were at the
+    pinned revision: only the ones that are set, so a part without them reports exactly what it always did."""
+    return {key: source[key] for key in ("part_number", "description") if isinstance(source.get(key), str) and source[key].strip()}
 
 
 def _add_colored(assembly: cq.Assembly, shape: cq.Shape, item: dict, default: tuple) -> list[str]:

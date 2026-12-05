@@ -5,9 +5,9 @@ import { useApp } from '@/state/store';
 import { viewer } from './viewer';
 
 const PLANES: { key: string; color: string; rotation: [number, number, number] }[] = [
-  { key: 'XY', color: '#5aa9ff', rotation: [0, 0, 0] },
-  { key: 'XZ', color: '#7ed47c', rotation: [Math.PI / 2, 0, 0] },
-  { key: 'YZ', color: '#ff6b6b', rotation: [0, Math.PI / 2, 0] },
+  { key: 'XY', color: '#4aa3ff', rotation: [0, 0, 0] },
+  { key: 'XZ', color: '#f0e442', rotation: [Math.PI / 2, 0, 0] },
+  { key: 'YZ', color: '#ff9f1a', rotation: [0, Math.PI / 2, 0] },
 ];
 
 /** Construction planes and axes at the document origin. */
@@ -29,9 +29,9 @@ export default function OriginGizmo() {
           <Line points={square} color={plane.color} lineWidth={1.2} transparent opacity={0.55} depthWrite={false} />
         </group>
       ))}
-      <Line points={[[0, 0, 0], [size * 0.75, 0, 0]]} color="#ff6b6b" lineWidth={2} depthTest={false} />
-      <Line points={[[0, 0, 0], [0, size * 0.75, 0]]} color="#7ed47c" lineWidth={2} depthTest={false} />
-      <Line points={[[0, 0, 0], [0, 0, size * 0.75]]} color="#5aa9ff" lineWidth={2} depthTest={false} />
+      <Line points={[[0, 0, 0], [size * 0.75, 0, 0]]} color="#ff9f1a" lineWidth={2} depthTest={false} />
+      <Line points={[[0, 0, 0], [0, size * 0.75, 0]]} color="#f0e442" lineWidth={2} depthTest={false} />
+      <Line points={[[0, 0, 0], [0, 0, size * 0.75]]} color="#4aa3ff" lineWidth={2} depthTest={false} />
       <mesh renderOrder={6}>
         <sphereGeometry args={[size * 0.018, 16, 12]} />
         <meshBasicMaterial color="#f5d58a" depthTest={false} />

@@ -368,6 +368,7 @@ class Drawing:
                 if not isinstance(row, dict) or "name" not in row:
                     raise ValueError("Drawing: bom rows are dicts with name, and optionally quantity and description.")
                 self.bom.append({"name": _text(row["name"], "bom name"), "quantity": _text(row.get("quantity", 1), "bom quantity"),
+                                 "part_number": _text(row.get("part_number", ""), "bom part number"),
                                  "description": _text(row.get("description", ""), "bom description"), "instances": None})
         elif bom:
             if self.design is None:
@@ -1414,7 +1415,10 @@ def _bom_row(row: dict) -> dict:
         description = f"Printed ({row['print'].get('process', 'fdm').upper()})"
     if row.get("surface"):  # Only surface bodies: drawn, but no part to make (Design.bom).
         description = f"{description}, {row['note']}" if description else row["note"][:1].upper() + row["note"][1:]
+    if isinstance(row.get("description"), str) and row["description"].strip():  # The part's own Description (its document record) wins.
+        description = row["description"].strip()
     return {"name": _text(row.get("name") or row.get("item") or "", "bom name"), "quantity": str(row.get("quantity", 1)),
+            "part_number": _text(row.get("part_number") or "", "bom part number"),
             "description": _text(description, "bom description"), "instances": list(row.get("instances") or [])}
 
 
@@ -2740,8 +2744,12 @@ def _stack(sheet: Sheet, drawing: Drawing, x1, bottom, top, hole_tables=()):
     x, used = x1 - drawing.table_width, 0.0
     sections = []
     if drawing.bom:
-        sections.append(("parts-list", None, "PARTS LIST", [12, 14, 74, 80], ["ITEM", "QTY", "NAME", "DESCRIPTION"],
-                         [[str(i + 1), row["quantity"], row["name"], row["description"]] for i, row in enumerate(drawing.bom)]))
+        if any(row.get("part_number") for row in drawing.bom):  # A PART NO column only when a part has one.
+            sections.append(("parts-list", None, "PARTS LIST", [10, 12, 30, 58, 70], ["ITEM", "QTY", "PART NO", "NAME", "DESCRIPTION"],
+                             [[str(i + 1), row["quantity"], row.get("part_number", ""), row["name"], row["description"]] for i, row in enumerate(drawing.bom)]))
+        else:
+            sections.append(("parts-list", None, "PARTS LIST", [12, 14, 74, 80], ["ITEM", "QTY", "NAME", "DESCRIPTION"],
+                             [[str(i + 1), row["quantity"], row["name"], row["description"]] for i, row in enumerate(drawing.bom)]))
     if drawing.cut_list:
         unit = drawing.units
         sections.append(("cut-list", None, "CUT LIST", [12, 14, 74, 50, 30], ["ITEM", "QTY", "BODY", f"SIZE ({unit})", "MATERIAL"],
@@ -5858,8 +5866,12 @@ def _write_sheets(reports, entries, logos, sheets, deadline) -> dict:
             entries += [_entry(f"{stem}.svg", svg), _entry(f"{stem}.dxf", dxf.read_bytes())]
             dxf.unlink()
             if drawing.bom:
-                entries.append(_entry(f"{stem}-parts-list.csv", _csv(["item", "quantity", "name", "description"],
-                    [[i + 1, r["quantity"], r["name"], r["description"]] for i, r in enumerate(drawing.bom)]).encode()))
+                if any(r.get("part_number") for r in drawing.bom):
+                    entries.append(_entry(f"{stem}-parts-list.csv", _csv(["item", "quantity", "part_number", "name", "description"],
+                        [[i + 1, r["quantity"], r.get("part_number", ""), r["name"], r["description"]] for i, r in enumerate(drawing.bom)]).encode()))
+                else:
+                    entries.append(_entry(f"{stem}-parts-list.csv", _csv(["item", "quantity", "name", "description"],
+                        [[i + 1, r["quantity"], r["name"], r["description"]] for i, r in enumerate(drawing.bom)]).encode()))
             if drawing.cut_list:
                 entries.append(_entry(f"{stem}-cut-list.csv", _csv(["item", "quantity", "body", "length_mm", "width_mm", "thickness_mm", "material"],
                     [[i + 1, r["quantity"], r["name"], *(round(v, 3) for v in r["size"]), r["material"]] for i, r in enumerate(drawing.cut_list)]).encode()))

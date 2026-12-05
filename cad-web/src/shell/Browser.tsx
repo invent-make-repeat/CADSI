@@ -126,7 +126,7 @@ function OriginGroup({ depth = 0 }: { depth?: number }) {
   );
   return (
     <BrowserGroup title="Origin" icon={<OriginIcon size={15} />} defaultOpen={false} actions={eye} depth={depth} menu={<ItemMenu target={{ kind: 'origin' }} />} item="origin">
-      {([['XY', '#5aa9ff'], ['XZ', '#7ed47c'], ['YZ', '#ff6b6b']] as const).map(([plane, color]) => (
+      {([['XY', '#4aa3ff'], ['XZ', '#f0e442'], ['YZ', '#ff9f1a']] as const).map(([plane, color]) => (
         <TreeRow key={plane} depth={depth + 1} icon={<span className={styles.planeSwatch} style={{ borderColor: color, background: `${color}22` }} />} label={`${plane} plane`} dimmed={!show} onClick={toggle}
           item={`origin:${plane}`} menu={<ItemMenu target={{ kind: 'origin-plane', plane }} />} onKeyDown={(event) => itemKeyDown(event, { kind: 'origin-plane', plane })} />
       ))}

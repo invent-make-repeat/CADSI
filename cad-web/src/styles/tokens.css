@@ -60,9 +60,10 @@
   --warning-soft: rgb(238 192 119 / 0.12);
   --info: var(--azure);
 
-  --axis-x: #ff6b6b;
-  --axis-y: #7ed47c;
-  --axis-z: #5aa9ff;
+  /* X orange, Y yellow, Z blue: told apart without red against green (the letters label them too). */
+  --axis-x: #ff9f1a;
+  --axis-y: #f0e442;
+  --axis-z: #4aa3ff;
 
   /* Viewport backdrop. */
   --vp-top: #2a3136;
@@ -127,6 +128,9 @@
 
 :root[data-theme='light'] {
   color-scheme: light;
+  --axis-x: #d97706;
+  --axis-y: #b39b00;
+  --axis-z: #1f6fd1;
   --bg-0: #e9ecee;
   --bg-1: #f4f6f7;
   --bg-2: #fbfcfc;

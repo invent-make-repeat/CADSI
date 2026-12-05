@@ -28,6 +28,35 @@ def install(server):
             except ValueError as exc:
                 raise HTTPException(422, str(exc)) from None
 
+    @app.put('/v1/documents/{identifier}/properties')
+    def set_properties(identifier: str, body: dict):
+        """The person's (or an invited Bot's) Part number and Description for this document, and a design's per-instance
+        overrides ({"instance_properties": {"<instance>": {"part_number", "description"}}}, null removes one). A new
+        revision with the same source: the history lists it, older revisions keep their values, and the preview stays.
+        `revision` (optional) must be the one the caller read."""
+        from steve_desktop import doc_properties
+        from steve_desktop.cad_server import now
+        with server.lock:
+            server.project_for(identifier)
+            existing = server.state['documents'][identifier]
+            if existing.get('deleted_at'):
+                raise HTTPException(409, 'The document is in the Trash; restore it first.')
+            if body.get('revision') is not None and body['revision'] != existing['revision']:
+                raise HTTPException(409, 'Document changed. Reopen or reconcile your edits.')
+            try:
+                change = doc_properties.plan(existing, body)
+                draft = copy.deepcopy(existing)
+                changed = doc_properties.apply(draft, change)
+            except ValueError as exc:
+                raise HTTPException(422, str(exc)) from None
+            if not changed:
+                return existing
+            server.state.setdefault('history', {}).setdefault(identifier, []).append(copy.deepcopy(existing))
+            existing.clear()
+            existing.update(draft, message=doc_properties.message(changed), revision=draft['revision'] + 1, updated_at=now())
+            server.save()
+            return copy.deepcopy(existing)
+
     @app.get('/v1/documents/{identifier}/package')
     def package(identifier: str, revision: int | None = None):
         documents, seen = [], set()
@@ -66,6 +95,13 @@ def install(server):
             previous['revision'] = body['revision']
             previous['message'] = f"Restored revision {body['commit_id']}"
             doc = server.update_document(identifier, previous)
+            from steve_desktop import doc_properties  # The restored revision's Part number and Description come back with it.
+            for key in (*doc_properties.FIELDS, 'instance_properties'):
+                if previous.get(key):
+                    doc[key] = previous[key]
+                else:
+                    doc.pop(key, None)
+            server.save()
             build = server.state['builds'].get(doc.get('preview_build_id'))
             if build is None:
                 build = server.submit(doc)

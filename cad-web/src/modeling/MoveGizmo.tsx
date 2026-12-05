@@ -19,7 +19,7 @@ import { bodyFaces, bodyList, moveDetail, splitTuple, type MoveDetail } from './
  */
 
 const AXES = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)] as const;
-const COLORS = ['#ff6b6b', '#7ed47c', '#5aa9ff'];
+const COLORS = ['#ff9f1a', '#f0e442', '#4aa3ff'];
 const KEYS = ['tx', 'ty', 'tz'] as const;
 const SIZE = 118; // px from the center to an arrow tip
 const HALO = '#0b0f12';

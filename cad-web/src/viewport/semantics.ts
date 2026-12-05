@@ -3,6 +3,7 @@ import type { ModelRuntime } from './model';
 import type { TopologyFace, TopologyMesh } from '@/lib/api';
 import type { EntityPick, Pick } from '@/state/store';
 import { lengthNum, type Units } from '@/lib/format';
+import { propertiesSentence, type PartInfo } from '@/lib/partProperties';
 
 /**
  * Turns a raw B-rep pick into engineering vocabulary ("Ø6.6 mm hole, one of 4") shared by
@@ -239,7 +240,8 @@ function describeEdge(model: ModelRuntime, pick: EntityPick, topology: TopologyM
 
 /** Semantic description of any pick, falling back gracefully when the build has no topology. `units` sets the headline's
  *  (what a person reads); the description and geometry stay mm for CADSI. */
-export function analyze(model: ModelRuntime, pick: Pick, units: Units = 'mm'): Semantics {
+/** `info`: the selected component's Part number, Description and alias in this design, added to its description. */
+export function analyze(model: ModelRuntime, pick: Pick, units: Units = 'mm', info?: PartInfo | null): Semantics {
   const node = model.tree[pick.node];
   const owner = node ? (node.type === 'body' ? `${model.tree[model.rootId]?.name ?? 'the part'} (${node.name})` : `component “${node.name}”`) : 'the model';
   if (pick.kind === 'component') {
@@ -250,7 +252,7 @@ export function analyze(model: ModelRuntime, pick: Pick, units: Units = 'mm'): S
     const kind = node?.type === 'assembly' ? 'Subassembly' : node?.type === 'body' ? 'Body' : 'Component';
     return {
       kind: 'component', name: kind, headline: `${kind} ${node?.name ?? ''}`.trim(),
-      description: `${kind} “${node?.name ?? pick.node}”${node?.documentId ? ` (references part document ${node.documentId})` : ''}, placed at ${pointText(placement)}, bounding box ${fmt(size.x)} × ${fmt(size.y)} × ${fmt(size.z)} mm from ${pointText(box.min)} to ${pointText(box.max)}.`,
+      description: `${kind} “${node?.name ?? pick.node}”${node?.documentId ? ` (references part document ${node.documentId})` : ''}, placed at ${pointText(placement)}, bounding box ${fmt(size.x)} × ${fmt(size.y)} × ${fmt(size.z)} mm from ${pointText(box.min)} to ${pointText(box.max)}.` + (info ? propertiesSentence(info) : ''),
       geometry: { placement: point(placement), bounds_min: point(box.min), bounds_max: point(box.max), size_mm: point(size), part_document_id: node?.documentId ?? null },
     };
   }
@@ -283,9 +285,9 @@ export interface SelectionContext {
   geometry: Record<string, unknown>;
 }
 
-export function selectionContext(model: ModelRuntime, picks: Pick[]): SelectionContext[] {
+export function selectionContext(model: ModelRuntime, picks: Pick[], infoFor?: (node: string) => PartInfo | null): SelectionContext[] {
   return picks.slice(0, 12).map((pick) => {
-    const semantics = analyze(model, pick);
+    const semantics = analyze(model, pick, 'mm', pick.kind === 'component' ? infoFor?.(pick.node) : null);
     const node = model.tree[pick.node];
     return {
       kind: pick.kind,

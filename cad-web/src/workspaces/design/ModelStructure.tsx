@@ -458,7 +458,7 @@ function DesignStructure() {
                   </button>
                 )}
               </>}
-              title={`${link.component ? `${link.component} of ` : ''}${status?.name ?? alias}${status?.kind ? ` (${status.kind})` : ''} · pinned at revision ${link.revision}${trashed ? ' · in the Trash (the pinned revision keeps working; restore it from the menu)' : ''}${behind ? ' · an update is available' : ''} · click to select · double-click to edit the placement`}
+              title={`${link.component ? `${link.component} of ` : ''}${status?.name ?? alias}${status?.part_number ? ` · part number ${status.part_number}` : ''}${status?.description ? ` · ${status.description}` : ''}${status?.kind ? ` (${status.kind})` : ''} · pinned at revision ${link.revision}${trashed ? ' · in the Trash (the pinned revision keeps working; restore it from the menu)' : ''}${behind ? ' · an update is available' : ''} · click to select · double-click to edit the placement`}
               onClick={(event) => selectPicks(nodes.map((node): Pick => ({ kind: 'component', node })), additive(event))} onDoubleClick={() => openFile(MAIN)}
               onContextSelect={() => selectPicks(nodes.map((node): Pick => ({ kind: 'component', node })), false)} item={`link:${alias}`}
               onHover={(hovering) => setHover(hovering ? nodes.map((node): Pick => ({ kind: 'component', node })) : null)}

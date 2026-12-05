@@ -408,8 +408,14 @@ export interface CadDocument extends DocumentSummary {
   /** A design's linked designs and parts, pinned: {alias: {document_id, revision}}. */
   links?: Record<string, LinkRef>;
   /** Each link's pinned revision against its document's latest. */
-  link_status?: Record<string, { revision: number; latest: number | null; name: string | null; kind: Kind | null }>;
+  link_status?: Record<string, { revision: number; latest: number | null; name: string | null; kind: Kind | null; part_number?: string; description?: string }>;
+  /** The document's own Part number and Description (kept beside the source, not in it). */
+  part_number?: string;
+  description?: string;
+  /** A design's overrides per placed instance. */
+  instance_properties?: Record<string, PartProperties>;
 }
+export interface PartProperties { part_number?: string; description?: string }
 
 export interface AssistantModel { id: string; label: string; default: boolean; price_per_million: { input: number; output: number } | null; efforts?: string[] }
 export interface AssistantProvider { id: ProviderId; model: string; configured: boolean; models?: AssistantModel[]; models_source?: 'live' | 'env' | 'fallback' }
@@ -647,6 +653,9 @@ export const Api = {
   /** Files a part, design or circuit in a folder (null: the top level). No new version. */
   placeDocument: (id: string, folderId: string | null) =>
     api<{ document_id: string; folder_id: string | null; folder_path: string | null }>(`/v1/documents/${id}/folder`, json('POST', { folder_id: folderId })),
+  /** Part number and Description of a document, or of its placed instances (null removes an override): a new revision, same source. */
+  setProperties: (id: string, body: PartProperties & { revision?: number; instance_properties?: Record<string, PartProperties | null> }) =>
+    api<CadDocument>(`/v1/documents/${id}/properties`, json('PUT', body)),
   updateDocument: (id: string, body: { name: string; kind: Kind; code: string; files?: Record<string, string>; links?: Record<string, LinkRef>; preview_build_id: string | null; revision: number; message?: string }) =>
     api<CadDocument>(`/v1/documents/${id}`, json('PUT', body)),
   /** Saves a shop revision's succeeded build into the manufacturing library: each item created, revised or unchanged. */

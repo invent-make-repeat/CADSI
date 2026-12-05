@@ -98,3 +98,10 @@
 .bom td b { font-weight: 560; color: var(--text-1); display: block; }
 .bom td small { display: block; font-family: var(--font-mono); color: var(--ws); margin-top: 2px; }
 .bomQty { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; width: 36px; }
+
+.propFields { display: flex; flex-direction: column; gap: 8px; padding: 0 12px 4px; }
+.propField { display: flex; flex-direction: column; gap: 3px; font-size: var(--fs-xs); color: var(--text-3); }
+.propField input, .propField textarea { font: inherit; font-size: var(--fs-sm); color: var(--text-1); background: var(--bg-2, transparent); border: 1px solid var(--line-2, var(--line-1)); border-radius: 6px; padding: 5px 7px; resize: vertical; }
+.propField input:focus, .propField textarea:focus { outline: 2px solid var(--azure, #5aa9ff); outline-offset: 0; }
+.propNote { margin: 0; padding: 0 12px; font-size: var(--fs-xs); color: var(--text-3); }
+.heroAlias { font-size: var(--fs-xs); color: var(--text-3); margin-top: 2px; }
