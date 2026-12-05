@@ -1,0 +1,11 @@
+/* Neutral, colorblind-safe: text and line tones only, with one blue accent on the hosted-files note. */
+.guide { display: flex; flex-direction: column; gap: 8px; color: var(--text-2); font-size: var(--fs-sm); line-height: 1.5; }
+.compact { padding: 14px 14px 20px; overflow-y: auto; height: 100%; box-sizing: border-box; }
+.title { margin: 0; font-size: var(--fs-md); color: var(--text-1); font-weight: 600; }
+.lead { margin: 0; color: var(--text-1); }
+.heading { margin: 8px 0 0; font-size: var(--fs-xs); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-3); }
+.callout { margin: 0; padding: 8px 10px; border: 1px solid var(--line-3); border-left: 3px solid #3b82f6; border-radius: var(--r-md); background: var(--bg-3); color: var(--text-1); }
+.copyLine { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.code { flex: 1; min-width: 0; overflow-wrap: anywhere; padding: 5px 8px; border: 1px solid var(--line-2); border-radius: var(--r-md); background: var(--bg-2); color: var(--text-1); font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--fs-xs); }
+.steps, .list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.link { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }

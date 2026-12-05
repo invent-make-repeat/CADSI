@@ -68,7 +68,7 @@ export async function loadIntegrationStatus() {
 }
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-const localSections = new Set(['local-blender', 'local-git', 'local-updates', 'local-performance', 'local-mcp', 'local-instructions', 'local-skills', 'local-memory', 'local-cloud-storage', 'steve', 'navigation', 'keyboard', 'display', 'editor', 'about', 'agent-tokens']);
+const localSections = new Set(['local-blender', 'local-git', 'local-updates', 'local-performance', 'local-cloud-storage', 'steve', 'navigation', 'keyboard', 'display', 'editor', 'about', 'agent-tokens']);
 export const settingsSections = () => sections.filter((section) => localSections.has(section.id))
   .map((section) => ({ ...section, docs: docsUrl('local', section.id === 'steve' ? 'assistant' : 'settings') }))
   .sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group) || a.order - b.order);
@@ -77,8 +77,8 @@ registerSection({ id: 'local-performance', label: 'Performance', icon: Cpu, grou
   keywords: ['cpu', 'workers', 'parallel', 'speed', 'memory'], description: 'CPU budget and local CAD workers.',
   panel: lazy(() => import('./sections/LocalPerformance')) });
 
-registerSection({ id: 'steve', label: 'CAD SI', icon: Bot, group: 'CADSI', order: 10, keywords: ['api key', 'model', 'limits', 'anthropic', 'openai', 'xai', 'google', 'gemini', 'openrouter', 'cost'],
-  description: 'Your ChatGPT subscription, local tools, MCP connections, system prompt, skills and memory.',
+registerSection({ id: 'steve', label: 'Work with a Bot', icon: Bot, group: 'CADSI', order: 10, keywords: ['bot', 'mcp', 'agent', 'grok', 'chat', 'assistant', 'token', 'connector'],
+  description: 'Connect any Bot to a cadsi.studio library over MCP: the server URL, how to invite a Bot, what it can do and the limits.',
   panel: lazy(() => import('./sections/LocalPreferences')) });
 const LocalAgentSettings = lazy(() => import('./sections/LocalAgentSettings'));
 for (const [id, label, icon, description, order] of [

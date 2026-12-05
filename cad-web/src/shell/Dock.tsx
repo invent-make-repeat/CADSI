@@ -1,10 +1,10 @@
 import { lazy, Suspense } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Code2, History, MessageSquare, MessageSquareText, PackagePlus, PanelRightClose, Plug, SlidersHorizontal } from 'lucide-react';
+import { Bot, Code2, History, MessageSquareText, PackagePlus, PanelRightClose, Plug, SlidersHorizontal } from 'lucide-react';
 import { set, useApp, type AppState, type DockTab } from '@/state/store';
 import { useProducts } from '@/state/products';
 import Properties from '@/panels/Properties';
-import Assistant from '@/panels/Assistant';
+import WorkWithBot from '@/panels/WorkWithBot';
 import FeaturePanel from '@/modeling/FeaturePanel';
 import CommandPanels from '@/viewport/CommandPanels';
 import SketchPanel from '@/sketch/SketchPanel';
@@ -29,7 +29,7 @@ const TABS: { id: DockTab; label: string; icon: typeof Code2; iconOnly?: boolean
   { id: 'properties', label: 'Inspector', icon: SlidersHorizontal },
   { id: 'parts', label: 'Parts', icon: PackagePlus, visible: partsTabShown },
   { id: 'source', label: 'Source', icon: Code2 },
-  { id: 'assistant', label: 'CAD SI', icon: MessageSquare },
+  { id: 'assistant', label: 'Bot', icon: Bot },
   { id: 'comments', label: 'Comments', icon: MessageSquareText, iconOnly: true, visible: () => false },
   { id: 'history', label: 'History', icon: History },
 ];
@@ -93,7 +93,7 @@ export default function Dock() {
             {tab === 'properties' && <Properties />}
             {tab === 'parts' && <Suspense fallback={<Loading />}><PartsPanel /></Suspense>}
             {tab === 'source' && <Suspense fallback={<Loading />}><SourcePanel /></Suspense>}
-            {tab === 'assistant' && <Assistant />}
+            {tab === 'assistant' && <WorkWithBot compact />}
             {tab === 'comments' && <Suspense fallback={<Loading />}><Comments /></Suspense>}
             {tab === 'history' && <Suspense fallback={<Loading />}><SteveHistory /></Suspense>}
             {tab === 'tool' && <div className={styles.tools}><SketchPanel /><FeaturePanel /><CommandPanels /><DrawingToolPanel /></div>}

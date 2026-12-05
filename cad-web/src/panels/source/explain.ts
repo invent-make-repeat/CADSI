@@ -1,10 +1,5 @@
-/**
- * The editor's Explain: a one-shot answer streamed from POST /v1/assistant/explain, outside CADSI's conversation
- * (nothing is added to the chat unless the person chooses "Continue in chat").
- */
-import { isProviderId } from '@/lib/api';
-import { HOSTED_ASSISTANT_NOTE, isHostedWorkspace } from '@/hosted';
-import { MODEL_KEY, stored } from '../steve';
+/** The editor's Explain: shows where to ask (a Bot over MCP); there is no built-in chat. */
+import { BOT_INSTEAD_NOTE } from '../WorkWithBot';
 
 export interface ExplainSink {
   /** The explanation so far (Markdown), after each new piece. */
@@ -30,55 +25,11 @@ export function selectedLines(code: string, from: number, to: number) {
   return { start, end, text: lines, label: start === end ? `line ${start}` : `lines ${start}–${end}` };
 }
 
-/** The model the chat uses in this browser (`provider|model`), or the server's default. */
-function choice(): { provider?: string; model?: string } {
-  const [provider, model] = (stored(MODEL_KEY) ?? '').split('|');
-  return isProviderId(provider) ? { provider, ...(model ? { model } : {}) } : {};
-}
-
-function detailOf(value: unknown, status: number): string {
-  const detail = (value as { detail?: unknown } | null)?.detail;
-  if (typeof detail === 'string') return detail;
-  if (Array.isArray(detail) && detail.length) return detail.map((item) => (item as { msg?: string }).msg ?? String(item)).join('; ');
-  const message = (detail as { message?: unknown } | null)?.message;   // A structured error (model_unavailable).
-  if (typeof message === 'string') return `${message} Choose a model in CAD SI’s settings.`;
-  return `CAD SI couldn’t explain this (HTTP ${status}).`;
-}
-
-/** Streams the explanation into `sink`. Aborting `signal` stops it quietly (no error). */
-export async function streamExplain(body: ExplainBody, signal: AbortSignal, sink: ExplainSink): Promise<void> {
-  if (isHostedWorkspace()) { sink.text(HOSTED_ASSISTANT_NOTE); sink.done(); return; }
-  let text = '';
-  try {
-    const response = await fetch('/v1/assistant/explain', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, signal, body: JSON.stringify({ ...body, ...choice() }),
-    });
-    if (!response.ok || !response.body) {
-      sink.error(detailOf(await response.json().catch(() => null), response.status));
-      return;
-    }
-    const reader = response.body.getReader();
-    const decoder = new TextDecoder();
-    let buffer = '';
-    for (;;) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      buffer += decoder.decode(value, { stream: true });
-      let end: number;
-      while ((end = buffer.indexOf('\n')) >= 0) {
-        const line = buffer.slice(0, end).trim();
-        buffer = buffer.slice(end + 1);
-        if (!line) continue;
-        const event = JSON.parse(line) as { type: string; text?: string; message?: string };
-        if (event.type === 'text' && event.text) { text += event.text; sink.text(text); }
-        else if (event.type === 'error') { sink.error(event.message ?? 'CAD SI couldn’t explain this.'); return; }
-        else if (event.type === 'done') { sink.done(); return; }
-      }
-    }
-    if (text) sink.done();
-    else sink.error('CAD SI stopped without an explanation. Try again.');
-  } catch (error) {
-    if ((error as Error).name === 'AbortError') return;
-    sink.error(`CAD SI couldn’t be reached (${(error as Error).message}).`);
-  }
+/**
+ * Explain used to stream an answer from the built-in chat. CAD SI has no built-in chat now (a Bot works on cadsi.studio
+ * over MCP instead), so this says where to ask and never calls the old assistant route.
+ */
+export async function streamExplain(_body: ExplainBody, _signal: AbortSignal, sink: ExplainSink): Promise<void> {
+  sink.text(BOT_INSTEAD_NOTE);
+  sink.done();
 }
