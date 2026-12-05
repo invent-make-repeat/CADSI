@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ExternalLink, Pencil } from 'lucide-react';
-import { Button, Section } from '@/ui';
+import { Button, IconButton, Section } from '@/ui';
 import { startEditing, stopEditing, useEditing } from '@/state/propertiesEditing';
 import type { PartProperties } from '@/lib/api';
 import styles from './Panels.module.css';
@@ -43,7 +43,7 @@ export default function PartPropertiesFields({ title = 'Part number and descript
 export function EditPropertiesButton({ editKey, id }: { editKey: string; id: string }) {
   const open = useEditing(editKey);
   if (open) return null;
-  return <Button size="sm" variant="ghost" id={id} icon={<Pencil />} onClick={() => startEditing(editKey)}>Edit part number and description</Button>;
+  return <IconButton id={id} label="Edit part number and description" small onClick={() => startEditing(editKey)} style={{ flexShrink: 0 }}><Pencil /></IconButton>;
 }
 
 /** The fields under the header, hidden until Edit is clicked; Save or Cancel hides them again. */

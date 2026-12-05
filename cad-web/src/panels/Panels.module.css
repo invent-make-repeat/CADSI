@@ -18,6 +18,7 @@
 }
 .heroIcon[data-tone='sel'] { color: var(--sel); background: linear-gradient(180deg, var(--sel-soft), transparent), var(--bg-3); }
 .heroText { min-width: 0; flex: 1; }
+.heroTitleRow { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .heroTitle { font-size: var(--fs-lg); font-weight: 600; letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .heroSub { margin-top: 2px; font-size: var(--fs-xs); color: var(--text-3); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 

@@ -78,11 +78,13 @@ function DocumentInspector() {
       <div className={styles.hero}>
         <div className={styles.heroIcon}><Icon size={20} /></div>
         <div className={styles.heroText}>
-          <div className={styles.heroTitle} id="selection-name">{(pastVersion ? displayed?.name : doc.name) || 'Untitled'}</div>
+          <div className={styles.heroTitleRow}>
+            <div className={styles.heroTitle} id="selection-name">{(pastVersion ? displayed?.name : doc.name) || 'Untitled'}</div>
+            {canEditDoc && <EditPropertiesButton editKey={docKey} id="edit-part-properties" />}
+          </div>
           {doc.saved?.description && <div className={styles.heroAlias} id="selection-description">{doc.saved.description}</div>}
           {partNumberShown(doc.saved?.part_number ?? '', doc.name) && <div className={styles.heroAlias} id="selection-part-number">Part number {doc.saved?.part_number}</div>}
           {canEditDoc && !doc.saved?.description && !doc.saved?.part_number && <NoPropertiesHint id="selection-no-properties" />}
-          {canEditDoc && <div style={{ marginTop: 2 }}><EditPropertiesButton editKey={docKey} id="edit-part-properties" /></div>}
           <div className={styles.heroSub}><span id="selection-type">{blender ? 'Blender scene' : doc.kind === 'design' ? 'Design' : 'Part'}</span>{doc.saved && <span id="inspector-revision">· revision {pastVersion?.revision ?? doc.saved.revision}{pastVersion ? ' · preview' : ''}</span>}{metadata && <span>· {blender ? `${metadata.objects ?? 0} objects` : doc.kind === 'design' && metadata.components ? `${metadata.components} instances` : `${metadata.faces} faces`}</span>}</div>
         </div>
       </div>
@@ -252,12 +254,14 @@ function PickInspector({ picks }: { picks: Pick[] }) {
       <div className={styles.hero}>
         <div className={styles.heroIcon} data-tone="sel">{isComponent ? (node?.type === 'assembly' ? <Boxes size={19} /> : <Component size={19} />) : <SquareDashed size={19} />}</div>
         <div className={styles.heroText}>
-          <div className={styles.heroTitle} id="selection-name">{isComponent ? node?.name : info?.title}</div>
+          <div className={styles.heroTitleRow}>
+            <div className={styles.heroTitle} id="selection-name">{isComponent ? node?.name : info?.title}</div>
+            {isComponent && instanceName && !part?.alias && canEditInstance && <EditPropertiesButton editKey={instanceKey} id="edit-instance-properties" />}
+          </div>
           {part && subtitleOf(part) && <div className={styles.heroAlias} id="selection-description">{subtitleOf(part)}</div>}
           {part && partNumberShown(part.partNumber, node?.name) && <div className={styles.heroAlias} id="selection-part-number">Part number {part.partNumber}</div>}
           {part?.alias && <div className={styles.heroAlias} id="selection-alias">In this design: {part.alias}</div>}
           {isComponent && instanceName && !part?.alias && canEditInstance && !part?.description && !part?.partNumber && <NoPropertiesHint id="selection-no-properties" />}
-          {isComponent && instanceName && !part?.alias && canEditInstance && <div style={{ marginTop: 2 }}><EditPropertiesButton editKey={instanceKey} id="edit-instance-properties" /></div>}
           {isComponent && part?.alias && node?.documentId && <div style={{ marginTop: 2 }}><OpenOriginButton id="open-origin-header" onOpen={() => openPart(node.documentId!)} /></div>}
           <div className={styles.heroSub}><span id="selection-type">{isComponent ? (node?.type === 'assembly' ? 'Assembly' : node?.type === 'body' ? 'Body' : 'Part') : `${pick.kind} of ${node?.name ?? 'body'}`}</span></div>
         </div>
