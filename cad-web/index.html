@@ -10,6 +10,22 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // Boot guard: if the app never draws (a stale page after an update, or the app file failed to load), reload once, then show a message instead of a blank page.
+      (function () {
+        var KEY = 'cadsi-boot-reload', done = false;
+        function drawn() { var r = document.getElementById('root'); return !!(r && r.childElementCount > 0); }
+        function fail() {
+          if (done || drawn()) return;
+          try { if (!sessionStorage.getItem(KEY)) { sessionStorage.setItem(KEY, '1'); location.reload(); return; } } catch (e) {}
+          done = true;
+          var r = document.getElementById('root');
+          if (r) r.innerHTML = '<div style="font:15px/1.5 system-ui,sans-serif;color:#e8eaed;background:#0e1113;min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px"><div>CAD SI did not finish loading.<br><a href="/" style="color:#7fb2ff">Reload the page</a></div></div>';
+        }
+        window.addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') fail(); }, true);
+        setTimeout(function () { if (drawn()) { try { sessionStorage.removeItem(KEY); } catch (e) {} } else fail(); }, 12000);
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
