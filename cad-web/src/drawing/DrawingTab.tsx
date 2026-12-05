@@ -11,6 +11,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { FilePlus2, MessageSquare } from 'lucide-react';
 import { Button, ContextContent, ContextRoot, ContextTrigger, Spinner } from '@/ui';
 import { isPreviewStale, rolledDoc, useApp, type AppState } from '@/state/store';
+import { canEdit } from '@/review/review';
 import { declaresDrawing, drawingBuildFor, type SheetSource } from '@/state/actions';
 import { drawingShown } from '@/state/designTab';
 import type { Build, BuildMetadata, DrawingDimensionIssue } from '@/lib/api';
@@ -245,7 +246,7 @@ export default function DrawingTab() {
       <div className={styles.stage}>
         <div className={styles.bar} data-tone={tone}>
           <span className={styles.barStatus} id="drawing-status">{status}</span>
-          {sheets.markup.length > 1 && <SheetTabs count={sheets.markup.length} page={page} reports={reports} movable={!busy} onSelect={select} />}
+          {sheets.markup.length > 1 && <SheetTabs count={sheets.markup.length} page={page} reports={reports} movable={!busy && canEdit()} onSelect={select} />}
         </div>
         {markup ? <Paper markup={markup} stale={stale} redrawing={sheets.status === 'loading'} fitKey={`${page}`} report={report} call={call}
           dimensionsEditable={editable} balloonsEditable={balloonsEditable} locked={locked} />

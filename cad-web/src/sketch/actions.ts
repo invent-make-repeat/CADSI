@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { parsePlanes } from '@/lib/construction';
 import { get, set, toast, type Pick } from '@/state/store';
+import { refuseIfReviewing } from '@/review/review';
 import { advanceRollback, insertionPoint } from '@/modeling/rollback';
 import { faceFrame } from '@/viewport/faceFrame';
 import { setCode, updateModel } from '@/state/actions';
@@ -112,6 +113,7 @@ function setNavigation(sketching: boolean) {
 
 /** Opens a new sketch on `target`, or edits an existing sketch feature. */
 export async function startSketch(target: SketchTarget, feature?: ModelFeature) {
+  if (refuseIfReviewing()) return;
   const state = get();
   if (!state.doc.open || state.busy) return;
   if (useSketch.getState().active) return;
@@ -250,6 +252,7 @@ export function choosePlane(name: string) {
 
 /** Opens an existing sketch feature for editing. */
 export async function editSketch(featureId: string) {
+  if (refuseIfReviewing()) return;
   const doc = await parseModel(get().doc.code);
   const feature = doc.features.find((f) => f.id === featureId && f.kind === 'sketch');
   if (!feature) return;

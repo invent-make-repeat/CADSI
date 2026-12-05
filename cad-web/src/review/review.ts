@@ -5,13 +5,19 @@
  * answers GET /studio/access). Owner and Editor switch between Review and Edit with the top-bar toggle; a Reviewer is
  * always in Review. In Review every control that changes the model is removed (not merely disabled); viewing stays.
  * The right dock stays available: Inspector, source, comments, history and the Bot guide open read-only (no Edit, Save,
- * run, restore or other write actions). Comments stay as they are: readable, and writing is still refused.
- * The server refuses a Reviewer's changes too; reviewBlocksRequest is the app's own net for Review mode.
+ * run, restore or other write actions). canEdit() is false for everyone in Review, including an owner or Editor who
+ * switched to it; every write entry point must check it. Comments stay readable; writing is still refused in Review
+ * (reviewBlocksRequest, and a Reviewer's changes are also refused by the server).
+
  *
  * Exports that take model data off the server are turned off for now. STEP keeps its menu items and buttons, disabled
  * (it may come back); every other export is hidden.
  */
 import { create } from 'zustand';
+
+/** Bound by watchReview to the app toast; left unset in unit tests. */
+let notice: (title: string, detail: string) => void = () => {};
+export const bindReviewNotice = (fn: (title: string, detail: string) => void) => { notice = fn; };
 
 export type ShareRole = 'owner' | 'editor' | 'reviewer';
 export type ReviewMode = 'review' | 'edit';
@@ -22,6 +28,21 @@ export const useReview = create<ReviewState>(() => ({ role: 'owner', mode: 'edit
 /** True while the model can't be changed from this app: Review mode, or a Reviewer. */
 export const inReview = (state: ReviewState = useReview.getState()) => state.mode === 'review' || state.role === 'reviewer';
 export const useInReview = () => useReview((state) => inReview(state));
+
+/** False in Review for everyone (a Reviewer, and an owner or Editor who switched to Review). The one guard for write entry points. */
+export const canEdit = (state: ReviewState = useReview.getState()) => !inReview(state);
+export const useCanEdit = () => useReview((state) => canEdit(state));
+export const REVIEW_EDIT_TITLE = 'Review mode';
+export const REVIEW_EDIT_DETAIL = 'Switch to Edit to change the model.';
+/** Opening a design's component file is in-context editing (the Editing pill and isolated component). */
+export const isInContextEditPath = (path: string) => path.startsWith('components/');
+
+/** Toasts and returns true when Review must block a change; callers should return immediately. */
+export function refuseIfReviewing(detail = REVIEW_EDIT_DETAIL): boolean {
+  if (canEdit()) return false;
+  notice(REVIEW_EDIT_TITLE, detail);
+  return true;
+}
 
 /** Owner and Editor may switch; a Reviewer stays in Review. */
 export function setReviewMode(mode: ReviewMode) {

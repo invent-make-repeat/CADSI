@@ -17,6 +17,7 @@ import DocsGroup from './DocsGroup';
 import { BrowserGroup, NodeRow, SeeThroughButton } from '@/shell/Browser';
 import { useGroupOpen, useOnChange } from '@/state/treeOpen';
 import { get, isNodeVisible, samePick, set, setHover, useApp, type AppState, type Pick, type TreeNode } from '@/state/store';
+import { useCanEdit } from '@/review/review';
 import { setGroupShown, type VisibilityGroup } from '@/state/visibility';
 import { constructionFeatures, groupSketches, summarize, type Feature } from '@/lib/features';
 import { parsePlanes, type ConstructionPlane } from '@/lib/construction';
@@ -357,6 +358,7 @@ function ComponentContents({ path, component, summary, active, nodes, owner }: {
 
 /** A component (one file): click selects every placed instance, double-click or the pencil opens its file. */
 function ComponentRow({ path }: { path: string }) {
+  const writable = useCanEdit();
   const active = useApp((state) => state.doc.activeFile === path);
   const displayed = useApp((state) => state.displayed);
   const tree = useApp((state) => state.tree);
@@ -385,12 +387,12 @@ function ComponentRow({ path }: { path: string }) {
         title={`${path} · click to select${nodes.length > 1 ? ` its ${nodes.length} instances` : ''} · double-click to edit`}
         expanded={open} onToggle={() => setOpen(!open)} selected={!!picks.length && count === picks.length} partial={count > 0 && count < picks.length}
         dimmed={nodes.length > 0 && !shown}
-        onClick={(event) => selectPicks(picks, additive(event))} onDoubleClick={() => openFile(path)} onContextSelect={() => selectPicks(picks, false)}
+        onClick={(event) => selectPicks(picks, additive(event))} onDoubleClick={() => { if (writable) openFile(path); }} onContextSelect={() => selectPicks(picks, false)}
         onHover={(hovering) => setHover(hovering ? picks : null)}
         menu={<ItemMenu target={{ kind: 'component', id: component, path, name, nodes }} />}
         actions={<>
-          <button type="button" className={styles.eye} data-edit-component={component} aria-label={`Edit ${name}`} title={active ? `Editing ${path}` : `Edit ${path}`}
-            onClick={(event) => { event.stopPropagation(); openFile(path); }}><Pencil size={12} /></button>
+          {writable && <button type="button" className={styles.eye} data-edit-component={component} aria-label={`Edit ${name}`} title={active ? `Editing ${path}` : `Edit ${path}`}
+            onClick={(event) => { event.stopPropagation(); openFile(path); }}><Pencil size={12} /></button>}
           {nodes.length > 0 && shown && <SeeThroughButton nodes={nodes} name={name} handle={{ 'data-component-transparency': component }} />}
           {nodes.length > 0 && (
             <button type="button" className={styles.eye} data-hidden={!shown || undefined} data-component-visibility={component} aria-pressed={shown}

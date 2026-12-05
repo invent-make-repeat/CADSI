@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { Api, ApiError, importInfo, uploadImport, type StepImport } from '@/lib/api';
 import { call, ensureModel, insertFeature, nextId, parseModel, type Py } from '@/lib/modeling';
 import { get, patchDoc, set, toast, type AppState } from './store';
+import { refuseIfReviewing } from '@/review/review';
 import { componentPath, fileLabel, filesOf, withComponent, withLink } from './design';
 import { saveDraft, setCode, updateModel } from './actions';
 import { openTab } from './tabs';
@@ -71,6 +72,7 @@ const titleFor = (message: string | null) =>
 
 /** Uploads and checks a file; the dialog shows each step. A newer file supersedes this one. */
 export function startImport(file: File) {
+  if (refuseIfReviewing()) return;
   controller?.abort();
   const current = ++run;
   const fail = (title: string, detail: string) => { if (current === run) useImport.setState({ phase: 'failed', problem: { title, detail } }); };
@@ -281,6 +283,7 @@ export function installStepDrop(onOver: (over: boolean) => void) {
     if (vendor) {
       event.preventDefault();
       event.stopPropagation();
+      if (refuseIfReviewing()) return;
       receiveMcmasterFile(vendor);
       return;
     }
@@ -288,6 +291,7 @@ export function installStepDrop(onOver: (over: boolean) => void) {
     if (step) {
       event.preventDefault();
       event.stopPropagation();  // Captured before the message box, which only takes images.
+      if (refuseIfReviewing()) return;
       startImport(step);
     } else if (files.some((file) => !file.type.startsWith('image/'))) {
       event.preventDefault();

@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { get, set, toast } from '@/state/store';
+import { refuseIfReviewing } from '@/review/review';
 import { openFile, setCode } from '@/state/actions';
 import { componentOfNode } from '@/state/designRefs';
 import { componentPath } from '@/state/design';
@@ -35,6 +36,7 @@ function componentTarget(target: MaterialTarget | undefined, what: string): Mate
 }
 
 export function openMaterials(requested?: MaterialTarget) {
+  if (refuseIfReviewing()) return;
   const target = componentTarget(requested, 'a material');
   if (target === null) return;
   explicit = true;
@@ -49,6 +51,7 @@ export function openMaterials(requested?: MaterialTarget) {
 export const useAppearanceTool = create<{ open: boolean; target: MaterialTarget }>(() => ({ open: false, target: 'part' }));
 
 export function openAppearance(requested?: MaterialTarget) {
+  if (refuseIfReviewing()) return;
   const target = componentTarget(requested, 'an appearance');
   if (target === null) return;
   useAppearanceTool.setState({ open: true, target: target ?? defaultTarget() });

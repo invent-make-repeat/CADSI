@@ -27,6 +27,7 @@ import { linkParams } from '@/lib/safeUrl';
 import { zip } from '@/lib/zip';
 import { openXlsx, tableFileKind, XLSX_LIMITS, XlsxProblem } from '@/lib/xlsx';
 import { narrow } from './layout';
+import { isInContextEditPath, refuseIfReviewing } from '@/review/review';
 import { sheetMarkup } from '@/drawing/sheets';
 import { printSheets } from '@/drawing/print';
 import { showDrawingPreview } from '@/drawing/preview';
@@ -129,11 +130,11 @@ export function setCode(code: string) {
   // Every tool that rewrites the code comes through here; a circuit that's read-only on this server isn't changed.
   const locked = readOnlyReason(get());
   if (locked) { toast('info', readOnlyTitle(), locked); return; }
-  // Review mode (review/review.ts) changes nothing.
-  if (get().reviewing) { toast('info', 'Review mode', 'Switch to Edit to change the model.'); return; }
+  // Review mode (review/review.ts) changes nothing, including for an owner or Editor who switched to Review.
+  if (refuseIfReviewing()) return;
   patchDoc({ code }); saveDraft(); if (get().pastVersion) void leaveRevision();
 }
-export function setName(name: string) { if (get().reviewing) { toast('info', 'Review mode', 'Switch to Edit to change the model.'); return; } patchDoc({ name }); saveDraft(); retitle(); if (get().pastVersion) void leaveRevision(); }
+export function setName(name: string) { if (refuseIfReviewing()) return; patchDoc({ name }); saveDraft(); retitle(); if (get().pastVersion) void leaveRevision(); }
 function retitle() {
   const { doc } = get();
   document.title = doc.open ? `${doc.name.trim() || 'Untitled'} — CAD SI` : 'CAD SI';
@@ -202,7 +203,7 @@ export async function saveDocument(message?: string): Promise<boolean> {
   if (!state.doc.open || state.busy) return false;
   const locked = readOnlyReason(state);
   if (locked) { toast('info', readOnlyTitle(), locked); return false; }
-  if (state.reviewing) { toast('info', 'Review mode', 'Switch to Edit to save.'); return false; }
+  if (refuseIfReviewing('Switch to Edit to save.')) return false;
   if (state.doc.saved && !isDirty(state)) { toast('success', 'Already saved', `${state.doc.name} is saved on this device.`); return true; }
   const source = stored(state.doc);
   const marked = Object.entries(source.files).concat([[MAIN, source.code]]).find(([, text]) => /^(<<<<<<<|>>>>>>>) /m.test(text));
@@ -1506,6 +1507,7 @@ export async function leaveRevision() {
  * from the Versions tab.
  */
 export async function activateRevision(node: GraphNode, target: string) {
+  if (refuseIfReviewing('Switch to Edit to restore a revision.')) return;
   const state = get();
   const id = state.doc.saved?.id;
   if (!id || state.busy) return;
@@ -1651,6 +1653,8 @@ export async function reopenUnsaved(stash: DocStash, previewBuildId: string | nu
 export function openFile(path: string) {
   const { doc } = get();
   if (!hasFiles(doc.kind) || path === doc.activeFile || isImage(path)) return;  // A logo is data, never edited as text.
+  // In Review, opening a component file is in-context editing (the Editing pill). Viewing main.py / params.py stays.
+  if (isInContextEditPath(path) && refuseIfReviewing('Switch to Edit to edit a component.')) return;
   const files = filesOf(doc);
   if (files[path] === undefined) return;
   patchDoc({ files, activeFile: path, code: files[path] });
@@ -1690,6 +1694,7 @@ export const isOpening = () => get().busy && openingGeneration === generation;
 
 /** A new component in its own file, imported and placed in main.py, opened for editing. */
 export function addComponent(id: string, name: string): string | true {
+  if (refuseIfReviewing()) return 'Review mode: switch to Edit to add a component.';
   const { doc } = get();
   if (doc.kind !== 'design') return 'Components belong to designs.';
   if (!/^[a-z][a-z0-9_]{0,63}$/.test(id)) return 'Use lowercase letters, digits and underscores, starting with a letter.';

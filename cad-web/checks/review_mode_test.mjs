@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync, existsSync } from 'node:fs';
 import {
-  EXPORTS_OFF, STEP_EXPORTS, commandRemoved, inReview, keptInReviewMenu, removedInReview, reviewBlocksRequest, setReviewMode, useReview,
+  EXPORTS_OFF, STEP_EXPORTS, canEdit, commandRemoved, inReview, isInContextEditPath, keptInReviewMenu, refuseIfReviewing,
+  removedInReview, reviewBlocksRequest, setReviewMode, useReview,
 } from '../src/review/review.ts';
 
 const as = (role, mode) => useReview.setState({ role, mode });
@@ -122,4 +123,46 @@ test('the right dock opens in Review, with comments in the tab list, and write c
   const history = readFileSync(new URL('../src/panels/SteveHistory.tsx', import.meta.url), 'utf8');
   assert.match(history, /\{!reviewing && <button[^]*history-new-chat/);
   assert.match(history, /readOnly=\{reviewing\}/);
+});
+
+test('canEdit is false in Review for everyone, including an owner or Editor', () => {
+  as('reviewer', 'review');
+  assert.equal(canEdit(), false);
+  as('reviewer', 'edit');
+  assert.equal(canEdit(), false);
+  assert.equal(inReview(), true);
+  for (const role of ['owner', 'editor']) {
+    as(role, 'review');
+    assert.equal(canEdit(), false, role);
+    as(role, 'edit');
+    assert.equal(canEdit(), true, role);
+  }
+  assert.equal(isInContextEditPath('components/b003.py'), true);
+  assert.equal(isInContextEditPath('main.py'), false);
+  assert.equal(isInContextEditPath('params.py'), false);
+});
+
+test('every write entry point is gated on Review (canEdit / refuseIfReviewing / reviewing)', () => {
+  const files = {
+    'src/state/actions.ts': ['refuseIfReviewing', 'isInContextEditPath(path)'],
+    'src/sketch/actions.ts': ['refuseIfReviewing()'],
+    'src/modeling/dialog.ts': ['refuseIfReviewing()', 'canEdit()'],
+    'src/modeling/features.ts': ['if (canEdit())'],
+    'src/materials/actions.ts': ['refuseIfReviewing()'],
+    'src/drawing/state.ts': ['refuseIfReviewing()'],
+    'src/drawing/DrawingTab.tsx': ['canEdit()'],
+    'src/review/watch.ts': ['isInContextEditPath', 'openFile(MAIN)', 'cancelSketch', "tool: 'select'"],
+    'src/shell/TopBar.tsx': ['!reviewing && setEditing(true)'],
+    'src/state/imports.ts': ['refuseIfReviewing()'],
+    'src/workspaces/design/ModelStructure.tsx': ['useCanEdit', 'if (writable) openFile(path)'],
+    'src/commands.ts': ['commandRemoved(cmd.id)'],
+    'src/workspaces/design/ItemMenu.tsx': ['keptInReviewMenu', 'if (get().reviewing) return'],
+    'src/viewport/ContextMenu.tsx': ['keptInReviewMenu'],
+  };
+  for (const [file, needles] of Object.entries(files)) {
+    const src = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+    for (const needle of needles) {
+      assert.ok(src.includes(needle), `${file} should gate Review with ${needle}`);
+    }
+  }
 });

@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 import { FileCode, Import } from 'lucide-react';
 import { get, set, useApp } from '@/state/store';
+import { canEdit } from '@/review/review';
 import { modelingReport, type ModelFeature } from '@/lib/modeling';
 import { AxisIcon, CombineIcon, OriginIcon, SketchIcon, SplitIcon } from '@/icons/cad';
 import { editSketch } from '@/sketch/actions';
@@ -42,8 +43,11 @@ export function useFeatureRows(): FeatureRow[] | null {
 
 /** Double-click on a feature: the sketch editor, the feature dialog, or its code. */
 export function openRow(row: FeatureRow) {
-  if (row.kind === 'sketch' && row.id) { void editSketch(row.id); return; }
-  if (row.id && SPECS[row.kind] && row.editable) { void editFeature(row.id); return; }
+  // In Review, skip the edit dialog / sketch and only show the code (read-only).
+  if (canEdit()) {
+    if (row.kind === 'sketch' && row.id) { void editSketch(row.id); return; }
+    if (row.id && SPECS[row.kind] && row.editable) { void editFeature(row.id); return; }
+  }
   const code = get().doc.code;
   const [from, to] = row.feature.span;
   set({ sourceReveal: { from: Math.min(from, code.length), to: Math.min(to, code.length), nonce: Date.now() }, dockOpen: true, dockTab: 'source' });

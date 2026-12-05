@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { get as app, rolledDoc, set as setApp, toast, type Pick } from '@/state/store';
+import { canEdit, refuseIfReviewing } from '@/review/review';
 import { advanceRollback, insertionPoint, rolledCode } from './rollback';
 import { holdPreview, openFile, previewCode, releasePreview, restoreDisplayed, setCode, showPreview } from '@/state/actions';
 import { ensureModel, insertFeature, modelingReport, nextId, parseModel, pyString, replaceFeature, type ModelDoc, type ModelFeature } from '@/lib/modeling';
@@ -72,7 +73,7 @@ function context(doc: ModelDoc | null): Context {
 export async function openFeature(kind: string) {
   const spec = SPECS[kind];
   const state = app();
-  if (!spec || !state.doc.open || state.busy || state.reviewing) return;  // Review mode opens no tool that changes the model.
+  if (!spec || !state.doc.open || state.busy || !canEdit()) return;  // Review mode opens no tool that changes the model.
   const doc = await parseModel(state.doc.code);
   const values: Values = {};
   for (const field of spec.fields) values[field.key] = field.initial ?? '';
@@ -139,6 +140,7 @@ export async function convertToModel() {
 
 /** Opens an existing feature for editing (from the timeline or browser). */
 export async function editFeature(featureId: string) {
+  if (refuseIfReviewing()) return;
   const state = app();
   const doc = await parseModel(state.doc.code);
   const feature = doc.features.find((f) => f.id === featureId);

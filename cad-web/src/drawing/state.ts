@@ -7,6 +7,7 @@
 import { create } from 'zustand';
 import type { BuildMetadata } from '@/lib/api';
 import { get, isPreviewStale, set, toast } from '@/state/store';
+import { refuseIfReviewing } from '@/review/review';
 import { openFile, setCode, updateModel } from '@/state/actions';
 import { setDesignTab } from '@/state/designTab';
 import { MAIN, componentPath, filesOf } from '@/state/design';
@@ -58,6 +59,7 @@ export function selectItem(item: DrawingItem | null, sheet?: number) {
 
 /** Edits an item: selects it and shows its properties in the Inspector, with the cursor in `field` when given. */
 export function editItem(item: DrawingItem, field = 'first', sheet?: number) {
+  if (refuseIfReviewing()) return;
   selectItem(item, sheet);
   useDrawingTab.setState({ focus: { field, nonce: Date.now() } });
   set({ dockOpen: true, dockTab: 'properties' });
@@ -115,6 +117,7 @@ function writeSheet(index: number, call: DrawingCall, changes: Record<string, st
 
 /** Changes the shown sheet's arguments (Python text; undefined removes one) and rebuilds. */
 export async function editSheet(changes: Record<string, string | undefined>) {
+  if (refuseIfReviewing()) return;
   const current = currentCall();
   if (!current || !writeSheet(current.index, current.call, changes)) return;
   await rebuild();

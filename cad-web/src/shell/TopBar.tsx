@@ -320,6 +320,7 @@ function SaveState() {
 function ActiveTabContent() {
   const doc = useApp((state) => state.doc);
   const busy = useApp((state) => state.busy);
+  const reviewing = useApp((state) => state.reviewing);
   const editing = useApp((state) => state.renaming);
   const setEditing = (renaming: boolean) => set({ renaming });
   const input = useRef<HTMLInputElement>(null);
@@ -344,7 +345,7 @@ function ActiveTabContent() {
         />
       ) : (
         <Tip label="Rename" description="Double-click to rename this design." shortcut="F2">
-          <button type="button" id="view-name" className={styles.name} onDoubleClick={() => !busy && setEditing(true)}>{doc.name || 'Untitled'}</button>
+          <button type="button" id="view-name" className={styles.name} onDoubleClick={() => !busy && !reviewing && setEditing(true)}>{doc.name || 'Untitled'}</button>
         </Tip>
       )}
       <BranchSwitcher />
