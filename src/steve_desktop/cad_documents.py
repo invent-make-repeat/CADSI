@@ -68,6 +68,39 @@ def install(server):
             server.save()
             return shown(existing)
 
+    def material_reply(identifier):
+        from steve_desktop import doc_material, doc_properties
+        doc = server.state['documents'][identifier]
+        rows = doc_properties.linked_instances(server.state['documents'], server.state.get('builds'), doc)
+        return doc, rows, doc_material, doc_properties
+
+    @app.get('/v1/documents/{identifier}/material')
+    def get_material(identifier: str):
+        """The document's material (a Part: its `model.material`), its own components' (a Design) and each linked instance's origin material
+        (read only there), read from the source. Nothing is built or changed."""
+        with server.lock:
+            server.project_for(identifier)
+            doc, rows, doc_material, _ = material_reply(identifier)
+            return {'document_id': identifier, 'revision': doc['revision'], **doc_material.view(server.state['documents'], server.state.get('builds'), doc, rows, server.revision)}
+
+    @app.post('/v1/documents/{identifier}/material/edit')
+    def edit_material(identifier: str, body: dict):
+        """What setting materials would write: {"material": id|null} for a Part, {"components": {"<own component id>": id|null}} for a Design. Returns the
+        edited source (`code`, `files`) and `changes`; nothing is saved (the caller saves the revision, with its build check). A linked part or assembly is
+        refused (422 "linked_instance: ..."): its material is its origin's. `revision` (optional) must be the one the caller read."""
+        with server.lock:
+            server.project_for(identifier)
+            doc, rows, doc_material, doc_properties = material_reply(identifier)
+            if doc.get('deleted_at'):
+                raise HTTPException(409, 'The document is in the Trash; restore it first.')
+            if body.get('revision') is not None and body['revision'] != doc['revision']:
+                raise HTTPException(409, 'Document changed. Reopen or reconcile your edits.')
+            try:
+                planned = doc_material.plan(server.state['documents'], server.state.get('builds'), server.state.get('materials', {}), doc, body, doc_properties.is_linked, rows)
+            except ValueError as exc:
+                raise HTTPException(422, str(exc)) from None
+            return {'document_id': identifier, 'revision': doc['revision'], 'message': doc_material.message(planned['changes']) if planned['changed'] else None, **planned}
+
     @app.get('/v1/documents/{identifier}/package')
     def package(identifier: str, revision: int | None = None):
         documents, seen = [], set()

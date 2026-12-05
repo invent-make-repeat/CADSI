@@ -31,6 +31,8 @@ import { SheetSection } from '@/workspaces/sheetmetal/SheetPanels';
 import CircuitInspector from '@/workspaces/electronics/CircuitInspector';
 import DrawingInspector, { useDrawingSelection } from '@/drawing/Inspector';
 import DocsSection from './DocsSection';
+import MaterialLine from './MaterialLine';
+import { useMaterialView } from '@/state/materialView';
 import { EditPropertiesButton, EditablePartProperties, NoPropertiesHint, OpenOriginButton } from './PartPropertiesFields';
 import { infoForNode, saveProperties } from '@/state/partProperties';
 import { partNumberShown, subtitleOf } from '@/lib/partProperties';
@@ -73,6 +75,7 @@ function DocumentInspector() {
   // Edit (in the header) is offered only where the person can write this document's own part number and description.
   const canEditDoc = !!doc.saved && doc.branch === 'main' && !pastVersion && !readOnly && !reviewing;
   const docKey = `doc:${doc.saved?.id ?? ''}`;
+  const materials = useMaterialView();
   // A Blender scene (blender/blender_run.py) is measured from its meshes: objects, no faces or material mass.
   const blender = doc.kind === 'blender';
   return (
@@ -87,6 +90,7 @@ function DocumentInspector() {
           {doc.saved?.description && <div className={styles.heroAlias} id="selection-description">{doc.saved.description}</div>}
           {partNumberShown(doc.saved?.part_number ?? '', doc.name) && <div className={styles.heroAlias} id="selection-part-number">Part number {doc.saved?.part_number}</div>}
           {canEditDoc && !doc.saved?.description && !doc.saved?.part_number && <NoPropertiesHint id="selection-no-properties" />}
+          {doc.kind === 'part' && materials?.document.applies && <MaterialLine id="selection-material" materialId={materials.document.material} editKey={docKey} canEdit={canEditDoc} />}
           <div className={styles.heroSub}><span id="selection-type">{blender ? 'Blender scene' : doc.kind === 'design' ? 'Design' : 'Part'}</span>{doc.saved && <span id="inspector-revision">· revision {pastVersion?.revision ?? doc.saved.revision}{pastVersion ? ' · preview' : ''}</span>}{metadata && <span>· {blender ? `${metadata.objects ?? 0} objects` : doc.kind === 'design' && metadata.components ? `${metadata.components} instances` : `${metadata.faces} faces`}</span>}</div>
         </div>
       </div>
@@ -225,6 +229,7 @@ function PickInspector({ picks }: { picks: Pick[] }) {
   const model = viewer.model;
   const info = useMemo(() => (model && picks.length === 1 ? describe(model, picks[0]) : null), [model, picks, version, units]); // eslint-disable-line react-hooks/exhaustive-deps
   const reviewing = useInReview();
+  const materials = useMaterialView();
   if (!model) return null;
   if (picks.length > 1) {
     const box = new THREE.Box3();
@@ -264,6 +269,13 @@ function PickInspector({ picks }: { picks: Pick[] }) {
           {part && subtitleOf(part) && <div className={styles.heroAlias} id="selection-description">{subtitleOf(part)}</div>}
           {part && partNumberShown(part.partNumber, node?.name) && <div className={styles.heroAlias} id="selection-part-number">Part number {part.partNumber}</div>}
           {part?.alias && <div className={styles.heroAlias} id="selection-alias">In this design: {part.alias}</div>}
+          {isComponent && instanceName && (() => {
+            const own = !part?.alias ? materials?.components[model.instanceOf(pick.node)?.component ?? ''] : undefined;
+            const row = part?.alias ? materials?.linked_instances.find((r) => r.instance === instanceName) : undefined;
+            const single = (o: { material?: string | null; components?: Record<string, string> } | null | undefined) => (o && 'material' in o ? o.material ?? null : undefined);
+            if (row) return <MaterialLine id="selection-material" materialId={single(row.pinned)} latestId={single(row.latest)} inherited editKey={instanceKey} canEdit={false} />;
+            return own ? <MaterialLine id="selection-material" materialId={own.material} editKey={instanceKey} canEdit={canEditInstance} /> : null;
+          })()}
           {isComponent && instanceName && !part?.alias && canEditInstance && !part?.description && !part?.partNumber && <NoPropertiesHint id="selection-no-properties" />}
           {isComponent && part?.alias && node?.documentId && <div style={{ marginTop: 2 }}><OpenOriginButton id="open-origin-header" onOpen={() => openPart(node.documentId!)} /></div>}
           <div className={styles.heroSub}><span id="selection-type">{isComponent ? (node?.type === 'assembly' ? 'Assembly' : node?.type === 'body' ? 'Body' : 'Part') : `${pick.kind} of ${node?.name ?? 'body'}`}</span></div>

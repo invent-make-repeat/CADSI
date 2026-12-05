@@ -656,6 +656,8 @@ export const Api = {
   /** Part number and Description of a document, or of its placed instances (null removes an override): a new revision, same source. */
   setProperties: (id: string, body: PartProperties & { revision?: number; instance_properties?: Record<string, PartProperties | null> }) =>
     api<CadDocument>(`/v1/documents/${id}/properties`, json('PUT', body)),
+  /** A document's materials, read from its source: a part's, a design's own components', and each linked instance's origin material (pinned and latest). */
+  materialView: (id: string) => api<MaterialView>(`/v1/documents/${id}/material`),
   updateDocument: (id: string, body: { name: string; kind: Kind; code: string; files?: Record<string, string>; links?: Record<string, LinkRef>; preview_build_id: string | null; revision: number; message?: string }) =>
     api<CadDocument>(`/v1/documents/${id}`, json('PUT', body)),
   /** Saves a shop revision's succeeded build into the manufacturing library: each item created, revised or unchanged. */
@@ -950,3 +952,12 @@ export function serverCapabilities(): Promise<Capabilities> {
 }
 import localPlate from '@/local-examples/plate.py?raw';
 import localDesign from '@/local-examples/design.py?raw';
+
+/** What GET /v1/documents/{id}/material answers (ids only: the app looks the names up in the material library). */
+export interface MaterialOrigin { material?: string | null; components?: Record<string, string> }
+export interface MaterialView {
+  document_id: string; revision: number; kind: string;
+  document: { applies: boolean; material?: string | null };
+  components: Record<string, { material: string | null }>;
+  linked_instances: { instance: string; document_id: string | null; pinned_revision: number | null; latest_revision: number | null; pinned: MaterialOrigin | null; latest: MaterialOrigin | null }[];
+}

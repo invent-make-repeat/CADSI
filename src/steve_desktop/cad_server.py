@@ -504,6 +504,9 @@ class LocalCadServer:
         def store_material(body, identifier):
             record = {**checked_material(body), 'id': identifier, 'updated_at': now()}
             with self.lock:
+                library = body.library or self.state.get('materials', {}).get(identifier, {}).get('library')
+                if library:
+                    record['library'] = library
                 self.state.setdefault('materials', {})[identifier] = record
                 self.save()
             return record

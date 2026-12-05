@@ -37,6 +37,8 @@ class MaterialBody(BaseModel):
     description: str = Field(default="", max_length=1000)
     color: str | None = Field(default=None, max_length=7)
     properties: dict[str, StrictFloat | None] = Field(default_factory=dict, max_length=len(UNITS))
+    # Hosted: the account (library) a custom material belongs to; set by the Studio Worker, never shown as a material value.
+    library: str | None = Field(default=None, max_length=64, pattern=r'^[A-Za-z0-9_.:-]+$')
 
 
 def _clean(text: str) -> str:
