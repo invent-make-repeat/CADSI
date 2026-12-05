@@ -7,6 +7,7 @@ import VersionsPanel from '@/panels/versions/VersionsPanel';
 import { modKey } from '@/lib/format';
 import { panelOfTab, panelTab, usePanels } from '@/connectors/panels';
 import PanelFrame from '@/connectors/PanelFrame';
+import { ProductNavEntry } from '@/product/ProductNav';
 import styles from './Dock.module.css';
 
 const TABS: { id: 'model' | 'versions' | `panel:${string}`; label: string; icon: typeof ListTree }[] = [
@@ -45,6 +46,8 @@ export default function LeftPanel() {
           <IconButton small label="Hide panel" shortcut={`${modKey}+B`} onClick={() => set({ browserOpen: false })}><PanelLeftClose /></IconButton>
         </span>
       </div>
+      {/* The Product of this document's library, at the top of every list here (nothing when it has none). */}
+      <ProductNavEntry />
       <div className={styles.body}>
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={tab} className={styles.pane} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 8 }} transition={{ duration: 0.16, ease: [0.2, 0, 0, 1] }}>

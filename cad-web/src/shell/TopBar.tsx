@@ -6,7 +6,7 @@ import { openDesktop } from '@/localDesktop';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useIsPresent } from 'motion/react';
 import { DropdownMenu } from 'radix-ui';
-import { Bolt, Box, Bug, ChevronDown, CircleHelp, Copy, Download, Eye, FolderInput, Hand, Factory, FolderOpen, Import, Inbox, KeyRound, Layers3, Library, Lightbulb, LogOut, Maximize2, MessageSquare, Minimize2, Monitor, Moon, Package, Pencil, Plug, Save, Search, Settings, Shapes, ShieldCheck, Sparkles, Store, Sun, User, Users, Workflow, X } from 'lucide-react';
+import { BookOpen, Trash2, Bolt, Box, Bug, ChevronDown, CircleHelp, Copy, Download, Eye, FolderInput, Hand, Factory, FolderOpen, Import, Inbox, KeyRound, Layers3, Library, Lightbulb, LogOut, Maximize2, MessageSquare, Minimize2, Monitor, Moon, Package, Pencil, Plug, Save, Search, Settings, Shapes, ShieldCheck, Sparkles, Store, Sun, User, Users, Workflow, X } from 'lucide-react';
 import { openDocs, openWhatsNew } from '@/lib/docs';
 import { usePendingRuns, watchPendingRuns } from '@/lib/pendingRuns';
 import { openRmfgOrders, ordersSummary, useRmfgOrders } from '@/lib/rmfgOrders';
@@ -21,6 +21,8 @@ import { setThemeChoice, useThemeChoice, type ThemeChoice } from '@/state/theme'
 import { chooseStepFile } from '@/state/imports';
 import { NO_LIBRARIES, openLibrary, refreshLibraries, useLibraries } from '@/state/libraries';
 import { agentFileName, syncAgentLibrary, useAgentLibrary } from '@/state/agentLibrary';
+import { openPageDoc, refreshPageDocs, setPageDocTrashed, usePageDocs } from '@/state/pageDocs';
+import { openProduct, refreshProducts, setProductTrashed, useProducts } from '@/state/products';
 import { sceneAnimated, setDesignTab, shownTab } from '@/state/designTab';
 import { modKey } from '@/lib/format';
 import BrandLockup from './BrandLockup';
@@ -67,7 +69,7 @@ function FileMenu() {
   const role = useReview((state) => state.role);
   const mode = useReview((state) => state.mode);
   return (
-    <Menu onOpenChange={(open) => { if (open) void refreshLibraries(); }}>
+    <Menu onOpenChange={(open) => { if (open) { void refreshLibraries(); void refreshPageDocs(); void refreshProducts(); } }}>
       <MenuTrigger asChild>
         <button type="button" className={styles.fileMenu} id="file-menu" aria-label="File">File<ChevronDown size={13} className={styles.chevron} /></button>
       </MenuTrigger>
@@ -75,6 +77,7 @@ function FileMenu() {
         {!reviewing && <>
         <MenuItem icon={<Box size={15} />} shortcut="Alt+N" onSelect={() => runCommand('doc.new.part')}>New part</MenuItem>
         <MenuItem icon={<Layers3 size={15} />} onSelect={() => runCommand('doc.new.design')}>New design</MenuItem>
+        {isHostedWorkspace() && <MenuItem icon={<Package size={15} />} onSelect={() => useProducts.setState({ creating: true })}>New product…</MenuItem>}
         {electronics && <MenuItem icon={<CircuitIcon size={15} />} onSelect={() => runCommand('doc.new.circuit')}>New circuit</MenuItem>}
         {blenderInstalled && <MenuItem icon={<Shapes size={15} />} onSelect={() => runCommand('doc.new.blender')}>New Blender scene</MenuItem>}
         </>}
@@ -101,6 +104,8 @@ function FileMenu() {
         {/* Review | Edit (the top bar's toggle): a Reviewer can't switch to Edit; the row stays, disabled. */}
         <MenuItem icon={<Eye size={15} />} checked={reviewing} onSelect={() => setReviewMode('review')}>Review</MenuItem>
         <MenuItem icon={<Pencil size={15} />} checked={!reviewing && mode === 'edit'} disabled={role === 'reviewer'} reason={role === 'reviewer' ? 'You were shared this folder as a Reviewer.' : undefined} onSelect={() => setReviewMode('edit')}>Edit</MenuItem>
+        <ProductItems />
+        <PageDocItems />
         <ExportMenuItems label="Export" />
         {HOSTED_SERVICES && <MenuItem icon={<Workflow size={15} />} onSelect={() => runCommand('app.runAction')}>Run an action…</MenuItem>}
         <MenuSeparator />
@@ -146,6 +151,47 @@ function AgentLibraryItems() {
       ))}
       {failed.map((file) => (
         <MenuItem key={file.path} icon={<Library size={15} />} disabled reason={file.cad?.error ?? 'Couldn’t read this file.'}>{`Agent library: ${agentFileName(file.path)} not added`}</MenuItem>
+      ))}
+    </>
+  );
+}
+
+/** File → Products: the Product of each library this person may open; owners can restore one from Trash. */
+function ProductItems() {
+  const list = useProducts((state) => state.list);
+  const present = (list ?? []).filter((product) => product.state === 'present');
+  const trashed = (list ?? []).filter((product) => product.state === 'in_trash' && product.role === 'owner');
+  if (!present.length && !trashed.length) return null;
+  return (
+    <>
+      <MenuSeparator />
+      <MenuLabel>Products</MenuLabel>
+      {present.slice(0, 30).map((product) => (
+        <MenuItem key={product.id} icon={<Package size={15} />} onSelect={() => { void openProduct(product); }}>{product.name}</MenuItem>
+      ))}
+      {trashed.slice(0, 10).map((product) => (
+        <MenuItem key={product.id} icon={<Trash2 size={15} />} reason="In Trash: restore it to open it again." onSelect={() => { void setProductTrashed(product, false); }}>{`Restore from Trash: ${product.name}`}</MenuItem>
+      ))}
+    </>
+  );
+}
+
+/** File → Docs: page docs (stored web pages, navigable like their site) this person may open; viewing only, so they
+ * show in Review too. Docs in Trash can be restored by their owner (nothing is ever deleted here). */
+function PageDocItems() {
+  const list = usePageDocs((state) => state.list);
+  const present = (list ?? []).filter((doc) => doc.state === 'present');
+  const trashed = (list ?? []).filter((doc) => doc.state === 'in_trash' && doc.role === 'owner');
+  if (!present.length && !trashed.length) return null;
+  return (
+    <>
+      <MenuSeparator />
+      <MenuLabel>Docs</MenuLabel>
+      {present.slice(0, 30).map((doc) => (
+        <MenuItem key={doc.id} icon={<BookOpen size={15} />} reason={doc.folder?.path ? `In ${doc.folder.path}` : undefined} onSelect={() => { void openPageDoc(doc); }}>{doc.name}</MenuItem>
+      ))}
+      {trashed.slice(0, 10).map((doc) => (
+        <MenuItem key={doc.id} icon={<Trash2 size={15} />} reason="In Trash: restore it to open it again." onSelect={() => { void setPageDocTrashed(doc, false); }}>{`Restore from Trash: ${doc.name}`}</MenuItem>
       ))}
     </>
   );

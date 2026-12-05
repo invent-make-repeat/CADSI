@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Code2, History, MessageSquare, MessageSquareText, PackagePlus, PanelRightClose, Plug, SlidersHorizontal } from 'lucide-react';
 import { set, useApp, type AppState, type DockTab } from '@/state/store';
+import { useProducts } from '@/state/products';
 import Properties from '@/panels/Properties';
 import Assistant from '@/panels/Assistant';
 import FeaturePanel from '@/modeling/FeaturePanel';
@@ -47,8 +48,10 @@ export default function Dock() {
   const tab = (selected === 'tool' && !tools.length) || (selected !== 'tool' && !tabs.some((item) => item.id === selected)) ? 'properties' : selected;
   const panel = panels.find((item) => item.id === panelOfTab(tab));
   const ToolIcon = tools[0]?.icon;
+  // In the Product view the dock keeps the same tabs and Hide panel, but the body stays empty (Product tools later).
+  const productOpen = useProducts((state) => !!state.viewing);
   return (
-    <div className={styles.dock}>
+    <div className={styles.dock} id={productOpen ? 'product-right' : undefined} aria-label={productOpen ? 'Product panel' : undefined}>
       <div className={styles.tabs} role="tablist" aria-label="Inspector panels">
         <AnimatePresence initial={false}>
           {tools.length > 0 && ToolIcon && (
@@ -76,7 +79,8 @@ export default function Dock() {
         })}
         <IconButton small label="Hide panel" shortcut={`${modKey}+.`} className={styles.close} onClick={() => set({ dockOpen: false })}><PanelRightClose /></IconButton>
       </div>
-      <div className={styles.body}>
+      <div className={styles.body} id={productOpen ? 'product-right-body' : undefined}>
+        {productOpen ? null : (
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={tab}
@@ -96,6 +100,7 @@ export default function Dock() {
             {panel && <PanelFrame panel={panel} />}
           </motion.div>
         </AnimatePresence>
+        )}
       </div>
     </div>
   );

@@ -33,6 +33,8 @@ import { deletionCheck, moveToTrash, onTrashChange, UNDO_MS, type DeletionCheck 
 import { Trash } from '@/lib/trash';
 import { ANALYSES, count, ease, exactTime, KindIcon, Message, ScrollRoot, Thumb } from './LibraryParts';
 import TrashView from './TrashView';
+import PageDocsHere from './PageDocsHere';
+import { ProductsHere } from '@/product/ProductNav';
 import styles from './OpenDialog.module.css';
 
 type View = 'grid' | 'list';
@@ -1493,6 +1495,8 @@ function Browser({ mode }: { mode: BrowseMode }) {
             <div className={styles.scroller} ref={setScroller} data-view={view}>
               <ScrollRoot.Provider value={scroller}>
                 <motion.div key={view} className={styles.pane} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.16 }}>
+                  {!linking && hosted && <ProductsHere here={here} query={query} onOpen={() => set({ dialog: null })} />}
+                  {!linking && hosted && <PageDocsHere here={here} query={query} onOpen={() => set({ dialog: null })} />}
                   {body}
                 </motion.div>
               </ScrollRoot.Provider>

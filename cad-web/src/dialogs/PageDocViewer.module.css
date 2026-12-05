@@ -1,0 +1,18 @@
+/* Colorblind-safe chrome: blue for the docs label and links, orange for the Trash action, text labels on everything. */
+.overlay { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; background: var(--bg, #fff); }
+.bar { display: flex; align-items: center; gap: 10px; padding: 6px 12px; border-bottom: 2px solid #0072b2; background: var(--panel, #f7f9fb); font-size: 13px; min-height: 40px; }
+.kind { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 4px; background: #0072b2; color: #fff; font-weight: 600; }
+.name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 40vw; }
+.note { color: var(--muted, #555); font-size: 12px; }
+.note[data-role='reviewer'] { color: #6a3d9a; font-weight: 600; }
+.spacer { flex: 1; }
+.link, .trash, .close { display: inline-flex; align-items: center; gap: 5px; border-radius: 4px; padding: 4px 10px; font: inherit; cursor: pointer; background: transparent; }
+.link { border: 1px solid #0072b2; color: #0072b2; }
+.trash { border: 1px solid #d55e00; color: #d55e00; }
+.close { border: 1px solid var(--border, #888); color: inherit; }
+.link:focus-visible, .trash:focus-visible, .close:focus-visible { outline: 2px solid #e69f00; outline-offset: 1px; }
+.frame { flex: 1; width: 100%; border: 0; background: #fff; }
+.here { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 4px 10px; font-size: 12px; }
+.hereLabel { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: #0072b2; }
+.hereItem { display: inline-flex; align-items: center; gap: 5px; border: 1px solid #0072b2; color: inherit; background: transparent; border-radius: 4px; padding: 3px 8px; font: inherit; cursor: pointer; }
+.hereItem:focus-visible { outline: 2px solid #e69f00; outline-offset: 1px; }

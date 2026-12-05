@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { Fragment, lazy, Suspense, useEffect } from 'react';
 import { watchReview } from '@/review/watch';
 import { useReview } from '@/review/review';
 import { isHostedWorkspace } from '@/hosted';
@@ -43,6 +43,9 @@ import AnimationStrip from '@/motion/AnimationStrip';
 import SceneAnimationStrip from '@/motion/SceneAnimationStrip';
 import DrawingTab from '@/drawing/DrawingTab';
 import DocsView from '@/workspaces/design/DocsView';
+import { ProductDocs, ProductLeftPanel, ProductToolbar } from '@/product/ProductView';
+import { refreshLibraryTree, useProducts } from '@/state/products';
+import { refreshPageDocs } from '@/state/pageDocs';
 import { useDocs } from '@/state/docsTree';
 import { useFeatureSync } from '@/workspaces/design/FeatureTree';
 import { useBranchSync } from './BranchSwitcher';
@@ -69,15 +72,20 @@ export default function App() {
   const documentId = useApp((state) => state.doc.saved?.id ?? null);
   const designOpen = useApp((state) => state.workspace === 'design' && state.doc.open);
   const docsOpen = useDocs((state) => !!state.viewing && state.viewing.documentId === documentId) && designOpen;
-  const browserOpen = useApp((state) => state.browserOpen) && !docsOpen;
+  // The Product view (product/ProductView.tsx): its own toolbar and center docs, in the same shell as a Part or Design
+  // (same side panels, snap, rails, and stored widths).
+  const productOpen = useProducts((state) => !!state.viewing);
+  const productId = useProducts((state) => state.viewing?.product.id ?? null);
+  const browserOpen = useApp((state) => state.browserOpen) && (!docsOpen || productOpen);
   // Review mode: the dock's every tab edits (properties, parts, source, CAD SI, comments, history restore), so it is put away.
-  const dockOpen = useApp((state) => state.dockOpen && !state.reviewing) && !docsOpen;
+  const dockOpen = useApp((state) => state.dockOpen && !state.reviewing) && (!docsOpen || productOpen);
   const browserWidth = useApp((state) => state.browserWidth);
   const dockWidth = useApp((state) => state.dockWidth);
   const resizing = useApp((state) => state.resizing);
   const tools = useActiveTools();
   useFeatureSync();
   useBranchSync();
+  useEffect(() => { if (productId) { void refreshLibraryTree(); void refreshPageDocs(); } }, [productId]);
   const panelTransition = resizing ? { duration: 0 } : { type: 'spring' as const, stiffness: 420, damping: 42 };
 
   // An invitation link (?folder=) names a folder: once the app is up (after CAD SI sign-in) Open shows it. The link grants nothing:
@@ -129,19 +137,19 @@ export default function App() {
 
   return (
     <TooltipProvider>
-      <div className={styles.app} data-workspace={workspace} data-docs={docsOpen || undefined}>
+      <div className={styles.app} data-workspace={workspace} data-docs={(docsOpen && !productOpen) || undefined} data-product={productOpen || undefined}>
         <TopBar />
         <div><UpdateNotice /></div>
         <OAuthConsent />
         <InvitationDialog />
         <CopyDialog />
         {/* The model edit toolbar (Sketch / Create…) has nothing to act on in the docs view; Back to model brings it back. */}
-        {docsOpen ? null : <ErrorBoundary name="Ribbon"><Ribbon /></ErrorBoundary>}
-        <main className={styles.main}>
+        {productOpen ? <ErrorBoundary name="Product toolbar"><ProductToolbar /></ErrorBoundary> : docsOpen ? null : <ErrorBoundary name="Ribbon"><Ribbon /></ErrorBoundary>}
+        <main className={styles.main} id={productOpen ? 'product-view' : undefined} data-product-id={productId || undefined}>
           {/* Phone width only (CSS): a tap beside an open drawer closes it. Not while a tool's options are open, whose picks are on the canvas. */}
           {(browserOpen || (dockOpen && !tools.length)) && <div className={styles.scrim} aria-hidden onClick={() => set({ browserOpen: false, ...(tools.length ? {} : { dockOpen: false }) })} />}
           <AnimatePresence initial={false}>
-            {docsOpen ? null : browserOpen ? (
+            {!productOpen && docsOpen ? null : browserOpen ? (
               <motion.aside
                 key="browser"
                 className={styles.sidePanel}
@@ -151,14 +159,20 @@ export default function App() {
                 exit={{ width: 0, opacity: 0 }}
                 transition={panelTransition}
               >
-                <div className={styles.sideInner} style={{ width: browserWidth }}><ErrorBoundary name="Browser"><LeftPanel /></ErrorBoundary></div>
+                <div className={styles.sideInner} style={{ width: browserWidth }}><ErrorBoundary name={productOpen ? 'Product library' : 'Browser'}>{productOpen ? <ProductLeftPanel /> : <LeftPanel />}</ErrorBoundary></div>
                 <Resizer side="left" />
               </motion.aside>
             ) : <PanelRail key="browser-rail" side="left" transition={panelTransition} />}
           </AnimatePresence>
-          <section className={styles.center}><ErrorBoundary name="Viewport"><Viewport /></ErrorBoundary><ErrorBoundary name="Timeline"><Timeline /></ErrorBoundary><ErrorBoundary name="Animation"><AnimationStrip /></ErrorBoundary><ErrorBoundary name="Scene animation"><SceneAnimationStrip /></ErrorBoundary><ErrorBoundary name="Drawing"><DrawingTab /></ErrorBoundary><ErrorBoundary name="Docs"><DocsView /></ErrorBoundary></section>
+          <section className={styles.center} aria-label={productOpen ? 'Docs' : undefined}>
+            {productOpen ? <ProductDocs /> : (
+              <Fragment key="cad-center">
+                <ErrorBoundary name="Viewport"><Viewport /></ErrorBoundary><ErrorBoundary name="Timeline"><Timeline /></ErrorBoundary><ErrorBoundary name="Animation"><AnimationStrip /></ErrorBoundary><ErrorBoundary name="Scene animation"><SceneAnimationStrip /></ErrorBoundary><ErrorBoundary name="Drawing"><DrawingTab /></ErrorBoundary><ErrorBoundary name="Docs"><DocsView /></ErrorBoundary>
+              </Fragment>
+            )}
+          </section>
           <AnimatePresence initial={false}>
-            {docsOpen ? null : dockOpen ? (
+            {!productOpen && docsOpen ? null : dockOpen ? (
               <motion.aside
                 key="dock"
                 className={`${styles.sidePanel} ${styles.dockPanel}`}

@@ -1,6 +1,8 @@
 import BlenderRenders from './BlenderRenders';
 import { useApp } from '@/state/store';
 import OpenDialog from './OpenDialog';
+import PageDocViewer from './PageDocViewer';
+import { NewProductDialog } from '@/product/ProductNav';
 import UnsavedDialog from './UnsavedDialog';
 import ConflictDialog from './ConflictDialog';
 import NewDialog from './NewDialog';
@@ -53,6 +55,8 @@ export default function Dialogs() {
     <>
       <BlenderRenders open={dialog === 'blender-renders'} />
       <OpenDialog open={dialog === 'open'} />
+      <PageDocViewer />
+      <NewProductDialog />
       <UnsavedDialog open={dialog === 'unsaved'} />
       <ConflictDialog open={dialog === 'conflict'} />
       <NewDialog open={dialog === 'new'} />

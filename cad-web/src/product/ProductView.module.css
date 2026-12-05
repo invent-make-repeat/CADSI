@@ -1,0 +1,93 @@
+/* Product view. Colorblind-safe: purple marks a Product (always with the word "Product"), blue the docs and links,
+   orange Trash; every control has a text label, never colour alone.
+   The toolbar strip matches the ribbon (same height, gradient, 1px bottom border and accent) so switching
+   between a Product and a Part or Design doesn't jump the work area. */
+.toolbar {
+  position: relative;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  min-height: var(--ribbon-h, 44px);
+  background: linear-gradient(180deg, var(--bg-2), var(--bg-1));
+  border-bottom: 1px solid var(--line-2);
+  box-shadow: 0 1px 0 rgb(0 0 0 / 0.25);
+  color: var(--text-1);
+  font-size: var(--fs-sm, 13px);
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.accent {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, var(--ws) 22%, var(--ws) 30%, transparent 70%);
+  opacity: 0.55;
+  pointer-events: none;
+}
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 4px; background: #6a3d9a; color: #fff; font-weight: 600; white-space: nowrap; }
+.name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 28vw; }
+.muted { color: var(--text-3); font-size: var(--fs-xs, 12px); white-space: nowrap; }
+.spacer { flex: 1; }
+.btn { display: inline-flex; align-items: center; gap: 5px; border-radius: 4px; padding: 4px 10px; font: inherit; cursor: pointer; background: transparent; color: inherit; border: 1px solid var(--line-2); white-space: nowrap; }
+.btn[data-tone='link'] { border-color: #0072b2; color: #0072b2; }
+.btn[data-tone='trash'] { border-color: #d55e00; color: #d55e00; }
+.btn[aria-pressed='true'] { background: var(--bg-3); }
+.btn:focus-visible, .row:focus-visible, .nav:focus-visible { outline: 2px solid #e69f00; outline-offset: 1px; }
+.frame { flex: 1; width: 100%; border: 0; background: #fff; }
+.empty { padding: 14px 10px; color: var(--text-3); font-size: var(--fs-sm, 13px); }
+.treeWrap { position: absolute; inset: 0; overflow: auto; padding: 6px 6px 24px; font-size: var(--fs-sm, 13px); }
+/* Library rows match the model browser (27px, same type and spacing) so the list doesn't jump when switching. */
+.row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  height: 27px;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--fs-sm, 13px);
+  padding: 0 4px 0 2px;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.row:hover { background: var(--bg-3); }
+.kind { margin-left: auto; padding-left: 6px; font-size: var(--fs-xs, 12px); color: var(--text-3); }
+/* Outlined Product entry at the top of every left panel (Product, Part, and Design). Purple outline and a filled
+   "Product" badge, never colour alone. */
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 6px 2px;
+  padding: 5px 8px;
+  border: 1px solid #6a3d9a;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--fs-sm, 13px);
+  cursor: pointer;
+  text-align: left;
+}
+.nav[aria-current='true'] { cursor: default; }
+.nav b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.navTag { margin-left: auto; padding: 0 6px; border-radius: 3px; background: #6a3d9a; color: #fff; font-size: var(--fs-2xs, 11px); font-weight: 600; }
+.here { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 4px 4px; font-size: 12px; }
+.hereLabel { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: #6a3d9a; }
+.hereItem { display: inline-flex; align-items: center; gap: 5px; border: 1px solid #6a3d9a; color: inherit; background: transparent; border-radius: 4px; padding: 3px 8px; font: inherit; cursor: pointer; }
+.hereWrap { display: inline-flex; align-items: center; gap: 2px; }
+.overlay { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; background: rgba(0, 0, 0, 0.35); }
+.dialog { width: min(440px, 92vw); background: var(--bg-1); color: var(--text-1); border: 1px solid var(--line-2); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 10px; font-size: var(--fs-sm, 13px); }
+.dialog label { display: flex; flex-direction: column; gap: 4px; }
+.dialog input, .dialog select { font: inherit; padding: 5px 8px; border: 1px solid var(--line-2); border-radius: 4px; background: var(--bg-0); color: inherit; }
+.dialogButtons { display: flex; justify-content: flex-end; gap: 8px; }
