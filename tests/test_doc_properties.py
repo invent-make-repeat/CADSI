@@ -1,6 +1,9 @@
 """A document's Part number and Description: kept in its record, a new revision per change, never in the source."""
+import io
 import tempfile
+import time
 import unittest
+import zipfile
 from fastapi.testclient import TestClient
 from steve_desktop import doc_properties
 from steve_desktop.cad_document import bracket
@@ -97,6 +100,53 @@ class ReportTests(unittest.TestCase):
         self.assertEqual((row['part_number'], row['description']), ('K02-A', 'Entry sign'))
         plain = drawing._bom_row({'item': 'signage', 'name': 'K02', 'kind': 'part', 'link': True, 'revision': 2, 'quantity': 1})
         self.assertEqual((plain['part_number'], plain['description']), ('', 'Linked part, revision 2'))
+
+
+class DrawingBuildTests(unittest.TestCase):
+    """A real build: a design linking a part with a Part number and Description, and its drawing's parts list."""
+    CODE = ('from steve import Design\nfrom steve.drawing import Drawing\nfrom links import signage\n'
+            'design = Design("Sign")\ndesign.add(signage())\nresult = design.result()\nDrawing(result, title="Sign", bom=True)\n')
+
+    def build(self, client, part):
+        body = {'name': 'Sign', 'kind': 'design', 'mode': 'full', 'code': self.CODE, 'files': {},
+                'links': {'signage': {'document_id': part['id'], 'revision': part['revision']}}}
+        identifier = client.post('/v1/builds', json=body).json()['id']
+        until = time.monotonic() + 240
+        while time.monotonic() < until:
+            build = client.get('/v1/builds/' + identifier).json()
+            if build['status'] in ('succeeded', 'failed'):
+                break
+            time.sleep(.2)
+        self.assertEqual(build['status'], 'succeeded', build.get('error'))
+        files = zipfile.ZipFile(io.BytesIO(client.get(build['artifacts']['drawings']).content))
+        return build, files
+
+    def test_parts_list_has_a_part_no_column_only_when_a_part_has_a_number(self):
+        try:
+            import cadquery  # noqa: F401
+        except ImportError:
+            self.skipTest('the CAD engine (CadQuery) is not installed here')
+        with tempfile.TemporaryDirectory() as folder:
+            server = LocalCadServer(folder)
+            try:
+                with TestClient(server.app, headers={'x-steve-session': server.token}) as client:
+                    part = client.post('/v1/documents', json=bracket()).json()
+                    build, files = self.build(client, part)  # No fields: the parts list is what it always was.
+                    csv = next(files.read(n).decode() for n in files.namelist() if n.endswith('parts-list.csv'))
+                    self.assertTrue(csv.startswith('item,quantity,name,description'))
+                    part = client.put(f"/v1/documents/{part['id']}/properties", json={'part_number': 'K02-A', 'description': 'Entry sign bracket'}).json()
+                    build, files = self.build(client, part)
+                    design = build['metadata']['modeling']['design']
+                    self.assertEqual((design['bom'][0]['part_number'], design['bom'][0]['description']), ('K02-A', 'Entry sign bracket'))
+                    self.assertEqual(design['links']['signage']['part_number'], 'K02-A')
+                    csv = next(files.read(n).decode() for n in files.namelist() if n.endswith('parts-list.csv'))
+                    self.assertIn('item,quantity,part_number,name,description', csv)
+                    self.assertIn('K02-A,Mounting bracket,Entry sign bracket', csv)
+                    svg = next(files.read(n).decode() for n in files.namelist() if n.endswith('.svg'))
+                    self.assertIn('PART NO', svg)
+                    self.assertIn('K02-A', svg)
+            finally:
+                server.close()
 
 
 if __name__ == '__main__':
