@@ -42,9 +42,13 @@ export function ProductDocs() {
   const viewing = useProducts((state) => state.viewing);
   if (!viewing) return null;
   const { product, docs } = viewing;
-  return docs
-    ? <iframe key={docs.url} id="product-docs" className={styles.frame} title={`${product.name} docs`} src={docs.url} sandbox="allow-scripts" referrerPolicy="no-referrer" />
-    : <div className={styles.empty}><BookOpen size={14} aria-hidden="true" /> This Product has no docs yet.</div>;
+  return (
+    <div className={styles.docsPane} id="product-docs-pane">
+      {docs
+        ? <iframe key={docs.url} id="product-docs" className={styles.frame} title={`${product.name} docs`} src={docs.url} sandbox="allow-scripts" referrerPolicy="no-referrer" />
+        : <div className={styles.empty}><BookOpen size={14} aria-hidden="true" /> This Product has no docs yet.</div>}
+    </div>
+  );
 }
 
 /** Left panel in the Product view: the same chrome as a Part or Design (tab bar, Hide panel, Product entry), listing the library. */
