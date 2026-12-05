@@ -6,14 +6,15 @@ import { viewer } from '@/viewport/viewer';
 
 type DesignReport = { instances?: { name: string; component: string; link?: boolean }[]; links?: Record<string, PartProps> };
 
-/** What a node of the open design shows: the part's values (pinned at the revision the design links), the instance's override, the alias. */
+/** What a node of the open design shows: for a linked part or assembly, its origin document's current values (read only; the origin is where they are edited);
+ *  for a component of this design, its override; and the alias. The latest revision wins over the build's pinned one. */
 export function infoForNode(node: string | null | undefined): PartInfo | null {
   const state = get();
   const model = viewer.model;
   if (!model || !node) return null;
   const instance = model.instanceOf(node);
   const design = (state.displayed?.metadata as { modeling?: { design?: DesignReport } } | null | undefined)?.modeling?.design;
-  const parts: Record<string, PartProps | undefined> = { ...(state.doc.saved?.link_status ?? {}), ...(design?.links ?? {}) };
+  const parts: Record<string, PartProps | undefined> = { ...(design?.links ?? {}), ...(state.doc.saved?.link_status ?? {}) };
   return resolveInstance(instance, parts, state.doc.saved?.instance_properties);
 }
 

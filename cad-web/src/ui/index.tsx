@@ -2,7 +2,7 @@ import { perFrame } from '@/viewport/dragStep';
 import { arithmetic } from '@/lib/arithmetic';
 import { MM_PER_INCH } from '@/lib/format';
 import { ANGLE_UNITS, hasLengthUnit, lengthCode } from '@/lib/lengths';
-import { forwardRef, useEffect, useId, useMemo, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { createContext, forwardRef, useContext, useEffect, useId, useMemo, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { ContextMenu as RContextMenu, Dialog as RDialog, DropdownMenu, Select as RSelect, Slider as RSlider, Switch as RSwitch, Tooltip } from 'radix-ui';
 import { AnimatePresence, motion } from 'motion/react';
 import clsx from 'clsx';
@@ -416,8 +416,17 @@ export function Select<T extends string>({ value, onChange, onOpenChange, option
 
 /* ───────── Collapsible section ───────── */
 
-export function Section({ title, children, defaultOpen = true, actions, id }: { title: ReactNode; children: ReactNode; defaultOpen?: boolean; actions?: ReactNode; id?: string }) {
-  const [open, setOpen] = useState(defaultOpen);
+/** Wrap a panel in `<CollapsedSections value="…">` (the scope name) and every Section inside starts collapsed (unless it sets `startOpen`); one a person
+ *  expands stays expanded for the session (remembered by scope + id or title), also after it is remounted. */
+const CollapsedScope = createContext<string | null>(null);
+export const CollapsedSections = CollapsedScope.Provider;
+const remembered = new Map<string, boolean>();
+
+export function Section({ title, children, defaultOpen = true, startOpen, actions, id }: { title: ReactNode; children: ReactNode; defaultOpen?: boolean; startOpen?: boolean; actions?: ReactNode; id?: string }) {
+  const scope = useContext(CollapsedScope);
+  const key = scope && (id ?? (typeof title === 'string' ? title : '')) ? `${scope}:${id ?? title}` : null;
+  const [open, setOpenState] = useState(startOpen ?? (key && remembered.has(key) ? remembered.get(key)! : scope ? false : defaultOpen));
+  const setOpen = (next: boolean) => { setOpenState(next); if (key && startOpen === undefined) remembered.set(key, next); };
   return (
     <section className={styles.section} data-section={id}>
       <div style={{ display: 'flex', alignItems: 'center' }}>

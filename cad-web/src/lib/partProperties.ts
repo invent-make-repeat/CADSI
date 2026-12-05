@@ -8,16 +8,18 @@ export interface PartInfo {
   /** The link alias the design calls it (the tree's label), or null for a component or a part opened on its own. */
   alias: string | null;
   fromPart: PartProps;
+  /** A linked instance has no override of its own: its values are the origin document's, read only. Only a component of this design has one. */
   override: PartProps;
 }
 
 const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
 
-/** `parts`: the pinned properties of each link alias (build report), else the latest (link_status). `overrides`: the design's per-instance ones. */
+/** `parts`: each link alias's current values (the origin document's latest revision). `overrides`: the design's per-instance ones, which only a component of this design
+ *  (not a linked part or assembly) has: a linked instance shows its origin's values and any override stored for it is ignored. */
 export function resolveInstance(instance: { name: string; component: string; link?: boolean } | undefined, parts: Record<string, PartProps | undefined>, overrides: Record<string, PartProps> | undefined): PartInfo {
   const alias = instance?.link ? instance.component : null;
   const fromPart = alias ? parts[alias] ?? {} : {};
-  const override = (instance && overrides?.[instance.name]) || {};
+  const override = (!alias && instance && overrides?.[instance.name]) || {};
   return {
     partNumber: text(override.part_number) || text(fromPart.part_number),
     description: text(override.description) || text(fromPart.description),

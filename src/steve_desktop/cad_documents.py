@@ -33,9 +33,19 @@ def install(server):
         """The person's (or an invited Bot's) Part number and Description for this document, and a design's per-instance
         overrides ({"instance_properties": {"<instance>": {"part_number", "description"}}}, null removes one). A new
         revision with the same source: the history lists it, older revisions keep their values, and the preview stays.
-        `revision` (optional) must be the one the caller read."""
+        `revision` (optional) must be the one the caller read. A linked part or assembly placed in the design is read only there:
+        overrides for it are refused (422); edit its origin document instead."""
         from steve_desktop import doc_properties
         from steve_desktop.cad_server import now
+
+        def shown(doc):  # What the caller sees: a copy without the overrides stored for linked instances (they stay stored).
+            out = copy.deepcopy(doc)
+            kept, _ = doc_properties.own_instances(server.state['documents'], server.state.get('builds'), doc)
+            if kept:
+                out['instance_properties'] = kept
+            else:
+                out.pop('instance_properties', None)
+            return out
         with server.lock:
             server.project_for(identifier)
             existing = server.state['documents'][identifier]
@@ -44,18 +54,19 @@ def install(server):
             if body.get('revision') is not None and body['revision'] != existing['revision']:
                 raise HTTPException(409, 'Document changed. Reopen or reconcile your edits.')
             try:
+                doc_properties.refuse_linked(server.state['documents'], server.state.get('builds'), existing, body)
                 change = doc_properties.plan(existing, body)
                 draft = copy.deepcopy(existing)
                 changed = doc_properties.apply(draft, change)
             except ValueError as exc:
                 raise HTTPException(422, str(exc)) from None
             if not changed:
-                return existing
+                return shown(existing)
             server.state.setdefault('history', {}).setdefault(identifier, []).append(copy.deepcopy(existing))
             existing.clear()
             existing.update(draft, message=doc_properties.message(changed), revision=draft['revision'] + 1, updated_at=now())
             server.save()
-            return copy.deepcopy(existing)
+            return shown(existing)
 
     @app.get('/v1/documents/{identifier}/package')
     def package(identifier: str, revision: int | None = None):

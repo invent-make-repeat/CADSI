@@ -1,4 +1,4 @@
-// What a selected component shows for Part number and Description: the instance's override, else the part's; the alias when there is no description.
+// What a selected component shows for Part number and Description: a linked part's come from its origin (read only); a component of the design has its override; the alias when there is no description.
 //
 //   node --import ./checks/register.mjs --test checks/part_properties_test.mjs
 import assert from 'node:assert/strict';
@@ -21,12 +21,13 @@ test('with no description the subtitle falls back to the alias', () => {
   assert.equal(subtitleOf(info), 'signage');
 });
 
-test('an instance override wins; an empty override field uses the part’s', () => {
+test('a linked instance is read only: it shows the origin’s values and ignores any override stored for it', () => {
   const parts = { signage: { part_number: 'K02', description: 'Entry sign' } };
-  const info = resolveInstance(linked, parts, { signage: { description: 'Lobby sign' } });
-  assert.equal(info.description, 'Lobby sign');
+  const info = resolveInstance(linked, parts, { signage: { description: 'Lobby sign', part_number: 'X' } });
+  assert.equal(info.description, 'Entry sign');
   assert.equal(info.partNumber, 'K02');
-  assert.deepEqual(info.override, { description: 'Lobby sign' });
+  assert.deepEqual(info.override, {});
+  assert.deepEqual(info.fromPart, parts.signage);
 });
 
 test('a component (not a link) has no alias and only its override', () => {
@@ -49,4 +50,16 @@ test('the assistant’s summary names the part number, description and alias', (
   assert.match(sentence, /Entry sign/);
   assert.match(sentence, /called “signage” in this design/);
   assert.equal(propertiesSentence(resolveInstance(undefined, {}, undefined)), '');
+});
+
+test('the part number and description editor is closed until Edit, one at a time, and closes on Save or Cancel', async () => {
+  const { startEditing, stopEditing, isEditing } = await import('../src/state/propertiesEditing.ts');
+  assert.equal(isEditing('doc:1'), false);
+  startEditing('doc:1');
+  assert.equal(isEditing('doc:1'), true);
+  startEditing('instance:1:k01');
+  assert.equal(isEditing('doc:1'), false);
+  assert.equal(isEditing('instance:1:k01'), true);
+  stopEditing();
+  assert.equal(isEditing('instance:1:k01'), false);
 });

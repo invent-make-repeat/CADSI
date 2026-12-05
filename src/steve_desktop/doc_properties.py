@@ -47,6 +47,76 @@ def instances_of(doc) -> dict:
     return found if isinstance(found, dict) else {}
 
 
+def _report_instances(builds, doc):
+    """The placed instances of a design's last build ({name, component, link}), or None when there is no build that matches its source."""
+    entry = (builds or {}).get(doc.get('preview_build_id') or '')
+    design = (((entry or {}).get('metadata') or {}).get('modeling') or {}).get('design')
+    found = design.get('instances') if isinstance(design, dict) else None
+    return found if isinstance(found, list) else None
+
+
+def linked_instances(documents, builds, doc) -> list[dict]:
+    """The linked parts and assemblies placed in a design, read only there: each with the origin document it comes from and that
+    origin's CURRENT (latest revision) Part number and Description. Instances come from the last build's report; with no
+    build, one row per link alias. {instance, link, document_id, name, kind, pinned_revision, latest_revision, part_number?, description?, trashed?}"""
+    links = doc.get('links') if isinstance(doc.get('links'), dict) else {}
+    if not links:
+        return []
+    report = _report_instances(builds, doc)
+    placed = ([(i['name'], i['component']) for i in report if isinstance(i, dict) and i.get('link') and i.get('component') in links and isinstance(i.get('name'), str)]
+              if report is not None else [(alias, alias) for alias in links])
+    rows = []
+    for name, alias in placed:
+        ref = links[alias] if isinstance(links[alias], dict) else {}
+        origin = documents.get(ref.get('document_id'))
+        rows.append({'instance': name, 'link': alias, 'document_id': ref.get('document_id'), 'name': origin.get('name') if origin else None,
+                     'kind': origin.get('kind') if origin else None, 'pinned_revision': ref.get('revision'),
+                     'latest_revision': origin.get('revision') if origin else None,
+                     **(of(origin) if origin else {}), **({'trashed': True} if origin and origin.get('deleted_at') else {})})
+    return rows
+
+
+def is_linked(documents, builds, doc, name: str) -> bool:
+    """True when `name` is a linked instance of this design (from its build report; without one, an alias or alias_2, alias_3...)."""
+    links = doc.get('links') if isinstance(doc.get('links'), dict) else {}
+    if not links:
+        return False
+    report = _report_instances(builds, doc)
+    if report is not None:
+        return any(isinstance(i, dict) and i.get('name') == name and i.get('link') for i in report)
+    return any(re.fullmatch(re.escape(alias) + r'(_\d+)?', name) for alias in links)
+
+
+LINKED_REFUSAL = ('"{name}" is a linked part or assembly, so it is read only in this design. '
+                  'Edit its part number and description in the origin document (id {origin}).')
+
+
+def refuse_linked(documents, builds, doc, body) -> None:
+    """Raises ValueError when a request would set an override on a linked instance (they are edited in the origin document)."""
+    given = body.get('instance_properties') if isinstance(body, dict) else None
+    if not isinstance(given, dict):
+        return
+    for name in given:
+        if is_linked(documents, builds, doc, name):
+            origin = next((r['document_id'] for r in linked_instances(documents, builds, doc) if r['instance'] == name), None)
+            if origin is None:
+                alias = next((a for a in (doc.get('links') or {}) if name == a or re.fullmatch(re.escape(a) + r'(_\d+)?', name)), None)
+                origin = ((doc.get('links') or {}).get(alias) or {}).get('document_id')
+            raise ValueError(LINKED_REFUSAL.format(name=name, origin=origin or 'unknown'))
+
+
+def own_instances(documents, builds, doc) -> tuple[dict, int]:
+    """The overrides of this design's own components (what the API and the app show), and how many stored overrides on linked
+    instances were left out. The stored data is never changed here."""
+    kept, ignored = {}, 0
+    for name, value in instances_of(doc).items():
+        if is_linked(documents, builds, doc, name):
+            ignored += 1
+        else:
+            kept[name] = value
+    return kept, ignored
+
+
 def plan(doc, body) -> dict:
     """What a request changes, checked: {'fields': {...}, 'instances': {name: {...} | None}}; raises ValueError.
     A field that is left out stays; '' or null clears it. For an instance, null removes its whole override."""

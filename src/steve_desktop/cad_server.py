@@ -364,6 +364,15 @@ class LocalCadServer:
                     }
                 if status:
                     doc['link_status'] = status
+                    # Linked parts and assemblies are read only in a design: their origin's current values, and any override stored for them is left out.
+                    doc['linked_instances'] = doc_properties.linked_instances(self.state['documents'], self.state.get('builds'), doc)
+                    kept, ignored = doc_properties.own_instances(self.state['documents'], self.state.get('builds'), doc)
+                    if ignored:
+                        doc['ignored_linked_overrides'] = ignored
+                    if kept:
+                        doc['instance_properties'] = kept
+                    else:
+                        doc.pop('instance_properties', None)
                 return doc
 
         @app.post('/v1/documents', status_code=201)

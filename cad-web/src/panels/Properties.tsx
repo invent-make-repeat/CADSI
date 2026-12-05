@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { Box, Boxes, Component, ExternalLink, Factory, Layers3, Link2, MousePointer2, SquareDashed } from 'lucide-react';
 import { shopMetadata } from '@/lib/api';
 import { kindLabel as libraryKindLabel } from '@/workspaces/manufacture/kinds';
-import { Button, Section } from '@/ui';
+import { Button, CollapsedSections, Section } from '@/ui';
 import { get, readOnlyReason, set, toast, useApp, type Pick } from '@/state/store';
 import { openingDocument } from '@/state/opening';
 import { linkDocument, openPart, updateLink } from '@/state/actions';
@@ -30,7 +30,7 @@ import { SheetSection } from '@/workspaces/sheetmetal/SheetPanels';
 import CircuitInspector from '@/workspaces/electronics/CircuitInspector';
 import DrawingInspector, { useDrawingSelection } from '@/drawing/Inspector';
 import DocsSection from './DocsSection';
-import PartPropertiesFields from './PartPropertiesFields';
+import { EditPropertiesButton, EditablePartProperties, NoPropertiesHint, OpenOriginButton } from './PartPropertiesFields';
 import { infoForNode, saveProperties } from '@/state/partProperties';
 import { partNumberShown, subtitleOf } from '@/lib/partProperties';
 import styles from './Panels.module.css';
@@ -68,6 +68,9 @@ function DocumentInspector() {
   const units = useSetting('display.units');
   const readOnly = useApp((state) => readOnlyReason(state));
   const Icon = doc.kind === 'design' ? Layers3 : Box;
+  // Edit (in the header) is offered only where the person can write this document's own part number and description.
+  const canEditDoc = !!doc.saved && doc.branch === 'main' && !pastVersion && !readOnly;
+  const docKey = `doc:${doc.saved?.id ?? ''}`;
   // A Blender scene (blender/blender_run.py) is measured from its meshes: objects, no faces or material mass.
   const blender = doc.kind === 'blender';
   return (
@@ -78,13 +81,14 @@ function DocumentInspector() {
           <div className={styles.heroTitle} id="selection-name">{(pastVersion ? displayed?.name : doc.name) || 'Untitled'}</div>
           {doc.saved?.description && <div className={styles.heroAlias} id="selection-description">{doc.saved.description}</div>}
           {partNumberShown(doc.saved?.part_number ?? '', doc.name) && <div className={styles.heroAlias} id="selection-part-number">Part number {doc.saved?.part_number}</div>}
+          {canEditDoc && !doc.saved?.description && !doc.saved?.part_number && <NoPropertiesHint id="selection-no-properties" />}
+          {canEditDoc && <div style={{ marginTop: 2 }}><EditPropertiesButton editKey={docKey} id="edit-part-properties" /></div>}
           <div className={styles.heroSub}><span id="selection-type">{blender ? 'Blender scene' : doc.kind === 'design' ? 'Design' : 'Part'}</span>{doc.saved && <span id="inspector-revision">· revision {pastVersion?.revision ?? doc.saved.revision}{pastVersion ? ' · preview' : ''}</span>}{metadata && <span>· {blender ? `${metadata.objects ?? 0} objects` : doc.kind === 'design' && metadata.components ? `${metadata.components} instances` : `${metadata.faces} faces`}</span>}</div>
         </div>
       </div>
       <DocsSection />
-      <PartPropertiesFields id="part-properties" value={{ part_number: doc.saved?.part_number, description: doc.saved?.description }}
-        disabled={!doc.saved ? 'Save this document to give it a part number or description.' : doc.branch !== 'main' ? 'Switch to the main version to change these.' : pastVersion ? 'Viewing an older version.' : readOnly}
-        onSave={(next) => saveProperties(next)} />
+      {canEditDoc && <EditablePartProperties editKey={docKey} id="part-properties" value={{ part_number: doc.saved?.part_number, description: doc.saved?.description }}
+        onSave={(next) => saveProperties(next)} />}
       {metadata ? (
         <>
           <Section title="Dimensions" id="dimensions">
@@ -237,6 +241,8 @@ function PickInspector({ picks }: { picks: Pick[] }) {
   const isComponent = pick.kind === 'component';
   const part = isComponent ? infoForNode(pick.node) : null;
   const instanceName = isComponent ? model.instanceOf(pick.node)?.name : undefined;
+  const canEditInstance = !!get().doc.saved && get().doc.branch === 'main' && !readOnlyReason();
+  const instanceKey = `instance:${get().doc.saved?.id ?? ''}:${instanceName ?? ''}`;
   const box = model.bounds(false, pick.node);
   const size = box.getSize(new THREE.Vector3());
   const object = model.objects.get(pick.node);
@@ -250,16 +256,16 @@ function PickInspector({ picks }: { picks: Pick[] }) {
           {part && subtitleOf(part) && <div className={styles.heroAlias} id="selection-description">{subtitleOf(part)}</div>}
           {part && partNumberShown(part.partNumber, node?.name) && <div className={styles.heroAlias} id="selection-part-number">Part number {part.partNumber}</div>}
           {part?.alias && <div className={styles.heroAlias} id="selection-alias">In this design: {part.alias}</div>}
+          {isComponent && instanceName && !part?.alias && canEditInstance && !part?.description && !part?.partNumber && <NoPropertiesHint id="selection-no-properties" />}
+          {isComponent && instanceName && !part?.alias && canEditInstance && <div style={{ marginTop: 2 }}><EditPropertiesButton editKey={instanceKey} id="edit-instance-properties" /></div>}
+          {isComponent && part?.alias && node?.documentId && <div style={{ marginTop: 2 }}><OpenOriginButton id="open-origin-header" onOpen={() => openPart(node.documentId!)} /></div>}
           <div className={styles.heroSub}><span id="selection-type">{isComponent ? (node?.type === 'assembly' ? 'Assembly' : node?.type === 'body' ? 'Body' : 'Part') : `${pick.kind} of ${node?.name ?? 'body'}`}</span></div>
         </div>
       </div>
       <DocsSection />
-      {isComponent && instanceName && (
-        <PartPropertiesFields id="instance-properties" title="Part number and description (this instance)"
-          value={part?.override ?? {}} placeholder={part?.fromPart}
-          note={part?.alias ? 'Empty fields use the part’s own values. Open the linked document to change those.' : undefined}
-          disabled={!get().doc.saved ? 'Save this design first.' : get().doc.branch !== 'main' ? 'Switch to the main version to change these.' : readOnlyReason()}
-          onSave={(next) => saveProperties({ instance_properties: { [instanceName]: next } })} />
+      {isComponent && instanceName && !part?.alias && canEditInstance && (
+        <EditablePartProperties editKey={instanceKey} id="instance-properties" title="Part number and description (this instance)"
+          value={part?.override ?? {}} onSave={(next) => saveProperties({ instance_properties: { [instanceName]: next } })} />
       )}
       {!isComponent && info && <Section title="Geometry"><Rows rows={info.rows} /></Section>}
       <PickMaterial pick={pick} />
@@ -303,6 +309,7 @@ export default function Properties() {
   // On the Drawing tab, what's selected on the sheet.
   if (drawing) return <div className={styles.scroll}><DrawingInspector /></div>;
   return (
+    <CollapsedSections value="inspector">
     <div className={styles.scroll}>
       {workspace === 'simulate' && <StudyInspector />}
       {workspace === 'manufacture' && <SetupInspector />}
@@ -312,6 +319,7 @@ export default function Properties() {
       {/* One place for every selection, so picking a bend from its table doesn't rebuild the table under the pointer. */}
       {workspace === 'design' && activeFeature !== PARAMETERS_ID && <SheetSection />}
     </div>
+    </CollapsedSections>
   );
 }
 

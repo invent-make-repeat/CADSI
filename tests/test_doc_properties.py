@@ -84,6 +84,68 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(saved['instance_properties'], {'signage': {'description': 'Sign'}})
 
 
+class LinkedInstanceTests(unittest.TestCase):
+    """A linked part or assembly is read only inside a design: its origin's current values show, and overrides for it are refused."""
+    DOCS = {'o1': {'id': 'o1', 'name': 'Rail', 'kind': 'part', 'revision': 3, 'part_number': 'RAIL-1', 'description': 'Rail piece'},
+            'o2': {'id': 'o2', 'name': 'Plain', 'kind': 'part', 'revision': 1}}
+    DESIGN = {'id': 'd', 'links': {'rail': {'document_id': 'o1', 'revision': 2}, 'plain': {'document_id': 'o2', 'revision': 1}}, 'preview_build_id': 'b',
+              'instance_properties': {'rail': {'description': 'old'}, 'rail_2': {'part_number': 'X'}, 'f001': {'part_number': 'F1'}}}
+    BUILDS = {'b': {'metadata': {'modeling': {'design': {'instances': [
+        {'name': 'rail', 'component': 'rail', 'link': True}, {'name': 'rail_2', 'component': 'rail', 'link': True},
+        {'name': 'plain', 'component': 'plain', 'link': True}, {'name': 'f001', 'component': 'f001'}]}}}}}
+
+    def test_rows_come_from_the_origins_latest_revision(self):
+        rows = doc_properties.linked_instances(self.DOCS, self.BUILDS, self.DESIGN)
+        self.assertEqual([r['instance'] for r in rows], ['rail', 'rail_2', 'plain'])
+        self.assertEqual((rows[0]['part_number'], rows[0]['description'], rows[0]['pinned_revision'], rows[0]['latest_revision'], rows[0]['document_id']), ('RAIL-1', 'Rail piece', 2, 3, 'o1'))
+        self.assertNotIn('part_number', rows[2])
+
+    def test_overrides_on_linked_instances_are_refused_but_components_are_not(self):
+        with self.assertRaisesRegex(ValueError, 'origin document'):
+            doc_properties.refuse_linked(self.DOCS, self.BUILDS, self.DESIGN, {'instance_properties': {'rail_2': {'part_number': 'Z'}}})
+        with self.assertRaises(ValueError):
+            doc_properties.refuse_linked(self.DOCS, self.BUILDS, self.DESIGN, {'instance_properties': {'rail': None}})
+        doc_properties.refuse_linked(self.DOCS, self.BUILDS, self.DESIGN, {'instance_properties': {'f001': {'part_number': 'Z'}}})
+        doc_properties.refuse_linked(self.DOCS, self.BUILDS, self.DESIGN, {'part_number': 'D'})
+
+    def test_stored_overrides_on_linked_instances_are_left_out_and_counted_not_changed(self):
+        kept, ignored = doc_properties.own_instances(self.DOCS, self.BUILDS, self.DESIGN)
+        self.assertEqual((kept, ignored), ({'f001': {'part_number': 'F1'}}, 2))
+        self.assertEqual(len(self.DESIGN['instance_properties']), 3)
+
+    def test_without_a_build_aliases_stand_in(self):
+        design = {**self.DESIGN, 'preview_build_id': None}
+        self.assertEqual([r['instance'] for r in doc_properties.linked_instances(self.DOCS, {}, design)], ['rail', 'plain'])
+        self.assertTrue(doc_properties.is_linked(self.DOCS, {}, design, 'rail_3'))
+        self.assertFalse(doc_properties.is_linked(self.DOCS, {}, design, 'f001'))
+
+    def test_routes(self):
+        with tempfile.TemporaryDirectory() as folder:
+            server = LocalCadServer(folder)
+            try:
+                with TestClient(server.app, headers={'x-steve-session': server.token}) as client:
+                    part = client.post('/v1/documents', json=bracket()).json()
+                    client.put(f"/v1/documents/{part['id']}/properties", json={'part_number': 'K02', 'description': 'Entry sign'})
+                    design = client.post('/v1/documents', json={'name': 'D', 'kind': 'design', 'code': 'x = 1\n', 'files': {}, 'links': {'sign': {'document_id': part['id'], 'revision': 1}}}).json()
+                    url = f"/v1/documents/{design['id']}"
+                    refused = client.put(url + '/properties', json={'instance_properties': {'sign': {'description': 'Mine'}}})
+                    self.assertEqual(refused.status_code, 422)
+                    self.assertIn('origin document', refused.json()['detail'])
+                    self.assertEqual(client.get(url).json()['revision'], 1)  # nothing changed
+                    got = client.get(url).json()
+                    row = got['linked_instances'][0]
+                    self.assertEqual((row['instance'], row['document_id'], row['part_number'], row['description']), ('sign', part['id'], 'K02', 'Entry sign'))
+                    # A stored override on a linked instance stays stored but is left out of the output.
+                    server.state['documents'][design['id']]['instance_properties'] = {'sign': {'description': 'old'}, 'lid': {'part_number': 'L1'}}
+                    got = client.get(url).json()
+                    self.assertEqual((got['instance_properties'], got['ignored_linked_overrides']), ({'lid': {'part_number': 'L1'}}, 1))
+                    saved = client.put(url + '/properties', json={'instance_properties': {'lid': {'description': 'Lid'}}}).json()
+                    self.assertEqual(saved['instance_properties'], {'lid': {'part_number': 'L1', 'description': 'Lid'}})
+                    self.assertEqual(server.state['documents'][design['id']]['instance_properties']['sign'], {'description': 'old'})
+            finally:
+                server.close()
+
+
 class ReportTests(unittest.TestCase):
     def modules(self):
         try:
