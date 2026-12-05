@@ -69,13 +69,10 @@ FIELDS = {"number": "DRAWING NO.", "owner": "OWNER", "drawn_by": "DRAWN", "check
 GAP = 15.0  # mm of paper between views
 DIM_SPACE = 16.0  # mm of paper a view keeps below and to its right for its overall dimensions
 TITLE_WIDTH = 180.0  # ISO 7200's largest title block; the tables above it share its width
-TEXT_LIMIT = 200
-# Bill-of-materials fields follow the document metadata limits (part number 64, name 120, description 500).
-# A value over its limit still fails the build, and the error names the item and the length. On the sheet a
-# cell wraps to BOM_CELL_MAX_LINES, then ends with an ellipsis; the full text stays in the data and CSV.
-BOM_PART_NUMBER_LIMIT = 64
-BOM_NAME_LIMIT = 120
-BOM_DESCRIPTION_LIMIT = 500
+# Sanity cap for drawing text (title, notes, labels, BOM cells, and so on). Longer values are truncated
+# here and never fail a build. On the sheet a BOM cell wraps to BOM_CELL_MAX_LINES, then ends with an
+# ellipsis; the (possibly capped) full text stays in the data and the CSV.
+TEXT_LIMIT = 2000
 BOM_CELL_MAX_LINES = 4
 # A sheet's own title block layout (title_block=): rows of cells, bottom row first, in place of the ISO 7200 one. A
 # cell shows a field (one of `fields`, or one of TITLE_VALUES the sheet fills in), fixed text, or is left blank.
@@ -190,8 +187,9 @@ HOLE_WIDTHS = [14, 24, 24, 24, 22, 72]
 
 
 def _text(value, what: str, limit: int = TEXT_LIMIT, item: str | None = None, keep_newlines: bool = False) -> str:
-    """Plain text of at most `limit` characters. `item` (a component id or part number) is named in a refusal
-    together with the length. Newlines stay only when `keep_newlines` is set (a BOM description may wrap)."""
+    """Plain text. Values longer than `limit` (the sanity cap) are truncated; they never fail a build.
+    `item` (a component id or part number) is reserved for callers that name a parts-list row. Newlines stay
+    only when `keep_newlines` is set (a BOM description may wrap on the sheet)."""
     if not isinstance(value, (str, int, float)) or isinstance(value, bool):
         raise ValueError(f"Drawing: {what} must be text, not {value!r}{_item_clause(item)}.")
     raw = str(value)
@@ -201,7 +199,7 @@ def _text(value, what: str, limit: int = TEXT_LIMIT, item: str | None = None, ke
     else:
         text = re.sub(r"[\x00-\x1f\x7f]+", " ", raw).strip()  # One line, and nothing XML can't carry.
     if len(text) > limit:
-        raise ValueError(f"Drawing: {what}{_item_clause(item)} is {len(text)} characters, longer than {limit}.")
+        text = text[:limit]
     return text
 
 
@@ -450,10 +448,10 @@ class Drawing:
                 if not isinstance(row, dict) or "name" not in row:
                     raise ValueError("Drawing: bom rows are dicts with name, and optionally quantity and description.")
                 item = _bom_item(row)
-                self.bom.append({"name": _text(row["name"], "bom name", BOM_NAME_LIMIT, item),
+                self.bom.append({"name": _text(row["name"], "bom name", item=item),
                                  "quantity": _text(row.get("quantity", 1), "bom quantity"),
-                                 "part_number": _text(row.get("part_number", ""), "bom part number", BOM_PART_NUMBER_LIMIT, item),
-                                 "description": _text(row.get("description", ""), "bom description", BOM_DESCRIPTION_LIMIT, item, keep_newlines=True),
+                                 "part_number": _text(row.get("part_number", ""), "bom part number", item=item),
+                                 "description": _text(row.get("description", ""), "bom description", item=item, keep_newlines=True),
                                  "instances": None})
         elif bom:
             if self.design is None:
@@ -1503,10 +1501,10 @@ def _bom_row(row: dict) -> dict:
     if isinstance(row.get("description"), str) and row["description"].strip():  # The part's own Description (its document record) wins.
         description = row["description"].strip()
     item = _bom_item(row)
-    return {"name": _text(row.get("name") or row.get("item") or "", "bom name", BOM_NAME_LIMIT, item),
+    return {"name": _text(row.get("name") or row.get("item") or "", "bom name", item=item),
             "quantity": str(row.get("quantity", 1)),
-            "part_number": _text(row.get("part_number") or "", "bom part number", BOM_PART_NUMBER_LIMIT, item),
-            "description": _text(description, "bom description", BOM_DESCRIPTION_LIMIT, item, keep_newlines=True),
+            "part_number": _text(row.get("part_number") or "", "bom part number", item=item),
+            "description": _text(description, "bom description", item=item, keep_newlines=True),
             "instances": list(row.get("instances") or [])}
 
 

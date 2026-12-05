@@ -163,34 +163,43 @@ class ReportTests(unittest.TestCase):
         plain = drawing._bom_row({'item': 'signage', 'name': 'K02', 'kind': 'part', 'link': True, 'revision': 2, 'quantity': 1})
         self.assertEqual((plain['part_number'], plain['description']), ('', 'Linked part, revision 2'))
 
-    def test_bom_accepts_metadata_length_and_names_an_overflow(self):
+    def test_bom_keeps_long_text_and_truncates_only_at_the_sanity_cap(self):
         design, drawing = self.modules()
         long = ("Steel acc rail, powder coated, with mounting slots and captive fasteners. " * 8)[:400]
         self.assertEqual(len(long), 400)
-        row = drawing._bom_row({'item': 'acc_rail', 'name': 'Acc Rail', 'kind': 'part', 'link': True, 'revision': 3,
-                                'quantity': 1, 'part_number': 'NGP-ACC-RAIL', 'description': long})
+        name = ("Ring extrusion RG-01 revJ section (EW) - right side piece 1/2 "
+                "(77.99 in on the wall line, 45 deg miter at the corner end, assembled on the ring, "
+                "extra length so the inherited path plus this name is over two hundred characters) "
+                "(from NGP Ring child)")
+        self.assertGreater(len(name), 200)
+        row = drawing._bom_row({'item': 'r3', 'name': name, 'kind': 'part', 'link': True, 'revision': 3,
+                                'quantity': 1, 'part_number': 'N' * 80, 'description': long})
+        self.assertEqual(row['name'], name)
+        self.assertEqual(row['part_number'], 'N' * 80)
         self.assertEqual(row['description'], long)
-        self.assertEqual(row['part_number'], 'NGP-ACC-RAIL')
-        overflow = 'x' * (drawing.BOM_DESCRIPTION_LIMIT + 1)
-        with self.assertRaises(ValueError) as caught:
-            drawing._bom_row({'item': 'acc_rail', 'name': 'Acc Rail', 'kind': 'part', 'link': True, 'revision': 3,
-                              'quantity': 1, 'part_number': 'NGP-ACC-RAIL', 'description': overflow})
-        message = str(caught.exception)
-        self.assertIn('bom description', message)
-        self.assertIn('acc_rail', message)
-        self.assertIn('NGP-ACC-RAIL', message)
-        self.assertIn(f'{len(overflow)} characters', message)
-        self.assertIn(f'longer than {drawing.BOM_DESCRIPTION_LIMIT}', message)
-        with self.assertRaises(ValueError) as caught:
-            drawing._bom_row({'item': 'acc_rail', 'name': 'Acc Rail', 'part_number': 'N' * 65, 'description': 'ok', 'quantity': 1})
-        self.assertIn('bom part number', str(caught.exception))
-        self.assertIn('65 characters', str(caught.exception))
-        self.assertIn('longer than 64', str(caught.exception))
-        with self.assertRaises(ValueError) as caught:
-            drawing._bom_row({'item': 'acc_rail', 'name': 'A' * 121, 'description': 'ok', 'quantity': 1})
-        self.assertIn('bom name', str(caught.exception))
-        self.assertIn('121 characters', str(caught.exception))
-        self.assertIn('longer than 120', str(caught.exception))
+        # Past the sanity cap the value is truncated; a build never fails for length.
+        overflow = 'x' * (drawing.TEXT_LIMIT + 25)
+        capped = drawing._bom_row({'item': 'r3', 'name': overflow, 'part_number': overflow, 'description': overflow, 'quantity': 1})
+        self.assertEqual(len(capped['name']), drawing.TEXT_LIMIT)
+        self.assertEqual(len(capped['part_number']), drawing.TEXT_LIMIT)
+        self.assertEqual(len(capped['description']), drawing.TEXT_LIMIT)
+        self.assertEqual(capped['name'], overflow[:drawing.TEXT_LIMIT])
+
+    def test_title_notes_and_fields_do_not_fail_a_build_on_length(self):
+        design, drawing = self.modules()
+        long = ("Note line with details. " * 20).strip()  # well over the old 200-character cap
+        self.assertGreater(len(long), 200)
+        self.assertLess(len(long), drawing.TEXT_LIMIT)
+        import cadquery as cq
+        sheet = drawing.Drawing(cq.Workplane("XY").box(10, 10, 10), title=long, name=long, notes=[long],
+                                fields={"material": long, "number": "P-1"}, bom=False)
+        self.assertEqual(sheet.title, long)
+        self.assertEqual(sheet.name, long)
+        self.assertEqual(sheet.notes[0], long)
+        self.assertEqual(sheet.fields["material"], long)
+        too_long = "Z" * (drawing.TEXT_LIMIT + 10)
+        sheet = drawing.Drawing(cq.Workplane("XY").box(10, 10, 10), title=too_long, bom=False)
+        self.assertEqual(sheet.title, too_long[:drawing.TEXT_LIMIT])
 
     def test_bom_cell_wraps_then_ellipsis_and_keeps_full_text(self):
         design, drawing = self.modules()
@@ -285,6 +294,53 @@ class DrawingBuildTests(unittest.TestCase):
                     svg = next(files.read(n).decode() for n in files.namelist() if n.endswith('.svg'))
                     self.assertIn('NGP-ACC-RAIL', svg)
                     self.assertTrue('…' in svg or description[:20] in svg)
+            finally:
+                server.close()
+
+    def test_long_inherited_name_builds_and_csv_keeps_the_full_text(self):
+        try:
+            import cadquery  # noqa: F401
+        except ImportError:
+            self.skipTest('the CAD engine (CadQuery) is not installed here')
+        component_name = ("Ring extrusion RG-01 revJ section (EW) - right side piece 1/2 "
+                          "(77.99 in on the wall line, 45 deg miter at the corner end, assembled on the ring, "
+                          "extra length so the inherited path plus this name is over two hundred characters)")
+        self.assertGreater(len(component_name), 200)
+        child_files = {'components/ring.py': (
+            'from steve import Component\n'
+            f'ring = Component("ring", name={component_name!r})\n'
+            'ring.box("body", 10, 20, 30)\n'
+            'result = ring.result()\n')}
+        child_code = ('from steve import Design\nfrom components.ring import ring\n'
+                      'design = Design("Ring child")\ndesign.add(ring)\nresult = design.result()\n')
+        parent_code = ('from steve import Design\nfrom steve.drawing import Drawing\nfrom links import section\n'
+                       'design = Design("Sign")\ndesign.add(section())\nresult = design.result()\n'
+                       'Drawing(result, title="Sign", bom=True)\n')
+        with tempfile.TemporaryDirectory() as folder:
+            server = LocalCadServer(folder)
+            try:
+                with TestClient(server.app, headers={'x-steve-session': server.token}) as client:
+                    child = client.post('/v1/documents', json={'name': 'Ring child', 'kind': 'design',
+                                                               'code': child_code, 'files': child_files}).json()
+                    body = {'name': 'Sign', 'kind': 'design', 'mode': 'full', 'code': parent_code, 'files': {},
+                            'links': {'section': {'document_id': child['id'], 'revision': child['revision'],
+                                                   'component': 'ring'}}}
+                    identifier = client.post('/v1/builds', json=body).json()['id']
+                    until = time.monotonic() + 240
+                    while time.monotonic() < until:
+                        build = client.get('/v1/builds/' + identifier).json()
+                        if build['status'] in ('succeeded', 'failed'):
+                            break
+                        time.sleep(.2)
+                    self.assertEqual(build['status'], 'succeeded', build.get('error'))
+                    bom_name = build['metadata']['modeling']['design']['bom'][0]['name']
+                    self.assertGreater(len(bom_name), 200)
+                    self.assertIn(component_name, bom_name)
+                    files = zipfile.ZipFile(io.BytesIO(client.get(build['artifacts']['drawings']).content))
+                    csv = next(files.read(n).decode() for n in files.namelist() if n.endswith('parts-list.csv'))
+                    self.assertIn(bom_name, csv)
+                    svg = next(files.read(n).decode() for n in files.namelist() if n.endswith('.svg'))
+                    self.assertTrue('…' in svg or component_name[:24] in svg)
             finally:
                 server.close()
 
