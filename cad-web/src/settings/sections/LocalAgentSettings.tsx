@@ -3,6 +3,7 @@ import { Button, Switch, Dialog } from '@/ui';
 import { api } from '@/lib/api';
 import { Card, Row, SettingsPage, SettingsEditor as Editor } from '../ui';
 import { settingsSections } from '../registry';
+import { HOSTED_ASSISTANT_NOTE, isHostedWorkspace } from '@/hosted';
 import LocalMCPServer from './LocalMCPServer';
 import styles from './LocalAgentSettings.module.css';
 
@@ -38,6 +39,12 @@ function MemoryEditor(){
  return <Card title="Memory notebook" description="Local notes CAD SI can use across conversations. Existing chat history can still contain earlier versions.">{error&&<p className={styles.error}>{error}</p>}{note&&<><div className={styles.actions}>{note.paths.map(path=><Button key={path} variant={path===note.path?'primary':'secondary'} onClick={()=>void load(path)}>{path.split('/').pop()}</Button>)}</div><Editor label="Memory note" value={note.content} onSave={async content=>{try{const result=await send<{version:string}>('memory',{path:note.path,content,version:note.version});setNote({...note,content,version:result.version});setError('');}catch(e){setError((e as Error).message);throw e;}}}/></>}</Card>;
 }
 export default function LocalAgentSettings({section}:{section:string}){
+ if (isHostedWorkspace()) {
+  return <SettingsPage section={settingsSections().find(item=>item.id===section)!}><p className={styles.note} role="status">{HOSTED_ASSISTANT_NOTE}</p></SettingsPage>;
+ }
+ return <DesktopAgentSettings section={section}/>;
+}
+function DesktopAgentSettings({section}:{section:string}){
  const [data,setData]=useState<Config|null>(null);const [error,setError]=useState('');const [editing,setEditing]=useState<Server|null>(null);
  const load=async()=>{try{setData(await api('/v1/assistant/settings'));}catch(e){setError((e as Error).message);}};
  useEffect(()=>{void load();},[]);

@@ -3,6 +3,7 @@ import { LogIn, LogOut, RefreshCw } from 'lucide-react';
 import { Button, Spinner } from '@/ui';
 import { api } from '@/lib/api';
 import { assistantConfig } from '@/panels/steve';
+import { HOSTED_ASSISTANT_NOTE, isHostedWorkspace } from '@/hosted';
 import { Card } from '../ui';
 import account from './LocalAccount.module.css';
 
@@ -14,6 +15,15 @@ const TITLES: Record<string, string> = { idle: 'Not signed in', starting: 'Conta
 
 /** Sign in with xAI for Grok. Tokens stay in the encrypted vault and are never sent to this page; only the state, code and email are. */
 export default function LocalXai() {
+  if (isHostedWorkspace()) {
+    return <Card title="xAI (Grok)" id="local-xai-account">
+      <p className={account.note} role="status">{HOSTED_ASSISTANT_NOTE}</p>
+    </Card>;
+  }
+  return <DesktopXai />;
+}
+
+function DesktopXai() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [oauth, setOauth] = useState<OAuth | null>(null);

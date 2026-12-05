@@ -6,3 +6,7 @@
 let hosted = false;
 export const setHostedWorkspace = (enabled: boolean) => { hosted = enabled; };
 export const isHostedWorkspace = () => hosted;
+
+/** Shown on cadsi.studio in place of desktop-only Grok and ChatGPT sign-in. */
+export const HOSTED_ASSISTANT_NOTE =
+  'Grok runs in the CAD SI desktop app. It isn\'t available on cadsi.studio yet.';

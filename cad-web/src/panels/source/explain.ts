@@ -3,6 +3,7 @@
  * (nothing is added to the chat unless the person chooses "Continue in chat").
  */
 import { isProviderId } from '@/lib/api';
+import { HOSTED_ASSISTANT_NOTE, isHostedWorkspace } from '@/hosted';
 import { MODEL_KEY, stored } from '../steve';
 
 export interface ExplainSink {
@@ -46,6 +47,7 @@ function detailOf(value: unknown, status: number): string {
 
 /** Streams the explanation into `sink`. Aborting `signal` stops it quietly (no error). */
 export async function streamExplain(body: ExplainBody, signal: AbortSignal, sink: ExplainSink): Promise<void> {
+  if (isHostedWorkspace()) { sink.text(HOSTED_ASSISTANT_NOTE); sink.done(); return; }
   let text = '';
   try {
     const response = await fetch('/v1/assistant/explain', {

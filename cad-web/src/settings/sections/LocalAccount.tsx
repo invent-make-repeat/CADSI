@@ -4,11 +4,21 @@ import { Button, Spinner } from '@/ui';
 import { Card } from '../ui';
 import { api } from '@/lib/api';
 import { assistantConfig } from '@/panels/steve';
+import { HOSTED_ASSISTANT_NOTE, isHostedWorkspace } from '@/hosted';
 import styles from './LocalAccount.module.css';
 
 type Account = { connected: boolean; busy: boolean; agent_busy: boolean; action: string | null; message: string;
   models: { id: string; label: string }[] };
 export default function LocalAccount() {
+  if (isHostedWorkspace()) {
+    return <Card title="ChatGPT account" id="local-openai-account">
+      <p className={styles.note} role="status">{HOSTED_ASSISTANT_NOTE}</p>
+    </Card>;
+  }
+  return <DesktopAccount />;
+}
+
+function DesktopAccount() {
   const [account, setAccount] = useState<Account | null>(null);
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);

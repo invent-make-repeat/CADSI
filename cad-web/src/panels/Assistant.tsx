@@ -32,6 +32,7 @@ import ContextPackBar from './ContextPackBar';
 import ModelUnavailableNotice, { type OfferedModel } from './ModelUnavailableNotice';
 
 import { useSteve, assistantConfig, choiceKey, DEFAULT_KEY, fmtPrice, MODEL_KEY, modelInfo, modelsOf, parseChoice, providerName, serverDefaultOf, store, stored, type Choice } from './steve';
+import { HOSTED_ASSISTANT_NOTE, isHostedWorkspace } from '@/hosted';
 
 /** When the chosen provider has no usable key: how to add one, or use CADSI from a subscription over MCP. */
 function NoKey({ provider }: { provider: string; storage?: AssistantConfig['key_storage'] }) {
@@ -204,6 +205,21 @@ function QueuedBubble({ item, note, onRemove, onView }: { item: QueuedMessage; n
 }
 
 export default function Assistant() {
+  if (isHostedWorkspace()) {
+    return (
+      <div className={styles.panel} id="assistant-panel">
+        <div className={styles.scroll}>
+          <div className={styles.welcome} id="assistant-welcome">
+            <p role="status">{HOSTED_ASSISTANT_NOTE}</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  return <AssistantPanel />;
+}
+
+function AssistantPanel() {
   const currentDocumentId = useApp((state) => state.doc.saved?.id ?? null);
   const [config, setConfig] = useState<AssistantConfig | null>(null);
   const { chat, setChat, provider: conversationProvider, setProvider, message, setMessage, loading, error, setError, select, ensure, settings, mounted } = useConversation();

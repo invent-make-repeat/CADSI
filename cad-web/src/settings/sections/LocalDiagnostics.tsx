@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { RefreshCw, Copy } from 'lucide-react';
 import { Button } from '@/ui';
 import { api } from '@/lib/api';
+import { HOSTED_ASSISTANT_NOTE, isHostedWorkspace } from '@/hosted';
 import { copyText } from '@/lib/clipboard';
 import { Card } from '../ui';
 import styles from './LocalDiagnostics.module.css';
@@ -9,6 +10,15 @@ import styles from './LocalDiagnostics.module.css';
 type Entry = { id: string; time: string; operation: string; errors: { type: string; message: string; frames: {file: string; line: number; function: string}[] }[] };
 type Log = { path: string; entries: Entry[] };
 export default function LocalDiagnostics() {
+  if (isHostedWorkspace()) {
+    return <Card id="local-diagnostics" title="Diagnostics">
+      <p className={styles.empty} role="status">{HOSTED_ASSISTANT_NOTE}</p>
+    </Card>;
+  }
+  return <DesktopDiagnostics />;
+}
+
+function DesktopDiagnostics() {
   const [log, setLog] = useState<Log | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
