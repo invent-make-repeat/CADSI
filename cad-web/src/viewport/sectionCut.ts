@@ -73,3 +73,109 @@ export function distanceToSegment2d(p: [number, number], a: [number, number], b:
 
 /** How close (px) a press must be to the arrow's line to grab it. */
 export const ARROW_GRAB_PIXELS = 10;
+
+const SRGB = THREE.SRGBColorSpace;
+const _a = new THREE.Vector3();
+const _b = new THREE.Vector3();
+const _c = new THREE.Vector3();
+const _point = new THREE.Vector3();
+
+/**
+ * Section-cap fill, hatch and outline taken from a part's own display colour: the same hue, slightly
+ * darkened so the cut reads as an interior and so a shared colour still shows a boundary. Lightness
+ * only — no red/green shift.
+ */
+export function sectionCapColors(display: string | THREE.Color, theme: 'dark' | 'light'): { fill: THREE.Color; hatch: THREE.Color; outline: THREE.Color } {
+  const source = display instanceof THREE.Color ? display : new THREE.Color(display);
+  const hsl = { h: 0, s: 0, l: 0 };
+  source.getHSL(hsl, SRGB);
+  const clamp = (value: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, value));
+  const fillL = theme === 'dark' ? clamp(hsl.l * 0.8, 0.18, 0.62) : clamp(hsl.l * 0.86, 0.28, 0.76);
+  const hatchL = theme === 'dark' ? clamp(hsl.l * 0.36, 0.07, 0.3) : clamp(hsl.l * 0.42, 0.12, 0.4);
+  const outlineL = theme === 'dark' ? clamp(Math.min(hatchL * 0.55, 0.16), 0.05, 0.16) : clamp(Math.min(hatchL * 0.45, 0.18), 0.08, 0.2);
+  const at = (l: number) => new THREE.Color().setHSL(hsl.h, hsl.s, l, SRGB);
+  return { fill: at(fillL), hatch: at(hatchL), outline: at(outlineL) };
+}
+
+/**
+ * One closed solid per cap: a design instance (every body of that placement), or a part body.
+ * Face-look slices of the same body share `bodyIds` so they stay one volume for the stencil.
+ */
+export function sectionCapGroupId(face: { node: string; meshIndex: number; faceIndex: number }, instanceId?: string | null, bodyIds?: readonly string[] | null, merged = false): string {
+  if (instanceId) return `instance:${instanceId}`;
+  if (bodyIds?.length) return `body:${face.node}:${face.meshIndex}:${[...bodyIds].join(',')}`;
+  if (merged) return `body:${face.node}:${face.meshIndex}:${face.faceIndex}`;
+  return `body:${face.node}:${face.meshIndex}`;
+}
+
+/** Whether the section plane cuts this world-space box (including a face that lies on the plane). */
+export function sectionPlaneIntersectsBox(plane: THREE.Plane, box: THREE.Box3): boolean {
+  if (box.isEmpty()) return false;
+  let positive = false, negative = false;
+  for (const x of [box.min.x, box.max.x]) {
+    for (const y of [box.min.y, box.max.y]) {
+      for (const z of [box.min.z, box.max.z]) {
+        const distance = plane.distanceToPoint(_point.set(x, y, z));
+        if (distance >= 0) positive = true;
+        if (distance <= 0) negative = true;
+        if (positive && negative) return true;
+      }
+    }
+  }
+  return false;
+}
+
+const ON_PLANE = 1e-8;
+
+function pushUnique(points: number[], x: number, y: number, z: number) {
+  for (let i = 0; i < points.length; i += 3) {
+    if (Math.abs(points[i] - x) < ON_PLANE && Math.abs(points[i + 1] - y) < ON_PLANE && Math.abs(points[i + 2] - z) < ON_PLANE) return;
+  }
+  points.push(x, y, z);
+}
+
+function collectEdge(a: THREE.Vector3, b: THREE.Vector3, sa: number, sb: number, points: number[]) {
+  const onA = Math.abs(sa) <= ON_PLANE, onB = Math.abs(sb) <= ON_PLANE;
+  if (onA && onB) {
+    pushUnique(points, a.x, a.y, a.z);
+    pushUnique(points, b.x, b.y, b.z);
+    return;
+  }
+  if (onA) { pushUnique(points, a.x, a.y, a.z); return; }
+  if (onB) { pushUnique(points, b.x, b.y, b.z); return; }
+  if (sa * sb > 0) return;
+  const t = sa / (sa - sb);
+  _point.copy(a).lerp(b, t);
+  pushUnique(points, _point.x, _point.y, _point.z);
+}
+
+/**
+ * Line segments (world x,y,z pairs) where `geometry` meets `plane`. Used as the cap outline so two
+ * parts that share a colour still show a boundary, including at a clash.
+ */
+export function sectionPlaneIntersections(geometry: THREE.BufferGeometry, matrixWorld: THREE.Matrix4, plane: THREE.Plane, out: number[] = []): number[] {
+  const position = geometry.getAttribute('position');
+  if (!position) return out;
+  const index = geometry.getIndex();
+  const triangleCount = index ? index.count / 3 : position.count / 3;
+  const hits: number[] = [];
+  for (let i = 0; i < triangleCount; i++) {
+    const ia = index ? index.getX(i * 3) : i * 3;
+    const ib = index ? index.getX(i * 3 + 1) : i * 3 + 1;
+    const ic = index ? index.getX(i * 3 + 2) : i * 3 + 2;
+    _a.fromBufferAttribute(position, ia).applyMatrix4(matrixWorld);
+    _b.fromBufferAttribute(position, ib).applyMatrix4(matrixWorld);
+    _c.fromBufferAttribute(position, ic).applyMatrix4(matrixWorld);
+    const sa = plane.distanceToPoint(_a), sb = plane.distanceToPoint(_b), sc = plane.distanceToPoint(_c);
+    if ((sa > ON_PLANE && sb > ON_PLANE && sc > ON_PLANE) || (sa < -ON_PLANE && sb < -ON_PLANE && sc < -ON_PLANE)) continue;
+    hits.length = 0;
+    collectEdge(_a, _b, sa, sb, hits);
+    collectEdge(_b, _c, sb, sc, hits);
+    collectEdge(_c, _a, sc, sa, hits);
+    if (hits.length >= 6) {
+      out.push(hits[0], hits[1], hits[2], hits[3], hits[4], hits[5]);
+      for (let p = 6; p + 2 < hits.length; p += 3) out.push(hits[0], hits[1], hits[2], hits[p], hits[p + 1], hits[p + 2]);
+    }
+  }
+  return out;
+}
