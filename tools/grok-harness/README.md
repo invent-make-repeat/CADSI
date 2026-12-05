@@ -7,7 +7,7 @@ so your own documents are never touched.
 ## Regression registry
 
 `cases/` holds one YAML file per test case: id, title, prompt, starting fixture, machine-checkable
-checks, origin (`suite` or `Darrin manual, 2026-12-02`), tags, and an optional `flaky` note.
+checks, origin (`suite` or `manual, 2026-12-02`), tags, and an optional `flaky` note.
 `results/history.jsonl` is the append-only history of every attempt. Each line has the date and
 time in America/Detroit, the app update number, the git commit, the model and provider, and
 pass or fail for the case and for each check. Backfilled lines from earlier raw output are marked
@@ -23,7 +23,7 @@ From this folder:
 
     python new_case.py --id edit_slot --title "Add a slot" \
         --prompt "Cut a 20 mm slot through the plate, centered." \
-        --fixture plate_legacy --origin "Darrin manual, 2026-12-02" --tag edit
+        --fixture plate_legacy --origin "manual, 2026-12-02" --tag edit
 
 That writes `cases/edit_slot.yaml`. Tighten the `checks` in the file if you want more than the
 default "one solid" check, then run it (below). Ids are lowercase letters, digits and underscores.

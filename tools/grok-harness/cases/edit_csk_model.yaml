@@ -3,7 +3,7 @@ title: 12 mm countersink, 3 mm toward the front, keep corner drills (Model API p
 prompt: Place a 12mm countersunk hole in the center of the top, offset 3 mm toward
   the front
 fixture: plate_model
-origin: Darrin manual, 2026-12-02
+origin: manual, 2026-12-02
 tags:
 - edit
 - suite

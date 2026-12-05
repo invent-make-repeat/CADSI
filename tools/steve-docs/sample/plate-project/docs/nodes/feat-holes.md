@@ -35,11 +35,11 @@ caption: Hole facts (source and measured)
 ```
 
 ## Requirements
-::: human id="HS-holes-1" author="Darrin" check="m5_clearance"
+::: human id="HS-holes-1" author="CAD SI" check="m5_clearance"
 The mounting holes are M5 clearance holes, between 5.3 mm (ISO 273 fine) and 6.6 mm.
 :::
 
-::: human id="HS-holes-2" author="Darrin" check="four_holes"
+::: human id="HS-holes-2" author="CAD SI" check="four_holes"
 There are four mounting holes, one near each corner.
 :::
 

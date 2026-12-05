@@ -3,7 +3,7 @@ title: Remove only the two back (+Y) corner drills
 prompt: Remove only the two corner holes on the back side of the plate (the ones at
   +Y). Keep the other two.
 fixture: plate_legacy
-origin: Darrin manual, 2026-12-02
+origin: manual, 2026-12-02
 tags:
 - edit-remove
 - suite

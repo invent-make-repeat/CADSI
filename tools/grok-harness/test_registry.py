@@ -66,7 +66,7 @@ class Seeding(unittest.TestCase):
     def test_manual_countersink_and_screws_cases_keep_their_prompts(self):
         cases = registry.load_cases()
         csk = cases['edit_csk_legacy']
-        self.assertEqual(csk.origin, 'Darrin manual, 2026-12-02')
+        self.assertEqual(csk.origin, 'manual, 2026-12-02')
         self.assertIn('12mm countersunk', csk.prompt)
         self.assertIn('3 mm toward the front', csk.prompt)
         self.assertEqual(csk.fixture, 'plate_legacy')
@@ -104,13 +104,13 @@ class NewCase(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             folder = Path(temp)
             new_case.main(['--id', 'edit_slot', '--title', 'Add a slot', '--prompt', 'Cut a 20 mm slot.',
-                           '--fixture', 'plate_legacy', '--origin', 'Darrin manual, 2026-12-02',
+                           '--fixture', 'plate_legacy', '--origin', 'manual, 2026-12-02',
                            '--tag', 'edit', '--dir', str(folder)])
             path = folder / 'edit_slot.yaml'
             self.assertTrue(path.exists())
             data = yaml.safe_load(path.read_text())
             case = validate_case(data, path)
-            self.assertEqual(case.origin, 'Darrin manual, 2026-12-02')
+            self.assertEqual(case.origin, 'manual, 2026-12-02')
             self.assertEqual(case.tags, ['edit'])
             self.assertEqual(new_case.main(['--id', 'edit_slot', '--title', 'x', '--prompt', 'x',
                                             '--fixture', 'plate_legacy', '--origin', 'suite', '--dir', str(folder)]), 1)

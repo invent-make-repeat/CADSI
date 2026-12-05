@@ -3,7 +3,7 @@ title: 10 mm boss, 8 mm tall, 5 mm toward the back, keep corner drills
 prompt: Add a 10 mm diameter, 8 mm tall round boss at the center of the top face,
   5 mm toward the back.
 fixture: plate_legacy
-origin: Darrin manual, 2026-12-02
+origin: manual, 2026-12-02
 tags:
 - edit
 - suite

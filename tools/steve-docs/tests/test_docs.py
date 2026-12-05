@@ -87,7 +87,7 @@ class BuildTests(unittest.TestCase):
 
     def test_human_block_not_allowed_in_generated_only_section(self):
         with TempProject() as t:
-            edit(node_path(t.project, 'feat-holes'), '## Geometry\n', '## Geometry\n::: human id="HS-x" author="Darrin"\nNo.\n:::\n')
+            edit(node_path(t.project, 'feat-holes'), '## Geometry\n', '## Geometry\n::: human id="HS-x" author="CAD SI"\nNo.\n:::\n')
             with self.assertRaises(DocsErrors) as caught:
                 docs.status(t.project)
         self.assertIn('human blocks are not allowed in Geometry', str(caught.exception))
@@ -145,7 +145,7 @@ class StatementTests(unittest.TestCase):
 
     def test_bad_checks_are_errors(self):
         with TempProject() as t:
-            edit(node_path(t.project, 'comp-plate'), 'author="Darrin"', 'author="Darrin" check="nope"')
+            edit(node_path(t.project, 'comp-plate'), 'author="CAD SI"', 'author="CAD SI" check="nope"')
             with self.assertRaises(DocsErrors) as caught:
                 docs.status(t.project)
             self.assertIn("names check 'nope', which docs/checks.py does not define", str(caught.exception))

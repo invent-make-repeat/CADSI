@@ -110,7 +110,7 @@ class RecordTypeTests(unittest.TestCase):
             write_record(
                 t.project, 'DR-190', classification='public',
                 body=('## Decision\n'
-                      '::: human id="HS-rec-1" author="Darrin"\n'
+                      '::: human id="HS-rec-1" author="CAD SI"\n'
                       'Keep the clearance as specified.\n'
                       ':::\n'))
             report = docs.build(t.project, t.out, profile='box-only')

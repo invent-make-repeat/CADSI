@@ -400,7 +400,7 @@ class ShareAddressTests(unittest.TestCase):
         self.assertEqual(cad_share.SHARE_DOMAINS, ('cadsi.studio',))
         with patch.object(self.deploy, 'request') as sent, patch('urllib.request.urlopen') as net:
             state = self.client.get(f'/v1/documents/{self.doc}/share').json()
-            for other in ('grevenstuk.us', 'mowbot.care', 'mowbotcare.com', 'mowbotcare.net', 'mowbotcare.org', 'sculley.cc', 'steve-share.pages.dev', 'www.cadsi.studio', 'dl.cadsi.studio', 'cadsi.studio.evil.com'):
+            for other in ('grevenstuk.us', 'mowbot.care', 'mowbotcare.com', 'mowbotcare.net', 'mowbotcare.org', 'example.cc', 'steve-share.pages.dev', 'www.cadsi.studio', 'dl.cadsi.studio', 'cadsi.studio.evil.com'):
                 reply = self.put(domain=other, path='d/plate')
                 self.assertEqual(reply.status_code, 422, other)
                 self.assertIn('Only cadsi.studio', reply.json()['detail'])

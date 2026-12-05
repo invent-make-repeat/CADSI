@@ -12,7 +12,7 @@
     pin: {revision: <12 hex>, geometry_hash: g...}
     summary:                      # side-panel fields (summary layer)
       - {label: Diameter, ref: holes.diameter}
-    directives:                   # saved instructions; Grok writes, Darrin steers
+    directives:                   # saved instructions; Grok writes, the owner steers
       Purpose: Two sentences on why ...
     ---
     ## Purpose
@@ -21,7 +21,7 @@
     <!-- /steve-docs:generated -->
 
     ## Requirements
-    ::: human id="HS-1" author="Darrin" check="holes_clear_m5"
+    ::: human id="HS-1" author="CAD SI" check="holes_clear_m5"
     A statement Grok may flag but never edit.
     :::
 

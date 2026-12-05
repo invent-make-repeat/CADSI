@@ -36,6 +36,6 @@ _Drafted by the offline fake writer from directive ppcjmi._
 <!-- /steve-docs:generated -->
 
 ## Conclusions
-::: human id="HS-cost-1" author="Darrin"
+::: human id="HS-cost-1" author="CAD SI"
 Costing uses SYNTHETIC-COST-METHOD-QX with factor 7.4319 (synthetic test values).
 :::

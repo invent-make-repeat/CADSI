@@ -3,7 +3,7 @@ title: Move each corner drill 2 mm inward
 prompt: Move each of the four corner holes 2 mm inward toward the plate center, in
   both X and Y (same size).
 fixture: plate_legacy
-origin: Darrin manual, 2026-12-02
+origin: manual, 2026-12-02
 tags:
 - edit-remove
 - suite

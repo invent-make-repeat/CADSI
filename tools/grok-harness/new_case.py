@@ -2,7 +2,7 @@
 
     python new_case.py --id edit_slot --title "Add a slot" \\
         --prompt "Cut a 20 mm slot through the plate, centered." \\
-        --fixture plate_legacy --origin "Darrin manual, 2026-12-02" --tag edit
+        --fixture plate_legacy --origin "manual, 2026-12-02" --tag edit
 
 Then edit the generated checks if you want tighter geometry assertions, and rerun
 the tests or the live runner.
@@ -28,7 +28,7 @@ def main(argv=None):
     parser.add_argument('--title', required=True)
     parser.add_argument('--prompt', required=True)
     parser.add_argument('--fixture', required=True, choices=sorted(FIXTURES))
-    parser.add_argument('--origin', required=True, help='For example "suite" or "Darrin manual, 2026-12-02"')
+    parser.add_argument('--origin', required=True, help='For example "suite" or "manual, 2026-12-02"')
     parser.add_argument('--tag', action='append', default=[], help='Repeatable. Tags like edit, vocab, fastener.')
     parser.add_argument('--flaky', default=None, help='Optional note if the case is known to be unstable')
     parser.add_argument('--dir', default=str(CASES_DIR), help='Cases directory (tests can point this elsewhere)')

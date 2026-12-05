@@ -35,6 +35,6 @@ caption: Body features
 ```
 
 ## Requirements
-::: human id="HS-plate-2" author="Darrin"
+::: human id="HS-plate-2" author="CAD SI"
 Material is 6061-T6 aluminium, machined from plate stock.
 :::

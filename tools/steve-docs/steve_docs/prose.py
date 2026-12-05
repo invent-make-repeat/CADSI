@@ -1,6 +1,6 @@
 """Saved directives plus regenerated prose.
 
-Darrin steers by editing a directive in front matter, never the words. `regen`
+The owner steers by editing a directive in front matter, never the words. `regen`
 asks a ProseWriter for each generated section whose inputs changed, and rewrites
 only the text between the generated markers. Human statements, embeds and front
 matter are checked byte-for-byte after every write.

@@ -36,6 +36,6 @@ _Drafted by the offline fake writer from directive cedemh._
 <!-- /steve-docs:generated -->
 
 ## Conclusions
-::: human id="HS-ana-1" author="Darrin" check="edge_distance_ok"
+::: human id="HS-ana-1" author="CAD SI" check="edge_distance_ok"
 Edge distance is at least one hole diameter at every hole.
 :::

@@ -4,7 +4,7 @@ title: Counterbore the two right-side holes 2 mm, thread them, and seat 10 mm so
 prompt: Counterbore the two drill holes on the right to a depth of 2mm, thread and
   add socket screws of length 10mm to them
 fixture: plate_legacy
-origin: Darrin manual, 2026-12-02
+origin: manual, 2026-12-02
 tags:
 - edit-fastener
 - suite

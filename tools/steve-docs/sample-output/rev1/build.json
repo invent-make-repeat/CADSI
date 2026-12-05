@@ -71,7 +71,7 @@
   "statements": {
     "ana-edge-distance": [
       {
-        "author": "Darrin",
+        "author": "CAD SI",
         "check": "edge_distance_ok",
         "id": "HS-ana-1",
         "status": "holds"
@@ -79,7 +79,7 @@
     ],
     "comp-plate": [
       {
-        "author": "Darrin",
+        "author": "CAD SI",
         "check": null,
         "id": "HS-plate-2",
         "status": "unchecked"
@@ -87,7 +87,7 @@
     ],
     "docs-sample-plate": [
       {
-        "author": "Darrin",
+        "author": "CAD SI",
         "check": "four_holes",
         "id": "HS-plate-1",
         "status": "holds"
@@ -95,13 +95,13 @@
     ],
     "feat-holes": [
       {
-        "author": "Darrin",
+        "author": "CAD SI",
         "check": "m5_clearance",
         "id": "HS-holes-1",
         "status": "holds"
       },
       {
-        "author": "Darrin",
+        "author": "CAD SI",
         "check": "four_holes",
         "id": "HS-holes-2",
         "status": "holds"
@@ -110,7 +110,7 @@
     "feat-round-corners": [],
     "study-hole-size": [
       {
-        "author": "Darrin",
+        "author": "CAD SI",
         "check": null,
         "id": "HS-study-1",
         "status": "unchecked"

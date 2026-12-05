@@ -50,7 +50,7 @@ class _Server(ThreadingHTTPServer):
             self.serial += 1
             n = self.serial
         self.valid_refresh.add(f'refresh-secret-{n}')
-        return {'access_token': f'access-secret-{n}', 'refresh_token': f'refresh-secret-{n}', 'id_token': jwt('darrin@example.test'),
+        return {'access_token': f'access-secret-{n}', 'refresh_token': f'refresh-secret-{n}', 'id_token': jwt('user@example.test'),
                 'expires_in': 3600, 'token_type': 'Bearer', 'scope': xai_auth.SCOPE}
 
 
@@ -177,7 +177,7 @@ class OAuthTests(unittest.TestCase):
 
     def seed(self, expires_in=3600, refresh='refresh-secret-0', access='access-secret-0'):
         self.server.valid_refresh.add(refresh)
-        xai_auth.store(self.vault, {'access_token': access, 'refresh_token': refresh, 'id_token': jwt('darrin@example.test'), 'expires_in': expires_in})
+        xai_auth.store(self.vault, {'access_token': access, 'refresh_token': refresh, 'id_token': jwt('user@example.test'), 'expires_in': expires_in})
         xai_auth._cache.clear()
 
     # ----- device flow -----
@@ -188,7 +188,7 @@ class OAuthTests(unittest.TestCase):
         self.assertEqual((started['state'], started['user_code']), ('pending', 'ABCD-EFGH'))
         self.assertEqual(flow.opened, ['https://accounts.example.test/device?user_code=ABCD-EFGH'])
         done = self.finish(flow)
-        self.assertEqual((done['state'], done['signed_in'], done['email']), ('signed_in', True, 'darrin@example.test'))
+        self.assertEqual((done['state'], done['signed_in'], done['email']), ('signed_in', True, 'user@example.test'))
         self.assertIn('Signed in', done['message'])
         self.assertEqual(no_wait.calls, [1, 1, 6, 6])  # slow_down adds 5 seconds to the interval, and it stays raised (RFC 8628)
         self.assertEqual([m.slug for m in flow.models], ['grok-test'])
@@ -279,7 +279,7 @@ class OAuthTests(unittest.TestCase):
         self.assertEqual(self.server.refreshes, 1)
         self.assertEqual(set(results), {'access-secret-1'})
         self.assertEqual(xai_auth.tokens(self.vault)['refresh_token'], 'refresh-secret-1')  # the rotated token is what the vault holds
-        self.assertEqual(xai_auth.tokens(self.vault)['email'], 'darrin@example.test')  # identity survives a refresh that returns no id token change
+        self.assertEqual(xai_auth.tokens(self.vault)['email'], 'user@example.test')  # identity survives a refresh that returns no id token change
         # a later expiry refreshes again with the NEW refresh token, and the old one is dead
         stored = xai_auth.tokens(self.vault)
         xai_auth.store(self.vault, {'access_token': stored['access_token'], 'expires_in': -5}, stored)
@@ -303,7 +303,7 @@ class OAuthTests(unittest.TestCase):
         self.assertEqual(caught.exception.code, 'relogin')
         self.assertFalse(xai_auth.signed_in(self.vault))
         snap = xai_auth.DeviceLogin(self.vault).snapshot()
-        self.assertEqual((snap['state'], snap['email']), ('needs_login', 'darrin@example.test'))
+        self.assertEqual((snap['state'], snap['email']), ('needs_login', 'user@example.test'))
         self.assertIn('Sign in with xAI', snap['message'])
         self.assertFalse(xai.configured(self.vault))
         with self.assertRaises(xai_auth.OAuthError):

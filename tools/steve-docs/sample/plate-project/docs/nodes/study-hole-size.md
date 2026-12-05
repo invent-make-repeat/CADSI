@@ -36,6 +36,6 @@ _Drafted by the offline fake writer from directive odckpk._
 <!-- /steve-docs:generated -->
 
 ## Decision
-::: human id="HS-study-1" author="Darrin"
+::: human id="HS-study-1" author="CAD SI"
 Keep 6 mm: the largest size in the study that keeps edge distance above one hole diameter with room to spare.
 :::

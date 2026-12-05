@@ -49,7 +49,7 @@ GOOD = [
     'That did not work: the selection matched no edges. Which edges should I fillet?',
 ]
 BAD = [
-    # The reply Darrin flagged: thickness 6 -> 11 mm with the new revision hash and volume change.
+    # The reply the owner flagged: thickness 6 -> 11 mm with the new revision hash and volume change.
     'Done. The plate is now 11 mm thick (z -5.5 to 5.5). New revision 3f9a1c7e2b40, volume changed from 21600 mm3 to 39600 mm3.',
     'I changed the thickness to 11 mm. Revision 8d41c0aa77e1 built. The bounding box is now 80 x 50 x 11 mm.',
     'Updated the plate.\n- 14 faces\n- 4 CYLINDER faces\n- volume +18000 mm\u00b3',

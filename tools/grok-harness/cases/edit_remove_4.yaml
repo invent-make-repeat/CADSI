@@ -2,7 +2,7 @@ id: edit_remove_4
 title: Remove the four corner drills
 prompt: Remove the four corner holes.
 fixture: plate_legacy
-origin: Darrin manual, 2026-12-02
+origin: manual, 2026-12-02
 tags:
 - edit-remove
 - suite

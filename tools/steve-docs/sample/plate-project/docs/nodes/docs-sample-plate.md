@@ -20,7 +20,7 @@ _Drafted by the offline fake writer from directive fjclko._
 <!-- /steve-docs:generated -->
 
 ## Requirements
-::: human id="HS-plate-1" author="Darrin" check="four_holes"
+::: human id="HS-plate-1" author="CAD SI" check="four_holes"
 The plate mounts with four M5 socket head screws, one near each corner.
 :::
 

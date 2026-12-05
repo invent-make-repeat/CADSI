@@ -2,7 +2,7 @@ id: edit_reply_brief
 title: Chat reply after a CAD edit is brief and has no revision ids, hashes or data
 prompt: Make the plate 11 mm thick instead of 6 mm. (Reply style check, no geometry.)
 fixture: plate_legacy
-origin: Darrin flagged reply, 2026-12-02
+origin: owner flagged reply, 2026-12-02
 runner: reply
 tags:
 - reply
