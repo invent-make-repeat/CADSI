@@ -77,5 +77,10 @@ def kernel():
     _step("cadsi_modules", cadsi_modules, out)
     _step("local_cad_server", local_cad_server, out)
     out["kernel_ok"] = all(v["ok"] for v in out.values() if isinstance(v, dict))
-    out["cpus"] = os.cpu_count()
+    try:
+        from steve_desktop.cad_resources import available_cpus
+        out["cpus"] = available_cpus()
+    except Exception:
+        out["cpus"] = os.cpu_count()
+    out["host_cpus"] = os.cpu_count()
     return out

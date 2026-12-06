@@ -26,6 +26,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse, Response, StreamingResponse
 
 import health_app
+from steve_desktop.cad_resources import available_cpus
 
 DATA = Path(os.environ.get('CADSI_DATA', '/data/CADSI'))
 SKIP_DIRS = {'cache'}            # rebuildable: never stored
@@ -49,7 +50,8 @@ client = httpx.AsyncClient(timeout=httpx.Timeout(600, connect=5))
 @app.get('/health')
 def health():
     return {'ok': True, 'uptime_s': round(time.time() - BOOTED, 1), 'cad_server': state['server'] is not None,
-            'image_version': IMAGE_VERSION, 'sketch_solver_node': SOLVER_NODE.is_file()}
+            'image_version': IMAGE_VERSION, 'sketch_solver_node': SOLVER_NODE.is_file(),
+            'cpus': available_cpus(), 'host_cpus': os.cpu_count()}
 
 
 app.add_api_route('/kernel', health_app.kernel, methods=['GET'])

@@ -19,7 +19,7 @@ COPY container/server_app.py /opt/cadsi/server_app.py
 COPY container/image-version.txt /opt/cadsi/image-version.txt
 # The CAD worker subprocesses get a minimal environment (no PYTHONPATH), so put the app on the path with a .pth file.
 RUN python -c "import site; open(site.getsitepackages()[0] + '/cadsi.pth', 'w').write('/opt/cadsi/src\n/opt/cadsi/vendor\n')"
-ENV PYTHONPATH=/opt/cadsi/src:/opt/cadsi/vendor:/opt/cadsi PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 CADSI_DATA=/data/CADSI HOME=/data
+ENV PYTHONPATH=/opt/cadsi/src:/opt/cadsi/vendor:/opt/cadsi PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 CADSI_DATA=/data/CADSI HOME=/data CADSI_CPUS=4
 EXPOSE 8080
 # tini is PID 1: the CAD process guardian refuses to run when its parent is PID 1 (it treats that as an orphan).
 ENTRYPOINT ["/usr/bin/tini", "--"]

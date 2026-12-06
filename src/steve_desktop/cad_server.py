@@ -1,6 +1,7 @@
 """Loopback-only API adapter for the upstream CAD workspace. CAD runs locally."""
 
 from steve_desktop.paths import RESOURCE_ROOT
+from steve_desktop.cad_resources import available_cpus
 import copy
 import json
 import os
@@ -59,7 +60,7 @@ class LocalCadServer:
         SERVERS[str(self.folder.resolve())] = self
         self.state = json.loads(self.path.read_text(encoding='utf-8')) if self.path.exists() else {'documents': {}, 'builds': {}, 'active': None, 'settings': {}}
         self.token = secrets.token_urlsafe(32)
-        self.executor = ThreadPoolExecutor(max_workers=max(1, os.cpu_count() or 1), thread_name_prefix='local-cad')
+        self.executor = ThreadPoolExecutor(max_workers=max(1, available_cpus()), thread_name_prefix='local-cad')
         self.cancellations = {}
         self.app = FastAPI(title='CADSI CAD', docs_url=None, redoc_url=None)
         self.routes()

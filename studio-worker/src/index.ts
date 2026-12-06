@@ -29,7 +29,7 @@ interface Env extends AuthEnv {
 // Lasting storage: R2 (files) + this Durable Object's SQLite (which file has which checksum). The container disk is
 // wiped when it sleeps; on a cold start every saved file is written back before the CAD server starts.
 const INACTIVITY_MS = 10 * 60 * 1000;
-const INSTANCE = "standard-1"; // 1/2 vCPU, 4 GiB, 8 GB disk
+const INSTANCE = "standard-4"; // 4 vCPU, 12 GiB, 20 GB disk
 const PREFIX = "cadsi/data/";  // R2 key prefix for the CADSI data folder
 const SYNC_AFTER_MS = 90 * 1000; // one extra copy pass after changes (builds finish after their POST returns)
 const IMAGE_RECHECK_MS = 20 * 1000; // a running container of another image: how often to look again (e.g. while a build runs)

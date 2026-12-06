@@ -18,6 +18,7 @@
     {
       "class_name": "CadContainer",
       "scheduling_policy": "durable_object",
+      // Instance size is set in src/index.ts (INSTANCE = standard-4: 4 vCPU, 12 GiB, 20 GB). Not set here: Durable Object-managed containers reject instance_type in this file.
       "images": { "cad": { "dockerfile": "./container/Dockerfile", "build_context": "." } }
     }
   ],

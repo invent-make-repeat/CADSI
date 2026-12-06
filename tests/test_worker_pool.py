@@ -7,8 +7,8 @@ import tempfile
 import threading
 import time
 import unittest
-from unittest.mock import Mock
-from steve_desktop.cad_resources import CpuBudget
+from unittest.mock import Mock, patch
+from steve_desktop.cad_resources import CpuBudget, available_cpus, cpus_from_quota, parse_cgroup_max
 from steve_desktop.cad_worker import CadWorkerPool
 
 
@@ -146,6 +146,35 @@ class CpuBudgetTests(unittest.TestCase):
             self.assertEqual(list(info), [5, 5000])
         finally:
             budget.close()
+
+
+class AvailableCpusTests(unittest.TestCase):
+    def test_cgroup_v2_quota_and_unlimited(self):
+        self.assertEqual(parse_cgroup_max('400000 100000'), 4)
+        self.assertEqual(parse_cgroup_max('50000 100000'), 1)
+        self.assertIsNone(parse_cgroup_max('max 100000'))
+        self.assertIsNone(parse_cgroup_max(''))
+
+    def test_cgroup_v1_quota(self):
+        self.assertEqual(cpus_from_quota(400000, 100000), 4)
+        self.assertEqual(cpus_from_quota(-1, 100000), None)
+        self.assertEqual(cpus_from_quota(0, 100000), None)
+
+    def test_env_var_overrides_host_count(self):
+        with patch.dict(os.environ, {'CADSI_CPUS': '4', 'STEVE_AVAILABLE_CPUS': '8'}):
+            self.assertEqual(available_cpus(), 4)
+        with patch.dict(os.environ, {'CADSI_CPUS': 'nope', 'STEVE_AVAILABLE_CPUS': '3'}):
+            self.assertEqual(available_cpus(), 3)
+
+    def test_invalid_env_falls_through_to_cgroup(self):
+        with patch.dict(os.environ, {'CADSI_CPUS': '0', 'STEVE_AVAILABLE_CPUS': ''}, clear=False):
+            with patch('steve_desktop.cad_resources._cgroup_cpu_quota', return_value=2):
+                self.assertEqual(available_cpus(), 2)
+
+    def test_cpu_budget_uses_available_cpus(self):
+        with patch.dict(os.environ, {'CADSI_CPUS': '4'}):
+            budget = CpuBudget()
+            self.assertEqual(budget.cpus, 4)
 
 
 if __name__ == '__main__':

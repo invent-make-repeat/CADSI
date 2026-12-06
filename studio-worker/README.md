@@ -38,7 +38,7 @@ Tests live in `test/` (`node test/*_test.mjs` for the unit-style ones; `test/run
 - `/__cadsi/*`: never forwarded (404); that is the container's private storage-sync interface.
 
 Container: `container/server_app.py` (FastAPI on 8080) proxies to LocalCadServer on loopback and adds its session
-header. standard-1 (1/2 vCPU, 4 GiB), sleeps after 10 min idle (one storage pass 90 s after the last change can add up
+header. standard-4 (4 vCPU, 12 GiB), sleeps after 10 min idle (one storage pass 90 s after the last change can add up
 to 90 s), enableInternet false. tini is PID 1 (the fork's CAD process guardian refuses to run under a PID-1 parent), and
 a .pth puts the app on the path for the CAD worker subprocesses (they get no PYTHONPATH).
 

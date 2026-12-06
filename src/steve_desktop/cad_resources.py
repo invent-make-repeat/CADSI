@@ -4,6 +4,73 @@ import os
 import threading
 import time
 
+
+def cpus_from_quota(quota, period):
+    """Whole CPUs from a cgroup quota and period, or None if unlimited/unusable."""
+    if quota is None or period is None or quota <= 0 or period <= 0:
+        return None
+    return max(1, (int(quota) + int(period) // 2) // int(period))
+
+
+def parse_cgroup_max(text):
+    """Parse cgroup v2 cpu.max ('quota period' or 'max period')."""
+    parts = str(text).split()
+    if len(parts) < 2 or parts[0] == 'max':
+        return None
+    try:
+        return cpus_from_quota(int(parts[0]), int(parts[1]))
+    except ValueError:
+        return None
+
+
+def _cgroup_cpu_quota():
+    try:
+        with open('/sys/fs/cgroup/cpu.max', encoding='ascii') as fh:
+            value = parse_cgroup_max(fh.read())
+        if value is not None:
+            return value
+    except OSError:
+        pass
+    try:
+        with open('/sys/fs/cgroup/cpu/cpu.cfs_quota_us', encoding='ascii') as fh:
+            quota = int(fh.read())
+        with open('/sys/fs/cgroup/cpu/cpu.cfs_period_us', encoding='ascii') as fh:
+            period = int(fh.read())
+        return cpus_from_quota(quota, period)
+    except (OSError, ValueError):
+        return None
+
+
+def available_cpus():
+    """CPUs this process may actually use, not the host's total.
+
+    An integer CADSI_CPUS or STEVE_AVAILABLE_CPUS (1 or more) wins, so a
+    container can pin the count to its instance size. Otherwise the cgroup
+    CPU quota is used when one is set, then the process affinity mask, then
+    os.cpu_count().
+    """
+    for key in ('CADSI_CPUS', 'STEVE_AVAILABLE_CPUS'):
+        raw = os.environ.get(key, '').strip()
+        if not raw:
+            continue
+        try:
+            value = int(raw)
+        except ValueError:
+            continue
+        if value >= 1:
+            return value
+    quota = _cgroup_cpu_quota()
+    if quota is not None:
+        return quota
+    try:
+        n = len(os.sched_getaffinity(0))
+        if n >= 1:
+            return n
+    except (AttributeError, OSError):
+        pass
+    return os.cpu_count() or 1
+
+
 def host_memory():
     if os.name == 'nt':
         class Memory(ctypes.Structure):
@@ -25,7 +92,7 @@ class CpuBudget:
     def __init__(self, percent=80):
         self.lock = threading.RLock()
         self.percent = percent
-        self.cpus = os.cpu_count() or 1
+        self.cpus = available_cpus()
         self.memory = host_memory()
         self.job = None
         self.error = ''
