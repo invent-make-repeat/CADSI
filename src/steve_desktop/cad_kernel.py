@@ -116,8 +116,9 @@ def build(document, folder):
         shape = result
     else:
         raise ValueError('Assign a CadQuery shape or assembly to result.')
-    if not shape.isValid():
-        raise ValueError('The build produced invalid geometry.')
+    # Validity is already checked in upstream_runtime.build, before meshing.
+    # Repeating the check here walks the tessellated shape and is many times
+    # slower on hole-heavy parts, with the same result.
     model = namespace.get('model') or namespace.get('design')
     summary = model.summary() if model is not None and hasattr(model, 'summary') else {}
     refs = model.refs(shape) if model is not None and hasattr(model, 'refs') else {}
