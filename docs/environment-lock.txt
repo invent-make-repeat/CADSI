@@ -10,7 +10,7 @@ attrs==26.1.0
 Authlib==1.9.1
 beartype==0.23.1
 cachetools==7.2.6
-cadquery @ git+https://github.com/10-X-eng/cadquery@6a8cf4fb3edfc2da1575a3885a896da8b7924c75
+cadquery @ git+https://github.com/invent-make-repeat/cadquery@42af352cc6999a739fc88a31657e69aa22c90e15
 cadquery-ocp==8.0.1.1.0
 cadquery-ocp-proxy==8.0.1.1.0
 caio==0.12.10

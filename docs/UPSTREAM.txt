@@ -1,8 +1,9 @@
 Steve — local CAD provenance
 
 Studio source: synchronized from STEVE Studio
-CadQuery fork: https://github.com/10-X-eng/cadquery
-Pinned revision: 6a8cf4fb3edfc2da1575a3885a896da8b7924c75
+CadQuery engine: https://github.com/invent-make-repeat/cadquery
+Copied from: https://github.com/10-X-eng/cadquery
+Pinned revision: 42af352cc6999a739fc88a31657e69aa22c90e15
 Geometry binding: cadquery-ocp 8.0.1.1.0
 
 The CAD frontend, modeling runtime, parser and shipped sketch-solver WASM

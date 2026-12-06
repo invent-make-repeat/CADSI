@@ -217,13 +217,13 @@ export function openSettings(section?: string) {
 
 export interface EngineCredit { name: string; href: string | (() => string); credit: ReactNode; license: string; version?: () => string | null }
 
-/** STEVE's CadQuery fork, at the commit the runtime runs (its build metadata), or the fork's branch for builds that don't say. */
-export const CADQUERY_FORK = 'https://github.com/10-X-eng/cadquery';
+/** CAD SI's CadQuery engine, at the commit the runtime runs (its build metadata), or cadsi-main for builds that don't say. */
+export const CADQUERY_FORK = 'https://github.com/invent-make-repeat/cadquery';
 export function cadquerySourceHref(source?: { url?: string; commit?: string } | null) {
   if (source?.url && source.commit && /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+$/.test(source.url) && /^[0-9a-f]{40}$/.test(source.commit)) {
     return `${source.url}/tree/${source.commit}`;
   }
-  return `${CADQUERY_FORK}/tree/steve`;
+  return `${CADQUERY_FORK}/tree/cadsi-main`;
 }
 const credits: EngineCredit[] = [];
 /** Open-source engines credited in About (CadQuery; workbenches add theirs). */

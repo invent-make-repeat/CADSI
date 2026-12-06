@@ -148,7 +148,7 @@ def build(document, folder):
                 'size': [box[3]-box[0], box[4]-box[1], box[5]-box[2]], 'features': feature_info,
                 'faces': faces, 'edges': edges}
     (folder / 'geometry.json').write_text(json.dumps(metadata), encoding='utf-8')
-    report['cadquery_source'] = {'url': 'https://github.com/10-X-eng/cadquery', 'commit': '6a8cf4fb3edfc2da1575a3885a896da8b7924c75'}
+    report['cadquery_source'] = {'url': 'https://github.com/invent-make-repeat/cadquery', 'commit': '42af352cc6999a739fc88a31657e69aa22c90e15'}
     report.update(ocp_version='8.0.1.1.0', occt_version='8.0.1')
     from steve.reporting import face_area
     report['local_area_cache'] = face_area.cache_info()
