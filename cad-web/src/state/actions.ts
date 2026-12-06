@@ -186,8 +186,8 @@ export function newDocument(kind: Kind = 'part', name?: string) {
   setUrl('new=1');
   saveDraft();
   retitle();
-  // Ask for the class now, not at first save, so Grok can help build from the start once a class is chosen.
-  void import('./documentClass').then(({ showPendingPrompt }) => showPendingPrompt());
+  // Give it the default class (Settings > Classification) now, silently, so Grok can help build from the start.
+  void import('./documentClass').then(({ applyDefaultClass }) => applyDefaultClass());
 }
 
 /** Runs an action that replaces the open design, asking first when there are unsaved edits. */

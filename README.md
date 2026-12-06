@@ -58,7 +58,7 @@ Files an agent uploads to that library are stored there, and only `.step` or `.s
 ### Classification
 - Classes are public, internal, and confidential. If a class is missing, access is denied.
 - Build, share, export, and Grok all go through this check. Cost data is refused.
-- Models that already existed are treated as public. A new model stays pending until you pick a class, including at File > New, so Grok can help from the start.
+- Models that already existed are treated as public. A new model gets your default class silently, so nothing asks each time: Settings > Classification (Internal unless you change it; Confidential is the other choice, and Public is never a default). The right panel's Classification section shows the class of the open model and changes it in place; Review mode, a team viewer and a past-version preview see it read only, and a linked instance shows its origin's class read only. Making a model Public asks first, and warns again if it holds confidential data. A saved model with no class yet is not asked about: it shows as Unclassified (treated as confidential) with a one-click "Use the default" button.
 
 ### Share a read-only snapshot
 - Share, or File > Share, publishes a read-only snapshot of one design to Cloudflare Pages. Each design gets its own stable link.

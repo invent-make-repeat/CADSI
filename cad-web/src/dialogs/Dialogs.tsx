@@ -21,7 +21,7 @@ import BugReportDialog from './BugReportDialog';
 import ReportsDialog from './ReportsDialog';
 import ClassifyDialog from './ClassifyDialog';
 import ConfidentialDialog from './ConfidentialDialog';
-import { loadClass, needsClass } from '@/state/documentClass';
+import { applyDefaultClass } from '@/state/documentClass';
 import ShareDialog, { pendingShare } from './ShareDialog';
 import CarbonDialog from './CarbonDialog';
 import RmfgDialog from './RmfgDialog';
@@ -41,18 +41,16 @@ export default function Dialogs() {
   // Back from signing in again to confirm a share: reopen it on the design it was for.
   const resumeShare = useApp((state) => { const pending = pendingShare(); return !!pending && state.doc.saved?.id === pending.document_id; });
   useEffect(() => { if (resumeShare) useApp.setState({ dialog: 'share' }); }, [resumeShare]);
-  // A new unsaved model (File > New), a newly saved copy or import that is still pending, and a model from before the gate (no class yet) all ask for a class.
-  const savedId = useApp((state) => state.doc.saved?.id ?? null);
+  // A new unsaved model (File > New, a new tab) gets the default class silently (Settings > Classification). A saved model
+  // with no class yet (a copy or import still pending, or one from before classes) is not asked about either: it stays
+  // treated as confidential, and the right panel shows it as Unclassified where the class can be set.
   const unsavedNew = useApp((state) => state.doc.open && !state.doc.saved);
+  const unsavedKey = useApp((state) => state.activeTab);
   useEffect(() => {
-    if (unsavedNew) {
-      const held = useApp.getState().doc.classification;
-      if ((held === 'pending' || !held) && !useApp.getState().dialog) useApp.setState({ dialog: 'classify' });
-      return;
-    }
-    if (!savedId) return;
-    void loadClass(savedId).then((info) => { if (needsClass(info) && !useApp.getState().dialog) useApp.setState({ dialog: 'classify' }); });
-  }, [savedId, unsavedNew]);
+    if (!unsavedNew) return;
+    const held = useApp.getState().doc.classification;
+    if (held === 'pending' || !held) void applyDefaultClass();
+  }, [unsavedNew, unsavedKey]);
   return (
     <>
       <BlenderRenders open={dialog === 'blender-renders'} />

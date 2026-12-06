@@ -22,3 +22,26 @@ export function pendingNote(info: ClassInfo | null): string {
     : '';
   return prefix + 'Until you choose, this model is treated as confidential: Grok cannot see it and it stays out of every share and export.';
 }
+
+/** The levels a new document may start at, silently (Settings > Classification). Public is not offered: a new document
+ *  must never become readable by anyone without a person choosing that, in the right panel, after the warning. */
+export const DEFAULT_CHOICES: ModelClass[] = ['internal', 'confidential'];
+export const DEFAULT_LEVEL: ModelClass = 'internal';
+
+/** The saved setting as a level new documents start at: anything else (unset, odd, Public) is Internal. */
+export function resolveDefault(value: unknown): ModelClass {
+  return typeof value === 'string' && (DEFAULT_CHOICES as string[]).includes(value) ? (value as ModelClass) : DEFAULT_LEVEL;
+}
+
+/** What the right panel shows for the class: the level (with its own shape and colour), or "Unclassified" for a model
+ *  that has no class chosen yet (treated as confidential until one is). `null` while it is still loading. */
+export function classSummary(info: ClassInfo | null): { label: string; shape: string; color: string; note: string; level: ModelClass | null } | null {
+  if (!info) return null;
+  if (needsClass(info)) {
+    const c = CLASS_CHOICES.find((choice) => choice.id === 'confidential')!;
+    return { label: 'Unclassified', shape: c.shape, color: c.color, level: null,
+      note: 'No class chosen yet, so it is treated as confidential: Grok cannot see it and it stays out of every share and export.' };
+  }
+  const c = CLASS_CHOICES.find((choice) => choice.id === info.classification) ?? CLASS_CHOICES[2]!;
+  return { label: c.label, shape: c.shape, color: c.color, note: c.help, level: c.id };
+}

@@ -26,8 +26,12 @@ test('the dialog sends the edit header only in Edit, and the Public warning need
   assert.match(cls, /error\.code === 'public_warning'/);
   assert.match(cls, /'x-cadsi-confirm-public': confirmToken/);
   const classify = readFileSync(new URL('../src/dialogs/ClassifyDialog.tsx', import.meta.url), 'utf8');
-  assert.match(classify, /can't be recalled/);
-  assert.match(classify, /Keep the current class/);
+  // The warning is one shared component, used by the dialog and by the right panel's Classification section.
+  const warning = readFileSync(new URL('../src/panels/ClassSection.tsx', import.meta.url), 'utf8');
+  assert.match(classify, /PublicWarningBox/);
+  assert.match(warning, /can't be recalled/);
+  assert.match(warning, /Keep the current class/);
+  assert.match(warning, /Make it Public anyway/);
 });
 
 test('until a currency is chosen, none is shown and Edit cost is disabled; the owner gets a one-step Choose button with one confirm', () => {

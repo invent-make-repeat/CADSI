@@ -6,7 +6,7 @@
 import { createElement, lazy, type ComponentType, type LazyExoticComponent, type ReactNode } from 'react';
 import { create } from 'zustand';
 import type { LucideIcon } from 'lucide-react';
-import { AppWindow, Bell, BookOpen, Bot, Cloud, Cpu, MousePointerClick, Cable, Code2, Factory, GitBranch, Info, KeyRound, LayoutGrid, Monitor, Mouse, Network, Package, Plug, Sparkles, UserCog, Users } from 'lucide-react';
+import { AppWindow, Bell, BookOpen, Bot, Cloud, Cpu, MousePointerClick, Cable, Code2, Factory, GitBranch, Info, KeyRound, LayoutGrid, Monitor, Mouse, Network, Package, Plug, ShieldCheck, Sparkles, UserCog, Users } from 'lucide-react';
 import { set as setApp } from '@/state/store';
 import { api } from '@/lib/api';
 import { useAccount } from '@/auth/auth';
@@ -68,7 +68,7 @@ export async function loadIntegrationStatus() {
 }
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-const localSections = new Set(['local-blender', 'local-git', 'local-updates', 'local-performance', 'local-cloud-storage', 'steve', 'navigation', 'keyboard', 'display', 'editor', 'about', 'agent-tokens']);
+const localSections = new Set(['local-blender', 'local-git', 'local-updates', 'local-performance', 'local-cloud-storage', 'steve', 'navigation', 'keyboard', 'display', 'editor', 'classification', 'about', 'agent-tokens']);
 export const settingsSections = () => sections.filter((section) => localSections.has(section.id))
   .map((section) => ({ ...section, docs: docsUrl('local', section.id === 'steve' ? 'assistant' : 'settings') }))
   .sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group) || a.order - b.order);
@@ -177,6 +177,9 @@ registerSection({ id: 'navigation', label: 'Navigation', icon: Mouse, group: 'Wo
 registerSection({ id: 'display', label: 'Display', icon: Monitor, group: 'Workspace', order: 20, keywords: ['grid', 'shadows', 'perspective', 'orthographic', 'wireframe', 'style'],
   description: 'How a model looks when it opens. The view bar still changes it for the moment.',
   panel: lazy(() => import('./sections/DisplaySection')) });
+registerSection({ id: 'classification', label: 'Classification', icon: ShieldCheck, group: 'Workspace', order: 25, keywords: ['class', 'internal', 'confidential', 'public', 'default', 'security', 'prompt'],
+  description: 'The class a new document starts at, so you are not asked each time.',
+  panel: lazy(() => import('./sections/ClassificationSection')) });
 registerSection({ id: 'editor', label: 'Code editor', icon: Code2, group: 'Workspace', order: 30, keywords: ['source', 'font', 'live', 'auto build', 'rebuild'],
   description: 'The Source panel: building as you type and the text size.',
   panel: lazy(() => import('./sections/EditorSection')) });

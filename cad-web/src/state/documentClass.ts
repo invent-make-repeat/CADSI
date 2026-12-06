@@ -4,10 +4,11 @@
 import { create } from 'zustand';
 import { api, ApiError } from '@/lib/api';
 import { get, patchDoc, set } from './store';
-import type { ClassInfo, ModelClass } from './documentClassText';
+import { setting } from '@/settings/store';
+import { resolveDefault, type ClassInfo, type ModelClass } from './documentClassText';
 
 export type { ClassInfo, ModelClass } from './documentClassText';
-export { CLASS_CHOICES, needsClass, pendingNote } from './documentClassText';
+export { CLASS_CHOICES, DEFAULT_CHOICES, classSummary, needsClass, pendingNote, resolveDefault } from './documentClassText';
 /** Making a model Public while it holds confidential data (private costs, its own or a linked child's): the server lists
  *  what would be exposed and needs this one-time confirmation before it goes ahead. */
 export interface PublicWarning { documentId: string; exposed: string[]; message: string; confirmToken: string }
@@ -25,11 +26,24 @@ function remember(level: ModelClass | 'pending') {
   if (key) set((state) => ({ tabs: state.tabs.map((tab) => (tab.key === key ? { ...tab, classification: level } : tab)) }));
 }
 
-export function showPendingPrompt() {
-  remember('pending');
-  useModelClass.setState({ documentId: null, info: pendingInfo(), error: '', saving: false });
-  set({ dialog: 'classify' });
-  void setUnsavedClass('pending');
+/** The level a new document starts at: Settings > Classification (Internal unless changed). */
+export const defaultClass = (): ModelClass => resolveDefault(setting('classification.default'));
+
+/** A new unsaved model gets the default class silently: no dialog. If the server can't take it, the model stays
+ *  pending (confidential) and the right panel shows it as Unclassified with a one-click way to set it. */
+let applying: string | null = null;
+export async function applyDefaultClass(): Promise<void> {
+  const key = get().activeTab ?? '';
+  const held = get().doc.classification;
+  if (applying === key || (held && held !== 'pending')) return;  // Already being given one, or the person already chose.
+  applying = key;
+  try { await giveDefault(); } finally { applying = null; }
+}
+async function giveDefault(): Promise<void> {
+  const level = defaultClass();
+  remember(level);
+  useModelClass.setState({ documentId: null, info: chosenInfo(level), error: '', saving: false });
+  if (!(await setUnsavedClass(level))) { remember('pending'); useModelClass.setState({ info: pendingInfo() }); }
 }
 
 export async function setUnsavedClass(level: ModelClass | 'pending'): Promise<ClassInfo | null> {

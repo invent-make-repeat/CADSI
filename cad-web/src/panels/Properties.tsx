@@ -31,6 +31,7 @@ import { SheetSection } from '@/workspaces/sheetmetal/SheetPanels';
 import CircuitInspector from '@/workspaces/electronics/CircuitInspector';
 import DrawingInspector, { useDrawingSelection } from '@/drawing/Inspector';
 import DocsSection from './DocsSection';
+import ClassSection, { LinkedClassLine } from './ClassSection';
 import MaterialLine from './MaterialLine';
 import { useMaterialView } from '@/state/materialView';
 import { EditPropertiesButton, EditablePartProperties, NoPropertiesHint, OpenOriginButton } from './PartPropertiesFields';
@@ -94,6 +95,7 @@ function DocumentInspector() {
           <div className={styles.heroSub}><span id="selection-type">{blender ? 'Blender scene' : doc.kind === 'design' ? 'Design' : 'Part'}</span>{doc.saved && <span id="inspector-revision">· revision {pastVersion?.revision ?? doc.saved.revision}{pastVersion ? ' · preview' : ''}</span>}{metadata && <span>· {blender ? `${metadata.objects ?? 0} objects` : doc.kind === 'design' && metadata.components ? `${metadata.components} instances` : `${metadata.faces} faces`}</span>}</div>
         </div>
       </div>
+      <ClassSection />
       <DocsSection />
       {canEditDoc && <EditablePartProperties editKey={docKey} id="part-properties" value={{ part_number: doc.saved?.part_number, description: doc.saved?.description }}
         onSave={(next) => saveProperties(next)} />}
@@ -277,6 +279,7 @@ function PickInspector({ picks }: { picks: Pick[] }) {
             return own ? <MaterialLine id="selection-material" materialId={own.material} editKey={instanceKey} canEdit={canEditInstance} /> : null;
           })()}
           {isComponent && instanceName && !part?.alias && canEditInstance && !part?.description && !part?.partNumber && <NoPropertiesHint id="selection-no-properties" />}
+          {isComponent && part?.alias && node?.documentId && <LinkedClassLine documentId={node.documentId} />}
           {isComponent && part?.alias && node?.documentId && <div style={{ marginTop: 2 }}><OpenOriginButton id="open-origin-header" onOpen={() => openPart(node.documentId!)} /></div>}
           <div className={styles.heroSub}><span id="selection-type">{isComponent ? (node?.type === 'assembly' ? 'Assembly' : node?.type === 'body' ? 'Body' : 'Part') : `${pick.kind} of ${node?.name ?? 'body'}`}</span></div>
         </div>

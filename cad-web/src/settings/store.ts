@@ -29,6 +29,8 @@ export interface Settings {
   'display.background': ViewportBackground;
   /** Units for lengths, areas and volumes shown in the design workspace (the status bar's chip flips it); models stay mm. */
   'display.units': Units;
+  /** The class a new document starts at, silently (state/documentClassText.ts DEFAULT_CHOICES): 'internal' or 'confidential'. */
+  'classification.default': 'internal' | 'confidential';
   'editor.liveBuild': boolean;
   'editor.fontSize': number;
   'notifications.reports': boolean;
@@ -77,6 +79,7 @@ export const DEFAULTS: Settings = {
   'display.originPlanes': false,
   'display.background': 'theme',
   'display.units': 'mm',
+  'classification.default': 'internal',
   'editor.liveBuild': true,
   'editor.fontSize': 12.5,
   'notifications.reports': true,
