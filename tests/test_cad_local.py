@@ -1,4 +1,5 @@
 import copy
+import json
 import tempfile
 import threading
 import time
@@ -144,8 +145,16 @@ class LocalCadTests(unittest.TestCase):
         self.assertEqual(result['size'], [10, 20, 30])
         entry, project, folder = self.server.build_folder(result['build_id'])
         self.assertTrue(entry['metadata']['body_meshes'])
-        self.assertTrue((folder / 'assembly.step').exists())
+        self.assertFalse((folder / 'assembly.step').exists())
+        self.assertFalse((folder / 'model.brep').exists())
+        self.assertTrue((folder / 'geometry.json').exists())
+        self.assertTrue(json.loads((folder / 'geometry.json').read_text())['faces'])
         self.assertEqual(self.client.get(f"/v1/builds/{entry['id']}/body-mesh/0").status_code, 200)
+        exported = self.client.get(f"/v1/builds/{entry['id']}/artifacts/step")
+        self.assertEqual(exported.status_code, 200, exported.text)
+        self.assertIn(b'ISO-10303-21', exported.content)
+        self.assertTrue((folder / 'assembly.step').exists())
+        self.assertTrue((folder / 'model.brep').exists())
         components = entry['metadata']['component_steps']
         self.assertTrue(components)
         component = self.client.get(f"/v1/builds/{entry['id']}/components/{components[0]['key']}")

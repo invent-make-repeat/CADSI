@@ -122,9 +122,7 @@ def build(document, folder):
     summary = model.summary() if model is not None and hasattr(model, 'summary') else {}
     refs = model.refs(shape) if model is not None and hasattr(model, 'refs') else {}
     feature_info = summary.get('features', [])
-    if assembly is not None:
-        assembly.export(str(folder / 'assembly.step'))
-    shape.exportBrep(str(folder / 'model.brep'))
+    # assembly.step and model.brep are written on first export or share, not every build.
     # Exact inspection metadata. The Studio viewer uses preview.glb/topology.json;
     # do not tessellate a second mesh or sample polylines for the retired Qt view.
     faces, edges = [], []
@@ -163,16 +161,134 @@ def build(document, folder):
     return metadata
 
 
-def export(folder, destination, kind):
+ASSEMBLY_STEP = 'assembly.step'
+MODEL_BREP = 'model.brep'
+
+
+def shape_of(result):
+    """Split a document's `result` into an assembly (or None) and a compound shape."""
+    import cadquery as cq
+    if getattr(result, '_steve_empty', False):
+        return 'empty', None, None
+    assembly = result if isinstance(result, cq.Assembly) else None
+    if assembly is not None:
+        shape = assembly.toCompound()
+    elif isinstance(result, cq.Workplane):
+        shape = cq.Compound.makeCompound(result.vals()) if len(result.vals()) > 1 else result.val()
+    elif isinstance(result, cq.Shape):
+        shape = result
+    else:
+        raise ValueError('Assign a CadQuery shape or assembly to result.')
+    if not shape.isValid():
+        raise ValueError('The build produced invalid geometry.')
+    return 'ok', assembly, shape
+
+
+def write_solid_exports(folder, assembly, shape):
+    """Cache the exact solids used by later STEP/STL/3MF export and by share publish."""
+    folder = Path(folder)
+    if assembly is not None:
+        assembly.export(str(folder / ASSEMBLY_STEP))
+    if shape is not None:
+        shape.exportBrep(str(folder / MODEL_BREP))
+
+
+def solids_ready(folder, document=None):
+    folder = Path(folder)
+    if not (folder / MODEL_BREP).is_file():
+        return False
+    if document is None and (folder / 'document.json').is_file():
+        document = json.loads((folder / 'document.json').read_text(encoding='utf-8'))
+    if document and document.get('kind') == 'design':
+        return (folder / ASSEMBLY_STEP).is_file()
+    return True
+
+
+def realize(document, folder):
+    """Execute the document in folder and return (status, assembly, shape) without meshing or writing viewer files."""
+    import os
+    import upstream_runtime
+    validate(document)
+    folder = Path(folder).resolve()
+    os.chdir(folder)
+    upstream_runtime.enable_old_ocp_names()
+    if document.get('_imports_dir'):
+        from steve import imports
+        imports.register(document.get('_imports_map', {}), document['_imports_dir'])
+    local_runtime(upstream_runtime)
+    code = upstream_runtime._prepare(document)
+    namespace = {'__name__': '__main__', '__file__': str(folder / 'model.py')}
+    exec(compile(code, str(folder / 'model.py'), 'exec'), namespace)
+    if 'result' not in namespace:
+        raise ValueError('Assign a CadQuery shape or assembly to result.')
+    return shape_of(namespace['result'])
+
+
+def ensure_solid_exports(folder, cache_dir=None, cache=True):
+    """Return a folder that contains assembly.step / model.brep, generating them if needed.
+
+    When cache is true, the files are stored in `folder` (the revision). When false, they are
+    written only to a temporary directory, which the caller must delete.
+    """
+    import os
+    import shutil
+    import tempfile
+    folder = Path(folder).resolve()
+    document = json.loads((folder / 'document.json').read_text(encoding='utf-8'))
+    if solids_ready(folder, document):
+        return folder
+    work = Path(tempfile.mkdtemp(prefix='cadsi-solids-'))
+    previous = Path.cwd()
+    try:
+        shutil.copyfile(folder / 'document.json', work / 'document.json')
+        if (folder / 'imports').is_dir():
+            shutil.copytree(folder / 'imports', work / 'imports')
+        from steve_desktop.cad_cache import component_cache
+        with component_cache(work, cache_dir, document):
+            status, assembly, shape = realize(document, work)
+        os.chdir(previous)
+        if status == 'ok':
+            write_solid_exports(work, assembly, shape)
+        if cache:
+            if (work / ASSEMBLY_STEP).is_file():
+                shutil.copyfile(work / ASSEMBLY_STEP, folder / ASSEMBLY_STEP)
+            if (work / MODEL_BREP).is_file():
+                shutil.copyfile(work / MODEL_BREP, folder / MODEL_BREP)
+            shutil.rmtree(work, ignore_errors=True)
+            return folder
+        return work
+    except Exception:
+        os.chdir(previous)
+        shutil.rmtree(work, ignore_errors=True)
+        raise
+    finally:
+        os.chdir(previous)
+
+
+def export(folder, destination, kind, cache=True, cache_dir=None):
     import cadquery as cq
     from cadquery import occ_compat
+    import shutil
     occ_compat.enable()
-    if kind == 'STEP' and (Path(folder) / 'assembly.step').exists():
-        import shutil
-        shutil.copyfile(Path(folder) / 'assembly.step', destination)
-        return
-    shape = cq.Shape.importBrep(str(Path(folder) / 'model.brep'))
-    cq.exporters.export(shape, str(destination), exportType=kind)
+    folder = Path(folder)
+    work = None
+    try:
+        source = folder if solids_ready(folder) else None
+        if source is None:
+            source = ensure_solid_exports(folder, cache_dir=cache_dir, cache=cache)
+            if source != folder:
+                work = source
+        if kind == 'STEP' and (source / ASSEMBLY_STEP).is_file():
+            shutil.copyfile(source / ASSEMBLY_STEP, destination)
+            return
+        brep = source / MODEL_BREP
+        if not brep.is_file():
+            raise ValueError('This revision has no solid geometry to export.')
+        shape = cq.Shape.importBrep(str(brep))
+        cq.exporters.export(shape, str(destination), exportType=kind)
+    finally:
+        if work is not None:
+            shutil.rmtree(work, ignore_errors=True)
 
 
 def prepare_component(document, folder, path):
@@ -317,7 +433,7 @@ def main(args):
                 report = upstream_runtime.build({**document, 'timeout': float('inf')})
             (folder / 'derivation.json').write_text(json.dumps(report), encoding='utf-8')
         elif args[0] == 'export':
-            export(args[1], args[2], args[3])
+            export(args[1], args[2], args[3], cache=True, cache_dir=(args[4] if len(args) > 4 else None))
         elif args[0] == 'inspect-import':
             import cadquery as cq
             from cadquery import occ_compat

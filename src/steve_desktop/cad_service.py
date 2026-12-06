@@ -115,7 +115,7 @@ class CadProject:
 
     def run_kernel(self, args, cancel=None):
         from steve_desktop.cad_worker import WORKER
-        if args[0] in ('build', 'derive'):
+        if args[0] in ('build', 'derive', 'export'):
             args = [*args, self.cache_folder]
         self.last_kernel_report = WORKER.execute(args, cancel)
 

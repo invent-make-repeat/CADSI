@@ -38,9 +38,10 @@ LEAK_STRINGS_ENV = 'STEVE_SHARE_FORBIDDEN'  # optional extra comma-separated str
 
 
 def step_export(revision_folder: Path, destination: Path):
-    """STEP of the revision's saved BREP, through the kernel's own exporter."""
+    """STEP of the revision, through the kernel's own exporter. Generated on demand
+    and not written back into the project (share must not change CAD SI's data folder)."""
     from steve_desktop import cad_kernel
-    cad_kernel.export(revision_folder, destination, 'STEP')
+    cad_kernel.export(revision_folder, destination, 'STEP', cache=False)
 
 
 def face_nodes(topology_faces, nodes):
@@ -98,7 +99,7 @@ def viewer_data(topology, nodes, snapshot, title, revision, geometry_hash, profi
             'faces': faces, 'edges': edges, 'nodes': shown}
 
 
-NEEDED = ('preview.glb', 'topology.json', 'model.brep')
+NEEDED = ('preview.glb', 'topology.json')  # viewer files; STEP is made on demand
 REBUILD_FAILED = 'The 3D model could not be prepared for sharing. Open the design in CAD SI, let it finish building, then try again.'
 
 
@@ -110,7 +111,7 @@ def kernel_runner(args):
 def ensure_outputs(rev_folder: Path, scratch: Path, run=None) -> Path:
     """The folder holding the revision's kernel outputs. A project that came from an archive or was never built here has
     only document.json and geometry.json: then CADSI's own kernel builds the same document into `scratch`, never into
-    the project."""
+    the project. model.brep and assembly.step are optional; step_export makes them on demand without writing back."""
     if all((rev_folder / name).is_file() for name in NEEDED):
         return rev_folder
     build = scratch / 'rebuild'
