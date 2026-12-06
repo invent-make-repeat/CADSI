@@ -32,6 +32,11 @@ const INACTIVITY_MS = 10 * 60 * 1000;
 const INSTANCE = "standard-4"; // 4 vCPU, 12 GiB, 20 GB disk
 const PREFIX = "cadsi/data/";  // R2 key prefix for the CADSI data folder
 const SYNC_AFTER_MS = 90 * 1000; // one extra copy pass after changes (builds finish after their POST returns)
+const BUNDLE_KEY = "cadsi/bundle/restore.tgz"; // one gzip tar of the data folder: a cache of what R2 + the Durable Object hold, never the source of truth
+const BUNDLE_MIN_FILES = 50;       // fewer files than this restore per file (a tar isn't worth it)
+const BUNDLE_SOON_MS = 30 * 1000;  // after a restore that left the bundle out of date, build a fresh one this soon
+const RESTORE_CONCURRENCY = 12;    // per-file restore: requests in flight
+const RESTORE_BYTES_IN_FLIGHT = 48 * 1024 * 1024; // per-file restore: bytes held in memory at once (the Durable Object has 128 MB)
 const IMAGE_RECHECK_MS = 20 * 1000; // a running container of another image: how often to look again (e.g. while a build runs)
 
 export class CadContainer extends DurableObject<Env> {
@@ -43,6 +48,7 @@ export class CadContainer extends DurableObject<Env> {
     super(ctx, env);
     ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS files (path TEXT PRIMARY KEY, sha256 TEXT NOT NULL, size INTEGER NOT NULL, updated_at INTEGER NOT NULL)");
     ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS events (at INTEGER NOT NULL, kind TEXT NOT NULL, detail TEXT)");
+    ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)");
     const container = ctx.container;
     if (container?.running) void ctx.blockConcurrencyWhile(() => container.setInactivityTimeout(INACTIVITY_MS));
   }
@@ -103,6 +109,7 @@ export class CadContainer extends DurableObject<Env> {
         }
       }
     }
+    if (status.started) { try { await this.refreshBundle(); } catch (e) { this.log("bundle-failed", String(e).slice(0, 300)); } }
     this.log("image-switch", { from: version ?? "unknown", to: IMAGE_VERSION, stored_first: status.started });
     await this.stopContainer();
     this.cadPhase = "idle";
@@ -168,7 +175,10 @@ export class CadContainer extends DurableObject<Env> {
     }
     try {
       const status = await (await this.port().fetch("http://container/__cadsi/status")).json<{ started: boolean }>();
-      if (status.started) await this.sync();
+      if (status.started) {
+        await this.sync();
+        try { await this.refreshBundle(); } catch (e) { this.log("bundle-failed", String(e).slice(0, 300)); }
+      }
     } catch (e) { this.log("alarm-sync-failed", String(e)); }
   }
 
@@ -207,21 +217,26 @@ export class CadContainer extends DurableObject<Env> {
     const run = async () => {
       const status = await (await this.port().fetch("http://container/__cadsi/status")).json<{ started: boolean }>();
       if (status.started) return;
-      const rows = this.ctx.storage.sql.exec<{ path: string; sha256: string }>("SELECT path, sha256 FROM files").toArray();
+      const rows = this.ctx.storage.sql.exec<{ path: string; sha256: string; size: number }>("SELECT path, sha256, size FROM files").toArray();
       const t0 = Date.now();
-      for (const row of rows) {
-        const object = await this.env.DATA.get(PREFIX + row.path);
-        if (!object) throw new Error(`R2 is missing a saved file (${row.path}); not starting`);
-        const r = await this.port().fetch(`http://container/__cadsi/file?path=${encodeURIComponent(row.path)}&sha256=${row.sha256}`, {
-          method: "PUT", body: await object.arrayBuffer(), headers: { "content-type": "application/octet-stream" },
-        });
-        if (!r.ok) throw new Error(`restore ${row.path}: ${r.status} ${await r.text()}`);
+      // 1. One request: the bundle (a cache of the same files). Only paths whose checksum matches this list are accepted.
+      let todo = rows, bundled = 0, bundleMs = 0, bundleError: string | undefined;
+      if (rows.length >= BUNDLE_MIN_FILES) {
+        try {
+          const done = await this.restoreFromBundle(rows);
+          bundled = done.size;
+          todo = rows.filter((row) => !done.has(row.path));
+        } catch (e) { bundleError = String(e).slice(0, 300); todo = rows; }
+        bundleMs = Date.now() - t0;
       }
+      // 2. Whatever the bundle didn't cover (missing, changed since, or no bundle): per file, in parallel, from R2.
+      await this.restoreFiles(todo);
       const started = await this.port().fetch("http://container/__cadsi/start", {
         method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ expected: rows.length }),
       });
       if (!started.ok) throw new Error(`start: ${started.status} ${await started.text()}`);
-      this.log("restored", { files: rows.length, ms: Date.now() - t0 });
+      this.log("restored", { files: rows.length, bundled, per_file: todo.length, bundle_ms: bundleMs, ms: Date.now() - t0, ...(bundleError ? { bundle_error: bundleError } : {}) });
+      if (rows.length >= BUNDLE_MIN_FILES) await this.bundleSoonIfStale();
     };
     try {
       await run();
@@ -237,6 +252,98 @@ export class CadContainer extends DurableObject<Env> {
       await this.startAndWait();
       await run();
     }
+  }
+
+  /** Streams the bundle from R2 into the container's staging folder, then commits only the paths the Durable Object lists
+   *  with the same checksum. Returns the paths now in place. Throws (so the caller restores everything per file) on any
+   *  problem; a partly committed bundle is harmless because every file is then written again, per file. */
+  private async restoreFromBundle(rows: { path: string; sha256: string }[]): Promise<Set<string>> {
+    const object = await this.env.DATA.get(BUNDLE_KEY);
+    if (!object) return new Set();
+    const staged = await this.port().fetch("http://container/__cadsi/bundle-stage", {
+      method: "POST", headers: { "content-type": "application/gzip" }, body: object.body,
+    });
+    if (!staged.ok) throw new Error(`bundle-stage ${staged.status} ${(await staged.text()).slice(0, 200)}`);
+    const { files } = await staged.json<{ files: Record<string, string> }>();
+    const wanted: Record<string, string> = {};
+    for (const row of rows) if (files[row.path] === row.sha256) wanted[row.path] = row.sha256;
+    const committed = await this.port().fetch("http://container/__cadsi/bundle-commit", {
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ files: wanted, cache: true }),
+    });
+    if (!committed.ok) throw new Error(`bundle-commit ${committed.status} ${(await committed.text()).slice(0, 200)}`);
+    const done = new Set((await committed.json<{ committed: string[] }>()).committed);
+    for (const path of done) if (wanted[path] === undefined) throw new Error("the container committed a path that was not asked for");
+    return done;
+  }
+
+  /** Per-file restore from R2 with bounded concurrency and bounded memory. Each file is checked against its saved
+   *  checksum by the container; a missing R2 object stops the restore (never starts on a partial restore). */
+  private async restoreFiles(rows: { path: string; sha256: string; size: number }[]): Promise<void> {
+    let next = 0, failed: unknown;
+    let budget = RESTORE_BYTES_IN_FLIGHT;
+    const waiting: (() => void)[] = [];
+    const take = async (cost: number) => { while (budget < cost && budget < RESTORE_BYTES_IN_FLIGHT) await new Promise<void>((r) => waiting.push(r)); budget -= cost; };
+    const give = (cost: number) => { budget += cost; waiting.splice(0).forEach((r) => r()); };
+    const worker = async () => {
+      while (failed === undefined) {
+        const row = rows[next++];
+        if (!row) return;
+        const cost = Math.min(Math.max(row.size, 1), RESTORE_BYTES_IN_FLIGHT);
+        await take(cost);
+        try {
+          if (failed !== undefined) return;
+          const object = await this.env.DATA.get(PREFIX + row.path);
+          if (!object) throw new Error(`R2 is missing a saved file (${row.path}); not starting`);
+          const r = await this.port().fetch(`http://container/__cadsi/file?path=${encodeURIComponent(row.path)}&sha256=${row.sha256}`, {
+            method: "PUT", body: await object.arrayBuffer(), headers: { "content-type": "application/octet-stream" },
+          });
+          if (!r.ok) throw new Error(`restore ${row.path}: ${r.status} ${await r.text()}`);
+        } catch (e) { failed ??= e; } finally { give(cost); }
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(RESTORE_CONCURRENCY, rows.length) }, worker));
+    if (failed !== undefined) throw failed;
+  }
+
+  // ---- Bundle upkeep: after the usual copy to R2, keep one gzip tar of the data folder (and the rebuildable component
+  // cache) in R2 for the next cold wake. `bundle_digest` is the digest of the path+checksum list the Durable Object held
+  // when the bundle was taken; a restore trusts nothing in the bundle that the list doesn't confirm.
+  private bundling: Promise<void> = Promise.resolve();
+  private async filesDigest(): Promise<string> {
+    const rows = this.ctx.storage.sql.exec<{ path: string; sha256: string }>("SELECT path, sha256 FROM files ORDER BY path").toArray();
+    const bytes = new TextEncoder().encode(rows.map((r) => `${r.path}\0${r.sha256}`).join("\n"));
+    return [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  }
+  private meta(key: string): string | undefined {
+    return this.ctx.storage.sql.exec<{ value: string }>("SELECT value FROM meta WHERE key = ?", key).toArray()[0]?.value;
+  }
+  private setMeta(key: string, value: string) {
+    this.ctx.storage.sql.exec("INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", key, value);
+  }
+  private refreshBundle(): Promise<void> {
+    const run = this.bundling.then(() => this.refreshBundleOnce(), () => this.refreshBundleOnce());
+    this.bundling = run.catch(() => undefined);
+    return run;
+  }
+  private async refreshBundleOnce(): Promise<void> {
+    const digest = await this.filesDigest();
+    if (this.meta("bundle_digest") === digest && await this.env.DATA.head(BUNDLE_KEY)) return;
+    const t0 = Date.now();
+    const r = await this.port().fetch("http://container/__cadsi/bundle");
+    const length = Number(r.headers.get("content-length"));
+    if (!r.ok || !r.body || !length) { await r.body?.cancel(); throw new Error(`bundle ${r.status}`); }
+    const { readable, writable } = new FixedLengthStream(length);
+    await Promise.all([r.body.pipeTo(writable), this.env.DATA.put(BUNDLE_KEY, readable, { customMetadata: { files: r.headers.get("x-cadsi-bundle-files") ?? "" } })]);
+    this.setMeta("bundle_digest", digest);
+    this.log("bundle-built", { files: Number(r.headers.get("x-cadsi-bundle-files")), bytes: length, ms: Date.now() - t0 });
+  }
+  /** The bundle is out of date (or missing): have the next alarm rebuild it soon, without postponing an earlier alarm. */
+  private async bundleSoonIfStale(): Promise<void> {
+    try {
+      if (this.meta("bundle_digest") === await this.filesDigest() && await this.env.DATA.head(BUNDLE_KEY)) return;
+      const alarm = await this.ctx.storage.getAlarm();
+      if (!alarm || alarm > Date.now() + BUNDLE_SOON_MS) await this.ctx.storage.setAlarm(Date.now() + BUNDLE_SOON_MS);
+    } catch { /* the bundle is only a speed-up */ }
   }
 
   // Copy what changed in the container's data folder to R2. Serialized. Deletes only what the CAD server removed.

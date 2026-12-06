@@ -46,8 +46,13 @@ Storage: R2 bucket `cadsi-studio-data` (binding DATA, no access keys, no public 
 Durable Object's SQLite table `files` (path, sha256, size). After every change the DO reads the container's manifest
 and copies changed files to R2 before answering (`x-cadsi-stored: yes|partial|no`); deletions follow the CAD server.
 On a cold start the DO writes every saved file back (checksum verified) and only then starts the CAD server; a
-missing R2 object means it refuses to start rather than start empty. `cache/` is not stored; files > 32 MB are not
-stored (listed as skipped).
+missing R2 object means it refuses to start rather than start empty. Files > 32 MB are not stored (listed as skipped).
+Cold-wake restore is fast: after changes the DO keeps one gzip tar of the data folder (plus the rebuildable
+`cache/components` entries, which are validated on every read) at `cadsi/bundle/restore.tgz`, and a wake streams it into
+the container in one request. The bundle is only a cache: it unpacks to a staging folder, and only paths whose checksum
+matches the DO's `files` table are moved into the data folder. Anything missing, changed since, or unreadable is restored
+per file from R2 (12 requests at a time, memory-bounded), so a stale or damaged bundle costs time, never correctness. The
+container counts restored paths as a set, so a repeated restore does not trip the start check (409).
 
 ## Sign-in: the CAD SI email code
 The web app shows the code screen (six boxes) until `/v1/me` answers. A code is sent from `auth@cadsi.studio` only to an

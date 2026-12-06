@@ -1,0 +1,10 @@
+{
+  // Local fast-restore test only (never deployed).
+  "name": "cadsi-studio-cad-frtest",
+  "main": "fr-dev.ts",
+  "compatibility_date": "2026-12-03",
+  "r2_buckets": [{ "binding": "DATA", "bucket_name": "cadsi-studio-data-frtest" }],
+  "vars": { "DEV_CONTAINER_URL": "http://127.0.0.1:18091" },
+  "durable_objects": { "bindings": [{ "name": "CAD", "class_name": "CadContainer" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["CadContainer"] }]
+}

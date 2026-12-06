@@ -15,15 +15,21 @@ Lasting storage is R2, driven by the Durable Object: on a cold start it writes e
 /__cadsi/manifest and copies changed files to R2. The disk here is wiped whenever the container sleeps.
 """
 import hashlib
+import io
 import os
 import re
+import shutil
+import tarfile
+import tempfile
 import threading
 import time
 from pathlib import Path
 
 import httpx
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse, Response, StreamingResponse
+from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
+from starlette.background import BackgroundTask
 
 import health_app
 from steve_desktop.cad_resources import available_cpus
@@ -41,7 +47,9 @@ except OSError:
 SOLVER_NODE = Path('/opt/cadsi/vendor/solver/node')
 
 app = FastAPI(title='CADSI Studio', docs_url=None, redoc_url=None, openapi_url=None)
-state = {'server': None, 'restored': 0, 'started_at': None}
+# 'restored' is the set of stored paths written back on this wake (a set, so a repeated restore of the same file after an
+# interrupted one does not inflate the count and make /__cadsi/start refuse).
+state = {'server': None, 'restored': set(), 'started_at': None}
 lock = threading.Lock()
 _hash_cache = {}                  # path -> (mtime_ns, size, sha256)
 client = httpx.AsyncClient(timeout=httpx.Timeout(600, connect=5))
@@ -85,7 +93,7 @@ def status():
     if server is not None:
         with server.lock:
             busy = sum(1 for b in server.state['builds'].values() if b.get('status') in ('queued', 'running'))
-    return {'started': server is not None, 'restored': state['restored'], 'image_version': IMAGE_VERSION, 'builds_running': busy}
+    return {'started': server is not None, 'restored': len(state['restored']), 'image_version': IMAGE_VERSION, 'builds_running': busy}
 
 
 @app.put('/__cadsi/file')
@@ -100,7 +108,7 @@ async def put_file(request: Request, path: str, sha256: str):
     tmp = target.with_name(target.name + '.restore-tmp')
     tmp.write_bytes(data)
     os.replace(tmp, target)
-    state['restored'] += 1
+    state['restored'].add(path)
     return {'ok': True}
 
 
@@ -110,8 +118,8 @@ async def start(request: Request):
     with lock:
         if state['server'] is not None:
             return {'started': True, 'already': True}
-        if body.get('expected') != state['restored']:
-            raise HTTPException(409, f"restored {state['restored']} of {body.get('expected')} files; not starting")
+        if body.get('expected') != len(state['restored']):
+            raise HTTPException(409, f"restored {len(state['restored'])} of {body.get('expected')} files; not starting")
         DATA.mkdir(parents=True, exist_ok=True)
         from steve_desktop.cad_server import LocalCadServer
         server = LocalCadServer(DATA)
@@ -160,6 +168,167 @@ def get_file(path: str):
     if not target.is_file():
         raise HTTPException(404, 'missing')
     return Response(target.read_bytes(), media_type='application/octet-stream')
+
+
+# ---- Bundled restore ------------------------------------------------------------------------------------------------
+# A cold wake used to write every stored file back one request at a time. Instead the Worker keeps one gzip tar of the data
+# folder in R2 (built here after changes, GET /__cadsi/bundle) and streams it back in one request. The bundle is only a
+# cache of what R2 and the Durable Object already hold: the tar is unpacked to a staging folder OUTSIDE the data folder and
+# nothing reaches the data folder until the Worker commits the paths whose checksum matches what the Durable Object lists.
+# Anything missing, stale or damaged is restored per file as before. The component cache (cache/components) rides along:
+# its entries are validated on every read (checksum + runtime version), so a stale or torn one is simply ignored.
+STAGE = Path(os.environ.get('CADSI_STAGE', '/tmp/cadsi-restore-stage'))
+CACHE_PREFIX = 'cache/components/'
+MAX_CACHE_BUNDLE = 256 * 1024 * 1024   # newest cache entries first, up to this many bytes
+stage = {'files': {}}                  # bundle path -> (sha256, staged file)
+
+
+def _bundle_name_ok(name: str) -> bool:
+    if not name or name.startswith('/') or '\\' in name or any(p in ('', '.', '..') for p in name.split('/')):
+        return False
+    if name.split('/')[0] in SKIP_DIRS:       # the one skipped folder is the cache: only its components are bundled
+        return name.startswith(CACHE_PREFIX)
+    return not name.endswith(('.tmp', '.restore-tmp'))
+
+
+def _clear_stage():
+    stage['files'] = {}
+    shutil.rmtree(STAGE, ignore_errors=True)
+
+
+def _stage_bundle(archive: Path) -> dict:
+    _clear_stage()
+    STAGE.mkdir(parents=True, exist_ok=True)
+    data_files, cache_files, n = {}, 0, 0
+    with archive.open('rb') as raw, tarfile.open(fileobj=raw, mode='r|gz') as tf:
+        for member in tf:
+            if not member.isreg() or member.size > MAX_FILE or not _bundle_name_ok(member.name):
+                continue
+            src = tf.extractfile(member)
+            if src is None:
+                continue
+            n += 1
+            dest = STAGE / str(n)
+            h = hashlib.sha256()
+            with dest.open('wb') as out:
+                for chunk in iter(lambda: src.read(1 << 20), b''):
+                    h.update(chunk)
+                    out.write(chunk)
+            stage['files'][member.name] = (h.hexdigest(), dest)
+            if member.name.startswith(CACHE_PREFIX):
+                cache_files += 1
+            else:
+                data_files[member.name] = h.hexdigest()
+    return {'files': data_files, 'cache_files': cache_files}
+
+
+@app.post('/__cadsi/bundle-stage')
+async def bundle_stage(request: Request):
+    if state['server'] is not None:
+        raise HTTPException(409, 'already started')
+    with tempfile.NamedTemporaryFile(prefix='cadsi-bundle-', suffix='.tgz', dir='/tmp', delete=False) as tmp:
+        archive = Path(tmp.name)
+        async for chunk in request.stream():
+            tmp.write(chunk)
+    try:
+        return await run_in_threadpool(_stage_bundle, archive)
+    except (tarfile.TarError, OSError, EOFError, ValueError) as exc:
+        _clear_stage()
+        raise HTTPException(422, f'bundle unreadable: {type(exc).__name__}')
+    finally:
+        archive.unlink(missing_ok=True)
+
+
+def _commit_bundle(wanted: dict, with_cache: bool) -> list:
+    done = []
+    moves = [(p, DATA / p) for p in wanted if p in stage['files'] and stage['files'][p][0] == wanted[p]]
+    if with_cache:
+        moves += [(p, DATA / p) for p in stage['files'] if p.startswith(CACHE_PREFIX)]
+    for name, target in moves:
+        staged = stage['files'][name][1]
+        target.parent.mkdir(parents=True, exist_ok=True)
+        tmp = target.with_name(target.name + '.restore-tmp')
+        shutil.move(str(staged), str(tmp))
+        os.replace(tmp, target)
+        if not name.startswith(CACHE_PREFIX):
+            done.append(name)
+    return done
+
+
+@app.post('/__cadsi/bundle-commit')
+async def bundle_commit(request: Request):
+    body = await request.json()
+    wanted = body.get('files') or {}
+    if not isinstance(wanted, dict):
+        raise HTTPException(400, 'bad request')
+    if state['server'] is not None:
+        raise HTTPException(409, 'already started')
+    try:
+        done = await run_in_threadpool(_commit_bundle, wanted, bool(body.get('cache')))
+    finally:
+        _clear_stage()
+    state['restored'].update(done)
+    return {'committed': done}
+
+
+def _build_bundle() -> tuple:
+    fd, name = tempfile.mkstemp(prefix='cadsi-bundle-', suffix='.tgz', dir='/tmp')
+    os.close(fd)
+    count = 0
+
+    def add(tf, rel: str, path: Path) -> bool:
+        try:
+            data = path.read_bytes()
+            mtime = int(path.stat().st_mtime)
+        except OSError:
+            return False
+        info = tarfile.TarInfo(rel)
+        info.size, info.mtime, info.mode = len(data), mtime, 0o644
+        tf.addfile(info, io.BytesIO(data))
+        return True
+
+    with tarfile.open(name, 'w:gz', compresslevel=1) as tf:
+        for root, dirs, names in os.walk(DATA):
+            if Path(root) == DATA:
+                dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+            for fname in names:
+                if fname.endswith(('.tmp', '.restore-tmp')):
+                    continue
+                path = Path(root) / fname
+                try:
+                    if path.stat().st_size > MAX_FILE:
+                        continue
+                except OSError:
+                    continue
+                if add(tf, path.relative_to(DATA).as_posix(), path):
+                    count += 1
+        cache_root = DATA / 'cache' / 'components'
+        entries = []
+        if cache_root.is_dir():
+            for path in cache_root.iterdir():
+                try:
+                    st = path.stat()
+                except OSError:
+                    continue
+                if path.is_file() and not path.name.endswith(('.tmp', '.restore-tmp')):
+                    entries.append((st.st_mtime, st.st_size, path))
+        used = 0
+        for _, size, path in sorted(entries, reverse=True):
+            if used + size > MAX_CACHE_BUNDLE:
+                continue
+            if add(tf, CACHE_PREFIX + path.name, path):
+                used += size
+                count += 1
+    return name, count
+
+
+@app.get('/__cadsi/bundle')
+def bundle():
+    if state['server'] is None:
+        raise HTTPException(409, 'not started')
+    name, count = _build_bundle()
+    return FileResponse(name, media_type='application/gzip', headers={'x-cadsi-bundle-files': str(count)},
+                        background=BackgroundTask(lambda: Path(name).unlink(missing_ok=True)))
 
 
 
