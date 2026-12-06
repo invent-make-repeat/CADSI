@@ -29,3 +29,14 @@ test('the dialog sends the edit header only in Edit, and the Public warning need
   assert.match(classify, /can't be recalled/);
   assert.match(classify, /Keep the current class/);
 });
+
+test('the Confidential Owner gets a currency picker until it is chosen, with a can\'t-be-changed warning, and Review blocks the write', () => {
+  const dialog = readFileSync(new URL('../src/dialogs/ConfidentialDialog.tsx', import.meta.url), 'utf8');
+  assert.match(dialog, /is_confidential_owner && access\.currency_chosen === false/);
+  assert.match(dialog, /const CURRENCIES = \['USD', 'EUR', 'GBP', 'CAD', 'MXN', 'JPY', 'CNY', 'AUD', 'CHF', 'INR'\]/);
+  assert.match(dialog, /Other \(type a 3-letter code\)/);
+  assert.match(dialog, /can\'t be changed once chosen/);
+  assert.match(dialog, /write\(`\$\{base\(documentId\)}\/currency`, 'PUT', \{ currency: picked \}\)/);
+  assert.match(dialog, /\(chosen\)/);
+  assert.match(dialog, /Switch to Edit to choose the currency/);
+});

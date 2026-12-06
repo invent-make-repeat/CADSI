@@ -20,6 +20,11 @@ import { canEdit, useCanEdit } from '@/review/review';
 const BLUE = '#0072b2';
 const ORANGE = '#e69f00';
 
+/** Common ISO 4217 codes for the first (and only) library currency pick. USD is the default until one is chosen. */
+const CURRENCIES = ['USD', 'EUR', 'GBP', 'CAD', 'MXN', 'JPY', 'CNY', 'AUD', 'CHF', 'INR'] as const;
+const OTHER = 'OTHER';
+
+
 interface Access {
   you?: string; class: string; can_read: boolean; can_write: boolean; has_confidential_access: boolean; is_confidential_owner: boolean;
   library?: { name: string; kind: string }; confidential_owner?: string | null; confidential_owner_set?: boolean;
@@ -75,6 +80,59 @@ function OwnerCode({ documentId, kind, me, done }: { documentId: string; kind: '
   );
 }
 
+function CurrencyPicker({ documentId, current, editing, onDone }: { documentId: string; current: string; editing: boolean; onDone: () => void }) {
+  const [choice, setChoice] = useState(CURRENCIES.includes(current as typeof CURRENCIES[number]) ? current : OTHER);
+  const [typed, setTyped] = useState(CURRENCIES.includes(current as typeof CURRENCIES[number]) ? '' : current);
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const picked = (choice === OTHER ? typed : choice).toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3);
+  const valid = /^[A-Z]{3}$/.test(picked);
+  const choose = async () => {
+    if (!valid || !editing) return;
+    if (!confirming) { setConfirming(true); return; }
+    setBusy(true); setError('');
+    try {
+      await write(`${base(documentId)}/currency`, 'PUT', { currency: picked });
+      onDone();
+    } catch (e) { setError((e as Error).message); setBusy(false); }
+  };
+  return (
+    <div id="confidential-currency" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <Field label="Library currency" hint="One currency for every cost in this library.">
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <select style={{ ...input, maxWidth: 220 }} value={choice} disabled={!editing || busy} aria-label="Library currency"
+            onChange={(e) => { setChoice(e.target.value); setConfirming(false); }}>
+            {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
+            <option value={OTHER}>Other (type a 3-letter code)</option>
+          </select>
+          {choice === OTHER && (
+            <input style={{ ...input, maxWidth: 120, textTransform: 'uppercase' }} value={typed} maxLength={3} spellCheck={false} autoComplete="off"
+              disabled={!editing || busy} aria-label="3-letter currency code" placeholder="XXX"
+              onChange={(e) => { setTyped(e.target.value); setConfirming(false); }} />
+          )}
+        </div>
+      </Field>
+      {confirming && (
+        <div role="alertdialog" aria-label="Currency can't be changed once chosen" style={box(ORANGE)}>
+          <div style={{ display: 'flex', gap: 8 }}><TriangleAlert size={16} aria-hidden style={{ flex: 'none', marginTop: 2 }} /><span>This library currency can&apos;t be changed once chosen.</span></div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 8 }}>
+            <Button onClick={() => setConfirming(false)} disabled={busy}>Cancel</Button>
+            <Button variant="primary" disabled={!editing || busy || !valid} onClick={() => void choose()}>Choose {picked}</Button>
+          </div>
+        </div>
+      )}
+      {!confirming && (
+        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+          <Button variant="primary" disabled={!editing || busy || !valid} onClick={() => void choose()}>Choose currency…</Button>
+        </div>
+      )}
+      {!editing && <div style={box(ORANGE)}>Switch to Edit to choose the currency.</div>}
+      {error && <div role="alert" style={box(ORANGE)}>{error}</div>}
+    </div>
+  );
+}
+
 export default function ConfidentialDialog({ open }: { open: boolean }) {
   const documentId = useApp((state) => state.doc.saved?.id ?? null);
   const editing = useCanEdit();
@@ -119,7 +177,13 @@ export default function ConfidentialDialog({ open }: { open: boolean }) {
           {access.library && <div><b>Confidential Owner:</b> {access.confidential_owner ?? <span style={{ color: ORANGE }}>⚠ not set — nobody can see or enter costs yet</span>}</div>}
           <div><b>Model class:</b> {access.class}{access.class === 'public' ? ' — anyone who can open it may read its cost' : ' — cost is protected'}</div>
           <div><b>Your access:</b> {access.is_confidential_owner ? 'Confidential Owner' : access.can_write ? 'Read and edit' : access.can_read ? 'Read only' : 'None'}</div>
+          {access.currency && access.currency_chosen && <div><b>Currency:</b> {access.currency} (chosen)</div>}
         </div>}
+        {access?.is_confidential_owner && access.currency_chosen === false && documentId && (
+          <div style={box(BLUE)}>
+            <CurrencyPicker documentId={documentId} current={access.currency ?? 'USD'} editing={editing} onDone={() => void load()} />
+          </div>
+        )}
         {access?.can_set_confidential_owner && panel !== 'set' && (
           <div style={box(BLUE)}>As the library owner you name its one Confidential Owner. It is confirmed with a code we email to you.
             <div style={{ marginTop: 8 }}><Button variant="primary" icon={<KeyRound size={14} />} disabled={!editing} onClick={() => setPanel('set')}>Set Confidential Owner…</Button></div></div>
@@ -129,7 +193,7 @@ export default function ConfidentialDialog({ open }: { open: boolean }) {
 
         {records && panel !== 'edit' && (
           <div style={box(BLUE)} id="confidential-records">
-            <div><b>Cost</b> (currency {records.currency}{records.currency_chosen ? '' : ', default'})</div>
+            <div><b>Cost</b> (currency {records.currency}{records.currency_chosen ? ', chosen' : ', default'})</div>
             {Object.keys(records.components).length === 0 && <div>{money(r)}{r?.note ? ` — ${r.note}` : ''}</div>}
             {Object.entries(records.components).map(([name, c]) => <div key={name}>{name}: {money(c)}{c.note ? ` — ${c.note}` : ''}</div>)}
             {access?.can_write && Object.keys(records.components).length === 0 && <div style={{ marginTop: 8 }}><Button disabled={!editing} onClick={startEdit}>Edit cost…</Button></div>}
