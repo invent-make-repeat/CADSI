@@ -1,0 +1,47 @@
+id: tut_spinner
+title: 'Tutorial: Three-lobe spinner (revised)'
+prompt: Replace the current model with the final part from the tutorial transcript named below (loaded at run time
+  from the tutorial corpus; see tutorial_corpus.py).
+fixture: plate_model
+origin: tutorial, Onshape, https://www.youtube.com/watch?v=wY_VqfE5qzI, "SPINNER - Onshape Projects 2025- | Step
+  by Step Tutorial - Multiple Languages"
+tags:
+- tutorial
+- tutorial-onshape
+transcript:
+  video: wY_VqfE5qzI
+  path: clean/wY_VqfE5qzI.txt
+  units: mm
+reference: refs/tut_spinner.py
+checks:
+- id: one_solid
+  kind: solids
+  equal: 1
+  min_volume: 1
+- id: volume
+  kind: volume
+  value: 12994.8
+  rel_tol: 0.03
+- id: size
+  kind: bbox
+  dims:
+  - 7.0
+  - 79.0
+  - 85.962
+  tol: 0.5
+  rel_tol: 0.01
+- id: area
+  kind: area
+  value: 7343.2
+  rel_tol: 0.05
+- id: surface_kinds
+  kind: face_types
+  present:
+  - CYLINDER
+  - TORUS
+- id: face_count
+  kind: faces
+  min: 15
+  max: 35
+caveat: Final revision (24 mm holes, 34 mm lobes). Outer R20 arcs taken as bridging neighbouring lobes. Stated mass
+  ratios (before and after the edge round, original vs revised) match within 0.5%.

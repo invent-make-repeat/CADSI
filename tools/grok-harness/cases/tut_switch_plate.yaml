@@ -1,0 +1,47 @@
+id: tut_switch_plate
+title: 'Tutorial: Toggle switch plate, shelled, countersunk holes'
+prompt: Replace the current model with the final part from the tutorial transcript named below (loaded at run time
+  from the tutorial corpus; see tutorial_corpus.py).
+fixture: plate_model
+origin: tutorial, Onshape, https://www.youtube.com/watch?v=-KduBXgh6Po, "SWITCH PLATE - Onshape Modeling Practice
+  - Step by Step Project Tutorial"
+tags:
+- tutorial
+- tutorial-onshape
+transcript:
+  video: -KduBXgh6Po
+  path: clean/-KduBXgh6Po.txt
+  units: in
+reference: refs/tut_switch_plate.py
+checks:
+- id: one_solid
+  kind: solids
+  equal: 1
+  min_volume: 1
+- id: volume
+  kind: volume
+  value: 31639.6
+  rel_tol: 0.03
+- id: size
+  kind: bbox
+  dims:
+  - 6.35
+  - 79.375
+  - 123.825
+  tol: 0.5
+  rel_tol: 0.01
+- id: area
+  kind: area
+  value: 21532.6
+  rel_tol: 0.05
+- id: surface_kinds
+  kind: face_types
+  present:
+  - CONE
+  - CYLINDER
+- id: face_count
+  kind: faces
+  min: 17
+  max: 39
+caveat: '''Outside edges'' fillet taken as the front perimeter edges (R1/4); stated masses after fillet, shell and
+  holes confirm this.'

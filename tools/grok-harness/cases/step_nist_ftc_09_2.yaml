@@ -1,0 +1,229 @@
+id: step_nist_ftc_09_2
+title: 'STEP edits: NIST MBE PMI fully-toleranced test case 9 (sheet plate) (seed 2)'
+prompt: Multi-step edit of an imported STEP part; the prompts are in `steps` (sent one at a time).
+fixture: plate_model
+origin: step-edit, https://www.nist.gov/ctl/smart-connected-systems-division/smart-connected-manufacturing-systems-group/mbe-pmi-0,
+  Public domain
+tags:
+- step-edit
+- step-edit-nist
+runner: grok
+step_model:
+  id: nist_ftc_09
+  path: models/nist_ftc_09.step
+  sha256: d12866d3ab0fc260efd0f1a5c54af47950be513486f61f65513877045582afa8
+seed: 2998328037
+steps:
+- type: stretch
+  prompt: Stretch the part to 309.4 mm overall in Z (now 279.4 mm), adding the length in the constant section at about Z =
+    48.9.
+  params:
+    axis: Z
+    delta: 30
+    at: 48.9
+- type: mirror
+  prompt: Make a mirrored copy of the part about the plane of the top face (the one facing +Z), merged with the original.
+  params:
+    face: +Z
+- type: fillet_corners
+  prompt: Fillet the outer corners running in the X direction (four edges), radius 0.5 mm.
+  params:
+    size: 0.5
+    edges: 4
+    axis: X
+- type: add_hole
+  prompt: Add a 16 mm through hole on the front face (the one facing -Y), 96 mm in from the +X edge and 266 mm in from the
+    +Z edge of that face.
+  params:
+    d: 16
+    face: -Y
+    at:
+    - -0.75
+    - -0.0
+    - 212.6
+    style: edge
+- type: chamfer_hole
+  prompt: Chamfer the rim of the 3.97 mm hole located at X -7.62 / Z 140.49 on the back face (+Y) by 0.5 mm.
+  params:
+    c: 0.5
+    hole_d: 3.9688
+    end: +Y
+- type: resize_holes
+  prompt: Change the 6.35 mm hole located at X -85.09 / Z 19.05 from 6.35 to 7.3 mm diameter, same depth and position.
+  params:
+    from_d: 6.35
+    to_d: 7.3
+    count: 1
+checks:
+- id: s1_one_solid
+  kind: one_solid
+  step: 1
+- id: s1_length
+  kind: bbox_delta
+  axis: Z
+  delta: 30
+  tol: 0.1
+  step: 1
+- id: s1_holes_moved_ok
+  kind: holes_shifted_ok
+  axis: Z
+  delta: 30
+  step: 1
+- id: s1_volume
+  kind: volume_delta
+  min: 14756.567
+  max: 19965.944
+  step: 1
+- id: s2_one_solid
+  kind: one_solid
+  step: 2
+- id: s2_volume
+  kind: volume_ratio
+  min: 1.97
+  max: 2.03
+  step: 2
+- id: s2_length
+  kind: bbox_delta
+  axis: Z
+  delta: 309.4
+  tol: 0.1
+  step: 2
+- id: s2_original_side
+  kind: bbox_side_kept
+  axis: Z
+  side: min
+  step: 2
+- id: s2_holes_kept
+  kind: holes_kept
+  except: []
+  step: 2
+- id: s2_hole_count
+  kind: hole_count_delta
+  delta: 30
+  step: 2
+- id: s3_one_solid
+  kind: one_solid
+  step: 3
+- id: s3_bbox_same
+  kind: bbox_same
+  tol: 0.05
+  step: 3
+- id: s3_holes_kept
+  kind: holes_kept
+  except: []
+  step: 3
+- id: s3_hole_count
+  kind: hole_count_delta
+  delta: 0
+  step: 3
+- id: s3_volume
+  kind: volume_delta
+  min: -34.704
+  max: -18.61
+  step: 3
+- id: s3_fillets
+  kind: round_gain
+  r: 0.5
+  min: 4
+  step: 3
+- id: s4_one_solid
+  kind: one_solid
+  step: 4
+- id: s4_bbox_same
+  kind: bbox_same
+  tol: 0.05
+  step: 4
+- id: s4_holes_kept
+  kind: holes_kept
+  except: []
+  step: 4
+- id: s4_new_hole
+  kind: hole_at
+  center:
+  - -0.75
+  - -0.0
+  - 212.6
+  axis:
+  - 0.0
+  - 1.0
+  - 0.0
+  d: 16
+  pos_tol: 0.5
+  d_tol: 0.1
+  step: 4
+- id: s4_hole_count
+  kind: hole_count_delta
+  delta: 1
+  step: 4
+- id: s4_volume
+  kind: volume_delta
+  min: -733.453
+  max: -488.135
+  step: 4
+- id: s5_one_solid
+  kind: one_solid
+  step: 5
+- id: s5_bbox_same
+  kind: bbox_same
+  tol: 0.05
+  step: 5
+- id: s5_holes_kept
+  kind: holes_kept
+  except: []
+  step: 5
+- id: s5_cone
+  kind: cone_gain
+  min: 1
+  step: 5
+- id: s5_hole_same
+  kind: hole_at
+  center:
+  - -7.62
+  - 1.5189
+  - 140.49
+  axis:
+  - -0.0
+  - 1.0
+  - -0.0
+  d: 3.9688
+  step: 5
+- id: s5_volume
+  kind: volume_delta
+  min: -2.301
+  max: -1.078
+  step: 5
+- id: s6_one_solid
+  kind: one_solid
+  step: 6
+- id: s6_bbox_same
+  kind: bbox_same
+  tol: 0.05
+  step: 6
+- id: s6_holes_kept
+  kind: holes_kept
+  except:
+  - center: &id001
+    - -85.09
+    - 1.5189
+    - 19.05
+    axis: &id002
+    - -0.0
+    - 1.0
+    - -0.0
+  step: 6
+- id: s6_hole1_d
+  kind: hole_at
+  center: *id001
+  axis: *id002
+  d: 7.3
+  d_tol: 0.06
+  step: 6
+- id: s6_hole_count
+  kind: hole_count_delta
+  delta: 0
+  step: 6
+- id: s6_volume
+  kind: volume_delta
+  min: -40.721
+  max: -21.157
+  step: 6

@@ -1,0 +1,47 @@
+id: tut_hub_flange
+title: 'Tutorial: Hub with chamfered boss and three arc slots (revised)'
+prompt: Replace the current model with the final part from the tutorial transcript named below (loaded at run time
+  from the tutorial corpus; see tutorial_corpus.py).
+fixture: plate_model
+origin: tutorial, Onshape, https://www.youtube.com/watch?v=UK1mblfM-94, "HUB - Learn Essential Onshape Part Modeling
+  Skills - Step by Step Project Tutorial"
+tags:
+- tutorial
+- tutorial-onshape
+transcript:
+  video: UK1mblfM-94
+  path: clean/UK1mblfM-94.txt
+  units: mm
+reference: refs/tut_hub_flange.py
+checks:
+- id: one_solid
+  kind: solids
+  equal: 1
+  min_volume: 1
+- id: volume
+  kind: volume
+  value: 387777.3
+  rel_tol: 0.03
+- id: size
+  kind: bbox
+  dims:
+  - 80.0
+  - 160.0
+  - 160.0
+  tol: 0.5
+  rel_tol: 0.01
+- id: area
+  kind: area
+  value: 70384.2
+  rel_tol: 0.05
+- id: surface_kinds
+  kind: face_types
+  present:
+  - CONE
+  - CYLINDER
+- id: face_count
+  kind: faces
+  min: 12
+  max: 28
+caveat: Final revision (depth 80, bore 55, wall kept at 10 so hub OD 75). Matches original mass 339.639 g and revised
+  mass, which the caption garbles as '47.942 g' (reference gives 407.94 g, ABS).

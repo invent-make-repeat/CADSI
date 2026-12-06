@@ -1,0 +1,44 @@
+id: tut_saddle_bracket_5in
+title: 'Tutorial: Saddle bracket, 5 in (second video)'
+prompt: Replace the current model with the final part from the tutorial transcript named below (loaded at run time
+  from the tutorial corpus; see tutorial_corpus.py).
+fixture: plate_model
+origin: tutorial, Onshape, https://www.youtube.com/watch?v=1zmzFL9LerE, "Learn Onshape - Project 2 - Saddle Bracket"
+tags:
+- tutorial
+- tutorial-onshape
+transcript:
+  video: 1zmzFL9LerE
+  path: clean/1zmzFL9LerE.txt
+  units: in
+reference: refs/tut_saddle_bracket_5in.py
+checks:
+- id: one_solid
+  kind: solids
+  equal: 1
+  min_volume: 1
+- id: volume
+  kind: volume
+  value: 185429.6
+  rel_tol: 0.03
+- id: size
+  kind: bbox
+  dims:
+  - 63.5
+  - 76.2
+  - 127.0
+  tol: 0.5
+  rel_tol: 0.01
+- id: area
+  kind: area
+  value: 38946.7
+  rel_tol: 0.05
+- id: surface_kinds
+  kind: face_types
+  present:
+  - CYLINDER
+- id: face_count
+  kind: faces
+  min: 9
+  max: 23
+caveat: Same part as tut_saddle_bracket before its revision; different video and wording.

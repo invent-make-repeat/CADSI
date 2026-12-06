@@ -1,0 +1,167 @@
+id: step_nist_ctc_03_2
+title: 'STEP edits: NIST MBE PMI combined test case 3 (seed 2)'
+prompt: Multi-step edit of an imported STEP part; the prompts are in `steps` (sent one at a time).
+fixture: plate_model
+origin: step-edit, https://www.nist.gov/ctl/smart-connected-systems-division/smart-connected-manufacturing-systems-group/mbe-pmi-0,
+  Public domain
+tags:
+- step-edit
+- step-edit-nist
+runner: grok
+step_model:
+  id: nist_ctc_03
+  path: models/nist_ctc_03.step
+  sha256: d4158ed46a3fb1d83c85cfec2e640bbaff8c28b2b39e1e66cb87fba9b7985af3
+seed: 3143870924
+steps:
+- type: pattern_hole
+  prompt: Pattern the 11.13 mm hole at X = -222.25, Y = 19.05 two more times toward +X, 15 mm apart, same size and depth.
+  params:
+    d: 11.1252
+    dir: +X
+    spacing: 15
+- type: add_hole
+  prompt: Add a 12 mm through hole on the -X left-hand face, at Y = 152, Z = 114.
+  params:
+    d: 12
+    face: -X
+    at:
+    - -249.561
+    - 152.0
+    - 114.0
+    style: abs
+- type: stretch
+  prompt: Make the part 60 mm longer along Y (overall 485.44 -> 545.44 mm) by stretching the plain straight section around
+    Y = 279.1. Keep every hole and feature the same size.
+  params:
+    axis: Y
+    delta: 60
+    at: 279.1
+- type: fillet_face_edges
+  prompt: Round over all the outside edges of the left-hand face (the one facing -X) with a 0.5 mm fillet.
+  params:
+    r: 0.5
+    face: -X
+    edges: 6
+checks:
+- id: s1_one_solid
+  kind: one_solid
+  step: 1
+- id: s1_bbox_same
+  kind: bbox_same
+  tol: 0.05
+  step: 1
+- id: s1_holes_kept
+  kind: holes_kept
+  except: []
+  step: 1
+- id: s1_copy1
+  kind: hole_at
+  center:
+  - -207.25
+  - 19.05
+  - 0.9538
+  axis: &id001
+  - -0.0
+  - -0.0
+  - 1.0
+  d: 11.1252
+  pos_tol: 0.4
+  step: 1
+- id: s1_copy2
+  kind: hole_at
+  center:
+  - -192.25
+  - 19.05
+  - 0.9538
+  axis: *id001
+  d: 11.1252
+  pos_tol: 0.4
+  step: 1
+- id: s1_hole_count
+  kind: hole_count_delta
+  delta: 2
+  step: 1
+- id: s1_volume
+  kind: volume_delta
+  min: -445.519
+  max: -296.179
+  step: 1
+- id: s2_one_solid
+  kind: one_solid
+  step: 2
+- id: s2_bbox_same
+  kind: bbox_same
+  tol: 0.05
+  step: 2
+- id: s2_holes_kept
+  kind: holes_kept
+  except: []
+  step: 2
+- id: s2_new_hole
+  kind: hole_at
+  center:
+  - -249.5611
+  - 152.0
+  - 114.0
+  axis:
+  - 1.0
+  - 0.0
+  - 0.0
+  d: 12
+  pos_tol: 0.5
+  d_tol: 0.1
+  step: 2
+- id: s2_hole_count
+  kind: hole_count_delta
+  delta: 1
+  step: 2
+- id: s2_volume
+  kind: volume_delta
+  min: -259.385
+  max: -172.09
+  step: 2
+- id: s3_one_solid
+  kind: one_solid
+  step: 3
+- id: s3_length
+  kind: bbox_delta
+  axis: Y
+  delta: 60
+  tol: 0.1
+  step: 3
+- id: s3_holes_moved_ok
+  kind: holes_shifted_ok
+  axis: Y
+  delta: 60
+  step: 3
+- id: s3_volume
+  kind: volume_delta
+  min: 39418.92
+  max: 53332.656
+  step: 3
+- id: s4_one_solid
+  kind: one_solid
+  step: 4
+- id: s4_bbox_same
+  kind: bbox_same
+  tol: 0.05
+  step: 4
+- id: s4_holes_kept
+  kind: holes_kept
+  except: []
+  step: 4
+- id: s4_fillets
+  kind: round_gain
+  r: 0.5
+  min: 6
+  step: 4
+- id: s4_hole_count
+  kind: hole_count_delta
+  delta: 0
+  step: 4
+- id: s4_volume
+  kind: volume_delta
+  min: -37.283
+  max: -19.999
+  step: 4

@@ -1,0 +1,44 @@
+id: tut_raised_face_flange
+title: 'Tutorial: Raised-face flange with eight bolt holes'
+prompt: Replace the current model with the final part from the tutorial transcript named below (loaded at run time
+  from the tutorial corpus; see tutorial_corpus.py).
+fixture: plate_model
+origin: tutorial, Fusion, https://www.youtube.com/watch?v=rKucbz48OL0, "Fusion 360 Flange Design Tutorial | Sketch,
+  Extrude & Circular Pattern (Beginner Guide)"
+tags:
+- tutorial
+- tutorial-fusion
+transcript:
+  video: rKucbz48OL0
+  path: clean/rKucbz48OL0.txt
+  units: mm
+reference: refs/tut_raised_face_flange.py
+checks:
+- id: one_solid
+  kind: solids
+  equal: 1
+  min_volume: 1
+- id: volume
+  kind: volume
+  value: 509889.9
+  rel_tol: 0.03
+- id: size
+  kind: bbox
+  dims:
+  - 22.0
+  - 220.0
+  - 220.0
+  tol: 0.5
+  rel_tol: 0.01
+- id: area
+  kind: area
+  value: 82052.1
+  rel_tol: 0.05
+- id: surface_kinds
+  kind: face_types
+  present:
+  - CYLINDER
+- id: face_count
+  kind: faces
+  min: 9
+  max: 21

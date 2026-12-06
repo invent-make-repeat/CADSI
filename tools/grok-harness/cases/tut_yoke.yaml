@@ -1,0 +1,47 @@
+id: tut_yoke
+title: 'Tutorial: Yoke with slotted clevis end (revised)'
+prompt: Replace the current model with the final part from the tutorial transcript named below (loaded at run time
+  from the tutorial corpus; see tutorial_corpus.py).
+fixture: plate_model
+origin: tutorial, Onshape, https://www.youtube.com/watch?v=tugx_Vbqi9M, "YOKE - Onshape Part Modeling Practice -
+  Step by Step Project Tutorial"
+tags:
+- tutorial
+- tutorial-onshape
+transcript:
+  video: tugx_Vbqi9M
+  path: clean/tugx_Vbqi9M.txt
+  units: in
+reference: refs/tut_yoke.py
+checks:
+- id: one_solid
+  kind: solids
+  equal: 1
+  min_volume: 1
+- id: volume
+  kind: volume
+  value: 375527.6
+  rel_tol: 0.03
+- id: size
+  kind: bbox
+  dims:
+  - 57.15
+  - 63.5
+  - 209.55
+  tol: 0.5
+  rel_tol: 0.01
+- id: area
+  kind: area
+  value: 55673.4
+  rel_tol: 0.05
+- id: surface_kinds
+  kind: face_types
+  present:
+  - CONE
+  - CYLINDER
+- id: face_count
+  kind: faces
+  min: 17
+  max: 39
+caveat: Final revision. Slot bottom kept 0.75 in from the tongue (the stated revised mass 5.781 lb requires it;
+  the text says slot depth is unchanged). Tapped 1/2-13 hole modeled at 27/64 tap drill. Original matches 3.29 lb.

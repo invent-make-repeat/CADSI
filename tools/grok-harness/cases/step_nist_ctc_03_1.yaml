@@ -1,0 +1,214 @@
+id: step_nist_ctc_03_1
+title: 'STEP edits: NIST MBE PMI combined test case 3 (seed 1)'
+prompt: Multi-step edit of an imported STEP part; the prompts are in `steps` (sent one at a time).
+fixture: plate_model
+origin: step-edit, https://www.nist.gov/ctl/smart-connected-systems-division/smart-connected-manufacturing-systems-group/mbe-pmi-0,
+  Public domain
+tags:
+- step-edit
+- step-edit-nist
+runner: grok
+step_model:
+  id: nist_ctc_03
+  path: models/nist_ctc_03.step
+  sha256: d4158ed46a3fb1d83c85cfec2e640bbaff8c28b2b39e1e66cb87fba9b7985af3
+seed: 1489913385
+steps:
+- type: resize_holes
+  prompt: Change the 50.8 mm bore from 50.8 to 52.3 mm diameter, same depth and position.
+  params:
+    from_d: 50.8
+    to_d: 52.3
+    count: 1
+- type: chamfer_hole
+  prompt: Countersink-style 0.5 mm chamfer on the 15.88 mm hole located at X -38.1 / Y 185.67, only on the -Z end.
+  params:
+    c: 0.5
+    hole_d: 15.875
+    end: -Z
+- type: add_hole
+  prompt: Add a 16 mm through hole on the flat face facing -Y at Y = 432.74, at X = -90, Z = 35.
+  params:
+    d: 16
+    face: -Y
+    at:
+    - -90.0
+    - 432.737
+    - 35.0
+    style: abs
+- type: stretch
+  prompt: Stretch the part to 540.44 mm overall in Y (now 485.44 mm), adding the length in the constant section at about Y
+    = 206.3.
+  params:
+    axis: Y
+    delta: 55
+    at: 206.3
+- type: boss
+  prompt: Add a round boss 16 mm in diameter and 10 mm tall on the bottom face (the one facing -Z), centered at X = -199,
+    Y = 10.
+  params:
+    d: 16
+    h: 10
+    face: -Z
+    at:
+    - -199.0
+    - 10.0
+    - -0.0
+checks:
+- id: s1_one_solid
+  kind: one_solid
+  step: 1
+- id: s1_bbox_same
+  kind: bbox_same
+  tol: 0.05
+  step: 1
+- id: s1_holes_kept
+  kind: holes_kept
+  except:
+  - center: &id001
+    - -151.9174
+    - 356.9208
+    - 77.1538
+    axis: &id002
+    - 0.0
+    - 0.0
+    - 1.0
+  step: 1
+- id: s1_hole1_d
+  kind: hole_at
+  center: *id001
+  axis: *id002
+  d: 52.3
+  d_tol: 0.06
+  step: 1
+- id: s1_hole_count
+  kind: hole_count_delta
+  delta: 0
+  step: 1
+- id: s1_volume
+  kind: volume_delta
+  min: -301.693
+  max: -161.681
+  step: 1
+- id: s2_one_solid
+  kind: one_solid
+  step: 2
+- id: s2_bbox_same
+  kind: bbox_same
+  tol: 0.05
+  step: 2
+- id: s2_holes_kept
+  kind: holes_kept
+  except: []
+  step: 2
+- id: s2_cone
+  kind: cone_gain
+  min: 1
+  step: 2
+- id: s2_hole_same
+  kind: hole_at
+  center:
+  - -38.1
+  - 185.674
+  - 77.1538
+  axis:
+  - -0.0
+  - -0.0
+  - 1.0
+  d: 15.875
+  step: 2
+- id: s2_volume
+  kind: volume_delta
+  min: -8.613
+  max: -4.117
+  step: 2
+- id: s3_one_solid
+  kind: one_solid
+  step: 3
+- id: s3_bbox_same
+  kind: bbox_same
+  tol: 0.05
+  step: 3
+- id: s3_holes_kept
+  kind: holes_kept
+  except: []
+  step: 3
+- id: s3_new_hole
+  kind: hole_at
+  center:
+  - -90.0
+  - 432.7373
+  - 35.0
+  axis:
+  - 0.0
+  - 1.0
+  - 0.0
+  d: 16
+  pos_tol: 0.5
+  d_tol: 0.1
+  step: 3
+- id: s3_hole_count
+  kind: hole_count_delta
+  delta: 1
+  step: 3
+- id: s3_volume
+  kind: volume_delta
+  min: -460.741
+  max: -306.327
+  step: 3
+- id: s4_one_solid
+  kind: one_solid
+  step: 4
+- id: s4_length
+  kind: bbox_delta
+  axis: Y
+  delta: 55
+  tol: 0.1
+  step: 4
+- id: s4_holes_moved_ok
+  kind: holes_shifted_ok
+  axis: Y
+  delta: 55
+  step: 4
+- id: s4_volume
+  kind: volume_delta
+  min: 32736.305
+  max: 44291.472
+  step: 4
+- id: s5_one_solid
+  kind: one_solid
+  step: 5
+- id: s5_holes_kept
+  kind: holes_kept
+  except: []
+  step: 5
+- id: s5_boss
+  kind: boss_at
+  center:
+  - -199.0
+  - 10.0
+  - -5.0
+  axis:
+  - 0.0
+  - 0.0
+  - 1.0
+  d: 16
+  pos_tol: 0.5
+  d_tol: 0.1
+  step: 5
+- id: s5_height
+  kind: bbox_delta
+  axis: Z
+  delta: 10
+  tol: 0.1
+  step: 5
+- id: s5_base_kept
+  kind: bbox_side_kept
+  axis: Z
+  side: max
+  step: 5
+- id: s5_volume
+  kind: volume_delta
+  min: 1889.482
+  max: 2131.756
+  step: 5

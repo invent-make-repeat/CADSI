@@ -1,0 +1,45 @@
+id: tut_bushing
+title: 'Tutorial: Notched bushing (revised)'
+prompt: Replace the current model with the final part from the tutorial transcript named below (loaded at run time
+  from the tutorial corpus; see tutorial_corpus.py).
+fixture: plate_model
+origin: tutorial, Onshape, https://www.youtube.com/watch?v=GEvTx_k3aak, "BUSHING - Start Learning 3D Part Modeling
+  in Onshape with this Step by Step Tutorial"
+tags:
+- tutorial
+- tutorial-onshape
+transcript:
+  video: GEvTx_k3aak
+  path: clean/GEvTx_k3aak.txt
+  units: mm
+reference: refs/tut_bushing.py
+checks:
+- id: one_solid
+  kind: solids
+  equal: 1
+  min_volume: 1
+- id: volume
+  kind: volume
+  value: 182761.4
+  rel_tol: 0.03
+- id: size
+  kind: bbox
+  dims:
+  - 60.0
+  - 95.0
+  - 95.0
+  tol: 0.5
+  rel_tol: 0.01
+- id: area
+  kind: area
+  value: 37851.4
+  rel_tol: 0.05
+- id: surface_kinds
+  kind: face_types
+  present:
+  - CYLINDER
+- id: face_count
+  kind: faces
+  min: 11
+  max: 27
+caveat: Final revision (70 ID, 95 OD, 60 long). Matches original 0.947 kg and revised 1.552 kg (brass).

@@ -1,0 +1,45 @@
+id: tut_simple_pin
+title: 'Tutorial: Simple pin with filleted ends'
+prompt: Replace the current model with the final part from the tutorial transcript named below (loaded at run time
+  from the tutorial corpus; see tutorial_corpus.py).
+fixture: plate_model
+origin: tutorial, Onshape, https://www.youtube.com/watch?v=tiWwHUaZDOk, "HOW TO LEARN CAD - Onshape Best Tutorial
+  for Beginners - SIMPLE PIN - Step by Step Guide"
+tags:
+- tutorial
+- tutorial-onshape
+transcript:
+  video: tiWwHUaZDOk
+  path: clean/tiWwHUaZDOk.txt
+  units: mm
+reference: refs/tut_simple_pin.py
+checks:
+- id: one_solid
+  kind: solids
+  equal: 1
+  min_volume: 1
+- id: volume
+  kind: volume
+  value: 12339.9
+  rel_tol: 0.03
+- id: size
+  kind: bbox
+  dims:
+  - 20.0
+  - 20.0
+  - 40.0
+  tol: 0.5
+  rel_tol: 0.01
+- id: area
+  kind: area
+  value: 2971.8
+  rel_tol: 0.05
+- id: surface_kinds
+  kind: face_types
+  present:
+  - CYLINDER
+  - TORUS
+- id: face_count
+  kind: faces
+  min: 3
+  max: 9

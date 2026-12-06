@@ -1,0 +1,196 @@
+id: step_fc_shf08_1
+title: 'STEP edits: SHF08 8 mm shaft flange support (seed 1)'
+prompt: Multi-step edit of an imported STEP part; the prompts are in `steps` (sent one at a time).
+fixture: plate_model
+origin: step-edit, https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Mountings/SHF08/SHF08.step, CC-BY-3.0
+tags:
+- step-edit
+- step-edit-fc
+runner: grok
+step_model:
+  id: fc_shf08
+  path: models/fc_shf08.step
+  sha256: 1f23fb4d766f0d7424bd1200c30c0d92117da96d4ada4fc320bfe8913e67d7dd
+seed: 841606068
+steps:
+- type: boss
+  prompt: Put a solid 8 mm post, 3 mm high, sticking out of the back face (the one facing +Y). Center it at X = -8, Z = -4.
+  params:
+    d: 8
+    h: 3
+    face: +Y
+    at:
+    - -8.0
+    - -0.0
+    - -4.0
+- type: mirror
+  prompt: Mirror the whole part across the -Z bottom face and join the copy, so it becomes a symmetric part twice as long
+    in Z.
+  params:
+    face: -Z
+- type: add_hole
+  prompt: Drill a 6 mm hole straight through the part from the flat face facing +Y at Y = 0, 30 mm in from the -X edge and
+    13 mm in from the -Z edge of that face.
+  params:
+    d: 6
+    face: +Y
+    at:
+    - 8.5
+    - -0.0
+    - -25.0
+    style: edge
+- type: resize_holes
+  prompt: Change the 8 mm holes (there are two) from 8 to 9.5 mm diameter, same depth and position.
+  params:
+    from_d: 8.0
+    to_d: 9.5
+    count: 2
+checks:
+- id: s1_one_solid
+  kind: one_solid
+  step: 1
+- id: s1_holes_kept
+  kind: holes_kept
+  except: []
+  step: 1
+- id: s1_boss
+  kind: boss_at
+  center:
+  - -8.0
+  - 1.5
+  - -4.0
+  axis:
+  - 0.0
+  - 1.0
+  - 0.0
+  d: 8
+  pos_tol: 0.5
+  d_tol: 0.1
+  step: 1
+- id: s1_height
+  kind: bbox_delta
+  axis: Y
+  delta: 3
+  tol: 0.1
+  step: 1
+- id: s1_base_kept
+  kind: bbox_side_kept
+  axis: Y
+  side: min
+  step: 1
+- id: s1_volume
+  kind: volume_delta
+  min: 141.249
+  max: 160.344
+  step: 1
+- id: s2_one_solid
+  kind: one_solid
+  step: 2
+- id: s2_volume
+  kind: volume_ratio
+  min: 1.97
+  max: 2.03
+  step: 2
+- id: s2_length
+  kind: bbox_delta
+  axis: Z
+  delta: 24.0
+  tol: 0.1
+  step: 2
+- id: s2_original_side
+  kind: bbox_side_kept
+  axis: Z
+  side: max
+  step: 2
+- id: s2_holes_kept
+  kind: holes_kept
+  except: []
+  step: 2
+- id: s2_hole_count
+  kind: hole_count_delta
+  delta: 4
+  step: 2
+- id: s3_one_solid
+  kind: one_solid
+  step: 3
+- id: s3_bbox_same
+  kind: bbox_same
+  tol: 0.05
+  step: 3
+- id: s3_holes_kept
+  kind: holes_kept
+  except: []
+  step: 3
+- id: s3_new_hole
+  kind: hole_at
+  center:
+  - 8.5
+  - -0.0
+  - -25.0
+  axis:
+  - 0.0
+  - 1.0
+  - 0.0
+  d: 6
+  pos_tol: 0.5
+  d_tol: 0.1
+  step: 3
+- id: s3_hole_count
+  kind: hole_count_delta
+  delta: 1
+  step: 3
+- id: s3_volume
+  kind: volume_delta
+  min: -339.792
+  max: -225.695
+  step: 3
+- id: s4_one_solid
+  kind: one_solid
+  step: 4
+- id: s4_bbox_same
+  kind: bbox_same
+  tol: 0.05
+  step: 4
+- id: s4_holes_kept
+  kind: holes_kept
+  except:
+  - center: &id001
+    - 0.0
+    - -5.0
+    - 0.0
+    axis: &id002
+    - 0.0
+    - 1.0
+    - -0.0
+  - center: &id003
+    - 0.0
+    - -5.0
+    - -28.0
+    axis: &id004
+    - -0.0
+    - 1.0
+    - 0.0
+  step: 4
+- id: s4_hole1_d
+  kind: hole_at
+  center: *id001
+  axis: *id002
+  d: 9.5
+  d_tol: 0.06
+  step: 4
+- id: s4_hole2_d
+  kind: hole_at
+  center: *id003
+  axis: *id004
+  d: 9.5
+  d_tol: 0.06
+  step: 4
+- id: s4_hole_count
+  kind: hole_count_delta
+  delta: 0
+  step: 4
+- id: s4_volume
+  kind: volume_delta
+  min: -492.557
+  max: -264.454
+  step: 4

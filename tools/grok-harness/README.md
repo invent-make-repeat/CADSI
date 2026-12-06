@@ -87,6 +87,28 @@ so a directory like `bot-23/results/` (with `before.jsonl` and `after.jsonl`) sh
 one file at a time, each with its own `--batch`. Duplicates of the same batch, case, run and
 timestamp are skipped. Source code and claims are not copied.
 
+### STEP edit sequences (tag `step-edit`)
+
+`cases/step_<model>_<k>.yaml` each import a public STEP part and then send 4 to 6 plain-English
+edit requests **one at a time** in the same conversation (resize a hole, add a hole at a stated spot,
+fillet or chamfer named edges, chamfer a hole rim, pocket, boss, mirror, pattern a hole, stretch the
+part, shell). After every prompt the part is scored against the part before that prompt: the change
+happened (diameter, position, count, new faces, volume change) and unrelated geometry did not move
+(other holes, bounding box). Check kinds are listed in `step_edit.CHECK_KINDS`.
+
+The STEP files are third-party, so they live outside this repository, in the corpus folder
+(`CADSI_STEP_CORPUS`, default `/workspace/cadsi-step-edit-corpus`, with `models.json` and licence
+notes). Cases are skipped when the corpus is missing. The cases are generated and validated offline
+(no model, no tokens) with CAD SI's own import path on a throwaway local server:
+
+    python step_edit_build.py --seeds 2 --write
+
+Each step is kept only if its checks pass on the correct edit (applied with CadQuery) and fail on a
+no-op and on a deliberately wrong edit. Validation reports go to `<corpus>/validation/`.
+
+    python suite.py xai list                       # shows each sequence and its prompts
+    python run.py --tag step-edit --times 1 --dry-run
+
 ### Tests (box-safe)
 
 The registry and summary tests do not need CADSI, a vault, or a model:

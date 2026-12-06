@@ -1,0 +1,180 @@
+id: step_nist_ctc_01_1
+title: 'STEP edits: NIST MBE PMI combined test case 1 (machined plate) (seed 1)'
+prompt: Multi-step edit of an imported STEP part; the prompts are in `steps` (sent one at a time).
+fixture: plate_model
+origin: step-edit, https://www.nist.gov/ctl/smart-connected-systems-division/smart-connected-manufacturing-systems-group/mbe-pmi-0,
+  Public domain
+tags:
+- step-edit
+- step-edit-nist
+runner: grok
+step_model:
+  id: nist_ctc_01
+  path: models/nist_ctc_01.step
+  sha256: bd5a73c58880ba9093f8dc653c87f4224d6a795459e7fb64f6fdc22ba76a02d3
+seed: 2212667873
+steps:
+- type: chamfer_hole
+  prompt: Chamfer the rim of the 35 mm hole at X = 325, Y = -175 on the flat face facing +Z at Z = 0 by 1 mm.
+  params:
+    c: 1.0
+    hole_d: 35.0
+    end: +Z
+- type: add_hole
+  prompt: I need a 10 mm diameter hole going all the way through, starting on the flat face facing -Z at Z = -50, 60 mm toward
+    -X and 145 mm toward -Y from the center of the 35 mm hole at X = -325, Y = 175.
+  params:
+    d: 10
+    face: -Z
+    at:
+    - -385.0
+    - 30.0
+    - -50.0
+    style: hole
+- type: mirror
+  prompt: Make a mirrored copy of the part about the plane of the right-hand face (the one facing +X), merged with the original.
+  params:
+    face: +X
+- type: pattern_hole
+  prompt: Pattern the 20 mm hole at X = 770, Z = -25 two more times toward -X, 23 mm apart, same size and depth.
+  params:
+    d: 20.0
+    dir: -X
+    spacing: 23
+checks:
+- id: s1_one_solid
+  kind: one_solid
+  step: 1
+- id: s1_bbox_same
+  kind: bbox_same
+  tol: 0.05
+  step: 1
+- id: s1_holes_kept
+  kind: holes_kept
+  except: []
+  step: 1
+- id: s1_cone
+  kind: cone_gain
+  min: 1
+  step: 1
+- id: s1_hole_same
+  kind: hole_at
+  center:
+  - 325.0
+  - -175.0
+  - -50.0
+  axis:
+  - -0.0
+  - -0.0
+  - 1.0
+  d: 35.0
+  step: 1
+- id: s1_volume
+  kind: volume_delta
+  min: -75.65
+  max: -36.395
+  step: 1
+- id: s2_one_solid
+  kind: one_solid
+  step: 2
+- id: s2_bbox_same
+  kind: bbox_same
+  tol: 0.05
+  step: 2
+- id: s2_holes_kept
+  kind: holes_kept
+  except: []
+  step: 2
+- id: s2_new_hole
+  kind: hole_at
+  center:
+  - -385.0
+  - 30.0
+  - -50.0
+  axis:
+  - 0.0
+  - 0.0
+  - 1.0
+  d: 10
+  pos_tol: 0.5
+  d_tol: 0.1
+  step: 2
+- id: s2_hole_count
+  kind: hole_count_delta
+  delta: 1
+  step: 2
+- id: s2_volume
+  kind: volume_delta
+  min: -4712.889
+  max: -3141.093
+  step: 2
+- id: s3_one_solid
+  kind: one_solid
+  step: 3
+- id: s3_volume
+  kind: volume_ratio
+  min: 1.97
+  max: 2.03
+  step: 3
+- id: s3_length
+  kind: bbox_delta
+  axis: X
+  delta: 800.0
+  tol: 0.1
+  step: 3
+- id: s3_original_side
+  kind: bbox_side_kept
+  axis: X
+  side: min
+  step: 3
+- id: s3_holes_kept
+  kind: holes_kept
+  except: []
+  step: 3
+- id: s3_hole_count
+  kind: hole_count_delta
+  delta: 11
+  step: 3
+- id: s4_one_solid
+  kind: one_solid
+  step: 4
+- id: s4_bbox_same
+  kind: bbox_same
+  tol: 0.05
+  step: 4
+- id: s4_holes_kept
+  kind: holes_kept
+  except: []
+  step: 4
+- id: s4_copy1
+  kind: hole_at
+  center:
+  - 747.0
+  - -102.5
+  - -25.0
+  axis: &id001
+  - -0.0
+  - 1.0
+  - -0.0
+  d: 20.0
+  pos_tol: 0.4
+  step: 4
+- id: s4_copy2
+  kind: hole_at
+  center:
+  - 724.0
+  - -102.5
+  - -25.0
+  axis: *id001
+  d: 20.0
+  pos_tol: 0.4
+  step: 4
+- id: s4_hole_count
+  kind: hole_count_delta
+  delta: 2
+  step: 4
+- id: s4_volume
+  kind: volume_delta
+  min: -33684.576
+  max: -22455.551
+  step: 4

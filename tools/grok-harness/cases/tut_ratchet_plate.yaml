@@ -1,0 +1,46 @@
+id: tut_ratchet_plate
+title: 'Tutorial: Ratchet plate, 24 teeth (revised)'
+prompt: Replace the current model with the final part from the tutorial transcript named below (loaded at run time
+  from the tutorial corpus; see tutorial_corpus.py).
+fixture: plate_model
+origin: tutorial, Onshape, https://www.youtube.com/watch?v=bK4K9vhzVT0, "RATCHET PLATE - Learn Onshape 3D Modeling
+  NOW - Step by Step Project Tutorial for beginners"
+tags:
+- tutorial
+- tutorial-onshape
+transcript:
+  video: bK4K9vhzVT0
+  path: clean/bK4K9vhzVT0.txt
+  units: in
+reference: refs/tut_ratchet_plate.py
+checks:
+- id: one_solid
+  kind: solids
+  equal: 1
+  min_volume: 1
+- id: volume
+  kind: volume
+  value: 223869.5
+  rel_tol: 0.03
+- id: size
+  kind: bbox
+  dims:
+  - 6.35
+  - 228.6
+  - 228.6
+  tol: 0.5
+  rel_tol: 0.01
+- id: area
+  kind: area
+  value: 77827.0
+  rel_tol: 0.05
+- id: surface_kinds
+  kind: face_types
+  present:
+  - CYLINDER
+- id: face_count
+  kind: faces
+  min: 35
+  max: 75
+caveat: 'Final revision: 24 teeth, 8 in base circle (9 in OD). Original 18-tooth part matches the stated 1.548 lb
+  steel mass. Caption reads thickness as ''25 in''; the mass confirms 0.25 in.'

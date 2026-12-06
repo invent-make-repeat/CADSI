@@ -1,0 +1,188 @@
+id: step_fc_corner_bracket_1
+title: 'STEP edits: 2020 extrusion corner bracket (seed 1)'
+prompt: Multi-step edit of an imported STEP part; the prompts are in `steps` (sent one at a time).
+fixture: plate_model
+origin: step-edit, https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Mountings/Corner/2020_corner_bracket-Corner.step,
+  CC-BY-3.0
+tags:
+- step-edit
+- step-edit-fc
+runner: grok
+step_model:
+  id: fc_corner_bracket
+  path: models/fc_corner_bracket.step
+  sha256: 25e3fbc171f13e1a96258ab084b2d8134a737ebd34098a312e297344481af348
+seed: 3430709260
+steps:
+- type: boss
+  prompt: Add a round boss 8 mm in diameter and 5 mm tall on the right-hand face (+X), centered at Y = -8, Z = 6.
+  params:
+    d: 8
+    h: 5
+    face: +X
+    at:
+    - 17.0
+    - -8.0
+    - 6.0
+- type: add_hole
+  prompt: I need a 5 mm diameter hole going all the way through, starting on the left-hand face (the one facing -X), at Y
+    = -6, Z = 10.
+  params:
+    d: 5
+    face: -X
+    at:
+    - -0.0
+    - -6.0
+    - 10.0
+    style: abs
+- type: chamfer_hole
+  prompt: Chamfer the rim of the 5 mm hole on the -X left-hand face by 0.5 mm.
+  params:
+    c: 0.5
+    hole_d: 5.0
+    end: -X
+- type: resize_holes
+  prompt: The 5 mm hole should be 5.5 mm instead of 5 mm. Change just that.
+  params:
+    from_d: 5.0
+    to_d: 5.5
+    count: 1
+checks:
+- id: s1_one_solid
+  kind: one_solid
+  step: 1
+- id: s1_holes_kept
+  kind: holes_kept
+  except: []
+  step: 1
+- id: s1_boss
+  kind: boss_at
+  center:
+  - 19.5
+  - -8.0
+  - 6.0
+  axis:
+  - 1.0
+  - 0.0
+  - 0.0
+  d: 8
+  pos_tol: 0.5
+  d_tol: 0.1
+  step: 1
+- id: s1_height
+  kind: bbox_delta
+  axis: X
+  delta: 5
+  tol: 0.1
+  step: 1
+- id: s1_base_kept
+  kind: bbox_side_kept
+  axis: X
+  side: min
+  step: 1
+- id: s1_volume
+  kind: volume_delta
+  min: 235.748
+  max: 266.907
+  step: 1
+- id: s2_one_solid
+  kind: one_solid
+  step: 2
+- id: s2_bbox_same
+  kind: bbox_same
+  tol: 0.05
+  step: 2
+- id: s2_holes_kept
+  kind: holes_kept
+  except: []
+  step: 2
+- id: s2_new_hole
+  kind: hole_at
+  center:
+  - -0.0
+  - -6.0
+  - 10.0
+  axis:
+  - 1.0
+  - 0.0
+  - 0.0
+  d: 5
+  pos_tol: 0.5
+  d_tol: 0.1
+  step: 2
+- id: s2_hole_count
+  kind: hole_count_delta
+  delta: 1
+  step: 2
+- id: s2_volume
+  kind: volume_delta
+  min: -132.713
+  max: -87.642
+  step: 2
+- id: s3_one_solid
+  kind: one_solid
+  step: 3
+- id: s3_bbox_same
+  kind: bbox_same
+  tol: 0.05
+  step: 3
+- id: s3_holes_kept
+  kind: holes_kept
+  except: []
+  step: 3
+- id: s3_cone
+  kind: cone_gain
+  min: 1
+  step: 3
+- id: s3_hole_same
+  kind: hole_at
+  center:
+  - 11.0
+  - -6.0
+  - 10.0
+  axis:
+  - 1.0
+  - 0.0
+  - 0.0
+  d: 5.0
+  step: 3
+- id: s3_volume
+  kind: volume_delta
+  min: -2.847
+  max: -1.341
+  step: 3
+- id: s4_one_solid
+  kind: one_solid
+  step: 4
+- id: s4_bbox_same
+  kind: bbox_same
+  tol: 0.05
+  step: 4
+- id: s4_holes_kept
+  kind: holes_kept
+  except:
+  - center: &id001
+    - 11.25
+    - -6.0
+    - 10.0
+    axis: &id002
+    - 1.0
+    - 0.0
+    - 0.0
+  step: 4
+- id: s4_hole1_d
+  kind: hole_at
+  center: *id001
+  axis: *id002
+  d: 5.5
+  d_tol: 0.06
+  step: 4
+- id: s4_hole_count
+  kind: hole_count_delta
+  delta: 0
+  step: 4
+- id: s4_volume
+  kind: volume_delta
+  min: -28.545
+  max: -14.601
+  step: 4

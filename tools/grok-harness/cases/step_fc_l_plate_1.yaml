@@ -1,0 +1,218 @@
+id: step_fc_l_plate_1
+title: 'STEP edits: L-shaped 5-hole joining plate (2020 extrusion) (seed 1)'
+prompt: Multi-step edit of an imported STEP part; the prompts are in `steps` (sent one at a time).
+fixture: plate_model
+origin: step-edit, https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Mountings/Joining_plate/L_shaped_5_holes-Plate.step,
+  CC-BY-3.0
+tags:
+- step-edit
+- step-edit-fc
+runner: grok
+step_model:
+  id: fc_l_plate
+  path: models/fc_l_plate.step
+  sha256: c38dd6fc5132cee0d660daad78eda3a7928cc4ea2c5b04bbd97443312de6a90b
+seed: 3683682521
+steps:
+- type: pocket
+  prompt: 'Pocket the front face (the one facing -Y): a rectangle 15 mm in X by 15 mm in Z, 1 mm deep, centered on X -20,
+    Z 25. Square corners are fine.'
+  params:
+    w: 15.0
+    h: 15.0
+    depth: 1.0
+    face: -Y
+    at:
+    - -20.0
+    - -4.0
+    - 25.0
+- type: add_hole
+  prompt: I need a 12 mm diameter hole going all the way through, starting on the front face (-Y), 10 mm toward -X and 5 mm
+    toward -Z from the center of the 5.5 mm hole located at X 0 / Z 50.
+  params:
+    d: 12
+    face: -Y
+    at:
+    - -10.0
+    - -4.0
+    - 45.0
+    style: hole
+- type: fillet_corners
+  prompt: Put a 0.5 mm radius on the three long corner edges parallel to Y.
+  params:
+    size: 0.5
+    edges: 3
+    axis: Y
+- type: fillet_face_edges
+  prompt: 'Soften the perimeter of the front face (the one facing -Y): 0.5 mm fillet on every outer edge.'
+  params:
+    r: 0.5
+    face: -Y
+    edges: 8
+- type: boss
+  prompt: Put a solid 25 mm post, 13 mm high, sticking out of the back face (the one facing +Y). Center it at X = -23, Z =
+    17.
+  params:
+    d: 25
+    h: 13
+    face: +Y
+    at:
+    - -23.0
+    - 0.0
+    - 17.0
+checks:
+- id: s1_one_solid
+  kind: one_solid
+  step: 1
+- id: s1_bbox_same
+  kind: bbox_same
+  tol: 0.05
+  step: 1
+- id: s1_holes_kept
+  kind: holes_kept
+  except: []
+  step: 1
+- id: s1_floor
+  kind: plane_at
+  normal:
+  - -0.0
+  - -1.0
+  - -0.0
+  point:
+  - -20.0
+  - -3.0
+  - 25.0
+  area: 225.0
+  rel_tol: 0.1
+  tol: 0.1
+  step: 1
+- id: s1_volume
+  kind: volume_delta
+  min: -243.5
+  max: -206.5
+  step: 1
+- id: s1_hole_count
+  kind: hole_count_delta
+  delta: 0
+  step: 1
+- id: s2_one_solid
+  kind: one_solid
+  step: 2
+- id: s2_bbox_same
+  kind: bbox_same
+  tol: 0.05
+  step: 2
+- id: s2_holes_kept
+  kind: holes_kept
+  except: []
+  step: 2
+- id: s2_new_hole
+  kind: hole_at
+  center:
+  - -10.0
+  - -4.0
+  - 45.0
+  axis:
+  - 0.0
+  - 1.0
+  - 0.0
+  d: 12
+  pos_tol: 0.5
+  d_tol: 0.1
+  step: 2
+- id: s2_hole_count
+  kind: hole_count_delta
+  delta: 1
+  step: 2
+- id: s2_volume
+  kind: volume_delta
+  min: -543.367
+  max: -361.411
+  step: 2
+- id: s3_one_solid
+  kind: one_solid
+  step: 3
+- id: s3_bbox_same
+  kind: bbox_same
+  tol: 0.05
+  step: 3
+- id: s3_holes_kept
+  kind: holes_kept
+  except: []
+  step: 3
+- id: s3_hole_count
+  kind: hole_count_delta
+  delta: 0
+  step: 3
+- id: s3_volume
+  kind: volume_delta
+  min: -0.792
+  max: -0.349
+  step: 3
+- id: s3_fillets
+  kind: round_gain
+  r: 0.5
+  min: 3
+  step: 3
+- id: s4_one_solid
+  kind: one_solid
+  step: 4
+- id: s4_bbox_same
+  kind: bbox_same
+  tol: 0.05
+  step: 4
+- id: s4_holes_kept
+  kind: holes_kept
+  except: []
+  step: 4
+- id: s4_fillets
+  kind: round_gain
+  r: 0.5
+  min: 5
+  step: 4
+- id: s4_hole_count
+  kind: hole_count_delta
+  delta: 0
+  step: 4
+- id: s4_volume
+  kind: volume_delta
+  min: -15.06
+  max: -8.032
+  step: 4
+- id: s5_one_solid
+  kind: one_solid
+  step: 5
+- id: s5_holes_kept
+  kind: holes_kept
+  except: []
+  step: 5
+- id: s5_boss
+  kind: boss_at
+  center:
+  - -23.0
+  - 6.5
+  - 17.0
+  axis:
+  - 0.0
+  - 1.0
+  - 0.0
+  d: 25
+  pos_tol: 0.5
+  d_tol: 0.1
+  step: 5
+- id: s5_height
+  kind: bbox_delta
+  axis: Y
+  delta: 13
+  tol: 0.1
+  step: 5
+- id: s5_base_kept
+  kind: bbox_side_kept
+  axis: Y
+  side: min
+  step: 5
+- id: s5_volume
+  kind: volume_delta
+  min: 5997.978
+  max: 6764.742
+  step: 5

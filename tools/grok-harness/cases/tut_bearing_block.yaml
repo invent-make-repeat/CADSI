@@ -1,0 +1,46 @@
+id: tut_bearing_block
+title: 'Tutorial: Bearing block with boss and slot (revised)'
+prompt: Replace the current model with the final part from the tutorial transcript named below (loaded at run time
+  from the tutorial corpus; see tutorial_corpus.py).
+fixture: plate_model
+origin: tutorial, Onshape, https://www.youtube.com/watch?v=WLci8FGamCA, "BEARING - Teach Yourself Onshape with this
+  Step by Step Project Tutorial"
+tags:
+- tutorial
+- tutorial-onshape
+transcript:
+  video: WLci8FGamCA
+  path: clean/WLci8FGamCA.txt
+  units: mm
+reference: refs/tut_bearing_block.py
+checks:
+- id: one_solid
+  kind: solids
+  equal: 1
+  min_volume: 1
+- id: volume
+  kind: volume
+  value: 540514.4
+  rel_tol: 0.03
+- id: size
+  kind: bbox
+  dims:
+  - 60.0
+  - 100.0
+  - 280.0
+  tol: 0.5
+  rel_tol: 0.01
+- id: area
+  kind: area
+  value: 82844.4
+  rel_tol: 0.05
+- id: surface_kinds
+  kind: face_types
+  present:
+  - CYLINDER
+- id: face_count
+  kind: faces
+  min: 8
+  max: 20
+caveat: Final revision (180 mm centers, 100 mm slot). Slot runs from the plate-end center toward the boss, as drawn
+  in the steps. Matches original 4.066 kg and revised 4.621 kg (brass, 8.55 g/cc).

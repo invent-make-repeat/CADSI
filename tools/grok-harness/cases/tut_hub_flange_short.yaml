@@ -1,0 +1,45 @@
+id: tut_hub_flange_short
+title: 'Tutorial: Hub with chamfered boss (short video, original dims)'
+prompt: Replace the current model with the final part from the tutorial transcript named below (loaded at run time
+  from the tutorial corpus; see tutorial_corpus.py).
+fixture: plate_model
+origin: tutorial, Onshape, https://www.youtube.com/watch?v=FUdC_WIeJS4, "Learn Onshape - Project 14 - Hub"
+tags:
+- tutorial
+- tutorial-onshape
+transcript:
+  video: FUdC_WIeJS4
+  path: clean/FUdC_WIeJS4.txt
+  units: mm
+reference: refs/tut_hub_flange_short.py
+checks:
+- id: one_solid
+  kind: solids
+  equal: 1
+  min_volume: 1
+- id: volume
+  kind: volume
+  value: 322851.0
+  rel_tol: 0.03
+- id: size
+  kind: bbox
+  dims:
+  - 60.0
+  - 160.0
+  - 160.0
+  tol: 0.5
+  rel_tol: 0.01
+- id: area
+  kind: area
+  value: 59681.1
+  rel_tol: 0.05
+- id: surface_kinds
+  kind: face_types
+  present:
+  - CONE
+  - CYLINDER
+- id: face_count
+  kind: faces
+  min: 12
+  max: 28
+caveat: Same part as tut_hub_flange before revision (short video); matches the long video's 339.639 g (ABS).

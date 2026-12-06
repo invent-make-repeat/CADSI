@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import io
+import re
 import json
 import os
 import tempfile
@@ -196,6 +197,60 @@ class History(unittest.TestCase):
         self.assertIn('suite.py', text)
         self.assertIn('box', text)
         self.assertIn(' 3 ', text)
+
+
+
+class StepEdit(unittest.TestCase):
+    """Random STEP edit sequences (cases/step_*.yaml). The STEP files live outside the repo."""
+
+    def test_step_cases_are_well_formed(self):
+        import step_edit
+        cases = registry.load_cases()
+        steps_cases = [c for c in cases.values() if 'step-edit' in c.tags]
+        for case in steps_cases:
+            raw = yaml.safe_load(case.path.read_text(encoding='utf-8'))
+            steps = raw['steps']
+            self.assertTrue(4 <= len(steps) <= 6, case.id)
+            self.assertTrue(raw['step_model']['path'] and len(raw['step_model']['sha256']) == 64)
+            for i, step in enumerate(steps, 1):
+                self.assertTrue(step['prompt'].strip())
+                # topology ids such as imported.face(3) or face:12, not the word "face" itself
+                self.assertIsNone(re.search(r'(imported\.|\b(face|edge)[:()]\d)', step['prompt']), case.id)
+                self.assertTrue(any(c.get('step') == i for c in case.checks), f'{case.id} step {i} has no check')
+            for check in case.checks:
+                self.assertIn(check['kind'], step_edit.CHECK_KINDS)
+                self.assertTrue(1 <= check['step'] <= len(steps))
+
+    def test_checks_pass_on_the_change_and_fail_on_a_no_op(self):
+        import step_edit
+        hole = lambda d, x: {'d': d, 'axis': [0.0, 0.0, 1.0], 'center': [x, 0.0, 2.0], 'length': 4.0}
+        base = {'vol': 1000.0, 'solids': 1, 'bounds': [-20, 20, -10, 10, 0, 4], 'types': {'PLANE': 6, 'CYLINDER': 2},
+                'holes': [hole(5.0, -10.0), hole(5.0, 10.0)], 'bosses': [], 'rounds': [], 'planes': [], 'cones': []}
+        after = {**base, 'vol': 990.0, 'holes': [hole(6.0, -10.0), hole(5.0, 10.0)]}
+        checks = [{'id': 'd', 'kind': 'hole_at', 'center': [-10.0, 0.0, 0.0], 'axis': [0, 0, 1], 'd': 6.0},
+                  {'id': 'kept', 'kind': 'holes_kept', 'except': [{'center': [-10.0, 0.0, 2.0], 'axis': [0, 0, 1]}]},
+                  {'id': 'bbox', 'kind': 'bbox_same'}, {'id': 'n', 'kind': 'hole_count_delta', 'delta': 0},
+                  {'id': 'v', 'kind': 'volume_delta', 'min': -15.0, 'max': -5.0}]
+        self.assertTrue(all(step_edit.evaluate(checks, base, after).values()))
+        self.assertFalse(all(step_edit.evaluate(checks, base, base).values()))
+        moved = {**after, 'holes': [hole(6.0, -10.0), hole(5.0, 12.0)]}
+        self.assertFalse(step_edit.evaluate(checks, base, moved)['kept'])
+
+    def test_suite_skips_step_cases_when_the_corpus_is_missing(self):
+        import importlib
+        import sys
+        with tempfile.TemporaryDirectory() as empty, patch.dict(os.environ, {'CADSI_STEP_CORPUS': empty}):
+            sys.modules.pop('suite', None)
+            suite = importlib.import_module('suite')
+            self.assertFalse([k for k in suite.T if k.startswith('step_')])
+        sys.modules.pop('suite', None)
+        import step_edit
+        if (step_edit.corpus_root() / 'models.json').exists() and step_edit.step_cases():
+            suite = importlib.import_module('suite')
+            ids = [k for k in suite.T if k.startswith('step_')]
+            self.assertTrue(ids)
+            self.assertTrue(all(suite.T[k]['steps'] for k in ids))
+        sys.modules.pop('suite', None)
 
 
 if __name__ == '__main__':

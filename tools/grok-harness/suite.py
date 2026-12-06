@@ -313,6 +313,49 @@ def cbore_screws_rule(b, g, e):
 
 test('edit_cbore_screws', PROMPT_CBORE_SCREWS, cbore_screws_rule, 'edit-fastener', LEGACY_CODE)
 
+# --- tutorial-transcript cases (cases/tut_*.yaml); transcripts load from the corpus at run time -------------------
+def _register_tutorial_cases():
+    try:
+        import tutorial_corpus as tc
+        from registry import load_cases
+    except Exception:
+        return
+    for case in load_cases().values():
+        if 'tutorial' not in case.tags or case.id in T:
+            continue
+        raw = __import__('yaml').safe_load(case.path.read_text(encoding='utf-8'))
+        try:
+            prompt = tc.full_prompt(raw['transcript'])
+        except tc.CorpusMissing:
+            continue
+        checks = case.checks
+        test(case.id, prompt, lambda b, g, e, checks=checks: all(tc.evaluate(checks, g).values()), 'tutorial')
+
+
+_register_tutorial_cases()
+
+
+# --- STEP edit sequences (cases/step_*.yaml): import a public STEP part, then several prompts in a row ---------------
+def _register_step_edit_cases():
+    try:
+        import step_edit as sx
+        cases = sx.step_cases()
+    except Exception:
+        return
+    for cid, raw in cases.items():
+        if cid in T or not raw.get('steps'):
+            continue
+        try:
+            path = sx.model_file(raw.get('step_model') or {})
+        except sx.CorpusMissing:
+            continue  # third-party STEP files live outside the repo; skip when absent
+        T[cid] = {'prompt': raw['steps'][0]['prompt'], 'rule': None, 'group': 'step-edit', 'base': None, 'selection': None,
+                  'steps': raw['steps'], 'checks': raw['checks'], 'step_file': str(path)}
+
+
+_register_step_edit_cases()
+
+
 def summarize(geo):
     types = {}
     for f in geo.get('faces', []):
@@ -377,8 +420,80 @@ def main():
             s = s.replace(secret, '[redacted]') if secret else s
         return s
 
+    def run_steps(tid, spec, run):
+        # One imported STEP document; each prompt is sent in turn (same conversation) and scored before -> after.
+        import step_edit as sx
+        tmp = Path(tempfile.mkdtemp(prefix='steve-suite-'))
+        rec = {'test': tid, 'run': run, 'provider': provider, 'model': model_id, 'group': spec['group'], 'ts': time.time(), 'steps': []}
+        stop = threading.Event()
+        try:
+            shutil.copytree(support / 'cad', tmp / 'cad')
+            (tmp / 'workspace').mkdir(); (tmp / 'data').mkdir()
+            server = LocalCadServer(tmp / 'cad')
+
+            def ack():
+                while not stop.is_set():
+                    with server.lock:
+                        server.pending = None
+                    time.sleep(.1)
+            threading.Thread(target=ack, daemon=True).start()
+            sx.import_into(server, Path(spec['step_file']), 'Imported part')
+            time.sleep(.3)
+            settings = {}
+            try:
+                settings = json.loads(json.dumps(Vault(support / 'mcp-settings.dpapi').load()))
+            except Exception:
+                pass
+            settings.pop('servers', None)
+            settings.update({'_cad_project': str(tmp / 'cad'), '_data_dir': str(tmp / 'data'), 'workspace': str(tmp / 'workspace'), 'reasoning_effort': None})
+            before = sx.features(sx.server_shape(server))
+            rec['baseline'] = {'vol': round(before['vol'], 1), 'holes': len(before['holes'])}
+            history, results = [], {}
+
+            async def approve(*a):
+                return True
+            for i, step in enumerate(spec['steps'], 1):
+                counter['n'] = 0
+                text, err, t0 = '', None, time.time()
+                try:
+                    text, history = asyncio.run(runtime.chat(service.source, model_id, step['prompt'], history, settings, approve, lambda *a: None, lambda d: None, provider=provider))
+                except BaseException as exc:
+                    err = type(exc).__name__ + ': ' + scrub(exc)[:200]
+                time.sleep(.3)
+                after = None
+                try:
+                    after = sx.features(sx.server_shape(server))
+                except Exception as exc:
+                    err = err or ('shape: ' + scrub(exc)[:160])
+                mine = [c for c in spec['checks'] if c.get('step') == i]
+                res = sx.evaluate(mine, before, after) if after else {c['id']: False for c in mine}
+                results.update(res)
+                rec['steps'].append({'step': i, 'type': step.get('type'), 'passed': all(res.values()) and err is None, 'reqs': counter['n'],
+                                     'secs': round(time.time() - t0, 1), 'error': err, 'claim': scrub(text)[:200],
+                                     'failed': [k for k, v in res.items() if not v], 'vol': round(after['vol'], 1) if after else None})
+                print(tid, run, 'step', i, 'PASS' if rec['steps'][-1]['passed'] else 'FAIL', rec['steps'][-1]['failed'], flush=True)
+                if after is not None:
+                    before = after
+            rec['checks'] = results
+            rec['steps_passed'] = sum(1 for x in rec['steps'] if x['passed'])
+            rec['passed'] = rec['steps_passed'] == len(spec['steps'])
+            rec['code'] = ((server.project.read().get('document') or {}).get('code') or '')[:4000]
+        except BaseException as exc:
+            rec['harness_error'] = repr(exc)[:300]
+            rec['passed'] = False
+        finally:
+            stop.set()
+            with open(outfile, 'a') as fh:
+                fh.write(json.dumps(rec) + '\n')
+            shutil.rmtree(tmp, ignore_errors=True)
+        print(tid, run, 'PASS' if rec.get('passed') else 'FAIL', f"{rec.get('steps_passed', 0)}/{len(spec['steps'])} steps", rec.get('harness_error') or '', flush=True)
+
     for tid in ids:
         spec = T[tid]
+        if spec.get('steps'):
+            for run in range(runs):
+                run_steps(tid, spec, run)
+            continue
         for run in range(runs):
             tmp = Path(tempfile.mkdtemp(prefix='steve-suite-'))
             rec = {'test': tid, 'run': run, 'provider': provider, 'model': model_id, 'group': spec['group'], 'ts': time.time()}
@@ -469,6 +584,11 @@ def main():
 if __name__ == '__main__':
     if len(sys.argv) > 2 and sys.argv[2] == 'list':
         for k, v in T.items():
+            if v.get('steps'):
+                print(k, '|', v['group'], '|', f"{len(v['steps'])} prompts, one at a time:")
+                for i, st in enumerate(v['steps'], 1):
+                    print(f'    {i}. [{st.get("type")}] {st["prompt"]}')
+                continue
             print(k, '|', v['group'], '|', v['prompt'])
         sys.exit()
     main()

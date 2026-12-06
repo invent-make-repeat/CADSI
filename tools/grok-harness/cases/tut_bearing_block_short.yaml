@@ -1,0 +1,45 @@
+id: tut_bearing_block_short
+title: 'Tutorial: Bearing block (short video, original dims)'
+prompt: Replace the current model with the final part from the tutorial transcript named below (loaded at run time
+  from the tutorial corpus; see tutorial_corpus.py).
+fixture: plate_model
+origin: tutorial, Onshape, https://www.youtube.com/watch?v=J-UQ57w6WpQ, "Learn Onshape - Project 5 - Bearing"
+tags:
+- tutorial
+- tutorial-onshape
+transcript:
+  video: J-UQ57w6WpQ
+  path: clean/J-UQ57w6WpQ.txt
+  units: mm
+reference: refs/tut_bearing_block_short.py
+checks:
+- id: one_solid
+  kind: solids
+  equal: 1
+  min_volume: 1
+- id: volume
+  kind: volume
+  value: 475514.4
+  rel_tol: 0.03
+- id: size
+  kind: bbox
+  dims:
+  - 60.0
+  - 100.0
+  - 240.0
+  tol: 0.5
+  rel_tol: 0.01
+- id: area
+  kind: area
+  value: 73544.4
+  rel_tol: 0.05
+- id: surface_kinds
+  kind: face_types
+  present:
+  - CYLINDER
+- id: face_count
+  kind: faces
+  min: 8
+  max: 20
+caveat: Same part as tut_bearing_block before revision (short video, different wording); the long video's 4.066
+  kg matches these dimensions.

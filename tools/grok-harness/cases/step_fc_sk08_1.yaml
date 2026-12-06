@@ -1,0 +1,316 @@
+id: step_fc_sk08_1
+title: 'STEP edits: SK08 8 mm shaft support (seed 1)'
+prompt: Multi-step edit of an imported STEP part; the prompts are in `steps` (sent one at a time).
+fixture: plate_model
+origin: step-edit, https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Mountings/SK08/SK08-SK08.step,
+  CC-BY-3.0
+tags:
+- step-edit
+- step-edit-fc
+runner: grok
+step_model:
+  id: fc_sk08
+  path: models/fc_sk08.step
+  sha256: bb89218f5cd90ce713b08359d4d719f4297483039ef55d2abb33eb5af65d9cd5
+seed: 3579540544
+steps:
+- type: boss
+  prompt: Add a round boss 5 mm in diameter and 3 mm tall on the bottom face (the one facing -Z), centered at X = 19, Y =
+    -8.
+  params:
+    d: 5
+    h: 3
+    face: -Z
+    at:
+    - 19.0
+    - -8.0
+    - 0.0
+- type: pocket
+  prompt: Cut a 17 x 3 mm rectangular pocket (17 along X, 3 along Y), 1 mm deep, into the flat face facing -Z at Z = 0, centered
+    at X = 21, Y = -3.
+  params:
+    w: 17.0
+    h: 3.0
+    depth: 1.0
+    face: -Z
+    at:
+    - 21.0
+    - -3.0
+    - 0.0
+- type: pattern_hole
+  prompt: 'Make a linear pattern of the 5.5 mm hole located at X 37 / Y -7: 3 holes total, the new ones 8 mm and 16 mm away
+    along -X.'
+  params:
+    d: 5.5
+    dir: -X
+    spacing: 8
+- type: resize_holes
+  prompt: The 5.5 mm holes (there are four) should be 7.5 mm instead of 5.5 mm. Change just that.
+  params:
+    from_d: 5.5
+    to_d: 7.5
+    count: 4
+- type: mirror
+  prompt: Make a mirrored copy of the part about the plane of the left-hand face (-X), merged with the original.
+  params:
+    face: -X
+- type: chamfer_hole
+  prompt: Countersink-style 0.5 mm chamfer on the 7.5 mm hole at X = -29, Y = -7, only on the -Z end.
+  params:
+    c: 0.5
+    hole_d: 7.5
+    end: -Z
+checks:
+- id: s1_one_solid
+  kind: one_solid
+  step: 1
+- id: s1_holes_kept
+  kind: holes_kept
+  except: []
+  step: 1
+- id: s1_boss
+  kind: boss_at
+  center:
+  - 19.0
+  - -8.0
+  - -1.5
+  axis:
+  - 0.0
+  - 0.0
+  - 1.0
+  d: 5
+  pos_tol: 0.5
+  d_tol: 0.1
+  step: 1
+- id: s1_height
+  kind: bbox_delta
+  axis: Z
+  delta: 3
+  tol: 0.1
+  step: 1
+- id: s1_base_kept
+  kind: bbox_side_kept
+  axis: Z
+  side: max
+  step: 1
+- id: s1_volume
+  kind: volume_delta
+  min: 54.871
+  max: 62.939
+  step: 1
+- id: s2_one_solid
+  kind: one_solid
+  step: 2
+- id: s2_bbox_same
+  kind: bbox_same
+  tol: 0.05
+  step: 2
+- id: s2_holes_kept
+  kind: holes_kept
+  except: []
+  step: 2
+- id: s2_floor
+  kind: plane_at
+  normal:
+  - -0.0
+  - -0.0
+  - -1.0
+  point:
+  - 21.0
+  - -3.0
+  - 1.0
+  area: 51.0
+  rel_tol: 0.1
+  tol: 0.1
+  step: 2
+- id: s2_volume
+  kind: volume_delta
+  min: -55.58
+  max: -46.42
+  step: 2
+- id: s2_hole_count
+  kind: hole_count_delta
+  delta: 0
+  step: 2
+- id: s3_one_solid
+  kind: one_solid
+  step: 3
+- id: s3_bbox_same
+  kind: bbox_same
+  tol: 0.05
+  step: 3
+- id: s3_holes_kept
+  kind: holes_kept
+  except: []
+  step: 3
+- id: s3_copy1
+  kind: hole_at
+  center:
+  - 29.0
+  - -7.0
+  - 2.5
+  axis: &id001
+  - 0.0
+  - 0.0
+  - 1.0
+  d: 5.5
+  pos_tol: 0.4
+  step: 3
+- id: s3_copy2
+  kind: hole_at
+  center:
+  - 21.0
+  - -7.0
+  - 2.5
+  axis: *id001
+  d: 5.5
+  pos_tol: 0.4
+  step: 3
+- id: s3_hole_count
+  kind: hole_count_delta
+  delta: 2
+  step: 3
+- id: s3_volume
+  kind: volume_delta
+  min: -284.765
+  max: -189.01
+  step: 3
+- id: s4_one_solid
+  kind: one_solid
+  step: 4
+- id: s4_bbox_same
+  kind: bbox_same
+  tol: 0.05
+  step: 4
+- id: s4_holes_kept
+  kind: holes_kept
+  except:
+  - center: &id002
+    - 5.0
+    - -7.0
+    - 2.5
+    axis: &id003
+    - 0.0
+    - 0.0
+    - 1.0
+  - center: &id004
+    - 37.0
+    - -7.0
+    - 2.5
+    axis: &id005
+    - 0.0
+    - 0.0
+    - 1.0
+  - center: &id006
+    - 21.0
+    - -7.0
+    - 2.5
+    axis: &id007
+    - 0.0
+    - 0.0
+    - 1.0
+  - center: &id008
+    - 29.0
+    - -7.0
+    - 2.5
+    axis: &id009
+    - 0.0
+    - 0.0
+    - 1.0
+  step: 4
+- id: s4_hole1_d
+  kind: hole_at
+  center: *id002
+  axis: *id003
+  d: 7.5
+  d_tol: 0.06
+  step: 4
+- id: s4_hole2_d
+  kind: hole_at
+  center: *id004
+  axis: *id005
+  d: 7.5
+  d_tol: 0.06
+  step: 4
+- id: s4_hole3_d
+  kind: hole_at
+  center: *id006
+  axis: *id007
+  d: 7.5
+  d_tol: 0.06
+  step: 4
+- id: s4_hole4_d
+  kind: hole_at
+  center: *id008
+  axis: *id009
+  d: 7.5
+  d_tol: 0.06
+  step: 4
+- id: s4_hole_count
+  kind: hole_count_delta
+  delta: 0
+  step: 4
+- id: s4_volume
+  kind: volume_delta
+  min: -522.091
+  max: -280.356
+  step: 4
+- id: s5_one_solid
+  kind: one_solid
+  step: 5
+- id: s5_volume
+  kind: volume_ratio
+  min: 1.97
+  max: 2.03
+  step: 5
+- id: s5_length
+  kind: bbox_delta
+  axis: X
+  delta: 42.0
+  tol: 0.1
+  step: 5
+- id: s5_original_side
+  kind: bbox_side_kept
+  axis: X
+  side: max
+  step: 5
+- id: s5_holes_kept
+  kind: holes_kept
+  except: []
+  step: 5
+- id: s5_hole_count
+  kind: hole_count_delta
+  delta: 5
+  step: 5
+- id: s6_one_solid
+  kind: one_solid
+  step: 6
+- id: s6_bbox_same
+  kind: bbox_same
+  tol: 0.05
+  step: 6
+- id: s6_holes_kept
+  kind: holes_kept
+  except: []
+  step: 6
+- id: s6_cone
+  kind: cone_gain
+  min: 1
+  step: 6
+- id: s6_hole_same
+  kind: hole_at
+  center:
+  - -29.0
+  - -7.0
+  - 2.5
+  axis:
+  - -0.0
+  - -0.0
+  - 1.0
+  d: 7.5
+  step: 6
+- id: s6_volume
+  kind: volume_delta
+  min: 1.809
+  max: 3.819
+  step: 6

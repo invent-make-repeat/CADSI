@@ -1,0 +1,178 @@
+id: step_fc_t8_housing_2
+title: 'STEP edits: T8 lead-screw nut housing bracket (seed 2)'
+prompt: Multi-step edit of an imported STEP part; the prompts are in `steps` (sent one at a time).
+fixture: plate_model
+origin: step-edit, https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Mountings/T8_housing_bracket/T8_housing_bracket.step,
+  CC-BY-3.0
+tags:
+- step-edit
+- step-edit-fc
+runner: grok
+step_model:
+  id: fc_t8_housing
+  path: models/fc_t8_housing.step
+  sha256: a40963b851c4d64dae6d251461883a02c3650b4467e4087b9250a65bb99f1b74
+seed: 3296901467
+steps:
+- type: resize_holes
+  prompt: The large 10.2 mm bore should be 12.2 mm instead of 10.2 mm. Change just that.
+  params:
+    from_d: 10.2
+    to_d: 12.2
+    count: 1
+- type: pattern_hole
+  prompt: Add two copies of the 3.4 mm hole at X = -8, Z = 0 in a row going +Z, spaced 7 mm center to center.
+  params:
+    d: 3.4
+    dir: +Z
+    spacing: 7
+- type: stretch
+  prompt: 'Lengthen it in Y by 7 mm: extend the uniform section near Y = 2.2 so the total Y length is 37 mm, without resizing
+    any holes.'
+  params:
+    axis: Y
+    delta: 7
+    at: 2.2
+- type: add_hole
+  prompt: Drill a 6 mm hole straight through the part from the top face (+Z), 2 mm toward -X and 13 mm toward -Y from the
+    center of the 4.5 mm hole located at X 12 / Y 17.
+  params:
+    d: 6
+    face: +Z
+    at:
+    - 10.0
+    - 4.0
+    - 16.0
+    style: hole
+checks:
+- id: s1_one_solid
+  kind: one_solid
+  step: 1
+- id: s1_bbox_same
+  kind: bbox_same
+  tol: 0.05
+  step: 1
+- id: s1_holes_kept
+  kind: holes_kept
+  except:
+  - center: &id001
+    - 0.0
+    - 0.0
+    - -0.0
+    axis: &id002
+    - -0.0
+    - 1.0
+    - -0.0
+  step: 1
+- id: s1_hole1_d
+  kind: hole_at
+  center: *id001
+  axis: *id002
+  d: 12.2
+  d_tol: 0.06
+  step: 1
+- id: s1_hole_count
+  kind: hole_count_delta
+  delta: 0
+  step: 1
+- id: s1_volume
+  kind: volume_delta
+  min: -1372.748
+  max: -738.403
+  step: 1
+- id: s2_one_solid
+  kind: one_solid
+  step: 2
+- id: s2_bbox_same
+  kind: bbox_same
+  tol: 0.05
+  step: 2
+- id: s2_holes_kept
+  kind: holes_kept
+  except: []
+  step: 2
+- id: s2_copy1
+  kind: hole_at
+  center:
+  - -8.0
+  - -7.5
+  - 7.0
+  axis: &id003
+  - 0.0
+  - 1.0
+  - 0.0
+  d: 3.4
+  pos_tol: 0.4
+  step: 2
+- id: s2_copy2
+  kind: hole_at
+  center:
+  - -8.0
+  - -7.5
+  - 14.0
+  axis: *id003
+  d: 3.4
+  pos_tol: 0.4
+  step: 2
+- id: s2_hole_count
+  kind: hole_count_delta
+  delta: 2
+  step: 2
+- id: s2_volume
+  kind: volume_delta
+  min: -327.351
+  max: -217.401
+  step: 2
+- id: s3_one_solid
+  kind: one_solid
+  step: 3
+- id: s3_length
+  kind: bbox_delta
+  axis: Y
+  delta: 7
+  tol: 0.1
+  step: 3
+- id: s3_holes_moved_ok
+  kind: holes_shifted_ok
+  axis: Y
+  delta: 7
+  step: 3
+- id: s3_volume
+  kind: volume_delta
+  min: 5372.953
+  max: 7270.466
+  step: 3
+- id: s4_one_solid
+  kind: one_solid
+  step: 4
+- id: s4_bbox_same
+  kind: bbox_same
+  tol: 0.05
+  step: 4
+- id: s4_holes_kept
+  kind: holes_kept
+  except: []
+  step: 4
+- id: s4_new_hole
+  kind: hole_at
+  center:
+  - 10.0
+  - 4.0
+  - 16.0
+  axis:
+  - 0.0
+  - 0.0
+  - 1.0
+  d: 6
+  pos_tol: 0.5
+  d_tol: 0.1
+  step: 4
+- id: s4_hole_count
+  kind: hole_count_delta
+  delta: 1
+  step: 4
+- id: s4_volume
+  kind: volume_delta
+  min: -1018.376
+  max: -678.084
+  step: 4
