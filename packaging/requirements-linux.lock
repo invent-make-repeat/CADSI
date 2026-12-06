@@ -51,6 +51,7 @@ keyring==25.7.0
 kiwisolver==1.5.1
 llvmlite==0.50.0
 logfire-api==5.4.0
+Markdown==3.11.4
 markdown-it-py==4.2.0
 matplotlib==3.11.2
 mcp==2.3.0

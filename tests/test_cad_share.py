@@ -153,27 +153,30 @@ class DeployTests(unittest.TestCase):
         self.assertIsNone(deploy.find_token(stored=None, environ={}, platform='linux', run=run))
 
     def test_dialog_describes_a_share_without_comments(self):
-        text = (REPO / 'cad-web' / 'src' / 'dialogs' / 'PublishShareDialog.tsx').read_text(encoding='utf-8')
-        self.assertIn('read its docs and notes, measure and download STEP', text)
+        # Off-server Pages publish is off; Share is the in-app link dialog (view / STEP / code), not comments.
+        self.assertFalse((REPO / 'cad-web' / 'src' / 'dialogs' / 'PublishShareDialog.tsx').exists())
+        text = (REPO / 'cad-web' / 'src' / 'dialogs' / 'ShareDialog.tsx').read_text(encoding='utf-8')
+        self.assertIn('View only', text)
+        self.assertIn('STEP', text)
         self.assertNotIn('comment', text.lower())
 
     def test_dialog_sends_people_to_cloud_storage_settings_when_not_set_up(self):
-        text = (REPO / 'cad-web' / 'src' / 'dialogs' / 'PublishShareDialog.tsx').read_text(encoding='utf-8')
-        self.assertIn('id="publish-open-settings"', text)
-        self.assertIn('Open Cloud Storage settings', text)
-        self.assertIn('openSettings', text)
-        self.assertIn('CLOUD_STORAGE_SECTION', text)
-        self.assertNotIn('security add-generic-password', text)
+        # The Pages publish dialog that opened Cloud Storage settings is gone. Desktop settings and the
+        # deploy helper text remain for when publishing is turned back on.
+        self.assertFalse((REPO / 'cad-web' / 'src' / 'dialogs' / 'PublishShareDialog.tsx').exists())
+        dialogs = (REPO / 'cad-web' / 'src' / 'dialogs' / 'Dialogs.tsx').read_text(encoding='utf-8')
+        self.assertNotIn('PublishShare', dialogs)
+        settings = (REPO / 'cad-web' / 'src' / 'settings' / 'registry.ts').read_text(encoding='utf-8')
+        self.assertIn("id: 'local-cloud-storage'", settings)
         self.assertIn('Cloud Storage', self.deploy.SETUP_HELP)
         self.assertNotIn('security add-generic-password', self.deploy.SETUP_HELP)
 
     def test_dialog_copies_the_link_and_does_not_open_a_browser(self):
-        text = (REPO / 'cad-web' / 'src' / 'dialogs' / 'PublishShareDialog.tsx').read_text(encoding='utf-8')
-        self.assertIn('id="copy-share-link"', text)
+        text = (REPO / 'cad-web' / 'src' / 'dialogs' / 'ShareDialog.tsx').read_text(encoding='utf-8')
         self.assertIn('navigator.clipboard.writeText', text)
         self.assertNotIn('window.open', text)
-        self.assertNotIn('>Open<', text)
         self.assertNotIn('ExternalLink', text)
+        self.assertIn('Copy', text)
 
     def test_deploy_sends_only_static_files_and_keeps_the_token_in_headers_only(self):
         out = Path(tempfile.mkdtemp())

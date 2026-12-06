@@ -7,7 +7,8 @@ import { parallelMidplane, planeLine, parsePlanes, insertPlane, removePlane, isR
 const v=(x,y,z)=>new THREE.Vector3(x,y,z);
 const declaration=planeLine('plane_1',v(0,0,10),v(0,0,1),'offset 10 mm from origin XY');
 const syntax=(code)=>{
-  const run=spawnSync(process.env.STEVE_TEST_PYTHON,['-c','import ast,sys; ast.parse(sys.stdin.read())'],{input:code,encoding:'utf8'});
+  const python=process.env.STEVE_TEST_PYTHON || 'python3';
+  const run=spawnSync(python,['-c','import ast,sys; ast.parse(sys.stdin.read())'],{input:code,encoding:'utf8'});
   assert.equal(run.status,0,run.stderr);
 };
 

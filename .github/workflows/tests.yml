@@ -1,0 +1,61 @@
+name: Tests
+
+on:
+  push:
+    branches: [main, cursor/grok-provider-5250]
+  pull_request:
+    branches: [main, cursor/grok-provider-5250]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: cad-web/package-lock.json
+
+      - name: Install system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libegl1 libgl1 libopengl0 libxrender1 libxi6 libxfixes3 \
+            libxkbcommon0 libxkbcommon-x11-0 libsm6 libice6 libxxf86vm1 \
+            libwayland-client0 libwayland-cursor0 libwayland-egl1 \
+            libnss3 libasound2t64 libxcb-cursor0 libxcb-icccm4 \
+            libxcb-keysyms1 libxcb-shape0 libxcb-xinerama0 \
+            libxcomposite1 libxdamage1 libxrandr2 libxtst6 libxss1 \
+            xvfb xauth dbus-x11
+
+      - name: Install Python package
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install --no-deps -e .
+
+      - name: Install web test dependencies
+        run: npm ci --prefix cad-web --no-audit --no-fund
+
+      - name: Python tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python -m unittest discover -s tests -t . -v
+
+      - name: Web tests
+        working-directory: cad-web
+        env:
+          STEVE_TEST_PYTHON: python
+        run: node --import ./checks/register.mjs --test checks/*_test.mjs checks/*_test.ts

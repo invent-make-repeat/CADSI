@@ -20,3 +20,4 @@ zstandard>=0.25
 
 fonttools==4.68.0
 pillow==13.0.0
+Markdown==3.11.4

@@ -247,8 +247,12 @@ class SeededPacks(unittest.TestCase):
             view = packs.overview()
             self.assertEqual(self.names(view), ['3D Printing Engineer', 'Athena Spring Plate', 'Electrical Engineer', 'Jig Engineer', 'Next Gen Pod'])
             self.assertEqual(view['catalog_note'], '')
+            catalog = json.loads((packs.directory / 'catalog.json').read_text(encoding='utf-8'))
+            offered = {item['id']: item['version'] for item in catalog['bots']}
             for item in view['catalog']:
-                self.assertEqual(item['version'], '0.1-draft')
+                # Catalog and pack front matter must agree; the exact draft label can change.
+                self.assertEqual(item['version'], offered[item['id']])
+                self.assertTrue(item['version'])
                 packs.add(item['id'])
                 state = packs.state(item['id'])
                 self.assertEqual((state['status'], state['note']), ('loaded', ''))
