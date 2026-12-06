@@ -3,6 +3,7 @@ import { useThree } from '@react-three/fiber';
 import { Html, Line } from '@react-three/drei';
 import * as THREE from 'three';
 import { useApp } from '@/state/store';
+import { constructionShown } from '@/state/visibility';
 import { parsePlanes, defaultXDir } from '@/lib/construction';
 import { viewer } from '@/viewport/viewer';
 import { draftPlane } from './planeTool';
@@ -38,7 +39,8 @@ function PlaneGlyph({ name, origin, normal, xDir, size, draft }: { name: string;
 /** Construction planes defined in the source, plus the live preview of the plane tool. */
 export default function ConstructionLayer() {
   const code = useApp((state) => state.doc.code);
-  const hidden = useApp((state) => state.hiddenPlanes);
+  const visibility = useApp((state) => state.constructionVisibility);
+  const active = useApp((state) => state.activeFeature);
   const tool = useApp((state) => state.tool);
   const draftState = useApp((state) => state.planeDraft);
   const selection = useApp((state) => state.selection);
@@ -61,14 +63,14 @@ export default function ConstructionLayer() {
   const draft = useMemo(() => (tool === 'plane' ? draftPlane(viewer.model, useApp.getState(), draftState) : null), [tool, draftState, selection, version]); // eslint-disable-line react-hooks/exhaustive-deps
   // The view draws on demand: a plane shown or hidden from the browser redraws now, not at the next orbit.
   const invalidate = useThree((state) => state.invalidate);
-  useEffect(() => { invalidate(); }, [invalidate, hidden, planes, modelPlanes, draft, size, workspace]);
+  useEffect(() => { invalidate(); }, [invalidate, visibility, active, planes, modelPlanes, draft, size, workspace]);
   if (workspace !== 'design') return null;
   return (
     <group>
-      {planes.filter((plane) => !hidden.includes(plane.name)).map((plane) => (
+      {planes.filter((plane) => constructionShown(plane.name)).map((plane) => (
         <PlaneGlyph key={plane.name} name={plane.name} origin={plane.origin} normal={plane.normal} xDir={plane.xDir} size={size} />
       ))}
-      {modelPlanes.filter((plane) => !hidden.includes(plane.id)).map(({ id, name, plane }) => (
+      {modelPlanes.filter((plane) => constructionShown(plane.id)).map(({ id, name, plane }) => (
         <PlaneGlyph key={`model:${id}`} name={name} origin={plane.origin} normal={plane.normal} xDir={plane.x} size={size} />
       ))}
       {draft && !('error' in draft) && <PlaneGlyph name={draftState.editing?.name ?? 'New plane'} origin={draft.origin} normal={draft.normal} xDir={draft.xDir ?? defaultXDir(draft.normal)} size={size} draft />}

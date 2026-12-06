@@ -189,7 +189,8 @@ export interface AppState {
   section: SectionState;
   explode: number;
   planeDraft: PlaneDraft;
-  hiddenPlanes: string[];
+  /** Construction objects (planes, axes, points) shown or hidden on purpose; others stay hidden, except the selected one. Session-only, like sketches: not saved in the document. */
+  constructionVisibility: Record<string, boolean>;
   /** Bodies of a multi-body part hidden in the view (modeling body ids). */
   hiddenBodies: string[];
   /** Sketches shown or hidden on purpose; others show until a feature uses them. */
@@ -300,7 +301,7 @@ export const useApp = create<AppState>()(subscribeWithSelector((): AppState => (
   section: { enabled: false, axis: 'z', offset: 0.5, flip: false },
   explode: 0,
   planeDraft: { mode: 'offset', reference: 'XY', offset: 10, flip: false },
-  hiddenPlanes: [],
+  constructionVisibility: {},
   hiddenBodies: [],
   sketchVisibility: {},
   groupRestore: {},

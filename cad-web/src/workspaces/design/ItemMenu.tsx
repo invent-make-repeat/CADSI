@@ -28,7 +28,7 @@ import { deleteFeature, dependents, toggleSuppressed } from '@/modeling/FeatureI
 import { bodiesOfPick, bodyIds, bodyLabel, bodyPicks, designOf, editedComponent, modelingOf } from '@/modeling/bodies';
 import { openAppearance, openMaterials } from '@/materials/actions';
 import { exportMesh, type MeshFormat } from '@/state/meshExport';
-import { deselectBodies, setBodiesShown, setPlanesShown, setSketchesShown, sketchShown, toggleBody, togglePlane, toggleSketch } from '@/state/visibility';
+import { constructionShown, deselectBodies, setBodiesShown, setPlanesShown, setSketchesShown, sketchShown, toggleBody, togglePlane, toggleSketch } from '@/state/visibility';
 import { behindLinks, refreshLinks, updateLinks } from '@/state/linkWatch';
 import { linkTrashed } from '@/lib/trash';
 import { restoreFromTrash } from '@/state/trash';
@@ -256,7 +256,7 @@ async function copyReference(id: string) {
 export const openParameters = (focus: string | null = null) =>
   set({ activeFeature: PARAMETERS_ID, parameterFocus: focus, selection: [], dockOpen: true, dockTab: 'properties', workspace: 'design' });
 
-export { sketchShown, toggleBody, togglePlane, toggleSketch };
+export { constructionShown, sketchShown, toggleBody, togglePlane, toggleSketch };
 
 const reportBodies = (state: AppState = get()) => bodyIds(state.displayed);
 
@@ -371,12 +371,21 @@ function featureEntries(target: Extract<ItemTarget, { kind: 'feature' }>, place:
   const edit: Entry = { label: 'Edit', icon: <Pencil {...I} />, reason: !SPECS[row.kind] ? 'This feature is edited in Source.' : row.editable ? null : CUSTOM, run: () => openRow(row) };
   if (row.kind === 'plane') {
     const sketchOn = doc ? planeTarget(row.feature, doc) : null;
-    const hidden = state.hiddenPlanes.includes(id);
+    const shown = constructionShown(id, state);
     return [
       { label: 'New sketch on this plane', icon: <SketchIcon {...I} />, reason: suppressed ? 'Unsuppress the plane first.' : sketchOn ? null : 'Regenerate the model so this plane can be placed.', run: () => { if (sketchOn) void startSketch(sketchOn); } },
       edit,
       rename,
-      { label: hidden ? 'Show' : 'Hide', icon: hidden ? <Eye {...I} /> : <EyeOff {...I} />, shortcut: 'Space', run: () => togglePlane(id) },
+      { label: shown ? 'Hide' : 'Show', icon: shown ? <EyeOff {...I} /> : <Eye {...I} />, shortcut: 'Space', run: () => togglePlane(id) },
+      ...common,
+    ];
+  }
+  if (row.kind === 'axis' || row.kind === 'point') {
+    const shown = constructionShown(id, state);
+    return [
+      edit,
+      rename,
+      { label: shown ? 'Hide' : 'Show', icon: shown ? <EyeOff {...I} /> : <Eye {...I} />, shortcut: 'Space', run: () => togglePlane(id) },
       ...common,
     ];
   }
@@ -604,16 +613,12 @@ function groupEntries(target: Extract<ItemTarget, { kind: 'group' }>, state: App
       ];
     }
     case 'construction': {
-      if (!canonical) return [
-        commandEntry('construct.plane', 'New construction plane…'),
-        { label: 'Show all', icon: <Eye {...I} />, reason: state.hiddenPlanes.length ? null : 'All are shown.', run: () => set({ hiddenPlanes: [] }) },
-      ];
       const ids = planeIds(state);
       return [
         commandEntry('construct.plane', 'New construction plane…'),
         'sep',
-        { label: 'Show all', icon: <Eye {...I} />, reason: ids.some((id) => state.hiddenPlanes.includes(id)) ? null : 'All are shown.', run: () => setPlanesShown(ids, true) },
-        { label: 'Hide all', icon: <EyeOff {...I} />, reason: ids.every((id) => state.hiddenPlanes.includes(id)) ? 'All are hidden.' : null, run: () => setPlanesShown(ids, false) },
+        { label: 'Show all', icon: <Eye {...I} />, reason: ids.length ? (ids.every((id) => constructionShown(id, state)) ? 'All are shown.' : null) : 'No construction yet.', run: () => setPlanesShown(ids, true) },
+        { label: 'Hide all', icon: <EyeOff {...I} />, reason: ids.length ? (ids.every((id) => !constructionShown(id, state)) ? 'All are hidden.' : null) : 'No construction yet.', run: () => setPlanesShown(ids, false) },
       ];
     }
     case 'components': return [
@@ -818,13 +823,13 @@ function entries(target: ItemTarget, place: Place): Line[] {
     ];
     case 'legacy-plane': {
       const { plane } = target;
-      const hidden = state.hiddenPlanes.includes(plane.name);
+      const shown = constructionShown(plane.name, state);
       const code = state.doc.code;
       const on = plane.name;
       return [
         { label: 'Edit plane', icon: <Pencil {...I} />, reason: state.busy ? BUSY : null, run: () => editPlane(plane) },
         { label: 'New sketch on this plane', icon: <SketchIcon {...I} />, run: () => { void startSketch({ on, plane: planeBasis(plane.origin.toArray(), plane.xDir.toArray(), plane.normal.toArray()), label: plane.name }); } },
-        { label: hidden ? 'Show' : 'Hide', icon: hidden ? <Eye {...I} /> : <EyeOff {...I} />, shortcut: 'Space', run: () => togglePlane(plane.name) },
+        { label: shown ? 'Hide' : 'Show', icon: shown ? <EyeOff {...I} /> : <Eye {...I} />, shortcut: 'Space', run: () => togglePlane(plane.name) },
         { label: 'Show in source', icon: <Code2 {...I} />, run: () => reveal(lineOffset(code, plane.line), lineOffset(code, plane.line + 1) - 1) },
         'sep',
         { label: 'Rename', icon: <PenLine {...I} />, reason: state.busy ? BUSY : null, run: () => renameLater(target, place) },

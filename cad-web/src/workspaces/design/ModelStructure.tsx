@@ -18,7 +18,7 @@ import { BrowserGroup, NodeRow, SeeThroughButton } from '@/shell/Browser';
 import { useGroupOpen, useOnChange } from '@/state/treeOpen';
 import { get, isNodeVisible, samePick, set, setHover, useApp, type AppState, type Pick, type TreeNode } from '@/state/store';
 import { useCanEdit } from '@/review/review';
-import { setGroupShown, type VisibilityGroup } from '@/state/visibility';
+import { constructionShown, setGroupShown, type VisibilityGroup } from '@/state/visibility';
 import { constructionFeatures, groupSketches, summarize, type Feature } from '@/lib/features';
 import { parsePlanes, type ConstructionPlane } from '@/lib/construction';
 import { featureIcon } from './featureIcons';
@@ -51,17 +51,18 @@ function Eyeball({ shown, label, onToggle, pinned }: { shown: boolean; label: st
 
 function NamedPlaneItem({ plane }: { plane: ConstructionPlane }) {
   const code = useApp((state) => state.doc.code);
-  const hidden = useApp((state) => state.hiddenPlanes.includes(plane.name));
+  const shown = useApp((state) => constructionShown(plane.name, state));
+  const pinned = useApp((state) => state.constructionVisibility[plane.name] === false);
   const busy = useApp((state) => state.busy);
   const target: ItemTarget = { kind: 'legacy-plane', plane };
   const editing = useEditing(`construction:${plane.name}`);
   return <TreeRow depth={2} icon={<OriginIcon size={14} />} label={editing ? <RenameField editKey={editing} /> : plane.name}
-    title={plane.comment} dimmed={hidden}
+    title={plane.comment} dimmed={!shown}
     item={`construction:${plane.name}`} menu={<ItemMenu target={target} />}
     onKeyDown={(event) => itemKeyDown(event, target)}
     onClick={() => reveal(lineOffset(code, plane.line), lineOffset(code, plane.line + 1) - 1)}
     actions={<>
-      <Eyeball shown={!hidden} pinned={hidden} label={plane.name} onToggle={() => togglePlane(plane.name)} />
+      <Eyeball shown={shown} pinned={pinned} label={plane.name} onToggle={() => togglePlane(plane.name)} />
       <button type="button" className={styles.eye} disabled={busy} aria-label={`Delete ${plane.name}`} onClick={() => deleteLegacyPlane(plane)}><Trash2 size={12} /></button>
     </>} />;
 }
@@ -74,12 +75,12 @@ function GroupEye({ ids, label, isShown, group }: { ids: string[]; label: string
 }
 
 const bodyShown = (id: string, state: AppState) => !state.hiddenBodies.includes(id);
-const planeShown = (id: string, state: AppState) => !state.hiddenPlanes.includes(id);
+const planeShown = (id: string, state: AppState) => constructionShown(id, state);
 const rowIds = (rows: FeatureRow[]) => rows.flatMap((row) => (row.id ? [row.id] : []));
 const BodiesEye = ({ ids }: { ids: string[] }) => <GroupEye ids={ids} label="all bodies" isShown={bodyShown} group="bodies" />;
 const SketchesEye = ({ rows }: { rows: FeatureRow[] }) => <GroupEye ids={rowIds(rows)} label="all sketches" isShown={sketchShown} group="sketches" />;
 // Like the rows: only planes have an eye of their own.
-const PlanesEye = ({ rows }: { rows: FeatureRow[] }) => <GroupEye ids={rowIds(rows.filter((row) => row.kind === 'plane'))} label="all construction planes" isShown={planeShown} group="planes" />;
+const PlanesEye = ({ rows }: { rows: FeatureRow[] }) => <GroupEye ids={rowIds(rows)} label="all construction" isShown={planeShown} group="planes" />;
 
 /** A modeling feature in the browser: select on click, rename on double-click or F2, its menu on right click. */
 function FeatureItem({ row, meta, title, actions, dimmed, depth = 2 }: { row: FeatureRow; meta?: string; title?: string; actions?: ReactNode; dimmed?: boolean; depth?: number }) {
@@ -107,8 +108,9 @@ function SketchItem({ row, depth }: { row: FeatureRow; depth?: number }) {
 }
 
 function PlaneItem({ row, depth }: { row: FeatureRow; depth?: number }) {
-  const hidden = useApp((state) => !!row.id && state.hiddenPlanes.includes(row.id));
-  return <FeatureItem row={row} depth={depth} dimmed={hidden} actions={row.kind === 'plane' && row.id && <Eyeball shown={!hidden} pinned={hidden} label={row.name} onToggle={() => togglePlane(row.id!)} />} />;
+  const shown = useApp((state) => (row.id ? constructionShown(row.id, state) : false));
+  const pinned = useApp((state) => (row.id ? state.constructionVisibility[row.id] === false : false));
+  return <FeatureItem row={row} depth={depth} dimmed={!shown} actions={row.id && <Eyeball shown={shown} pinned={pinned} label={row.name} onToggle={() => togglePlane(row.id!)} />} />;
 }
 
 type BodyReport = ModelingResult['bodies'][string] | undefined;
@@ -217,7 +219,7 @@ function ModelingStructure() {
       )}
       {workspace === 'design' && planes.length + namedPlanes.length > 0 && (
         <BrowserGroup title="Construction" icon={<OriginIcon size={15} />} count={planes.length + namedPlanes.length} depth={1} defaultOpen={namedPlanes.length > 0}
-          actions={<GroupEye ids={[...rowIds(planes.filter((row) => row.kind === 'plane')), ...namedPlanes.map((plane) => plane.name)]} label="all construction planes" isShown={planeShown} group="planes" />} {...groupMenu('construction')}>
+          actions={<GroupEye ids={[...rowIds(planes), ...namedPlanes.map((plane) => plane.name)]} label="all construction" isShown={planeShown} group="planes" />} {...groupMenu('construction')}>
           {planes.map((row) => <PlaneItem key={row.key} row={row} />)}
           {namedPlanes.map((plane) => <NamedPlaneItem key={plane.name} plane={plane} />)}
         </BrowserGroup>
@@ -535,7 +537,7 @@ function LegacyStructure() {
       )}
       {workspace === 'design' && (planes.length > 0 || workplanes.length > 0) && (
         <BrowserGroup title="Construction" icon={<OriginIcon size={15} />} count={planes.length + workplanes.length} depth={1} defaultOpen={planes.length > 0}
-          actions={<GroupEye ids={planes.map((plane) => plane.name)} label="all construction planes" isShown={planeShown} group="planes" />} {...groupMenu('construction')}>
+          actions={<GroupEye ids={planes.map((plane) => plane.name)} label="all construction" isShown={planeShown} group="planes" />} {...groupMenu('construction')}>
           {planes.map((plane) => <NamedPlaneItem key={plane.name} plane={plane} />)}
           {workplanes.map((feature) => {
             const Icon = featureIcon(feature.operation, feature.category);

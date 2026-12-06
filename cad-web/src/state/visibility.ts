@@ -16,7 +16,18 @@ export function sketchShown(id: string, state: AppState = get()): boolean {
   return state.sketchVisibility[id] ?? (state.activeFeature === id || !state.modeling || dependents(id, state.modeling).length === 0);
 }
 export const toggleSketch = (id: string) => set((state) => ({ sketchVisibility: { ...state.sketchVisibility, [id]: !sketchShown(id, state) } }));
-export const togglePlane = (id: string) => set((state) => ({ hiddenPlanes: state.hiddenPlanes.includes(id) ? state.hiddenPlanes.filter((item) => item !== id) : [...state.hiddenPlanes, id] }));
+
+/** The fields construction visibility reads: an explicit choice, else the selected one shows. */
+export type ConstructionVisibilityState = Pick<AppState, 'constructionVisibility' | 'activeFeature'>;
+
+/**
+ * Explicitly shown or hidden, else hidden — new and existing, like a used sketch.
+ * The selected one shows (like a selected sketch). Session-only: not saved in the document.
+ */
+export function constructionShown(id: string, state: ConstructionVisibilityState = get()): boolean {
+  return state.constructionVisibility[id] ?? state.activeFeature === id;
+}
+export const togglePlane = (id: string) => set((state) => ({ constructionVisibility: { ...state.constructionVisibility, [id]: !constructionShown(id, state) } }));
 
 export function toggleBody(id: string) {
   const hidden = get().hiddenBodies.includes(id);
@@ -38,14 +49,14 @@ export function setBodiesShown(ids: string[], shown: boolean) {
 }
 export const setSketchesShown = (ids: string[], shown: boolean) => set((state) => ({ sketchVisibility: { ...state.sketchVisibility, ...Object.fromEntries(ids.map((id) => [id, shown])) } }));
 export const setPlanesShown = (ids: string[], shown: boolean) => set((state) => ({
-  hiddenPlanes: shown ? state.hiddenPlanes.filter((id) => !ids.includes(id)) : [...new Set([...state.hiddenPlanes, ...ids])],
+  constructionVisibility: { ...state.constructionVisibility, ...Object.fromEntries(ids.map((id) => [id, shown])) },
 }));
 
 export type VisibilityGroup = keyof AppState['groupRestore'];
 const groupShown: Record<VisibilityGroup, (id: string, state: AppState) => boolean> = {
   bodies: (id, state) => !state.hiddenBodies.includes(id),
   sketches: (id, state) => sketchShown(id, state),
-  planes: (id, state) => !state.hiddenPlanes.includes(id),
+  planes: (id, state) => constructionShown(id, state),
 };
 const groupSet: Record<VisibilityGroup, (ids: string[], shown: boolean) => void> = { bodies: setBodiesShown, sketches: setSketchesShown, planes: setPlanesShown };
 
@@ -56,7 +67,7 @@ const groupSet: Record<VisibilityGroup, (ids: string[], shown: boolean) => void>
 export function setGroupShown(group: VisibilityGroup, ids: string[], shown: boolean) {
   const state = get();
   if (!shown) {
-    const before = Object.fromEntries(ids.map((id) => [id, group === 'sketches' ? state.sketchVisibility[id] ?? null : groupShown[group](id, state)]));
+    const before = Object.fromEntries(ids.map((id) => [id, group === 'sketches' ? state.sketchVisibility[id] ?? null : group === 'planes' ? state.constructionVisibility[id] ?? null : groupShown[group](id, state)]));
     set({ groupRestore: { ...state.groupRestore, [group]: before } });
     groupSet[group](ids, false);
     return;
@@ -65,13 +76,14 @@ export function setGroupShown(group: VisibilityGroup, ids: string[], shown: bool
   set({ groupRestore: { ...state.groupRestore, [group]: undefined } });
   const remembered = (id: string) => (id in before ? before[id] : true);
   let next: Partial<AppState>;
-  if (group === 'sketches') {
-    const visibility = { ...state.sketchVisibility };
+  if (group === 'sketches' || group === 'planes') {
+    const key = group === 'sketches' ? 'sketchVisibility' : 'constructionVisibility';
+    const visibility = { ...state[key] };
     for (const id of ids) { const was = remembered(id); if (was === null) delete visibility[id]; else visibility[id] = was; }
-    next = { sketchVisibility: visibility };
+    next = { [key]: visibility };
   } else {
     const back = ids.filter((id) => remembered(id) !== false);
-    next = group === 'bodies' ? { hiddenBodies: state.hiddenBodies.filter((id) => !back.includes(id)) } : { hiddenPlanes: state.hiddenPlanes.filter((id) => !back.includes(id)) };
+    next = { hiddenBodies: state.hiddenBodies.filter((id) => !back.includes(id)) };
   }
   if (ids.some((id) => groupShown[group](id, { ...get(), ...next }))) set(next);
   else groupSet[group](ids, true);
@@ -98,8 +110,8 @@ export function focusedItem(): string | null {
 
 // The rows with an eye: a modeled part's sketches and planes, and an older part's named cq.Plane lines.
 const isSketch = (id: string, state: AppState) => !!state.modeling?.canonical && state.modeling.features.some((feature) => feature.id === id && feature.kind === 'sketch');
-const isPlane = (id: string, state: AppState) => (state.modeling?.canonical
-  ? state.modeling.features.some((feature) => feature.id === id && feature.kind === 'plane')
+const isConstruction = (id: string, state: AppState) => (state.modeling?.canonical
+  ? state.modeling.features.some((feature) => feature.id === id && (feature.kind === 'plane' || feature.kind === 'axis' || feature.kind === 'point'))
   : parsePlanes(state.doc.code).some((plane) => plane.name === id));
 
 /** Bodies of a multi-body part (or edited component) the selection covers exactly: every face of each, nothing else. */
@@ -122,7 +134,7 @@ export function hideableTarget(state: AppState = get(), item: string | null = fo
   const kind = item && colon > 0 ? item.slice(0, colon) : '';
   const id = item && colon > 0 ? item.slice(colon + 1) : '';
   if (kind === 'sketch' && isSketch(id, state)) return { kind: 'sketch', id };
-  if (kind === 'construction' && isPlane(id, state)) return { kind: 'plane', id };
+  if (kind === 'construction' && isConstruction(id, state)) return { kind: 'plane', id };
   if (kind === 'body' && bodyIds(state.displayed).includes(id)) return { kind: 'bodies', ids: [id] };
   if (kind === 'study' && state.studies.some((study) => study.id === id)) return { kind: 'study', id };
   if (state.selection.length) {
@@ -133,7 +145,7 @@ export function hideableTarget(state: AppState = get(), item: string | null = fo
   }
   const feature = state.activeFeature;
   if (state.workspace === 'design' && feature && isSketch(feature, state)) return { kind: 'sketch', id: feature };
-  if (state.workspace === 'design' && feature && isPlane(feature, state)) return { kind: 'plane', id: feature };
+  if (state.workspace === 'design' && feature && isConstruction(feature, state)) return { kind: 'plane', id: feature };
   if (state.workspace === 'simulate' && state.activeStudy && state.studies.some((study) => study.id === state.activeStudy)) return { kind: 'study', id: state.activeStudy };
   return null;
 }
@@ -144,7 +156,7 @@ export function targetShown(target: Hideable, state: AppState = get()): boolean 
     case 'nodes': return target.ids.every((id) => isNodeVisible(state.tree, id));
     case 'bodies': return target.ids.every((id) => !state.hiddenBodies.includes(id));
     case 'sketch': return sketchShown(target.id, state);
-    case 'plane': return !state.hiddenPlanes.includes(target.id);
+    case 'plane': return constructionShown(target.id, state);
     case 'study': return !studyHidden(target.id);
   }
 }

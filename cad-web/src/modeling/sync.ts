@@ -40,7 +40,7 @@ export function installModelingSync() {
   };
   useApp.subscribe((state) => state.hiddenBodies, applyBodies);
   viewer.onModelChange(applyBodies);
-  useApp.subscribe((state) => state.activeTab, () => set({ hiddenBodies: [], sketchVisibility: {}, groupRestore: {} }));
+  useApp.subscribe((state) => state.activeTab, () => set({ hiddenBodies: [], sketchVisibility: {}, constructionVisibility: {}, groupRestore: {} }));
 
   // Editing one of a design's components: the others (and linked parts) stay in view as faint context.
   // In Simulate, what the active study leaves out of its solve is faint the same way (not while all studies show).

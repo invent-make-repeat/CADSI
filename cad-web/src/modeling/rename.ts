@@ -79,7 +79,9 @@ export async function renamePlane(old: string, name: string): Promise<string | n
   try {
     const response = await api<{ code: string }>('/v1/modeling/rename-plane', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code, old, new: name }) });
     await apply(code, response.code);
-    set({ hiddenPlanes: get().hiddenPlanes.map((id) => id === old ? name : id) });
+    const visibility = { ...get().constructionVisibility };
+    if (old in visibility) { visibility[name] = visibility[old]; delete visibility[old]; set({ constructionVisibility: visibility }); }
+
     return null;
   } catch (error) { return (error as Error).message; }
 }
