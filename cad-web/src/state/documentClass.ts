@@ -2,15 +2,18 @@
  *  A new model is chosen at File > New and held in the session until first save, then written to project.steve
  *  (steve_desktop/doc_class.py). Grok cannot read or change it. */
 import { create } from 'zustand';
-import { api } from '@/lib/api';
+import { api, ApiError } from '@/lib/api';
 import { get, patchDoc, set } from './store';
 import type { ClassInfo, ModelClass } from './documentClassText';
 
 export type { ClassInfo, ModelClass } from './documentClassText';
 export { CLASS_CHOICES, needsClass, pendingNote } from './documentClassText';
-interface ClassState { documentId: string | null; info: ClassInfo | null; saving: boolean; error: string }
+/** Making a model Public while it holds confidential data (private costs, its own or a linked child's): the server lists
+ *  what would be exposed and needs this one-time confirmation before it goes ahead. */
+export interface PublicWarning { documentId: string; exposed: string[]; message: string; confirmToken: string }
+interface ClassState { documentId: string | null; info: ClassInfo | null; saving: boolean; error: string; publicWarning: PublicWarning | null }
 
-export const useModelClass = create<ClassState>(() => ({ documentId: null, info: null, saving: false, error: '' }));
+export const useModelClass = create<ClassState>(() => ({ documentId: null, info: null, saving: false, error: '', publicWarning: null }));
 
 const pendingInfo = (): ClassInfo => ({ classification: 'confidential', pending: true, legacy: false });
 const chosenInfo = (level: ModelClass): ClassInfo => ({ classification: level, pending: false, legacy: false });
@@ -43,6 +46,10 @@ export async function setUnsavedClass(level: ModelClass | 'pending'): Promise<Cl
   }
 }
 
+/** Make it Public after the warning: the confirmation is one-time and short-lived. */
+export const confirmPublic = (warning: PublicWarning) => chooseClass(warning.documentId, 'public', warning.confirmToken);
+export const keepClass = () => useModelClass.setState({ publicWarning: null });
+
 export async function loadClass(documentId: string | null): Promise<ClassInfo | null> {
   if (!documentId) {
     try {
@@ -66,8 +73,8 @@ export async function loadClass(documentId: string | null): Promise<ClassInfo | 
   }
 }
 
-export async function chooseClass(documentId: string | null, level: ModelClass): Promise<boolean> {
-  useModelClass.setState({ saving: true, error: '' });
+export async function chooseClass(documentId: string | null, level: ModelClass, confirmToken?: string): Promise<boolean> {
+  useModelClass.setState({ saving: true, error: '', publicWarning: null });
   try {
     if (!documentId) {
       const info = await setUnsavedClass(level);
@@ -77,11 +84,16 @@ export async function chooseClass(documentId: string | null, level: ModelClass):
       return true;
     }
     const info = await api<ClassInfo>(`/v1/documents/${documentId}/classification`, {
-      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ classification: level }),
+      method: 'PUT', headers: { 'Content-Type': 'application/json', ...(confirmToken ? { 'x-cadsi-confirm-public': confirmToken } : {}) }, body: JSON.stringify({ classification: level }),
     });
     useModelClass.setState({ info, saving: false });
     return true;
   } catch (error) {
+    if (error instanceof ApiError && error.code === 'public_warning' && documentId) {
+      const exposed = Array.isArray(error.data.exposed) ? error.data.exposed.map(String) : [];
+      useModelClass.setState({ saving: false, publicWarning: { documentId, exposed, message: error.message, confirmToken: String(error.data.confirm_token ?? '') } });
+      return false;
+    }
     useModelClass.setState({ saving: false, error: (error as Error).message });
     return false;
   }

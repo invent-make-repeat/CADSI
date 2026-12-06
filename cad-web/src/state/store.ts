@@ -61,7 +61,7 @@ export function buildFailureReport(error: string) {
   return `Generating the model failed: ${line.length > 300 ? `${line.slice(0, 297).trimEnd()}…` : line}`;
 }
 
-export type DialogId = 'blender-renders' | 'help' | 'open' | 'unsaved' | 'insert' | 'new' | 'import' | 'palette' | 'shortcuts' | 'material' | 'tools' | 'branch' | 'merge' | 'conflict' | 'sheetRules' | 'sheetForms' | 'standardParts' | 'mcmaster' | 'settings' | 'bug' | 'reports' | 'share' | 'classify' | 'runAction' | 'carbon' | 'rmfg' | 'video' | null;
+export type DialogId = 'blender-renders' | 'help' | 'open' | 'unsaved' | 'insert' | 'new' | 'import' | 'palette' | 'shortcuts' | 'material' | 'tools' | 'branch' | 'merge' | 'conflict' | 'sheetRules' | 'sheetForms' | 'standardParts' | 'mcmaster' | 'settings' | 'bug' | 'reports' | 'share' | 'classify' | 'confidential' | 'runAction' | 'carbon' | 'rmfg' | 'video' | null;
 
 export interface DocState {
   open: boolean;

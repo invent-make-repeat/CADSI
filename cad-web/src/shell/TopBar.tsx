@@ -6,7 +6,7 @@ import { openDesktop } from '@/localDesktop';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useIsPresent } from 'motion/react';
 import { DropdownMenu } from 'radix-ui';
-import { BookOpen, Trash2, Bolt, Box, Bug, ChevronDown, CircleHelp, Copy, Download, Eye, FolderInput, Hand, Factory, FolderOpen, Import, Inbox, KeyRound, Layers3, Library, Lightbulb, LogOut, Maximize2, MessageSquare, Minimize2, Monitor, Moon, Package, Pencil, Plug, Save, Search, Settings, Shapes, ShieldCheck, Sparkles, Store, Sun, User, Users, Workflow, X } from 'lucide-react';
+import { BookOpen, Trash2, Bolt, Box, Bug, ChevronDown, CircleHelp, Copy, Download, Eye, FolderInput, Hand, Factory, FolderOpen, Import, Inbox, KeyRound, Layers3, Library, Lightbulb, Lock, LogOut, Maximize2, MessageSquare, Minimize2, Monitor, Moon, Package, Pencil, Plug, Save, Search, Settings, Shapes, ShieldCheck, Sparkles, Store, Sun, User, Users, Workflow, X } from 'lucide-react';
 import { openDocs, openWhatsNew } from '@/lib/docs';
 import { usePendingRuns, watchPendingRuns } from '@/lib/pendingRuns';
 import { openRmfgOrders, ordersSummary, useRmfgOrders } from '@/lib/rmfgOrders';
@@ -66,6 +66,7 @@ function FileMenu() {
   const blender = useApp((state) => state.doc.open && state.doc.kind === 'blender');
   // Review mode: only opening, viewing, the (turned-off) exports and closing; nothing that changes a model.
   const reviewing = useApp((state) => state.reviewing);
+  const savedId = useApp((state) => state.doc.saved?.id ?? null);
   const role = useReview((state) => state.role);
   const mode = useReview((state) => state.mode);
   return (
@@ -101,6 +102,7 @@ function FileMenu() {
         </>}
         <MenuSeparator />
         {!reviewing && <MenuItem icon={<ShieldCheck size={15} />} onSelect={() => set({ dialog: 'classify' })}>Model class…</MenuItem>}
+        {isHostedWorkspace() && savedId && <MenuItem icon={<Lock size={15} />} onSelect={() => set({ dialog: 'confidential' })}>Confidential access…</MenuItem>}
         {/* Review | Edit (the top bar's toggle): a Reviewer can't switch to Edit; the row stays, disabled. */}
         <MenuItem icon={<Eye size={15} />} checked={reviewing} onSelect={() => setReviewMode('review')}>Review</MenuItem>
         <MenuItem icon={<Pencil size={15} />} checked={!reviewing && mode === 'edit'} disabled={role === 'reviewer'} reason={role === 'reviewer' ? 'You were shared this folder as a Reviewer.' : undefined} onSelect={() => setReviewMode('edit')}>Edit</MenuItem>

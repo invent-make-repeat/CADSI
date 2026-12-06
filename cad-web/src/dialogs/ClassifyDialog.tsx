@@ -7,15 +7,15 @@ import { useEffect } from 'react';
 import { ShieldCheck, TriangleAlert } from 'lucide-react';
 import { Button, Dialog } from '@/ui';
 import { set, useApp } from '@/state/store';
-import { CLASS_CHOICES, chooseClass, loadClass, needsClass, pendingNote, useModelClass } from '@/state/documentClass';
+import { CLASS_CHOICES, chooseClass, confirmPublic, keepClass, loadClass, needsClass, pendingNote, useModelClass } from '@/state/documentClass';
 
 const ORANGE = '#e69f00';
 
 export default function ClassifyDialog({ open }: { open: boolean }) {
   const documentId = useApp((state) => state.doc.saved?.id ?? null);
   const openDoc = useApp((state) => state.doc.open);
-  const { info, saving, error } = useModelClass();
-  useEffect(() => { if (open) void loadClass(documentId); }, [open, documentId]);
+  const { info, saving, error, publicWarning } = useModelClass();
+  useEffect(() => { if (open) { keepClass(); void loadClass(documentId); } }, [open, documentId]);
   const pending = needsClass(info);
   const canChoose = openDoc || !!documentId;
   const pick = async (level: (typeof CLASS_CHOICES)[number]['id']) => { if (canChoose && await chooseClass(documentId, level)) set({ dialog: null }); };
@@ -33,6 +33,18 @@ export default function ClassifyDialog({ open }: { open: boolean }) {
             <span><b>{choice.label}</b>{info?.classification === choice.id && !pending ? ' (current)' : ''}<br /><span style={{ fontSize: 13, opacity: 0.85 }}>{choice.help}</span></span>
           </button>
         ))}
+        {publicWarning && (
+          <div role="alertdialog" id="classify-public-warning" aria-label="Make this model Public?" style={{ padding: '10px 12px', borderRadius: 8, border: `2px solid ${ORANGE}`, fontSize: 13, lineHeight: 1.45 }}>
+            <div style={{ display: 'flex', gap: 8, fontWeight: 600 }}><TriangleAlert size={16} aria-hidden style={{ flex: 'none', marginTop: 2 }} />Making this model Public exposes confidential data</div>
+            <p style={{ margin: '6px 0' }}>Anyone who can open it would be able to read:</p>
+            <ul style={{ margin: '0 0 6px 18px', padding: 0 }}>{publicWarning.exposed.map((item) => <li key={item}>{item}</li>)}</ul>
+            <p style={{ margin: '0 0 8px' }}><b>Once someone has seen it, it can't be recalled.</b> This change is recorded in the confidential access trail.</p>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+              <Button onClick={keepClass} disabled={saving}>Keep the current class</Button>
+              <Button variant="primary" onClick={() => void confirmPublic(publicWarning).then((done) => { if (done) set({ dialog: null }); })} disabled={saving}>Make it Public anyway</Button>
+            </div>
+          </div>
+        )}
         {error && <div role="alert" style={{ fontSize: 13, color: 'inherit', border: `1px solid ${ORANGE}`, borderRadius: 6, padding: '8px 10px' }}>{error}</div>}
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
           <Button onClick={() => set({ dialog: null })} disabled={saving}>{pending ? 'Ask me later' : 'Close'}</Button>

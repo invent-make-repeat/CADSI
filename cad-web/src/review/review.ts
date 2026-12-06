@@ -109,6 +109,8 @@ export function reviewBlocksRequest(url: string, method = 'GET'): boolean {
   let path = url;
   try { path = new URL(url, 'http://x').pathname; } catch { /* keep as is */ }
   if (path === '/studio/library/sync') return true;
+  // Private costs: every cost, grant, currency and Confidential Owner write is refused in Review, owners included.
+  if (/^\/studio\/costs\//.test(path)) return true;
   if (VIEW_POSTS.some((re) => re.test(path))) return false;
   return MODEL_CHANGES.test(path);
 }

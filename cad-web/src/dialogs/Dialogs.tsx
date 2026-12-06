@@ -1,3 +1,4 @@
+import { isHostedWorkspace } from '@/hosted';
 import BlenderRenders from './BlenderRenders';
 import { useApp } from '@/state/store';
 import OpenDialog from './OpenDialog';
@@ -19,6 +20,7 @@ import McMasterDialog from './McMasterDialog';
 import BugReportDialog from './BugReportDialog';
 import ReportsDialog from './ReportsDialog';
 import ClassifyDialog from './ClassifyDialog';
+import ConfidentialDialog from './ConfidentialDialog';
 import { loadClass, needsClass } from '@/state/documentClass';
 import ShareDialog, { pendingShare } from './ShareDialog';
 import CarbonDialog from './CarbonDialog';
@@ -70,6 +72,7 @@ export default function Dialogs() {
       <ReportsDialog open={dialog === 'reports'} />
       <ShareDialog open={dialog === 'share'} />
       <ClassifyDialog open={dialog === 'classify'} />
+      {isHostedWorkspace() && <ConfidentialDialog open={dialog === 'confidential'} />}
       <CarbonDialog open={dialog === 'carbon'} />
       <RmfgDialog open={dialog === 'rmfg'} />
       <RunActionDialog open={dialog === 'runAction'} />
