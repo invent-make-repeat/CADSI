@@ -30,13 +30,21 @@ test('the dialog sends the edit header only in Edit, and the Public warning need
   assert.match(classify, /Keep the current class/);
 });
 
-test('the Confidential Owner gets a currency picker until it is chosen, with a can\'t-be-changed warning, and Review blocks the write', () => {
+test('until a currency is chosen, none is shown and Edit cost is disabled; the owner gets a one-step Choose button with one confirm', () => {
   const dialog = readFileSync(new URL('../src/dialogs/ConfidentialDialog.tsx', import.meta.url), 'utf8');
   assert.match(dialog, /is_confidential_owner && access\.currency_chosen === false/);
+  assert.match(dialog, /Choose the library currency before entering costs/);
+  assert.match(dialog, /The library owner needs to choose a currency before costs can be entered/);
   assert.match(dialog, /const CURRENCIES = \['USD', 'EUR', 'GBP', 'CAD', 'MXN', 'JPY', 'CNY', 'AUD', 'CHF', 'INR'\]/);
   assert.match(dialog, /Other \(type a 3-letter code\)/);
-  assert.match(dialog, /can\'t be changed once chosen/);
+  assert.match(dialog, /askConfirm\(/);
+  assert.match(dialog, /can\'t be changed later/);
   assert.match(dialog, /write\(`\$\{base\(documentId\)}\/currency`, 'PUT', \{ currency: picked \}\)/);
+  assert.match(dialog, /Choose \$\{picked\}/);
   assert.match(dialog, /\(chosen\)/);
   assert.match(dialog, /Switch to Edit to choose the currency/);
+  assert.match(dialog, /Button disabled title="Choose the library currency first">Edit cost/);
+  assert.ok(!dialog.includes(', default'), 'no default currency label');
+  assert.ok(!/Amount each \(\$\{records\?\.currency \?\? 'USD'\}\)/.test(dialog), 'no USD fallback in the amount label');
+  assert.ok(!dialog.includes('Choose currency…'), 'one Choose <CODE> button, not a two-step Choose currency…');
 });

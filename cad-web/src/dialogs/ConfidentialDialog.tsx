@@ -13,6 +13,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { KeyRound, Lock, TriangleAlert } from 'lucide-react';
 import { Button, Dialog, Field } from '@/ui';
+import { askConfirm } from '@/ui/confirm';
 import { api } from '@/lib/api';
 import { set, useApp } from '@/state/store';
 import { canEdit, useCanEdit } from '@/review/review';
@@ -20,7 +21,7 @@ import { canEdit, useCanEdit } from '@/review/review';
 const BLUE = '#0072b2';
 const ORANGE = '#e69f00';
 
-/** Common ISO 4217 codes for the first (and only) library currency pick. USD is the default until one is chosen. */
+/** Common ISO 4217 codes for the first (and only) library currency pick. Nothing is shown as the currency until one is chosen. */
 const CURRENCIES = ['USD', 'EUR', 'GBP', 'CAD', 'MXN', 'JPY', 'CNY', 'AUD', 'CHF', 'INR'] as const;
 const OTHER = 'OTHER';
 
@@ -28,10 +29,10 @@ const OTHER = 'OTHER';
 interface Access {
   you?: string; class: string; can_read: boolean; can_write: boolean; has_confidential_access: boolean; is_confidential_owner: boolean;
   library?: { name: string; kind: string }; confidential_owner?: string | null; confidential_owner_set?: boolean;
-  can_set_confidential_owner?: boolean; can_transfer?: boolean; currency?: string; currency_chosen?: boolean;
+  can_set_confidential_owner?: boolean; can_transfer?: boolean; currency?: string | null; currency_chosen?: boolean;
 }
 interface CostRecord { amount: number | null; currency: string; source_type: string | null; as_of_date: string | null; note: string | null; include_in_cost: boolean; zero_entered?: boolean; as_of_revision?: number }
-interface Records { cost_revision: number; currency: string; currency_chosen: boolean; document: CostRecord | null; components: Record<string, CostRecord> }
+interface Records { cost_revision: number; currency: string | null; currency_chosen: boolean; document: CostRecord | null; components: Record<string, CostRecord> }
 interface Grant { email: string; scope: string; granted_at: string; note: string | null }
 interface AuditEntry { at: string; action: string; actor: string; target: string | null; document_id: string | null; old_class?: string | null; new_class?: string | null; via: string }
 
@@ -80,17 +81,22 @@ function OwnerCode({ documentId, kind, me, done }: { documentId: string; kind: '
   );
 }
 
-function CurrencyPicker({ documentId, current, editing, onDone }: { documentId: string; current: string; editing: boolean; onDone: () => void }) {
-  const [choice, setChoice] = useState(CURRENCIES.includes(current as typeof CURRENCIES[number]) ? current : OTHER);
-  const [typed, setTyped] = useState(CURRENCIES.includes(current as typeof CURRENCIES[number]) ? '' : current);
-  const [confirming, setConfirming] = useState(false);
+function CurrencyPicker({ documentId, editing, onDone }: { documentId: string; editing: boolean; onDone: () => void }) {
+  const [choice, setChoice] = useState<string>(CURRENCIES[0]);
+  const [typed, setTyped] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const picked = (choice === OTHER ? typed : choice).toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3);
   const valid = /^[A-Z]{3}$/.test(picked);
   const choose = async () => {
-    if (!valid || !editing) return;
-    if (!confirming) { setConfirming(true); return; }
+    if (!valid || !editing || busy) return;
+    const ok = await askConfirm({
+      title: `Choose ${picked} as this library's currency?`,
+      detail: "This can't be changed later, even if no costs have been entered yet. Every cost in this library uses this currency.",
+      action: `Choose ${picked}`,
+      danger: false,
+    });
+    if (!ok) return;
     setBusy(true); setError('');
     try {
       await write(`${base(documentId)}/currency`, 'PUT', { currency: picked });
@@ -99,34 +105,24 @@ function CurrencyPicker({ documentId, current, editing, onDone }: { documentId: 
   };
   return (
     <div id="confidential-currency" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-      <Field label="Library currency" hint="One currency for every cost in this library.">
+      <div><b>Choose the library currency before entering costs</b></div>
+      <Field label="Library currency" hint="One currency for every cost in this library. Pick it once — it can't be changed later.">
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <select style={{ ...input, maxWidth: 220 }} value={choice} disabled={!editing || busy} aria-label="Library currency"
-            onChange={(e) => { setChoice(e.target.value); setConfirming(false); }}>
+            onChange={(e) => setChoice(e.target.value)}>
             {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
             <option value={OTHER}>Other (type a 3-letter code)</option>
           </select>
           {choice === OTHER && (
             <input style={{ ...input, maxWidth: 120, textTransform: 'uppercase' }} value={typed} maxLength={3} spellCheck={false} autoComplete="off"
               disabled={!editing || busy} aria-label="3-letter currency code" placeholder="XXX"
-              onChange={(e) => { setTyped(e.target.value); setConfirming(false); }} />
+              onChange={(e) => setTyped(e.target.value)} />
           )}
         </div>
       </Field>
-      {confirming && (
-        <div role="alertdialog" aria-label="Currency can't be changed once chosen" style={box(ORANGE)}>
-          <div style={{ display: 'flex', gap: 8 }}><TriangleAlert size={16} aria-hidden style={{ flex: 'none', marginTop: 2 }} /><span>This library currency can&apos;t be changed once chosen.</span></div>
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 8 }}>
-            <Button onClick={() => setConfirming(false)} disabled={busy}>Cancel</Button>
-            <Button variant="primary" disabled={!editing || busy || !valid} onClick={() => void choose()}>Choose {picked}</Button>
-          </div>
-        </div>
-      )}
-      {!confirming && (
-        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-          <Button variant="primary" disabled={!editing || busy || !valid} onClick={() => void choose()}>Choose currency…</Button>
-        </div>
-      )}
+      <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+        <Button variant="primary" disabled={!editing || busy || !valid} onClick={() => void choose()}>{busy ? 'Choosing…' : `Choose ${picked}`}</Button>
+      </div>
       {!editing && <div style={box(ORANGE)}>Switch to Edit to choose the currency.</div>}
       {error && <div role="alert" style={box(ORANGE)}>{error}</div>}
     </div>
@@ -159,7 +155,7 @@ export default function ConfidentialDialog({ open }: { open: boolean }) {
   const act = async (step: () => Promise<unknown>) => { setError(''); try { await step(); await load(); } catch (e) { setError((e as Error).message); } };
 
   const r = records?.document ?? null;
-  const startEdit = () => { setDraft({ amount: r?.amount?.toString() ?? '', source_type: r?.source_type ?? 'quote', as_of_date: r?.as_of_date ?? new Date().toISOString().slice(0, 10), note: r?.note ?? '' }); setPanel('edit'); };
+  const startEdit = () => { if (!records?.currency_chosen) return; setDraft({ amount: r?.amount?.toString() ?? '', source_type: r?.source_type ?? 'quote', as_of_date: r?.as_of_date ?? new Date().toISOString().slice(0, 10), note: r?.note ?? '' }); setPanel('edit'); };
   const save = () => act(async () => {
     const amount = draft.amount.trim() === '' ? null : Number(draft.amount);
     await write(base(documentId!), 'PUT', { amount, source_type: amount === null ? null : draft.source_type, as_of_date: draft.as_of_date || null, note: draft.note.trim() || null,
@@ -181,8 +177,11 @@ export default function ConfidentialDialog({ open }: { open: boolean }) {
         </div>}
         {access?.is_confidential_owner && access.currency_chosen === false && documentId && (
           <div style={box(BLUE)}>
-            <CurrencyPicker documentId={documentId} current={access.currency ?? 'USD'} editing={editing} onDone={() => void load()} />
+            <CurrencyPicker documentId={documentId} editing={editing} onDone={() => void load()} />
           </div>
+        )}
+        {access && access.currency_chosen === false && !access.is_confidential_owner && (
+          <div style={box(ORANGE)}>The library owner needs to choose a currency before costs can be entered.</div>
         )}
         {access?.can_set_confidential_owner && panel !== 'set' && (
           <div style={box(BLUE)}>As the library owner you name its one Confidential Owner. It is confirmed with a code we email to you.
@@ -193,15 +192,21 @@ export default function ConfidentialDialog({ open }: { open: boolean }) {
 
         {records && panel !== 'edit' && (
           <div style={box(BLUE)} id="confidential-records">
-            <div><b>Cost</b> (currency {records.currency}{records.currency_chosen ? ', chosen' : ', default'})</div>
+            <div><b>Cost</b>{records.currency_chosen && records.currency ? ` (currency ${records.currency}, chosen)` : ''}</div>
             {Object.keys(records.components).length === 0 && <div>{money(r)}{r?.note ? ` — ${r.note}` : ''}</div>}
             {Object.entries(records.components).map(([name, c]) => <div key={name}>{name}: {money(c)}{c.note ? ` — ${c.note}` : ''}</div>)}
-            {access?.can_write && Object.keys(records.components).length === 0 && <div style={{ marginTop: 8 }}><Button disabled={!editing} onClick={startEdit}>Edit cost…</Button></div>}
+            {access?.can_write && Object.keys(records.components).length === 0 && (
+              <div style={{ marginTop: 8 }}>
+                {records.currency_chosen
+                  ? <Button disabled={!editing} onClick={startEdit}>Edit cost…</Button>
+                  : <Button disabled title="Choose the library currency first">Edit cost…</Button>}
+              </div>
+            )}
           </div>
         )}
         {panel === 'edit' && (
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }} id="confidential-edit">
-            <Field label={`Amount each (${records?.currency ?? 'USD'})`}><input style={input} inputMode="decimal" value={draft.amount} onChange={(e) => setDraft({ ...draft, amount: e.target.value })} /></Field>
+            <Field label={records?.currency_chosen && records.currency ? `Amount each (${records.currency})` : 'Amount each'}><input style={input} inputMode="decimal" value={draft.amount} onChange={(e) => setDraft({ ...draft, amount: e.target.value })} /></Field>
             <Field label="Source"><select style={input} value={draft.source_type} onChange={(e) => setDraft({ ...draft, source_type: e.target.value })}><option value="quote">Quote</option><option value="list_price">List price</option><option value="estimate">Estimate</option></select></Field>
             <Field label="As of"><input style={input} type="date" value={draft.as_of_date} onChange={(e) => setDraft({ ...draft, as_of_date: e.target.value })} /></Field>
             <Field label="Note" hint="Required for an estimate or a zero."><input style={input} value={draft.note} onChange={(e) => setDraft({ ...draft, note: e.target.value })} /></Field>
