@@ -125,7 +125,7 @@ export default function ContextMenu() {
     }
   }
 
-  // Review mode: only rows that look or select (comments aren't built yet; every feature tool changes the model).
+  // Review mode: only rows that look or select, plus commenting on the selection (every feature tool still changes the model).
   if (menu && get().reviewing) {
     const kept = items.filter((item) => item === 'sep' || keptInReviewMenu(item.label));
     items.length = 0;

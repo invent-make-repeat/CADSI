@@ -53,11 +53,11 @@ test('exports: STEP is kept (disabled elsewhere), every other off-server export 
   assert.equal(removedInReview('export.step'), false);
 });
 
-test('Review menus keep rows that look or select, and drop everything that edits or comments', () => {
-  for (const label of ['Zoom to selection', 'Fit all', 'Show in tree', 'Select other…', 'Isolate', 'Hide', 'Show all', 'Make see-through', 'Make all opaque', 'Measure from here', 'Section at this face', 'Open part document', 'Isolate body', 'Hide body']) {
+test('Review menus keep rows that look, select or comment, and drop everything that edits', () => {
+  for (const label of ['Zoom to selection', 'Fit all', 'Show in tree', 'Select other…', 'Isolate', 'Hide', 'Show all', 'Make see-through', 'Make all opaque', 'Measure from here', 'Section at this face', 'Open part document', 'Isolate body', 'Hide body', 'Comment on selection…']) {
     assert.equal(keptInReviewMenu(label), true, label);
   }
-  for (const label of ['Comment on selection…', 'Sketch on this face', 'Fillet…', 'Hole on this face…', 'Material…', 'Appearance…', 'Move/Copy…', 'Edit component', 'Show in source', 'Rename', 'Delete', 'Extrude…', 'Suppress', 'Add parameter', 'Export STEP']) {
+  for (const label of ['Sketch on this face', 'Fillet…', 'Hole on this face…', 'Material…', 'Appearance…', 'Move/Copy…', 'Edit component', 'Show in source', 'Rename', 'Delete', 'Extrude…', 'Suppress', 'Add parameter', 'Export STEP']) {
     assert.equal(keptInReviewMenu(label), false, label);
   }
 });
@@ -93,17 +93,19 @@ test('the top bar Export is STEP and disabled; menus keep the STEP rows disabled
   assert.match(menu, /disabled=\{!on\(id\) \|\| STEP_EXPORTS\.has\(id\)\}/);
 });
 
-test('Review keeps the right dock, and comments and properties writes are still blocked', () => {
+test('Review keeps the right dock: comment add/reply/resolve go through; delete and model writes stay blocked', () => {
   as('owner', 'review');
-  assert.equal(reviewBlocksRequest('/v1/documents/d1/comments', 'POST'), true);
-  assert.equal(reviewBlocksRequest('/v1/documents/d1/comments/c1', 'PATCH'), true);
+  assert.equal(reviewBlocksRequest('/v1/documents/d1/comments', 'POST'), false);
+  assert.equal(reviewBlocksRequest('/v1/documents/d1/comments/c1', 'PATCH'), false);
   assert.equal(reviewBlocksRequest('/v1/documents/d1/comments/c1', 'DELETE'), true);
   assert.equal(reviewBlocksRequest('/v1/documents/d1/properties', 'PUT'), true);
   assert.equal(reviewBlocksRequest('/v1/documents/d1/history/restore', 'POST'), true);
   assert.equal(reviewBlocksRequest('/v1/documents/d1/comments', 'GET'), false);
   assert.equal(reviewBlocksRequest('/v1/documents/d1/history', 'GET'), false);
   as('reviewer', 'review');
-  assert.equal(reviewBlocksRequest('/v1/documents/d1/comments', 'POST'), true);
+  assert.equal(reviewBlocksRequest('/v1/documents/d1/comments', 'POST'), false);
+  assert.equal(reviewBlocksRequest('/v1/documents/d1/comments/c1', 'PATCH'), false);
+  assert.equal(reviewBlocksRequest('/v1/documents/d1/comments/c1', 'DELETE'), true);
   assert.equal(reviewBlocksRequest('/v1/documents/d1/comments', 'GET'), false);
 });
 
@@ -115,7 +117,9 @@ test('the right dock opens in Review, with comments in the tab list, and write c
   assert.match(dock, /id: 'comments', label: 'Comments'/);
   assert.doesNotMatch(dock, /id: 'comments'[^]*visible: \(\) => false/);
   const comments = readFileSync(new URL('../src/panels/Comments.tsx', import.meta.url), 'utf8');
-  assert.match(comments, /\{!reviewing && <Composer \/>\}/);
+  assert.match(comments, /<Composer \/>/);
+  assert.doesNotMatch(comments, /\{!reviewing && <Composer \/>\}/);
+  assert.match(comments, /onDelete=\{reviewing \? undefined/);
   const properties = readFileSync(new URL('../src/panels/Properties.tsx', import.meta.url), 'utf8');
   assert.match(properties, /!readOnly && !reviewing/);
   const source = readFileSync(new URL('../src/panels/SourcePanel.tsx', import.meta.url), 'utf8');

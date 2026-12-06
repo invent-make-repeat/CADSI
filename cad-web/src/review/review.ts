@@ -4,10 +4,11 @@
  * Folder share on cadsi.studio gives each person a role for the open document: owner, Editor or Reviewer (the Worker
  * answers GET /studio/access). Owner and Editor switch between Review and Edit with the top-bar toggle; a Reviewer is
  * always in Review. In Review every control that changes the model is removed (not merely disabled); viewing stays.
- * The right dock stays available: Inspector, source, comments, history and the Bot guide open read-only (no Edit, Save,
- * run, restore or other write actions). canEdit() is false for everyone in Review, including an owner or Editor who
- * switched to it; every write entry point must check it. Comments stay readable; writing is still refused in Review
- * (reviewBlocksRequest, and a Reviewer's changes are also refused by the server).
+ * The right dock stays available: Inspector, source, history and the Bot guide open read-only (no Edit, Save,
+ * run, restore or other model-write actions). canEdit() is false for everyone in Review, including an owner or Editor
+ * who switched to it; every model-write entry point must check it. Comments are the exception: a Reviewer, and anyone
+ * in Review mode, may add, reply to and resolve comments (reviewBlocksRequest lets those through; deleting a comment
+ * stays blocked in Review).
 
  *
  * Exports that take model data off the server are turned off for now. STEP keeps its menu items and buttons, disabled
@@ -80,7 +81,7 @@ const KEEP = new Set([
 export const removedInReview = (id: string) => !KEEP.has(id) && !STEP_EXPORTS.has(id) && !KEEP_PREFIXES.some((prefix) => id.startsWith(prefix));
 
 /** Context-menu rows (tree and viewport) kept in Review mode, by what they say: only rows that look or select. */
-const REVIEW_MENU = /^(select|deselect|hide|show(?! in source)|isolate|zoom|fit|look at|measure|section|see[- ]through|make (all )?(opaque|see-through)|all opaque|opaque|open part|reveal|expand|collapse|open linked|go to|copy reference)/i;
+const REVIEW_MENU = /^(comment on |select|deselect|hide|show(?! in source)|isolate|zoom|fit|look at|measure|section|see[- ]through|make (all )?(opaque|see-through)|all opaque|opaque|open part|reveal|expand|collapse|open linked|go to|copy reference)/i;
 export const keptInReviewMenu = (label: string) => REVIEW_MENU.test(label.trim());
 
 /* ───────── Exports turned off ───────── */
@@ -112,6 +113,8 @@ export function reviewBlocksRequest(url: string, method = 'GET'): boolean {
   // Private costs: every cost, grant, currency and Confidential Owner write is refused in Review, owners included.
   if (/^\/studio\/costs\//.test(path)) return true;
   if (VIEW_POSTS.some((re) => re.test(path))) return false;
+  // Add, reply and resolve; deleting a comment stays blocked in Review.
+  if (/^\/v1\/documents\/[^/]+\/comments(\/[^/]+)?$/.test(path) && method !== 'DELETE') return false;
   return MODEL_CHANGES.test(path);
 }
 

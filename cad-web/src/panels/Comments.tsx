@@ -112,9 +112,9 @@ function ThreadCard({ thread }: { thread: Thread }) {
           {where.length ? where.join(' · ') : 'General comment'}
         </button>
         {thread.for_agents && <span className={styles.forAi} title="Addressed to AI agents: they list these to work on" data-for-ai><Sparkles size={11} /> For AI</span>}
-        {!reviewing && (thread.status === 'open'
+        {thread.status === 'open'
           ? <IconButton small label="Resolve" onClick={(event) => { event.stopPropagation(); void setThreadStatus(thread, 'resolved'); }}><Check /></IconButton>
-          : <IconButton small label="Reopen" onClick={(event) => { event.stopPropagation(); void setThreadStatus(thread, 'open'); }}><RotateCcw /></IconButton>)}
+          : <IconButton small label="Reopen" onClick={(event) => { event.stopPropagation(); void setThreadStatus(thread, 'open'); }}><RotateCcw /></IconButton>}
       </div>
       {thread.revision && revision && thread.revision < revision && (
         <div className={styles.note}>Written on revision {thread.revision}; the design has changed since.</div>
@@ -122,7 +122,7 @@ function ThreadCard({ thread }: { thread: Thread }) {
       <Item item={thread} onDelete={reviewing ? undefined : () => void deleteComment(thread)} />
       {thread.replies.map((item) => <Item key={item.id} item={item} onDelete={reviewing ? undefined : () => void deleteComment(item)} />)}
       {thread.status === 'resolved' && <Resolved thread={thread} />}
-      {thread.status === 'open' && !reviewing && (
+      {thread.status === 'open' && (
         <div className={styles.replyRow} onClick={(event) => event.stopPropagation()}>
           <input className={ui.input} value={reply} maxLength={4000} placeholder="Reply…" aria-label={`Reply to comment ${thread.number}`}
             onChange={(event) => setReply(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') void send(); }} />
@@ -135,7 +135,6 @@ function ThreadCard({ thread }: { thread: Thread }) {
 
 export default function Comments() {
   const open = useApp((state) => state.doc.open && !!state.doc.saved);
-  const reviewing = useInReview();
   const { threads, loading, error, showResolved } = useComments();
   if (!open) {
     return (
@@ -150,7 +149,7 @@ export default function Comments() {
   const resolved = threads.filter((thread) => thread.status === 'resolved').length;
   return (
     <div className={styles.panel}>
-      {!reviewing && <Composer />}
+      <Composer />
       <div className={styles.bar}>
         <span>{threads.length - resolved} open{resolved ? ` · ${resolved} resolved` : ''}</span>
         {resolved > 0 && <Switch checked={showResolved} onCheckedChange={(value) => useComments.setState({ showResolved: value })} label="Show resolved" />}

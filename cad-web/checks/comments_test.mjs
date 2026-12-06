@@ -1,5 +1,6 @@
 // The Comments client (src/comments/comments.ts) against the routes the CAD server serves (steve_desktop/cad_comments.py):
-// the exact URL and method of add, list, reply, resolve, reopen and delete, and that Review mode refuses every write.
+// the exact URL and method of add, list, reply, resolve, reopen and delete, and that Review mode allows add, reply and
+// resolve while still refusing delete.
 // The real client code is bundled (rolldown, from cad-web's own node_modules) and run with a fake fetch; no network.
 //
 //   node checks/comments_test.mjs   (from cad-web)
@@ -68,16 +69,23 @@ test('a branch is part of the list request and of a new comment', async () => {
   assert.equal(calls[1].url, `/v1/documents/${ID}/comments?branch=wider`);
 });
 
-test('Review mode (owner in Review, or a Reviewer) refuses every write and still lists', async () => {
+test('Review mode (owner in Review, or a Reviewer) may add, reply and resolve, but not delete', async () => {
   for (const [role, mode] of [['owner', 'review'], ['reviewer', 'review']]) {
     useReview.setState({ role, mode });
     open();
     calls.length = 0;
-    assert.equal(await addComment('no', anchor), false);
-    assert.equal(await replyTo(thread, 'no'), false);
+    assert.equal(await addComment('Looks good', anchor), true, role);
+    assert.equal(calls[0].method, 'POST', role);
+    assert.equal(calls[0].url, `/v1/documents/${ID}/comments`);
+    calls.length = 0;
+    assert.equal(await replyTo(thread, 'Agreed'), true, role);
+    assert.deepEqual(calls[0], { url: `/v1/documents/${ID}/comments`, method: 'POST', body: { body: 'Agreed', parent_id: 'c1' } });
+    calls.length = 0;
     await setThreadStatus(thread, 'resolved');
+    assert.equal(calls.filter((c) => c.method === 'PATCH').length, 1, role);
+    calls.length = 0;
     await deleteComment(thread);
-    assert.deepEqual(calls, [], `${role}: no write request was sent`);
+    assert.deepEqual(calls, [], `${role}: deleting a comment is still refused in Review`);
     await loadComments();
     assert.equal(calls.length, 1, `${role}: reading still works`);
     assert.equal(calls[0].method, 'GET');
