@@ -1,0 +1,13 @@
+{
+  // Local agent-token test only (never deployed): like wrangler.dev.jsonc, on its own ports, with a fake CAD
+  // "container" that only counts hits, so the tests can show the agent API never reaches the CAD server.
+  "name": "cadsi-studio-cad-agenttest",
+  "main": "dev.ts",
+  "compatibility_date": "2026-12-03",
+  "assets": { "directory": "../public", "binding": "ASSETS", "run_worker_first": true, "not_found_handling": "single-page-application" },
+  "r2_buckets": [{ "binding": "DATA", "bucket_name": "cadsi-studio-data-agenttest" }],
+  "vars": { "DEV_CONTAINER_URL": "http://127.0.0.1:18091" },
+  "durable_objects": { "bindings": [{ "name": "CAD", "class_name": "CadContainer" }, { "name": "AUTH", "class_name": "AuthStore" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["CadContainer"] }, { "tag": "v2", "new_sqlite_classes": ["AuthStore"] }],
+  "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["auth@cadsi.studio"] }]
+}

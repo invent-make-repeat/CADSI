@@ -1,0 +1,29 @@
+{
+  // Template. Copy to wrangler.jsonc (git-ignored) and fill in your own values. Nothing secret belongs in this file.
+  "name": "cadsi-studio",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-03",
+  // Your Cloudflare account id (or leave out and set CLOUDFLARE_ACCOUNT_ID).
+  "account_id": "<YOUR_CLOUDFLARE_ACCOUNT_ID>",
+  "workers_dev": false,
+  "preview_urls": false,
+  // Your own hostname, bound as a custom domain.
+  "routes": [{ "pattern": "<YOUR_HOSTNAME>", "custom_domain": true }],
+  // The web app (cad-web build, copied here by sync-app.sh). The Worker runs first so the session is checked on every path.
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true, "not_found_handling": "single-page-application" },
+  // Saved models live in this R2 bucket (bound, no access keys) and in the Durable Objects' SQLite.
+  "r2_buckets": [{ "binding": "DATA", "bucket_name": "<YOUR_R2_BUCKET>" }],
+  "observability": { "enabled": true },
+  "containers": [
+    {
+      "class_name": "CadContainer",
+      "scheduling_policy": "durable_object",
+      "images": { "cad": { "dockerfile": "./container/Dockerfile", "build_context": "." } }
+    }
+  ],
+  "durable_objects": { "bindings": [{ "name": "CAD", "class_name": "CadContainer" }, { "name": "AUTH", "class_name": "AuthStore" }] },
+  "exports": { "CadContainer": { "type": "durable-object", "storage": "sqlite" }, "AuthStore": { "type": "durable-object", "storage": "sqlite" } },
+  // Sign-in codes (Cloudflare Email Sending). This binding may only send from this address (a domain you have onboarded).
+  "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["auth@<YOUR_HOSTNAME>"] }]
+  // Secrets (wrangler secret put): ALLOWED_DOMAIN_HASHES = comma-separated SHA-256 hex of each email domain allowed to sign in.
+}

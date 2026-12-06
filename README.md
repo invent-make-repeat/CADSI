@@ -18,11 +18,25 @@ CAD operation is certified. See `CONTRIBUTING.md` to set up a development enviro
 
 ## Hosted CAD SI (cadsi.studio)
 
-The hosted app at cadsi.studio uses Cloudflare Access for sign-in. Email and a one-time code are not used.
+The hosted app at cadsi.studio is the CAD SI web app plus a CAD server, run by the Cloudflare Worker in [`studio-worker/`](studio-worker/README.md). You sign in with your email and a one-time code (no passwords, no Cloudflare Access); only allowed email domains can sign in. Your work is saved on the server, and you open and edit it in the browser.
 
-Agent tokens are created, listed, and revoked in Settings → Agent tokens, from the account menu, or at `/agent-tokens` after you sign in. An agent calls `/api/v1/agent` with an `Authorization: Bearer` token. The token is shown once, and its scope is your agent library only.
+- **Libraries.** Ordinary folders marked **Use as library** hold Parts, Designs and docs. Link a library part or design into an open design at a specific revision. A linked instance is read-only; edit it at its origin. The **Agent library** folder holds what your Bot writes.
+- **Sharing and Review mode.** Share a folder by email as Editor or Reviewer. A Reviewer is always in Review mode, and owners and Editors can switch between **Review** and **Edit**. Review mode is read-only for the model (Inspector, source and history can be read, nothing can be changed), except that Reviewers can add, reply to and resolve comments. The Inspector has collapsible sections, and the design has a Timeline. Section views fill each part's cut with its own display color, with a high-contrast neutral outline.
+- **Comments.** Pin comments to faces, edges and components in the app. Reviewers can comment too. A Bot can read and answer them over MCP (`list_comments`, `add_comment`, `resolve_comment`); it never deletes a person's comment.
+- **Private costs (stage 1).** Costs are entered per document, only by people with access (the Confidential Owner, or someone the owner granted). Each library has one **Confidential Owner** and one currency, chosen once by the owner in a guided picker before any price can be entered. The owner can grant a document's cost access to specific people, and every grant, revoke, currency choice and change to or from Public goes in an audit trail (no amounts). Costs are private: never exported, never on drawings, never in revisions, and not in model or document data. Making a document **Public** shows a warning first and needs confirmation. Bots can use cost tools only with the optional `costs:read` / `costs:write` scopes.
+- **Exports are turned off** for now: the hosted app does not hand model data (STEP, meshes, drawings, archives, share links) off the server, and Bots cannot download files. Viewing and editing stay.
 
-Agents upload files to that library. Only `.step` or `.stp` files become CAD documents — external work always comes in as STEP so CAD SI generates the part or design code from the solids. One solid becomes a part. Several solids become a design (an assembly) with one component per solid. Those documents appear in the **Agent library** folder after you use File, Open, or Libraries.
+### Connect a Bot (MCP and agent tokens)
+
+Add `https://cadsi.studio/mcp` as a connector (MCP over OAuth, with sign-in to CAD SI), or use an agent token as a bearer token. The MCP server has 37 tools for your own library: list, read and write documents, source, docs and materials, pins and metadata, classification, comments, and (with the cost scopes) costs and access audit. The default scope is `libraries:write`; `costs:read` and `costs:write` are off by default and are turned on per token or connection in Settings → Agent tokens (account menu, or `/agent-tokens` after you sign in). Existing tokens keep working without cost access. The secret is shown once. An agent can't export data, delete page docs, empty Trash or set a Confidential Owner.
+
+You can also call `/api/v1/agent` directly with an `Authorization: Bearer` token.
+
+Self-hosting the Worker: see [`studio-worker/README.md`](studio-worker/README.md) (config template, secrets, build and tests).
+
+### Agent library files
+
+Files an agent uploads to that library are stored there, and only `.step` or `.stp` files become CAD documents (CAD SI generates the part or design code from the solids). Bots can also write Part and Design source directly over MCP (`create_document`, `update_document_source`, `absorb_source_folder`). One solid becomes a part. Several solids become a design (an assembly) with one component per solid. Those documents appear in the **Agent library** folder after you use File, Open, or Libraries.
 
 **File → Open** is where you open and edit a document. **File → Libraries** lists library folders (ordinary folders marked **Use as library**, including Agent library) and is how you link a library part or design into an open design, at a specific revision. A later agent upload of an unedited document becomes a new revision. If you have edited the document, the replacement waits until you choose **File → Take agent update**; your edit stays in Versions. A design that linked a revision stays on that pinned revision.
 
@@ -71,6 +85,7 @@ The published 3D and docs pages follow the CAD SI app's look. They are review on
 
 - `src/steve_desktop/`: desktop host, assistant, CAD services, and integrations.
 - `cad-web/`: CAD interface and browser assets.
+- `studio-worker/`: the Cloudflare Worker and container behind hosted CAD SI (cadsi.studio): sign-in, libraries, MCP, comments, private costs.
 - `tests/`: automated tests; mock MCP server lives in `tests/fixtures/`.
 - `checks/`: interactive integration checks.
 - `packaging/`: frozen-app entry point, PyInstaller spec, and updater helper.
@@ -101,7 +116,7 @@ Use the top-right account menu to sign in to or disconnect from STEVE Studio.
 Open File > Open > STEVE Studio to browse workspaces, download CAD projects,
 open local copies and manage sync. Disconnecting leaves downloaded CAD files on
 this machine. That connection is optional; local CAD remains available offline.
-Hosted CAD SI at cadsi.studio uses Cloudflare Access, not this Studio connection.
+Hosted CAD SI at cadsi.studio uses its own email-code sign-in, not this Studio connection.
 
 The account menu displays the consenting Studio user's name, verified email and
 HTTPS picture when provided; the stable account ID is the fallback. Sign-in asks
