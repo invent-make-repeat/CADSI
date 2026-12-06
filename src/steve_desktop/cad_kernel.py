@@ -37,7 +37,7 @@ def native_meshing():
     """
     import os
     import cadquery as cq
-    from cadquery.occ_impl.shapes import _mesh
+    from steve_desktop.cad_mesh import mesh as _mesh  # The fork's _mesh, plus Delabella on the simple faces of mixed shapes.
     from OCP.OSD import OSD_ThreadPool, OSD_Parallel
     threads = max(1, min(os.cpu_count() or 1, int(os.environ.get('STEVE_LOCAL_THREADS', max(1, (os.cpu_count() or 1)*80//100)))))
     OSD_Parallel.SetUseOcctThreads_s(True)
