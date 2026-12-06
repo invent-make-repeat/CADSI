@@ -81,9 +81,10 @@ const _c = new THREE.Vector3();
 const _point = new THREE.Vector3();
 
 /**
- * Section-cap fill, hatch and outline taken from a part's own display colour: the same hue, slightly
- * darkened so the cut reads as an interior and so a shared colour still shows a boundary. Lightness
- * only — no red/green shift.
+ * Section-cap fill and hatch follow the part's own display colour: the same hue, slightly darkened
+ * so the cut reads as an interior. Lightness only — no red/green shift. The outline is a high-contrast
+ * neutral (dark when the fill is light enough, otherwise a light grey), so two parts that share a
+ * colour, or that a red/green-blind viewer cannot tell apart by hue, still show a clear boundary.
  */
 export function sectionCapColors(display: string | THREE.Color, theme: 'dark' | 'light'): { fill: THREE.Color; hatch: THREE.Color; outline: THREE.Color } {
   const source = display instanceof THREE.Color ? display : new THREE.Color(display);
@@ -92,9 +93,11 @@ export function sectionCapColors(display: string | THREE.Color, theme: 'dark' | 
   const clamp = (value: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, value));
   const fillL = theme === 'dark' ? clamp(hsl.l * 0.8, 0.18, 0.62) : clamp(hsl.l * 0.86, 0.28, 0.76);
   const hatchL = theme === 'dark' ? clamp(hsl.l * 0.36, 0.07, 0.3) : clamp(hsl.l * 0.42, 0.12, 0.4);
-  const outlineL = theme === 'dark' ? clamp(Math.min(hatchL * 0.55, 0.16), 0.05, 0.16) : clamp(Math.min(hatchL * 0.45, 0.18), 0.08, 0.2);
-  const at = (l: number) => new THREE.Color().setHSL(hsl.h, hsl.s, l, SRGB);
-  return { fill: at(fillL), hatch: at(hatchL), outline: at(outlineL) };
+  // Prefer a dark neutral outline. In a dark theme a very dark fill would hide that line, so flip to a light grey.
+  const darkOutline = theme === 'dark' ? 0.06 : 0.08;
+  const outlineL = theme === 'light' || fillL - darkOutline >= 0.2 ? darkOutline : 0.88;
+  const at = (l: number, s = hsl.s) => new THREE.Color().setHSL(hsl.h, s, l, SRGB);
+  return { fill: at(fillL), hatch: at(hatchL), outline: at(outlineL, 0) };
 }
 
 /**

@@ -1,4 +1,5 @@
-// Section caps take each part's display colour, and the cut outline is the plane's intersection with the solid.
+// Section caps take each part's display colour. The cut outline is a high-contrast neutral at the
+// plane's intersection with the solid, so adjacent or similar-hue caps stay distinct.
 //
 //   node --import ./checks/register.mjs --test checks/section_cap_test.mjs
 import assert from 'node:assert/strict';
@@ -18,12 +19,32 @@ test('a cap fill keeps the part hue and is darker than the part, in both themes'
       const source = hsl(new THREE.Color(display));
       close(hsl(fill).h, source.h, `${theme} ${display} fill hue`, 1e-6);
       close(hsl(hatch).h, source.h, `${theme} ${display} hatch hue`, 1e-6);
-      close(hsl(outline).h, source.h, `${theme} ${display} outline hue`, 1e-6);
+      assert.ok(hsl(outline).s < 0.02, `${theme} ${display} outline should be a neutral grey`);
       assert.ok(hsl(fill).l < source.l - 0.02, `${theme} ${display} fill should be darker than the part`);
       assert.ok(hsl(hatch).l < hsl(fill).l - 0.05, `${theme} ${display} hatch should be darker than the fill`);
-      assert.ok(hsl(outline).l <= hsl(hatch).l, `${theme} ${display} outline should be at least as dark as the hatch`);
+      assert.ok(Math.abs(hsl(outline).l - hsl(fill).l) >= 0.2, `${theme} ${display} outline should contrast with the fill`);
     }
   }
+});
+
+test('red and green parts share a neutral outline; their fills stay distinct', () => {
+  for (const theme of ['dark', 'light']) {
+    const red = sectionCapColors('#e05050', theme);
+    const green = sectionCapColors('#50b050', theme);
+    assert.notEqual(hex(red.fill), hex(green.fill), `${theme} red and green fills should differ`);
+    assert.ok(hsl(red.outline).s < 0.02 && hsl(green.outline).s < 0.02, `${theme} outlines should be neutral`);
+    assert.equal(hex(red.outline), hex(green.outline), `${theme} red and green should share the same outline`);
+    assert.ok(Math.abs(hsl(red.outline).l - hsl(red.fill).l) >= 0.2, `${theme} red outline contrast`);
+    assert.ok(Math.abs(hsl(green.outline).l - hsl(green.fill).l) >= 0.2, `${theme} green outline contrast`);
+  }
+});
+
+test('a very dark part in a dark theme gets a light neutral outline', () => {
+  const { fill, outline } = sectionCapColors('#1a222c', 'dark');
+  assert.ok(hsl(fill).l < 0.3, 'fill should be dark');
+  assert.ok(hsl(outline).s < 0.02, 'outline should be neutral');
+  assert.ok(hsl(outline).l > 0.7, 'outline should flip to light grey so it stays visible');
+  assert.ok(Math.abs(hsl(outline).l - hsl(fill).l) >= 0.2, 'outline should contrast with the fill');
 });
 
 test('two parts with different colours get different cap fills; the same colour is stable', () => {

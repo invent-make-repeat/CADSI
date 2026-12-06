@@ -38,11 +38,12 @@ const capFragment = /* glsl */ `
 `;
 
 /** Section view: clips the model and fills each solid's interior with a hatched cap in that part's
- *  own display colour, using the stencil buffer (one pass per instance or body, so overlaps read as
- *  different fills). A dark outline marks the cut, including when two parts share a colour. The
- *  plane or its arrow can be dragged along the axis (the same offset the Section analysis slider
- *  sets); the clip updates live without rebuilding the writers. A saved section view
- *  (`section.saved`) is fixed: just the cut and its caps, no plane to drag. */
+ *  own display or material colour, using the stencil buffer (one pass per instance or body, so
+ *  overlaps read as different fills). A thin high-contrast neutral outline marks the cut, including
+ *  when two parts share a colour or when hue alone would not distinguish them. The plane or its
+ *  arrow can be dragged along the axis (the same offset the Section analysis slider sets); the clip
+ *  updates live without rebuilding the writers. A saved section view (`section.saved`) is fixed:
+ *  just the cut and its caps, no plane to drag. */
 export default function SectionLayer() {
   const section = useApp((state) => state.section);
   const version = useApp((state) => state.modelVersion);
