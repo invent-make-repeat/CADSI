@@ -99,6 +99,7 @@ export default function VersionGraph({ nodes, lanes, colorOf, heads, current, se
               <span>r{node.revision}</span>
               <span>{relativeTime(node.recorded_at)}</span>
               {node.by && <span className={styles.nodeBy} title={node.by.note}>{whoLabel(node.by)}</span>}
+              {node.by?.bot && <span className={styles.botBadge} data-bot-badge>Bot</span>}
               {heads.has(node.key) && <span className={styles.headTag} style={{ borderColor: colorOf(node.branch), color: colorOf(node.branch) }}>head</span>}
             </span>
           </button>

@@ -1,6 +1,7 @@
 """Local document revisions and source packages using Studio's HTTP contracts."""
 import copy
 from fastapi import HTTPException
+from steve_desktop import doc_author
 
 
 def install(server):
@@ -65,6 +66,7 @@ def install(server):
             server.state.setdefault('history', {}).setdefault(identifier, []).append(copy.deepcopy(existing))
             existing.clear()
             existing.update(draft, message=doc_properties.message(changed), revision=draft['revision'] + 1, updated_at=now())
+            doc_author.stamp(existing)
             server.save()
             return shown(existing)
 
@@ -123,12 +125,31 @@ def install(server):
             documents = [*server.state.get('history', {}).get(identifier, []), server.revision(identifier)]
             return {'document_id': identifier, 'revisions': [
                 {'event_id': d['revision'], 'revision': d['revision'], 'recorded_at': d['updated_at'], 'commit_id': str(d['revision']),
-                 'message': d.get('message'), 'preview_build_id': server.matching_preview(d, d.get('preview_build_id'))}
+                 'message': d.get('message'), 'preview_build_id': server.matching_preview(d, d.get('preview_build_id')),
+                 **({'by': doc_author.public(d.get('author'))} if doc_author.public(d.get('author')) else {})}
                 for d in reversed(documents)]}
 
     @app.get('/v1/documents/{identifier}/history/{commit}')
     def historical(identifier: str, commit: int):
         return {'commit_id': str(commit), 'document': server.revision(identifier, commit)}
+
+    def restore_to(identifier, previous, revision, message):
+        """Writes `previous` as a new revision on top of `revision` (the current one), through the normal save path
+        (update_document: the same checks, the author of this request, and nothing deleted). Caller holds the lock."""
+        previous['revision'] = revision
+        previous['message'] = message
+        doc = server.update_document(identifier, previous)
+        from steve_desktop import doc_properties  # The restored revision's Part number and Description come back with it.
+        for key in (*doc_properties.FIELDS, 'instance_properties'):
+            if previous.get(key):
+                doc[key] = previous[key]
+            else:
+                doc.pop(key, None)
+        server.save()
+        build = server.state['builds'].get(doc.get('preview_build_id'))
+        if build is None:
+            build = server.submit(doc)
+        return doc, build
 
     @app.post('/v1/documents/{identifier}/history/restore')
     def restore(identifier: str, body: dict):
@@ -136,20 +157,47 @@ def install(server):
             raise HTTPException(422, 'This local document has only a main revision history.')
         with server.lock:
             previous = server.revision(identifier, int(body['commit_id']))
-            previous['revision'] = body['revision']
-            previous['message'] = f"Restored revision {body['commit_id']}"
-            doc = server.update_document(identifier, previous)
-            from steve_desktop import doc_properties  # The restored revision's Part number and Description come back with it.
-            for key in (*doc_properties.FIELDS, 'instance_properties'):
-                if previous.get(key):
-                    doc[key] = previous[key]
-                else:
-                    doc.pop(key, None)
-            server.save()
-            build = server.state['builds'].get(doc.get('preview_build_id'))
-            if build is None:
-                build = server.submit(doc)
+            doc, build = restore_to(identifier, previous, body['revision'], f"Restored revision {body['commit_id']}")
             return {'document': doc, 'model': build, 'restored_from': body['commit_id']}
+
+    @app.post('/v1/documents/{identifier}/history/undo')
+    def undo(identifier: str, body: dict):
+        """Undo a Bot's change: {commit_id: the Bot's revision, revision: the current one, later?: N}. Non-destructive:
+        a new revision restores the version just before the Bot's, attributed to whoever asked; every revision stays in
+        history. When N later revisions sit on top of the Bot's, `later` must say N (the person confirmed rolling them
+        back too), or 409 later_changes. Only a person may undo (a Bot can't undo itself or another Bot here); who may
+        edit, and Review mode, are checked by the hosted Worker before this is reached."""
+        who = doc_author.current()
+        if who and who['kind'] != 'person':
+            raise HTTPException(403, 'Only a person can undo a Bot change.')
+        with server.lock:
+            server.project_for(identifier)
+            existing = server.state['documents'][identifier]
+            if existing.get('deleted_at'):
+                raise HTTPException(409, 'The document is in the Trash; restore it first.')
+            try:
+                target = int(body.get('commit_id'))
+                current = int(body.get('revision'))
+            except (TypeError, ValueError):
+                raise HTTPException(422, 'Send the Bot revision (commit_id) and the current revision.') from None
+            if current != existing['revision']:
+                raise HTTPException(409, 'Document changed. Reopen or reconcile your edits.')
+            try:
+                change = server.revision(identifier, target)
+            except ValueError:
+                raise HTTPException(404, 'That revision is not in this document\'s history.') from None
+            author = doc_author.public(change.get('author'))
+            if not author or not author['bot']:
+                raise HTTPException(422, 'Only a change a Bot made can be undone this way. Use Restore for other versions.')
+            if target <= 1:
+                raise HTTPException(422, 'The Bot created this document; there is no earlier version to go back to.')
+            later = existing['revision'] - target
+            if later > 0 and body.get('later') != later:
+                raise HTTPException(409, {'code': 'later_changes', 'later': later,
+                                          'message': f"This also rolls back {later} later change{'s' if later != 1 else ''}. Confirm to undo."})
+            before = server.revision(identifier, target - 1)
+            doc, build = restore_to(identifier, before, existing['revision'], f"Undid {author['name']}'s change (revision {target})")
+            return {'document': doc, 'model': build, 'undone': target, 'restored_from': target - 1, 'rolled_back': later}
 
     def references(identifier):
         designs = [{'id': d['id'], 'name': d['name'], 'trashed': bool(d.get('deleted_at')), 'branches': []}

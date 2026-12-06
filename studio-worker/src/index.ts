@@ -8,6 +8,7 @@ import { handleStudioProducts, isStudioProductsPath, productFolderGuard } from "
 import { handleMcp, isMcpPath } from "./mcp";
 import { handleMcpOAuth, isMcpOAuthPath } from "./mcp-oauth";
 import { COMMENT_PATH, withCommentScope, withWho } from "./comments-who";
+import { personAuthor, undoRefused, withAuthor } from "./doc-author";
 import { STUDIO_COSTS, handleRecovery, handleStudioCosts } from "./private-costs";
 import { publicGuard, sweepGrants } from "./confidential";
 import type { LibraryCadEnv } from "./library-cad";
@@ -639,6 +640,9 @@ const place = (v: unknown): string | null | undefined => (typeof v === "string" 
 async function scopedCad(request: Request, env: Env, person: Person, url: URL, headers: Headers): Promise<Response> {
   const method = request.method, path = url.pathname;
   headers = withWho(headers, path, person);   // who is commenting (src/comments-who.ts); a client-sent header is dropped
+  headers = withAuthor(headers, personAuthor(person));   // who made a saved version (src/doc-author.ts); a client-sent header is dropped
+  const undo = undoRefused(method, path, request.headers.get("x-cadsi-mode"));   // undoing a Bot change: Edit mode only
+  if (undo) return undo;
   const mutating = method !== "GET" && method !== "HEAD";
   // Custom materials belong to the library (account) that made them: a new one is tagged with this person's account, one tagged
   // to another account is never listed or changed here. (Materials made before tagging belong to the workspace and show to all.)

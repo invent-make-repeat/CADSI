@@ -355,3 +355,12 @@ is still in flight, stores every changed file in R2, stops that container (`dest
 never the container application), and starts the new image, which restores the files from R2 before CAD
 starts. If the files cannot be stored first, it does not stop anything and tries again. Events:
 `image-switch-waiting`, `image-switch-deferred`, `image-switch`. Test: `node test/image_switch_test.mjs`.
+
+## Who made a version, and undoing a Bot change
+
+The Worker names the author of every saved version in `x-cadsi-author` (`{kind: person|bot, name}`): a signed-in person by display name,
+a Bot by its agent token's label (or its MCP connection's name), never an email. A client-sent header is dropped first
+(`src/doc-author.ts`; the CAD server stamps the version in `steve_desktop/doc_author.py` and the history list returns `by`).
+`POST /v1/documents/<id>/history/undo` restores the version before a Bot's change as a new revision credited to the person; nothing
+is deleted, and later changes on top need `later: N` confirmed. The Worker refuses it outside Edit mode (`x-cadsi-mode: edit`),
+and the folder-share role check refuses Reviewers and viewers. Test: `node test/doc_author_test.mjs`.

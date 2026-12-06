@@ -616,6 +616,14 @@ export class AuthStore extends DurableObject {
     return true;
   }
 
+  /** What a Bot is called in version history: its agent token's label, or its MCP connection's name. Never an id. */
+  async agentLabel(tokenId: string): Promise<string | null> {
+    const sql = this.ctx.storage.sql;
+    const token = sql.exec<{ label: string }>("SELECT label FROM agent_tokens WHERE id = ?", tokenId).toArray()[0];
+    if (token) return token.label;
+    const grant = sql.exec<{ name: string }>("SELECT name FROM mcp_grants WHERE id = ?", tokenId).toArray()[0];
+    return grant ? grant.name : null;
+  }
   /** Checks an agent token (kind, expiry, scope, not revoked) and the agent rate limits, in one call. */
   async agentGrant(token: string, ip: string): Promise<{ account_id: string; token_id: string; scope: string } | { error: "invalid_token" | "rate_limited" }> {
     const now = Date.now();

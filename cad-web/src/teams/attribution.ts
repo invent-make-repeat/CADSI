@@ -3,11 +3,12 @@
  * comment with the person and how they acted (`via`): the web app, an AI client over MCP, an API key, an app, CADSI.
  * No ids: a name and a way.
  */
-export interface Who { name: string; via: string; note?: string }
+export interface Who { name: string; via: string; note?: string; /** A Bot made it (named by its token's label). */ bot?: boolean }
 
 /** "Alice", "Alice via Claude (MCP)", "Alice via CADSI", "API key ci", "app Bridge". */
 export function whoLabel(who: Who | null | undefined): string {
   if (!who?.name) return '';
+  if (who.bot) return who.name;  // The Bot badge says it is a Bot.
   const via = (who.via ?? '').trim();
   if (!via || via === 'web') return who.name;
   if (via.startsWith('API key ') || via.startsWith('app ')) return via;

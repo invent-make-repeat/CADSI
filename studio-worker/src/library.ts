@@ -11,6 +11,7 @@
 // - Every R2 key is LIBRARY_ROOT + <account id from the token> + "/" + <validated relative path>. The account id never
 //   comes from the request, and the CAD workspace prefix (cadsi/data/) is never read, written or listed.
 // - Files live outside the CAD workspace on purpose: the CAD container's sync deletes cadsi/data/ keys it doesn't know.
+import { authoredCad, botAuthor } from "./doc-author";
 import type { AuthEnv } from "./auth";
 import { store } from "./auth";
 import { cadView, syncLibraryToCad, type LibraryCadEnv } from "./library-cad";
@@ -107,6 +108,8 @@ export async function handleAgentLibrary(request: Request, env: LibraryCadEnv, p
     return invalidToken();
   }
   const { account_id: accountId, token_id: tokenId, scope } = auth;
+  // Every version this request saves is the Bot's (src/doc-author.ts): its requests to the CAD server name it.
+  env = { ...env, CAD: authoredCad(env.CAD, botAuthor(await store(env).agentLabel(tokenId))) };
 
   // 2. Routes. accountId comes only from the verified token.
   if (path === AGENT_PREFIX + "/token" && method === "GET") {

@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowDownToLine, Code2, Copy, Eye, EyeOff, GitBranch, GitBranchPlus, GitCompareArrows, GitMerge, History, RotateCcw, Trash2 } from 'lucide-react';
+import { ArrowDownToLine, Code2, Copy, Eye, EyeOff, GitBranch, GitBranchPlus, GitCompareArrows, GitMerge, History, RotateCcw, Trash2, Undo2 } from 'lucide-react';
 import { Button, ContextItem, ContextLabel, ContextSeparator, IconButton, Spinner, Tip } from '@/ui';
-import { hasUnsavedWork, isDirty, set, toast, useApp } from '@/state/store';
-import { activateRevision, deleteBranch, leaveRevision, setCode, switchBranch, viewRevision } from '@/state/actions';
+import { hasUnsavedWork, isDirty, readOnlyReason, set, toast, useApp } from '@/state/store';
+import { useCanEdit } from '@/review/review';
+import { activateRevision, deleteBranch, undoBotRevision, leaveRevision, setCode, switchBranch, viewRevision } from '@/state/actions';
 import { branchColor, branchOrder, type GraphNode } from '@/lib/branches';
 import { fetchHistory, historicalDocument } from '@/lib/history';
 import { serverCapabilities } from '@/lib/api';
@@ -50,6 +51,9 @@ export default function VersionsPanel() {
   const [preview, setPreview] = useState<{ node: GraphNode; code: string } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const pastVersion = useApp((state) => state.pastVersion);
+  const canEdit = useCanEdit();
+  const readOnly = useApp((state) => readOnlyReason(state));
+  const [confirmUndo, setConfirmUndo] = useState<string | null>(null);
   useEffect(() => { void serverCapabilities().then((caps) => setAvailable(caps.branches)); }, []);
   const source = useLinearFallback(saved?.id, saved?.revision, available);
 
@@ -84,6 +88,14 @@ export default function VersionsPanel() {
     finally { setBusy(null); }
   };
   const unsaved = hasUnsavedWork();
+  /** "Undo this change" is offered on a Bot's version (not its first one) to anyone who can edit: never in Review mode, for a viewer or on a past-version view. */
+  const canUndo = (node: GraphNode) => canEdit && !readOnly && !pastVersion && !!node.by?.bot && node.revision > 1 && !!node.commit_id;
+  const laterCount = (node: GraphNode) => Math.max(0, saved.revision - node.revision);
+  const undo = async (node: GraphNode) => {
+    setBusy(node.key);
+    try { if (await undoBotRevision(node, laterCount(node))) setSelected(null); }
+    finally { setBusy(null); setConfirmUndo(null); }
+  };
   const live = new Set((branches ?? []).map((item) => item.name));
   /** Right-click menu for a history row: every revision can be viewed, restored or branched from. */
   const menu = (node: GraphNode) => {
@@ -112,6 +124,7 @@ export default function VersionsPanel() {
         {nodeBranch && nodeBranch !== branch && live.has(nodeBranch) && <ContextItem icon={<GitBranch size={15} />} onSelect={() => switchBranch(nodeBranch)}>Switch to {nodeBranch}</ContextItem>}
         {available && <ContextItem icon={<GitBranchPlus size={15} />} disabled={node.branch !== 'main'} hint={node.branch !== 'main' ? 'From main only' : undefined} onSelect={() => set({ dialog: 'branch', branchFrom: node.revision })}>New branch from here</ContextItem>}
         {available && nodeBranch && nodeBranch !== 'main' && isHead && live.has(nodeBranch) && <ContextItem icon={<GitCompareArrows size={15} />} onSelect={() => set({ dialog: 'merge', mergeBranch: nodeBranch })}>Compare & merge {nodeBranch}</ContextItem>}
+        {canUndo(node) && <ContextItem icon={<Undo2 size={15} />} disabled={unsaved} hint={unsaved ? 'Unsaved edits' : undefined} onSelect={() => { setSelected(node); if (laterCount(node) > 0) setConfirmUndo(node.key); else void undo(node); }}>Undo this change</ContextItem>}
         <ContextItem icon={<Code2 size={15} />} disabled={!node.commit_id} onSelect={() => { void viewSource(node); }}>View source</ContextItem>
         <ContextItem icon={<Copy size={15} />} disabled={!node.commit_id} onSelect={() => {
           void copyText(node.commit_id!).then((ok) => ok ? toast('success', 'Revision ID copied', node.commit_id!.slice(0, 12)) : toast('warning', 'Couldn’t copy', 'The browser blocked clipboard access.'));
@@ -201,11 +214,26 @@ export default function VersionsPanel() {
               <span className={styles.branchTime}>{relativeTime(selected.recorded_at)}</span>
             </div>
             <p className={styles.detailMessage}>{selected.message}{selected.change && selected.change !== selected.message && <span className={styles.branchTime}> · {selected.change}</span>}</p>
-            {selected.by && <p className={styles.detailBy} data-revision-by>By {whoLabel(selected.by)}{selected.by.note ? <><br />{selected.by.note}</> : null}</p>}
+            {selected.by && <p className={styles.detailBy} data-revision-by>By {whoLabel(selected.by)}{selected.by.bot && <> <span className={styles.botBadge}>Bot</span></>}{selected.by.note ? <><br />{selected.by.note}</> : null}</p>}
+            {confirmUndo === selected.key && canUndo(selected) && (
+              <div className={styles.undoConfirm} role="alertdialog" aria-label="Undo this change?" data-undo-confirm>
+                <b>This also rolls back {laterCount(selected)} later change{laterCount(selected) === 1 ? '' : 's'}.</b> It saves a new revision with the version before {selected.by?.name}’s change; nothing is deleted.
+                <div className={styles.detailActions}>
+                  <Button size="sm" variant="ghost" onClick={() => setConfirmUndo(null)} disabled={!!busy}>Keep my changes</Button>
+                  <Button size="sm" variant="primary" onClick={() => { void undo(selected); }} disabled={!!busy || unsaved}>Undo anyway</Button>
+                </div>
+              </div>
+            )}
             <div className={styles.detailActions}>
               <Button size="sm" variant="ghost" icon={<Eye />} onClick={() => { void (pastVersion?.key === selected.key ? leaveRevision() : viewRevision(selected)); }} disabled={!selected.preview_build_id || selected.key === currentKey}>{pastVersion?.key === selected.key ? 'Back to current' : 'View'}</Button>
               <Button size="sm" variant="ghost" icon={<Code2 />} onClick={() => { void viewSource(selected); }} disabled={!selected.commit_id}>Source</Button>
               {available && <Button size="sm" variant="ghost" icon={<GitBranchPlus />} onClick={() => set({ dialog: 'branch', branchFrom: selected.branch === 'main' ? selected.revision : null })} disabled={selected.branch !== 'main'}>Branch here</Button>}
+              {canUndo(selected) && confirmUndo !== selected.key && (
+                <Tip label="Undo this change" description={unsaved ? 'Save or discard your edits first.' : 'Saves a new revision with the version before this Bot change. Nothing is deleted.'}>
+                  <Button size="sm" variant="ghost" icon={busy === selected.key ? <Spinner size={12} /> : <Undo2 />} disabled={!!busy || unsaved} data-undo-bot
+                    onClick={() => { if (laterCount(selected) > 0) setConfirmUndo(selected.key); else void undo(selected); }}>Undo this change</Button>
+                </Tip>
+              )}
               {!heads.has(selected.key) && (
                 <Tip label="Make this the current version" description={dirty ? 'Save or discard your edits first.' : 'Saved as a new revision; later revisions stay in history. Right-click for more targets.'}>
                   <Button size="sm" variant="ghost" icon={busy === selected.key ? <Spinner size={12} /> : <RotateCcw />} disabled={(dirty && (selected.branch === branch || selected.branch.includes('~'))) || !!busy || !selected.commit_id} onClick={() => { void restore(selected); }}>Restore</Button>

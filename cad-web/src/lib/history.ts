@@ -25,3 +25,10 @@ export const restoreRevision = (documentId: string, revision: number, commit: st
   api<{ document: CadDocument; model: Build | null; restored_from: string }>(`/v1/documents/${documentId}/history/restore`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ revision, commit_id: commit, branch }),
   });
+
+/** Undo a Bot's change: a new revision restores the version before it (attributed to the person); nothing is deleted.
+ *  `later` is the number of later revisions the person confirmed rolling back (the server answers 409 later_changes without it). */
+export const undoBotChange = (documentId: string, revision: number, commit: string, later?: number) =>
+  api<{ document: CadDocument; model: Build | null; undone: number; restored_from: number; rolled_back: number }>(`/v1/documents/${documentId}/history/undo`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'x-cadsi-mode': 'edit' }, body: JSON.stringify({ revision, commit_id: commit, ...(later !== undefined ? { later } : {}) }),
+  });

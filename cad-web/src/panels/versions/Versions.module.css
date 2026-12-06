@@ -103,3 +103,8 @@
 .nodeMeta > .nodeBy { flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--text-3); }
 .branchBy { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-3); }
 .detailBy { margin: -4px 0 8px; font-size: var(--fs-xs); color: var(--text-3); line-height: 1.45; }
+
+/* A Bot's version: the word "Bot" in a blue badge (text label, never colour alone; blue/orange palette, no red against green). */
+.botBadge { font-size: 9px; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 700; border: 1px solid #0072b2; color: #56b4e9; background: color-mix(in srgb, #0072b2 18%, transparent); border-radius: 4px; padding: 0 4px; }
+.undoConfirm { margin: 0 0 8px; padding: 8px 10px; border-radius: 8px; border: 2px solid #e69f00; font-size: var(--fs-xs); line-height: 1.45; color: var(--text-2); }
+.undoConfirm .detailActions { margin: 6px 0 0 -6px; }

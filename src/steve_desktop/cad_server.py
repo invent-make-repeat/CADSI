@@ -1,5 +1,6 @@
 """Loopback-only API adapter for the upstream CAD workspace. CAD runs locally."""
 
+from steve_desktop import doc_author
 from steve_desktop.paths import RESOURCE_ROOT
 from steve_desktop.cad_resources import available_cpus
 import copy
@@ -101,6 +102,7 @@ class LocalCadServer:
         existing.update(source(body), preview_build_id=self.matching_preview(body, body.get('preview_build_id', existing.get('preview_build_id'))),
                         message=(body.get('message') or '').strip() or None,
                         revision=existing['revision'] + 1, updated_at=now())
+        doc_author.stamp(existing)  # Who made this version (the hosted Worker's x-cadsi-author), or none.
         self.save()
         return existing
 
@@ -120,6 +122,8 @@ class LocalCadServer:
                'message': (body.get('message') or '').strip() or None,
                'files': body.get('files', {}), 'links': body.get('links', {}),
                'folder_id': None, 'folder_path': None, 'branch_count': 0}
+        doc.pop('author', None)  # Only the Worker's header names the author, never the body.
+        doc_author.stamp(doc)
         # First save of the unsaved open model: use the class chosen at File > New. A copy, import or other new
         # document (the session already has a saved document_id) starts pending, and CADSI asks again.
         unsaved = not self.context.get('document_id')
@@ -274,6 +278,7 @@ class LocalCadServer:
 
     def routes(self):
         app = self.app
+        app.add_middleware(doc_author.AuthorMiddleware)  # x-cadsi-author → who made each saved version
 
         @app.exception_handler(ValueError)
         async def invalid(request, exception):

@@ -15,7 +15,7 @@ import { Branches, type GraphNode } from '@/lib/branches';
 import { waitingLabel } from '@/lib/waiting';
 import { progressLabel } from '@/lib/buildProgress';
 import { clockFor, restartedLabel, runtimeText, type BuildClock } from '@/lib/restart';
-import { historicalDocument, restoreRevision } from '@/lib/history';
+import { historicalDocument, restoreRevision, undoBotChange } from '@/lib/history';
 import { openTab } from './tabs';
 import { filedNew, folderForNew } from './newInFolder';
 import { withShopLink } from '@/workspaces/manufacture/shop/shopCode';
@@ -1530,6 +1530,31 @@ export async function activateRevision(node: GraphNode, target: string) {
     set({ busy: false });
     phase('failed', 'Restore rejected');
     toast('danger', 'Restore failed', `${(error as Error).message} Nothing was changed.`);
+  }
+}
+
+/** "Undo this change" on a Bot's version: a new revision with the version before it, credited to this person. Later changes on top are rolled back too (`later`, confirmed by the caller). */
+export async function undoBotRevision(node: GraphNode, later: number): Promise<boolean> {
+  if (refuseIfReviewing('Switch to Edit to undo a change.')) return false;
+  const state = get();
+  const id = state.doc.saved?.id;
+  if (!id || state.busy || state.pastVersion || readOnlyReason(state)) return false;
+  if (!node.commit_id || !node.by?.bot) return false;
+  if (hasUnsavedWork(state)) { toast('warning', 'Save or discard your edits first', 'Undoing a change replaces what is open.'); return false; }
+  set({ busy: true, phase: 'running', phaseLabel: `Undoing ${node.by.name}’s change (r${node.revision})`, phaseStarted: Date.now() });
+  try {
+    const result = await undoBotChange(id, state.doc.saved!.revision, node.commit_id, later > 0 ? later : undefined);
+    set({ busy: false });
+    if (get().doc.saved?.id === id) await applyDocumentRevision(result.document, result.model, get().doc.branch);
+    void refreshBranches();
+    const rolled = result.rolled_back > 0 ? ` ${result.rolled_back} later change${result.rolled_back === 1 ? '' : 's'} rolled back too.` : '';
+    toast('success', `Undid ${node.by.name}’s change`, `Saved as revision ${result.document.revision}.${rolled} Every earlier revision stays in history.`);
+    return true;
+  } catch (error) {
+    set({ busy: false });
+    phase('failed', 'Undo rejected');
+    toast('danger', 'Undo failed', `${(error as Error).message} Nothing was changed.`);
+    return false;
   }
 }
 
