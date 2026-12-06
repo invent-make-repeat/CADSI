@@ -7,7 +7,7 @@ import { handlePageView, handleStudioPages, isPageViewPath, isStudioPagesPath, t
 import { handleStudioProducts, isStudioProductsPath, productFolderGuard } from "./products";
 import { handleMcp, isMcpPath } from "./mcp";
 import { handleMcpOAuth, isMcpOAuthPath } from "./mcp-oauth";
-import { withWho } from "./comments-who";
+import { COMMENT_PATH, withCommentScope, withWho } from "./comments-who";
 import { STUDIO_COSTS, handleRecovery, handleStudioCosts } from "./private-costs";
 import { publicGuard, sweepGrants } from "./confidential";
 import type { LibraryCadEnv } from "./library-cad";
@@ -384,10 +384,10 @@ const reviewerRefused = () => Response.json({ detail: { code: "reviewer", messag
 const notFound = (kind: "f" | "d") => Response.json({ detail: kind === "f" ? "Folder not found" : "Document not found" }, { status: 404 });
 // Requests by id that only read or view, even though they are POSTs (a Reviewer may make them).
 const VIEW_POSTS = /^\/v1\/documents\/[^/]+\/docs\/(build|open)$/;
-// A Reviewer may add, reply to and resolve comments (POST a thread or reply, PATCH to resolve or reopen). Not DELETE.
+// A Reviewer may add, reply, resolve, and edit or delete their own comments (the CAD server enforces ownership).
 const REVIEWER_COMMENTS = /^\/v1\/documents\/[^/]+\/comments(\/[^/]+)?$/;
 const reviewerMayWriteComments = (path: string, method: string) =>
-  (method === "POST" || method === "PATCH") && REVIEWER_COMMENTS.test(path);
+  (method === "POST" || method === "PATCH" || method === "DELETE") && REVIEWER_COMMENTS.test(path);
 // Mutating requests whose JSON body names a folder or documents; the Worker reads the body to check them.
 const BODY_CHECKED = /^\/v1\/(documents|folders|folders\/[^/]+|documents\/[^/]+\/folder|trash|trash\/restore|local\/context)$/;
 const FORWARD_DROP = ["cookie", "cf-access-jwt-assertion", "cf-access-authenticated-user-email", "origin", "referer", "host"];
@@ -555,6 +555,11 @@ async function scopedCad(request: Request, env: Env, person: Person, url: URL, h
       const kind = byId[1] === "folders" ? "f" : "d";
       const role = roleOf(kind, decodeURIComponent(byId[2]!), a, await tree());
       if (!role) return notFound(kind);
+      if (COMMENT_PATH.test(path)) {
+        // Reviewer, or Review mode (the app sends x-cadsi-mode: edit only in Edit): own comments only, until someone else replies.
+        const scope = !canChange(role) || request.headers.get("x-cadsi-mode") !== "edit" ? "own" : "any";
+        headers = withCommentScope(headers, path, scope);
+      }
       if (mutating && !VIEW_POSTS.test(path) && !reviewerMayWriteComments(path, method) && !canChange(role)) return reviewerRefused();
     }
     if (mutating && BODY_CHECKED.test(path) && method !== "DELETE") {

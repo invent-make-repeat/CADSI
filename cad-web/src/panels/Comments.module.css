@@ -17,8 +17,11 @@
 .item { display: flex; flex-direction: column; gap: 2px; }
 .item[data-author='agent'] { padding-left: 8px; border-left: 2px solid var(--ws); }
 .meta { display: flex; align-items: center; gap: 4px; font-size: var(--fs-2xs); color: var(--text-3); }
-.delete { margin-left: auto; opacity: 0; }
-.item:hover .delete { opacity: 1; }
+.actions { margin-left: auto; display: flex; align-items: center; gap: 2px; opacity: 0; }
+.item:hover .actions, .item:focus-within .actions { opacity: 1; }
+.edited { font-style: italic; }
+.editBox { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.editRow { display: flex; justify-content: flex-end; gap: 6px; }
 .body { margin: 0; font-size: var(--fs-sm); line-height: 1.45; color: var(--text-1); white-space: pre-wrap; overflow-wrap: anywhere; }
 .note { font-size: var(--fs-2xs); color: var(--text-3); }
 .replyRow { display: flex; gap: 6px; }

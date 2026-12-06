@@ -93,11 +93,11 @@ test('the top bar Export is STEP and disabled; menus keep the STEP rows disabled
   assert.match(menu, /disabled=\{!on\(id\) \|\| STEP_EXPORTS\.has\(id\)\}/);
 });
 
-test('Review keeps the right dock: comment add/reply/resolve go through; delete and model writes stay blocked', () => {
+test('Review keeps the right dock: comment writes go through; model writes stay blocked', () => {
   as('owner', 'review');
   assert.equal(reviewBlocksRequest('/v1/documents/d1/comments', 'POST'), false);
   assert.equal(reviewBlocksRequest('/v1/documents/d1/comments/c1', 'PATCH'), false);
-  assert.equal(reviewBlocksRequest('/v1/documents/d1/comments/c1', 'DELETE'), true);
+  assert.equal(reviewBlocksRequest('/v1/documents/d1/comments/c1', 'DELETE'), false);
   assert.equal(reviewBlocksRequest('/v1/documents/d1/properties', 'PUT'), true);
   assert.equal(reviewBlocksRequest('/v1/documents/d1/history/restore', 'POST'), true);
   assert.equal(reviewBlocksRequest('/v1/documents/d1/comments', 'GET'), false);
@@ -105,7 +105,7 @@ test('Review keeps the right dock: comment add/reply/resolve go through; delete 
   as('reviewer', 'review');
   assert.equal(reviewBlocksRequest('/v1/documents/d1/comments', 'POST'), false);
   assert.equal(reviewBlocksRequest('/v1/documents/d1/comments/c1', 'PATCH'), false);
-  assert.equal(reviewBlocksRequest('/v1/documents/d1/comments/c1', 'DELETE'), true);
+  assert.equal(reviewBlocksRequest('/v1/documents/d1/comments/c1', 'DELETE'), false);
   assert.equal(reviewBlocksRequest('/v1/documents/d1/comments', 'GET'), false);
 });
 
@@ -119,7 +119,10 @@ test('the right dock opens in Review, with comments in the tab list, and write c
   const comments = readFileSync(new URL('../src/panels/Comments.tsx', import.meta.url), 'utf8');
   assert.match(comments, /<Composer \/>/);
   assert.doesNotMatch(comments, /\{!reviewing && <Composer \/>\}/);
-  assert.match(comments, /onDelete=\{reviewing \? undefined/);
+  assert.match(comments, /item\.can_edit/);
+  assert.match(comments, /item\.can_delete/);
+  assert.match(comments, /<Pencil /);
+  assert.doesNotMatch(comments, /onDelete=\{reviewing \? undefined/);
   const properties = readFileSync(new URL('../src/panels/Properties.tsx', import.meta.url), 'utf8');
   assert.match(properties, /!readOnly && !reviewing/);
   const source = readFileSync(new URL('../src/panels/SourcePanel.tsx', import.meta.url), 'utf8');

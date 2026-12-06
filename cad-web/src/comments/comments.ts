@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { create } from 'zustand';
 import { api } from '@/lib/api';
+import { canEdit } from '@/review/review';
 import { get, set, toast, useApp, type Pick } from '@/state/store';
 import { viewer } from '@/viewport/viewer';
 import { analyze, selectionContext } from '@/viewport/semantics';
@@ -39,7 +40,20 @@ export interface CommentItem {
   for_agents?: boolean;
   /** How it was resolved: by whom, and the branch or revision that dealt with it. */
   resolution?: { by: Who | null; branch?: string; revision?: number } | null;
+  /** When this text was last edited; absent if it has never been edited. */
+  edited_at?: string | null;
+  /** The signed-in person wrote this (email match). */
+  mine?: boolean;
+  /** The person may edit this: it is theirs, and no one else has replied in the thread (roots only). */
+  can_edit?: boolean;
+  /** The person may delete this. In Review, only their own and only until someone else has replied. */
+  can_delete?: boolean;
 }
+
+/** The app sends x-cadsi-mode: edit only in Edit, so the Worker can tell CAD whether delete is own-only (Review) or any (Edit). */
+export const commentModeHeaders = (extra: Record<string, string> = {}): Record<string, string> => (
+  { ...extra, ...(canEdit() ? { 'x-cadsi-mode': 'edit' } : {}) }
+);
 
 export interface Thread extends CommentItem { number: number; replies: CommentItem[] }
 
@@ -68,7 +82,7 @@ export async function loadComments(quiet = false) {
   if (useComments.getState().key !== doc.key) useComments.setState({ key: doc.key, threads: [], focus: null });
   if (!quiet) useComments.setState({ loading: true, error: '' });
   try {
-    const data = await api<{ comments: Thread[] }>(`${base(doc.id)}?branch=${encodeURIComponent(doc.branch)}`);
+    const data = await api<{ comments: Thread[] }>(`${base(doc.id)}?branch=${encodeURIComponent(doc.branch)}`, { headers: commentModeHeaders() });
     if (useComments.getState().key === doc.key) useComments.setState({ threads: data.comments, loading: false, error: '' });
   } catch (error) {
     useComments.setState({ loading: false, error: quiet ? useComments.getState().error : (error as Error).message });
@@ -112,7 +126,7 @@ export async function addComment(body: string, anchor: Anchor[], forAgents = fal
   if (!doc) return false;
   try {
     const created = await api<CommentItem>(base(doc.id), {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      method: 'POST', headers: commentModeHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ body, anchor, branch: doc.branch, revision: doc.revision, build_id: viewer.model?.build.id ?? null, for_agents: forAgents }),
     });
     await loadComments(true);
@@ -128,7 +142,7 @@ export async function replyTo(thread: Thread, body: string): Promise<boolean> {
   const doc = current();
   if (!doc) return false;
   try {
-    await api(base(doc.id), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ body, parent_id: thread.id }) });
+    await api(base(doc.id), { method: 'POST', headers: commentModeHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ body, parent_id: thread.id }) });
     await loadComments(true);
     return true;
   } catch (error) {
@@ -141,18 +155,32 @@ export async function setThreadStatus(thread: Thread, status: 'open' | 'resolved
   const doc = current();
   if (!doc) return;
   try {
-    await api(`${base(doc.id)}/${thread.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status }) });
+    await api(`${base(doc.id)}/${thread.id}`, { method: 'PATCH', headers: commentModeHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ status }) });
     await loadComments(true);
   } catch (error) {
     toast('danger', 'Couldn’t update the comment', (error as Error).message);
   }
 }
 
+export async function editComment(item: CommentItem, body: string): Promise<boolean> {
+  const doc = current();
+  if (!doc) return false;
+  try {
+    await api(`${base(doc.id)}/${item.id}`, { method: 'PATCH', headers: commentModeHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ body }) });
+    await loadComments(true);
+    return true;
+  } catch (error) {
+    toast('danger', 'Couldn’t edit the comment', (error as Error).message);
+    return false;
+  }
+}
+
 export async function deleteComment(item: CommentItem) {
+
   const doc = current();
   if (!doc) return;
   try {
-    await api<null>(`${base(doc.id)}/${item.id}`, { method: 'DELETE' });
+    await api<null>(`${base(doc.id)}/${item.id}`, { method: 'DELETE', headers: commentModeHeaders() });
     await loadComments(true);
   } catch (error) {
     toast('danger', 'Couldn’t delete the comment', (error as Error).message);

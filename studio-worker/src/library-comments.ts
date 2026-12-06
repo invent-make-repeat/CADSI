@@ -10,16 +10,19 @@
 // library-docs.ts calls handleComments for the "comments" action; mcp-comments.ts has the MCP tools.
 import { store } from "./auth";
 import type { LibraryCadEnv } from "./library-cad";
-import { WHO_HEADER } from "./comments-who";
+import { normalizeEmail, WHO_HEADER } from "./comments-who";
 
 const json = (body: unknown, status = 200, headers: HeadersInit = {}) => Response.json(body, { status, headers: { "cache-control": "no-store", ...headers } });
 const err = (status: number, code: string, message: string, headers: HeadersInit = {}) => json({ detail: { code, message } }, status, headers);
 const COMMENT_ID = /^[0-9a-f]{32}$/;
 export const AGENT_VIA = "AI agent (MCP)";
 
-async function cadComments(env: LibraryCadEnv, path: string, method: string, who: string, body?: unknown): Promise<Response> {
+async function cadComments(env: LibraryCadEnv, path: string, method: string, who: string, body?: unknown, email?: string): Promise<Response> {
   const stub = env.CAD.getByName("studio") as unknown as { fetch(request: Request): Promise<Response> };
-  const headers = new Headers({ [WHO_HEADER]: JSON.stringify({ name: who, via: AGENT_VIA }) });
+  const identity: { name: string; via: string; email?: string } = { name: who, via: AGENT_VIA };
+  const account = normalizeEmail(email ?? null);
+  if (account) identity.email = account;
+  const headers = new Headers({ [WHO_HEADER]: JSON.stringify(identity) });
   if (body !== undefined) headers.set("content-type", "application/json");
   return stub.fetch(new Request(new URL(path, "https://cadsi.internal"), { method, headers, body: body === undefined ? undefined : JSON.stringify(body) }));
 }
@@ -42,6 +45,7 @@ export async function handleComments(request: Request, env: LibraryCadEnv, accou
   const method = request.method, url = new URL(request.url);
   const email = (await store(env).accountEmail(accountId)) ?? "";
   const who = email.slice(0, Math.max(email.indexOf("@"), 0)) || "Someone";
+  const accountEmail = normalizeEmail(email) ?? undefined;
   const base = `/v1/documents/${id}/comments`;
   const canWrite = role === "owner" || role === "editor" || role === "reviewer";
   const readBody = async (): Promise<Record<string, unknown> | Response> => {
@@ -56,7 +60,7 @@ export async function handleComments(request: Request, env: LibraryCadEnv, accou
       const q = new URLSearchParams();
       for (const k of ["status", "branch"]) { const v = url.searchParams.get(k); if (v) q.set(k, v); }
       if (/^(1|true|yes)$/i.test(url.searchParams.get("for_agents") ?? "")) q.set("for_agents", "true");
-      return relay(await cadComments(env, base + (q.size ? `?${q}` : ""), "GET", who));
+      return relay(await cadComments(env, base + (q.size ? `?${q}` : ""), "GET", who, undefined, accountEmail));
     }
     if (method !== "POST") return err(405, "method_not_allowed", "Use GET or POST.", { allow: "GET, POST" });
     if (!canWrite) return err(404, "not_found", "No such document in your agent library.");
@@ -66,7 +70,7 @@ export async function handleComments(request: Request, env: LibraryCadEnv, accou
     if (typeof b.parent_id === "string") send.parent_id = b.parent_id;
     if (b.for_agents === true) send.for_agents = true;
     if (typeof b.branch === "string") send.branch = b.branch;
-    return relay(await cadComments(env, base, "POST", who, send));
+    return relay(await cadComments(env, base, "POST", who, send, accountEmail));
   }
   if (rest.length === 2 && rest[1] === "resolve" && COMMENT_ID.test(rest[0]!)) {
     if (method !== "POST") return err(405, "method_not_allowed", "Use POST.", { allow: "POST" });
@@ -75,7 +79,7 @@ export async function handleComments(request: Request, env: LibraryCadEnv, accou
     if (b instanceof Response) return b;
     const status = b.status === undefined ? "resolved" : b.status;
     if (status !== "resolved" && status !== "open") return err(400, "invalid_comment", 'status is "resolved" or "open".');
-    return relay(await cadComments(env, `${base}/${rest[0]}`, "PATCH", who, { status }));
+    return relay(await cadComments(env, `${base}/${rest[0]}`, "PATCH", who, { status }, accountEmail));
   }
   return err(404, "not_found", "Unknown agent API path.");
 }

@@ -26,16 +26,23 @@ const ID = "00000000-0000-4000-8000-000000000001", CID = "a".repeat(32);
 // ---- the identity header ----
 {
   const forged = new Headers({ "x-cadsi-who": '{"name":"Someone else","via":"web"}', "content-type": "application/json" });
-  let h = WHO.withWho(forged, `/v1/documents/${ID}/comments`, { name: "casey" });
-  assert.deepEqual(JSON.parse(h.get("x-cadsi-who")), { name: "casey", via: "web" }, "the Worker's own value replaces a forged one");
+  let h = WHO.withWho(forged, `/v1/documents/${ID}/comments`, { name: "casey", email: "Casey@Example.INVALID" });
+  assert.deepEqual(JSON.parse(h.get("x-cadsi-who")), { name: "casey", via: "web", email: "casey@example.invalid" }, "the Worker's own value replaces a forged one, and email is normalized");
+  assert.equal(h.get("x-cadsi-comment-scope"), null, "a client-sent scope is dropped until the Worker sets one");
+  const scoped = WHO.withCommentScope(h, `/v1/documents/${ID}/comments`, "own");
+  assert.equal(scoped.get("x-cadsi-comment-scope"), "own");
+  const forgedScope = new Headers({ "x-cadsi-comment-scope": "any" });
+  assert.equal(WHO.withCommentScope(forgedScope, `/v1/documents/${ID}/comments`, "own").get("x-cadsi-comment-scope"), "own", "a client-sent scope is replaced");
+  assert.deepEqual(JSON.parse(WHO.withWho(new Headers(), `/v1/documents/${ID}/comments`, { name: "casey" }).get("x-cadsi-who")), { name: "casey", via: "web" }, "no email is sent when the person has none");
   for (const p of [`/v1/documents/${ID}/comments/${CID}`, `/v1/documents/${ID}/comments?branch=main`.split("?")[0]]) assert.ok(WHO.withWho(new Headers(), p, { name: "casey" }).get("x-cadsi-who"), p);
-  for (const p of [`/v1/documents/${ID}`, `/v1/documents/${ID}/docs`, "/v1/builds", `/v1/documents/${ID}/commentsx`]) assert.equal(WHO.withWho(forged, p, { name: "casey" }).get("x-cadsi-who"), null, p + " carries no identity (and a forged header is dropped)");
+  for (const p of [`/v1/documents/${ID}`, `/v1/documents/${ID}/docs`, "/v1/builds", `/v1/documents/${ID}/commentsx`]) assert.equal(WHO.withWho(forged, p, { name: "casey", email: "casey@example.invalid" }).get("x-cadsi-who"), null, p + " carries no identity (and a forged header is dropped)");
   assert.equal(forged.get("x-cadsi-who") !== null, true, "the incoming headers are not changed");
   assert.deepEqual(JSON.parse(WHO.withWho(new Headers(), `/v1/documents/${ID}/comments`, { name: "x".repeat(500) }).get("x-cadsi-who")).name.length, 120);
   const src = fs.readFileSync(path.join(root, "src", "index.ts"), "utf8");
   assert.match(src, /headers = withWho\(headers, path, person\)/, "scopedCad adds it before anything reaches CAD");
-  assert.match(src, /reviewerMayWriteComments\(path, method\)/, "a Reviewer may POST or PATCH comments through scopedCad");
-  assert.match(src, /method === "POST" \|\| method === "PATCH"/, "comment writes a Reviewer may make are POST and PATCH, not DELETE");
+  assert.match(src, /withCommentScope\(headers, path, scope\)/, "scopedCad tells CAD whether delete is own-only");
+  assert.match(src, /reviewerMayWriteComments\(path, method\)/, "a Reviewer may write comments through scopedCad");
+  assert.match(src, /method === "POST" \|\| method === "PATCH" \|\| method === "DELETE"/, "a Reviewer may POST, PATCH or DELETE comments; CAD enforces ownership");
   ok("comments: the Worker tells CAD who is writing, drops a client-sent header, and only on comment routes");
 }
 
@@ -59,7 +66,7 @@ function world(role = "owner") {
   let r = await w.call("GET", [], undefined, "?status=open&for_agents=1&branch=wider&junk=1");
   assert.equal(r.status, 200);
   assert.equal(w.hits[0].p, `/v1/documents/${ID}/comments?status=open&branch=wider&for_agents=true`, "only known filters are passed on");
-  assert.deepEqual(JSON.parse(w.hits[0].who), { name: "casey", via: "AI agent (MCP)" }, "an agent is recorded as an agent, with no email domain");
+  assert.deepEqual(JSON.parse(w.hits[0].who), { name: "casey", via: "AI agent (MCP)", email: "casey@example.invalid" }, "an agent is recorded as an agent, with the account email and no raw domain shown as the name");
   r = await w.call("POST", [], { body: "Done", parent_id: "p1", author: "person", who: { name: "x" }, status: "resolved" });
   assert.equal(r.status, 201);
   assert.deepEqual(JSON.parse(w.hits[1].body), { body: "Done", parent_id: "p1" }, "only body, parent, for_agents and branch are passed on");
@@ -90,7 +97,7 @@ function world(role = "owner") {
   assert.ok(reviewer.hits.length >= 3, "Reviewer add and resolve reach CAD");
   const w = world("editor");
   assert.equal((await w.call("POST", [], { body: "x" })).status, 201);
-  ok("comments agent API: a Reviewer may add, reply and resolve; anyone without a role still cannot write");
+  ok("comments agent API: a Reviewer may add, reply and resolve; the agent API still has no delete; anyone without a role still cannot write");
 }
 
 // ---- MCP tools ----

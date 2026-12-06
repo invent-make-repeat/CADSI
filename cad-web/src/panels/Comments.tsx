@@ -4,16 +4,15 @@
  * numbered like their pins in the viewport.
  */
 import { useState } from 'react';
-import { Bot, Check, GitBranch, MessageSquareText, RotateCcw, Sparkles, Trash2, User } from 'lucide-react';
+import { Bot, Check, GitBranch, MessageSquareText, Pencil, RotateCcw, Sparkles, Trash2, User } from 'lucide-react';
 import { Button, IconButton, Spinner, Switch, ui } from '@/ui';
 import { useApp } from '@/state/store';
-import { useInReview } from '@/review/review';
 import { switchBranch } from '@/state/actions';
 import { whoLabel } from '@/teams/attribution';
 import { useWorkspace } from '@/teams/current';
 import { relativeTime } from '@/lib/format';
 import { viewer } from '@/viewport/viewer';
-import { addComment, deleteComment, replyTo, selectionAnchor, setThreadStatus, useComments, type CommentItem, type Thread } from '@/comments/comments';
+import { addComment, deleteComment, editComment, replyTo, selectionAnchor, setThreadStatus, useComments, type CommentItem, type Thread } from '@/comments/comments';
 import * as THREE from 'three';
 import panels from './Panels.module.css';
 import styles from './Comments.module.css';
@@ -58,13 +57,38 @@ function Composer() {
 function Item({ item, onDelete }: { item: CommentItem; onDelete?: () => void }) {
   const Author = item.author === 'agent' ? Bot : User;
   const by = whoLabel(item.who) || (item.author === 'agent' ? 'AI agent' : 'You');
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(item.body);
+  const [busy, setBusy] = useState(false);
+  const save = async () => {
+    if (!draft.trim() || busy) return;
+    setBusy(true);
+    if (await editComment(item, draft.trim())) setEditing(false);
+    setBusy(false);
+  };
   return (
-    <div className={styles.item} data-author={item.author}>
+    <div className={styles.item} data-author={item.author} data-mine={item.mine || undefined}>
       <div className={styles.meta}>
         <Author size={12} /> <span data-comment-by>{by}</span> · <span>{relativeTime(item.created_at)}</span>
-        {onDelete && item.author === 'person' && <IconButton small label="Delete" className={styles.delete} onClick={onDelete}><Trash2 /></IconButton>}
+        {item.edited_at && <span className={styles.edited}> · edited</span>}
+        {(item.can_edit || (onDelete && item.can_delete)) && (
+          <span className={styles.actions} onClick={(event) => event.stopPropagation()}>
+            {item.can_edit && !editing && <IconButton small label="Edit" onClick={() => { setDraft(item.body); setEditing(true); }}><Pencil size={12} /></IconButton>}
+            {onDelete && item.can_delete && !editing && <IconButton small label="Delete" onClick={onDelete}><Trash2 /></IconButton>}
+          </span>
+        )}
       </div>
-      <p className={styles.body}>{item.body}</p>
+      {editing ? (
+        <div className={styles.editBox} onClick={(event) => event.stopPropagation()}>
+          <textarea className={`${ui.input} ${styles.text}`} rows={3} value={draft} maxLength={4000} aria-label="Edit comment"
+            onChange={(event) => setDraft(event.target.value)}
+            onKeyDown={(event) => { if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) void save(); if (event.key === 'Escape') setEditing(false); }} />
+          <div className={styles.editRow}>
+            <Button size="sm" onClick={() => setEditing(false)}>Cancel</Button>
+            <Button size="sm" variant="primary" disabled={!draft.trim() || busy} onClick={() => void save()}>{busy ? 'Saving…' : 'Save'}</Button>
+          </div>
+        </div>
+      ) : <p className={styles.body}>{item.body}</p>}
     </div>
   );
 }
@@ -91,7 +115,6 @@ function Resolved({ thread }: { thread: Thread }) {
 function ThreadCard({ thread }: { thread: Thread }) {
   const focus = useComments((state) => state.focus);
   const revision = useApp((state) => state.doc.saved?.revision);
-  const reviewing = useInReview();
   const [reply, setReply] = useState('');
   const [busy, setBusy] = useState(false);
   const send = async () => {
@@ -119,8 +142,8 @@ function ThreadCard({ thread }: { thread: Thread }) {
       {thread.revision && revision && thread.revision < revision && (
         <div className={styles.note}>Written on revision {thread.revision}; the design has changed since.</div>
       )}
-      <Item item={thread} onDelete={reviewing ? undefined : () => void deleteComment(thread)} />
-      {thread.replies.map((item) => <Item key={item.id} item={item} onDelete={reviewing ? undefined : () => void deleteComment(item)} />)}
+      <Item item={thread} onDelete={() => void deleteComment(thread)} />
+      {thread.replies.map((item) => <Item key={item.id} item={item} onDelete={() => void deleteComment(item)} />)}
       {thread.status === 'resolved' && <Resolved thread={thread} />}
       {thread.status === 'open' && (
         <div className={styles.replyRow} onClick={(event) => event.stopPropagation()}>

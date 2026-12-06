@@ -10,6 +10,9 @@ PICK = {'kind': 'face', 'description': 'Face 3 of Plate (planar, 40 × 20 mm)', 
         'topology_ref': 'F3', 'point': [1.5, 2, 3]}
 AGENT = {'x-cadsi-who': json.dumps({'name': 'Casey', 'via': 'Claude (MCP)'})}
 WEB = {'x-cadsi-who': json.dumps({'name': 'Casey', 'via': 'web'})}
+ALICE = {'x-cadsi-who': json.dumps({'name': 'Alice', 'via': 'web', 'email': 'Alice@Example.INVALID'})}
+BOB = {'x-cadsi-who': json.dumps({'name': 'Bob', 'via': 'web', 'email': 'bob@example.invalid'})}
+OWN = {'x-cadsi-comment-scope': 'own'}
 
 
 class CommentRoutes(unittest.TestCase):
@@ -111,6 +114,70 @@ class CommentRoutes(unittest.TestCase):
         self.add()
         after = self.client.get('/v1/documents/' + self.doc['id']).json()
         self.assertEqual((before['revision'], before['code']), (after['revision'], after['code']))
+
+    def test_email_is_kept_for_ownership_and_never_returned(self):
+        thread = self.add(headers=ALICE).json()
+        self.assertEqual(thread['who'], {'name': 'Alice', 'via': 'web'})
+        self.assertNotIn('email', thread['who'])
+        self.assertTrue(thread['mine'] and thread['can_edit'] and thread['can_delete'])
+        as_bob = self.client.get(self.url, headers=BOB).json()['comments'][0]
+        self.assertFalse(as_bob['mine'] or as_bob['can_edit'])
+        as_alice = self.client.get(self.url, headers=ALICE).json()['comments'][0]
+        self.assertTrue(as_alice['mine'] and as_alice['can_edit'])
+
+    def test_you_may_edit_your_own_comment_and_an_edited_marker_is_shown(self):
+        thread = self.add('First wording', headers=ALICE).json()
+        out = self.client.patch(f"{self.url}/{thread['id']}", json={'body': 'Better wording'}, headers=ALICE).json()
+        self.assertEqual(out['body'], 'Better wording')
+        self.assertTrue(out.get('edited_at'))
+        self.assertEqual(out['who'], {'name': 'Alice', 'via': 'web'})
+        self.assertNotIn('email', json.dumps(out))
+        listed = self.client.get(self.url, headers=ALICE).json()['comments'][0]
+        self.assertEqual((listed['body'], bool(listed.get('edited_at')), listed['can_edit']), ('Better wording', True, True))
+
+    def test_you_cannot_edit_someone_elses_comment(self):
+        thread = self.add('Alice only', headers=ALICE).json()
+        refused = self.client.patch(f"{self.url}/{thread['id']}", json={'body': 'Hijack'}, headers=BOB)
+        self.assertEqual(refused.status_code, 403)
+        self.assertIn('own comments', refused.json()['detail'])
+        self.assertEqual(self.client.get(self.url, headers=ALICE).json()['comments'][0]['body'], 'Alice only')
+
+    def test_edit_and_delete_of_your_own_root_are_refused_once_someone_else_replies(self):
+        thread = self.add('Please look', headers=ALICE).json()
+        self.client.post(self.url, json={'body': "Looks good", 'parent_id': thread['id']}, headers=BOB)
+        flags = self.client.get(self.url, headers={**ALICE, **OWN}).json()['comments'][0]
+        self.assertTrue(flags['mine'])
+        self.assertFalse(flags['can_edit'] or flags['can_delete'])
+        edit = self.client.patch(f"{self.url}/{thread['id']}", json={'body': 'Changed my mind'}, headers=ALICE)
+        self.assertEqual(edit.status_code, 403)
+        self.assertIn('someone has replied', edit.json()['detail'])
+        delete = self.client.delete(f"{self.url}/{thread['id']}", headers={**ALICE, **OWN})
+        self.assertEqual(delete.status_code, 403)
+        self.assertIn('someone has replied', delete.json()['detail'])
+        self.assertEqual(self.client.get(self.url, headers=ALICE).json()['comments'][0]['body'], 'Please look')
+        # a reply of your own stays yours to edit or delete
+        mine = self.client.post(self.url, json={'body': 'Thanks', 'parent_id': thread['id']}, headers=ALICE).json()
+        edited = self.client.patch(f"{self.url}/{mine['id']}", json={'body': 'Thanks!'}, headers=ALICE)
+        self.assertEqual(edited.status_code, 200)
+        self.assertEqual(edited.json()['body'], 'Thanks!')
+        self.assertEqual(self.client.delete(f"{self.url}/{mine['id']}", headers={**ALICE, **OWN}).status_code, 204)
+
+    def test_your_own_reply_to_yourself_does_not_lock_the_root(self):
+        thread = self.add('Draft', headers=ALICE).json()
+        self.client.post(self.url, json={'body': 'Adding context', 'parent_id': thread['id']}, headers=ALICE)
+        flags = self.client.get(self.url, headers={**ALICE, **OWN}).json()['comments'][0]
+        self.assertTrue(flags['can_edit'] and flags['can_delete'])
+        out = self.client.patch(f"{self.url}/{thread['id']}", json={'body': 'Draft, clearer'}, headers=ALICE)
+        self.assertEqual(out.status_code, 200)
+        self.assertEqual(out.json()['body'], 'Draft, clearer')
+
+    def test_own_scope_cannot_delete_someone_elses_comment(self):
+        thread = self.add('Alice only', headers=ALICE).json()
+        refused = self.client.delete(f"{self.url}/{thread['id']}", headers={**BOB, **OWN})
+        self.assertEqual(refused.status_code, 403)
+        self.assertIn('own comments', refused.json()['detail'])
+        # without the own scope (Edit, an owner or Editor) they may still delete another person's comment
+        self.assertEqual(self.client.delete(f"{self.url}/{thread['id']}", headers=BOB).status_code, 204)
 
 
 if __name__ == '__main__':

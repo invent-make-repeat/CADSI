@@ -7,8 +7,8 @@
  * The right dock stays available: Inspector, source, history and the Bot guide open read-only (no Edit, Save,
  * run, restore or other model-write actions). canEdit() is false for everyone in Review, including an owner or Editor
  * who switched to it; every model-write entry point must check it. Comments are the exception: a Reviewer, and anyone
- * in Review mode, may add, reply to and resolve comments (reviewBlocksRequest lets those through; deleting a comment
- * stays blocked in Review).
+ * in Review mode, may add, reply, resolve, and edit or delete their own comments until someone else has replied
+ * (reviewBlocksRequest lets those through; the server refuses anything else).
 
  *
  * Exports that take model data off the server are turned off for now. STEP keeps its menu items and buttons, disabled
@@ -113,8 +113,8 @@ export function reviewBlocksRequest(url: string, method = 'GET'): boolean {
   // Private costs: every cost, grant, currency and Confidential Owner write is refused in Review, owners included.
   if (/^\/studio\/costs\//.test(path)) return true;
   if (VIEW_POSTS.some((re) => re.test(path))) return false;
-  // Add, reply and resolve; deleting a comment stays blocked in Review.
-  if (/^\/v1\/documents\/[^/]+\/comments(\/[^/]+)?$/.test(path) && method !== 'DELETE') return false;
+  // Add, reply, resolve, edit and delete: the server allows only the author's own comment, and only until someone else has replied (except delete in Edit for an owner or Editor).
+  if (/^\/v1\/documents\/[^/]+\/comments(\/[^/]+)?$/.test(path)) return false;
   return MODEL_CHANGES.test(path);
 }
 

@@ -141,14 +141,18 @@ refused = [js(m, p, body, cookie=CR) for m, p, body in [
     ('DELETE', f'/v1/folders/{SUB}', None), ('POST', '/v1/trash', {'ids': [D_IN]}), ('PUT', f'/v1/documents/{D_IN}/classification', {}),
     ('POST', '/v1/assistant/runs', {'document_id': D_IN}), ('POST', '/v1/imports', {}), ('POST', '/v1/standard-parts/x/import', {}),
     ('POST', '/v1/vendor-parts/mcmaster/1/use', {}), ('POST', '/v1/vendor-parts/mcmaster', {}),
-    ('DELETE', f'/v1/documents/{D_IN}/comments/c1', None), ('PUT', f'/v1/documents/{D_IN}/properties', {'part_number': 'X', 'description': 'Y'})]]
-check('every Reviewer model change -> 403 reviewer (deleting a comment stays refused)', all(s == 403 and code(b) == 'reviewer' for s, b in refused), [s for s, b in refused])
+    ('PUT', f'/v1/documents/{D_IN}/properties', {'part_number': 'X', 'description': 'Y'})]]
+check('every Reviewer model change -> 403 reviewer', all(s == 403 and code(b) == 'reviewer' for s, b in refused), [s for s, b in refused])
 mut = lambda h: {k: v for k, v in h.items() if not k.startswith('GET ') and k not in ('POST /v1/local/context', 'POST /v1/builds')}
 check("Reviewer model changes never reached the CAD server", mut(hits()) == mut(before), (mut(before), mut(hits())))
 s, b = js('POST', f'/v1/documents/{D_IN}/comments', {'body': 'Looks good'}, cookie=CR)
 check('reviewer may add a comment (not refused as a change)', s != 403, (s, b))
 s, b = js('PATCH', f'/v1/documents/{D_IN}/comments/c1', {'status': 'resolved'}, cookie=CR)
-check('reviewer may resolve a comment (not refused as a change)', s != 403, (s, b))
+check('reviewer may resolve a comment (not refused as a change)', s != 403 or code(b) != 'reviewer', (s, b))
+s, b = js('DELETE', f'/v1/documents/{D_IN}/comments/c1', None, cookie=CR)
+check('reviewer delete of a comment is not refused as a Reviewer change (CAD enforces own-only)', s != 403 or code(b) != 'reviewer', (s, b))
+s, b = js('PATCH', f'/v1/documents/{D_IN}/comments/c1', {'body': 'Edited'}, cookie=CR)
+check('reviewer may edit a comment (not refused as a change; CAD enforces own-only)', s != 403 or code(b) != 'reviewer', (s, b))
 check('reviewer gets the same 404 for an unshared document', req('GET', f'/v1/documents/{D_OUT}', cookie=CR) == req('GET', '/v1/documents/00000000-0000-0000-0000-000000000000', cookie=CR))
 check("reviewer can't manage the share", js('GET', f'/studio/folders/{F}/share', cookie=CR)[1]['members'] is None and req('PUT', f'/studio/folders/{F}/share', {'members': []}, cookie=CR)[0] == 403)
 check('reviewer exports still refused', js('GET', '/v1/builds/b1/step', cookie=CR)[0] == 403 and js('GET', f'/v1/documents/{D_IN}/package', cookie=CR)[0] == 403)
