@@ -45,6 +45,16 @@ const when = (value: string | null) => (value ? new Date(value).toLocaleString(u
 const day = (value: string) => new Date(value).toLocaleDateString(undefined, { dateStyle: 'medium' });
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
+/** Labels for the list: library access is always on; cost scopes only when granted. */
+const scopeWords = (scope: string) => {
+  const parts = scope.split(' ');
+  const words = ['library access'];
+  if (parts.includes('costs:read')) words.push('read costs');
+  if (parts.includes('costs:write')) words.push('write costs');
+  return words.join(' · ');
+};
+
+
 /** Copy without relying on a page-inline script: Clipboard API first, then select the field and execCommand. */
 async function copyToken(value: string, field: HTMLTextAreaElement | null): Promise<boolean> {
   try {
@@ -86,6 +96,8 @@ export default function AgentTokensSection() {
   const [unavailable, setUnavailable] = useState<string | null>(null);
   const [label, setLabel] = useState('');
   const [days, setDays] = useState(90);
+  const [costRead, setCostRead] = useState(false);
+  const [costWrite, setCostWrite] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [secret, setSecret] = useState<string | null>(null);
@@ -132,6 +144,16 @@ export default function AgentTokensSection() {
     }
   };
 
+  const setBotScopes = async (bot: ConnectedBot, scopes: string[]) => {
+    setBotError(null);
+    try {
+      await api(`/v1/auth/mcp-grants/${bot.id}`, json('PATCH', { scopes }));
+      await loadBots();
+    } catch (failure) {
+      setBotError(messageOf(failure));
+    }
+  };
+
   const create = async () => {
     const trimmed = label.trim();
     if (!LABEL_OK.test(trimmed)) {
@@ -141,9 +163,12 @@ export default function AgentTokensSection() {
     setBusy(true);
     setError(null);
     try {
-      const made = await api<AgentToken & { token: string }>('/v1/auth/agent-tokens', json('POST', { label: trimmed, expires_in_days: days }));
+      const scopes = [...(costRead ? ['costs:read'] : []), ...(costWrite ? ['costs:write'] : [])];
+      const made = await api<AgentToken & { token: string }>('/v1/auth/agent-tokens', json('POST', { label: trimmed, expires_in_days: days, scopes }));
       setSecret(made.token);
       setLabel('');
+      setCostRead(false);
+      setCostWrite(false);
       await load();
     } catch (failure) {
       setError(messageOf(failure));
@@ -193,6 +218,18 @@ export default function AgentTokensSection() {
                 {DAY_CHOICES.map((count) => <option key={count} value={count}>{count} days</option>)}
               </select>
             </div>
+            <div className={styles.scopes} id="agent-tokens-cost-scopes">
+              <span className={styles.label}>Cost tools</span>
+              <p className={styles.hint}>Off unless you check them. Cost access also needs a confidential grant on the document.</p>
+              <label className={styles.check} htmlFor="agent-tokens-scope-read">
+                <input id="agent-tokens-scope-read" type="checkbox" checked={costRead} onChange={(event) => setCostRead(event.target.checked)} />
+                Read costs (costs:read)
+              </label>
+              <label className={styles.check} htmlFor="agent-tokens-scope-write">
+                <input id="agent-tokens-scope-write" type="checkbox" checked={costWrite} onChange={(event) => setCostWrite(event.target.checked)} />
+                Write costs (costs:write)
+              </label>
+            </div>
             {error && <Note tone="warning">{error}</Note>}
             <div className={styles.actions}>
               <Button variant="primary" disabled={busy || !labelOk || !!unavailable} onClick={() => void create()} id="agent-tokens-create">
@@ -211,7 +248,21 @@ export default function AgentTokensSection() {
           <div key={item.id} className={styles.row} data-bot-name={item.name}>
             <div>
               <b>{item.name}</b>
-              <p>Client {item.redirect_host} (unverified) · connected {when(item.created_at)} · last used {when(item.last_used)}</p>
+              <p>Client {item.redirect_host} (unverified) · connected {when(item.created_at)} · last used {when(item.last_used)} · {scopeWords(item.scope)}</p>
+              <div className={styles.botScopes}>
+                <label className={styles.check}>
+                  <input type="checkbox" checked={item.scope.split(' ').includes('costs:read')}
+                    onChange={(event) => void setBotScopes(item, [...(event.target.checked ? ['costs:read'] : []), ...(item.scope.split(' ').includes('costs:write') ? ['costs:write'] : [])])}
+                    aria-label={`Read costs for ${item.name}`} />
+                  Read costs (costs:read)
+                </label>
+                <label className={styles.check}>
+                  <input type="checkbox" checked={item.scope.split(' ').includes('costs:write')}
+                    onChange={(event) => void setBotScopes(item, [...(item.scope.split(' ').includes('costs:read') ? ['costs:read'] : []), ...(event.target.checked ? ['costs:write'] : [])])}
+                    aria-label={`Write costs for ${item.name}`} />
+                  Write costs (costs:write)
+                </label>
+              </div>
             </div>
             <div className={styles.actions}>
               <Button size="sm" onClick={() => void disconnect(item)} data-action="revoke-bot">Revoke</Button>
@@ -223,7 +274,7 @@ export default function AgentTokensSection() {
             <div key={item.id} className={styles.row} data-inactive="">
               <div>
                 <b>{item.name}</b>
-                <p>Client {item.redirect_host} · revoked {when(item.revoked_at)} · connected {when(item.created_at)}</p>
+                <p>Client {item.redirect_host} · revoked {when(item.revoked_at)} · connected {when(item.created_at)} · {scopeWords(item.scope)}</p>
               </div>
             </div>
           ))}
@@ -237,7 +288,7 @@ export default function AgentTokensSection() {
           <div key={item.id} className={styles.row} data-token-label={item.label}>
             <div>
               <b>{item.label}</b>
-              <p>Created {when(item.created_at)} · last used {when(item.last_used)} · expires {day(item.expires_at)}</p>
+              <p>Created {when(item.created_at)} · last used {when(item.last_used)} · expires {day(item.expires_at)} · {scopeWords(item.scope)}</p>
             </div>
             <div className={styles.actions}>
               <Button size="sm" onClick={() => void revoke(item)} data-action="revoke">Revoke</Button>
@@ -249,7 +300,7 @@ export default function AgentTokensSection() {
             <div key={item.id} className={styles.row} data-inactive="">
               <div>
                 <b>{item.label}</b>
-                <p>{item.revoked_at ? `Revoked ${when(item.revoked_at)}` : 'Expired'} · created {when(item.created_at)} · expires {day(item.expires_at)}</p>
+                <p>{item.revoked_at ? `Revoked ${when(item.revoked_at)}` : 'Expired'} · created {when(item.created_at)} · expires {day(item.expires_at)} · {scopeWords(item.scope)}</p>
               </div>
             </div>
           ))}

@@ -17,13 +17,20 @@
 .empty { padding: 10px 0 4px; color: var(--text-3); font-size: var(--fs-xs); }
 .loading { display: flex; align-items: center; gap: 8px; padding: 10px 0; color: var(--text-3); font-size: var(--fs-xs); }
 
+
+.scopes { display: grid; gap: 6px; }
+.hint { margin: 0; color: var(--text-2); font-size: var(--fs-xs); line-height: 1.45; max-width: 42em; }
+.check { display: flex; align-items: flex-start; gap: 8px; color: var(--text-1); font-size: var(--fs-sm); cursor: pointer; line-height: 1.4; }
+.check input { margin: 3px 0 0; flex: none; accent-color: #0072b2; }
+.botScopes { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 8px; }
+
 :global(html:not([data-ui='phone'])) .label { margin-bottom: 6px; font-size: var(--fs-sm); }
 :global(html:not([data-ui='phone'])) .input { height: 36px; padding: 0 12px; font-size: var(--fs-md); }
 :global(html:not([data-ui='phone'])) .secret p { font-size: var(--fs-sm); }
 :global(html:not([data-ui='phone'])) .secretArea { padding: 9px 12px; font-size: 12.5px; }
 :global(html:not([data-ui='phone'])) .row b { font-size: var(--fs-md); }
 :global(html:not([data-ui='phone'])) .row p { margin-top: 2px; font-size: var(--fs-sm); line-height: 1.55; }
-:global(html:not([data-ui='phone'])) .empty, :global(html:not([data-ui='phone'])) .loading, :global(html:not([data-ui='phone'])) .copyHint { font-size: var(--fs-sm); }
+:global(html:not([data-ui='phone'])) .empty, :global(html:not([data-ui='phone'])) .loading, :global(html:not([data-ui='phone'])) .copyHint, :global(html:not([data-ui='phone'])) .hint, :global(html:not([data-ui='phone'])) .check { font-size: var(--fs-sm); }
 @media (min-width: 900px) {
   :global(html:not([data-ui='phone'])) .form { gap: 16px; padding: 6px 0 8px; }
   :global(html:not([data-ui='phone'])) .actions { gap: 10px; }
