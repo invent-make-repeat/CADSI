@@ -7,7 +7,7 @@ import { Fragment, memo, useEffect, useMemo, useRef, useState, type DragEvent, t
 import { AnimatePresence, motion } from 'motion/react';
 import { Dialog as RDialog, DropdownMenu } from 'radix-ui';
 import {
-  AlertTriangle, ArrowDownUp, ChevronDown, ChevronRight, Copy, CornerDownLeft, ExternalLink, FilePlus2, Files, Folder as FolderIcon, FolderInput, FolderOpen,
+  AlertTriangle, ArrowDown, ArrowDownUp, ArrowUp, ChevronDown, ChevronRight, Copy, CornerDownLeft, ExternalLink, FilePlus2, Files, Folder as FolderIcon, FolderInput, FolderOpen,
   FolderPlus, GitBranch, Users, LayoutGrid, Library, Link2, List, MoreHorizontal, PackagePlus, Pencil, RefreshCw, Search, Sparkles, SquareArrowOutUpRight, Trash2, X,
 } from 'lucide-react';
 import {
@@ -19,8 +19,8 @@ import { Api, ApiError, isDocumentKind, type FileSummary, type Folder } from '@/
 import { BRANCH_COLORS, Branches, type Branch } from '@/lib/branches';
 import { relativeTime } from '@/lib/format';
 import {
-  arrange, childSummary, duplicateDocument, folderChildren, folderPath, folderTrail, kindLabel, kindsIn, loadDocuments, loadFiles, matches, nest,
-  renameDocument, summary, within, type KindFilter, type SortKey,
+  arrange, childSummary, defaultSortDir, duplicateDocument, folderChildren, folderPath, folderTrail, kindLabel, kindsIn, loadDocuments, loadFiles, matches, nest,
+  renameDocument, summary, within, type KindFilter, type SortDir, type SortKey,
 } from '@/lib/library';
 import { adoptRename, linkDocument, openReferenceModel } from '@/state/actions';
 import { get, set, useApp } from '@/state/store';
@@ -47,13 +47,29 @@ type Notice = { tone: 'success' | 'danger'; text: string; undo?: () => void };
 
 const PREFS = 'steve-open-browser';
 const SORTS: { value: SortKey; label: string }[] = [
-  { value: 'modified', label: 'Last modified' }, { value: 'name', label: 'Name' }, { value: 'created', label: 'Date created' },
+  { value: 'modified', label: 'Last modified' }, { value: 'name', label: 'Name' }, { value: 'kind', label: 'Kind' },
+  { value: 'versions', label: 'Versions' }, { value: 'branches', label: 'Branches' }, { value: 'created', label: 'Date created' },
 ];
-function readPrefs(): { view: View; sort: SortKey } {
+const LIST_COLUMNS: { key: SortKey; label: string; className?: string }[] = [
+  { key: 'name', label: 'Name' },
+  { key: 'kind', label: 'Kind', className: styles.rowKind },
+  { key: 'versions', label: 'Versions', className: styles.rowNum },
+  { key: 'branches', label: 'Branches', className: `${styles.rowNum} ${styles.rowBranches}` },
+  { key: 'modified', label: 'Modified' },
+];
+type Prefs = { view: View; sort: SortKey; dir: SortDir };
+function sortDirectionLabel(sort: SortKey, dir: SortDir) {
+  if (sort === 'name' || sort === 'kind') return dir === 'asc' ? 'A to Z' : 'Z to A';
+  if (sort === 'versions' || sort === 'branches') return dir === 'asc' ? 'low to high' : 'high to low';
+  return dir === 'asc' ? 'oldest first' : 'newest first';
+}
+function readPrefs(): Prefs {
   try {
-    const saved = JSON.parse(localStorage.getItem(PREFS) || '{}') as { view?: string; sort?: string };
-    return { view: saved.view === 'list' ? 'list' : 'grid', sort: SORTS.some((item) => item.value === saved.sort) ? saved.sort as SortKey : 'modified' };
-  } catch { return { view: 'grid', sort: 'modified' }; }
+    const saved = JSON.parse(localStorage.getItem(PREFS) || '{}') as { view?: string; sort?: string; dir?: string };
+    const sort = SORTS.some((item) => item.value === saved.sort) ? saved.sort as SortKey : 'modified';
+    const dir = saved.dir === 'asc' || saved.dir === 'desc' ? saved.dir : defaultSortDir(sort);
+    return { view: saved.view === 'list' ? 'list' : 'grid', sort, dir };
+  } catch { return { view: 'grid', sort: 'modified', dir: 'desc' }; }
 }
 
 let samples: Promise<Sample[]> | null = null;
@@ -777,7 +793,7 @@ function Browser({ mode }: { mode: BrowseMode }) {
   // List view: parts and designs shown open (or closed, overriding a search that opened them).
   const [toggled, setToggled] = useState<ReadonlyMap<string, boolean>>(() => new Map());
   useEffect(() => () => { if (linking) set({ linkFilter: null, linkFolder: null }); }, [linking]);
-  const [{ view, sort }, setPrefs] = useState(readPrefs);
+  const [{ view, sort, dir }, setPrefs] = useState(readPrefs);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   // Several selected (Ctrl/⌘-click, Shift-click, Ctrl+A); empty means just `selected`.
   const [marked, setMarked] = useState<ReadonlySet<string>>(() => new Set());
@@ -831,7 +847,11 @@ function Browser({ mode }: { mode: BrowseMode }) {
   useEffect(countTrash, [linking]);
   // Deleted here, restored by Undo or from the Trash: the list follows.
   useEffect(() => onTrashChange(() => { setAttempt((n) => n + 1); countTrash(); }), [linking]);
-  useEffect(() => { try { localStorage.setItem(PREFS, JSON.stringify({ view, sort })); } catch { /* Optional. */ } }, [view, sort]);
+  useEffect(() => { try { localStorage.setItem(PREFS, JSON.stringify({ view, sort, dir })); } catch { /* Optional. */ } }, [view, sort, dir]);
+  const sortByColumn = (key: SortKey) => {
+    setPrefs((prev) => ({ ...prev, sort: key, dir: prev.sort === key ? (prev.dir === 'asc' ? 'desc' : 'asc') : defaultSortDir(key) }));
+  };
+
   useEffect(() => {
     if (!notice) return;
     const timer = setTimeout(() => setNotice(null), notice.undo ? UNDO_MS : notice.tone === 'danger' ? 8000 : 3500);
@@ -854,12 +874,12 @@ function Browser({ mode }: { mode: BrowseMode }) {
     const wholeLibrary = linking && !!here && !!folders.find((folder) => folder.id === here)?.library;
     const inView = (doc: FileSummary) => searching || here === null || (doc.folder_id ?? null) === here
       || (wholeLibrary && !!doc.folder_id && within(folders, doc.folder_id, here!));
-    let tops = arrange(nested.tops.filter((doc) => !linking || (doc.id !== self && (doc.kind === 'shop') === shopLinks)), '', kind, sort)
+    let tops = arrange(nested.tops.filter((doc) => !linking || (doc.id !== self && (doc.kind === 'shop') === shopLinks)), '', kind, sort, dir)
       .filter((doc) => (!searching || matches(doc.name, query) || matchedOf.has(doc.id)) && inView(doc));
     if (prefer) tops = [...tops.filter((doc) => childrenOf(doc.id).some((child) => child.kind === prefer)), ...tops.filter((doc) => !childrenOf(doc.id).some((child) => child.kind === prefer))];
     // Studies and programs whose part or design isn't listed (deleted, in the Trash): never hidden, after everything else
     // (once the whole list is in, so one whose design is on a later page isn't shown here meanwhile). They have no folder.
-    const orphans = kind === 'all' && !linking && !loadingMore && (here === null || searching) ? arrange(nested.orphans, query, 'all', sort) : [];
+    const orphans = kind === 'all' && !linking && !loadingMore && (here === null || searching) ? arrange(nested.orphans, query, 'all', sort, dir) : [];
     const entries: { doc: FileSummary; parent: string | null }[] = [];
     for (const doc of tops) {
       entries.push({ doc, parent: null });
@@ -871,7 +891,7 @@ function Browser({ mode }: { mode: BrowseMode }) {
     const orphanStart = entries.length;
     for (const doc of orphans) entries.push({ doc, parent: null });
     return { entries, matchedOf, orphanStart: orphans.length ? orphanStart : -1, shown: tops.length + orphans.length };
-  }, [nested, query, searching, kind, sort, linking, shopLinks, self, prefer, loadingMore, view, toggled, here, folders]);
+  }, [nested, query, searching, kind, sort, dir, linking, shopLinks, self, prefer, loadingMore, view, toggled, here, folders]);
   // Paths show where documents from several folders are listed together: All documents, search results, a library.
   const showPaths = here === null || searching || (linking && !!folders.find((folder) => folder.id === here)?.library);
   // How many parts, designs and circuits each folder holds (directly), for the tree.
@@ -1361,13 +1381,25 @@ function Browser({ mode }: { mode: BrowseMode }) {
             onDragEnd={endDrag}
           >
             {view === 'list' && (
-              <div className={styles.listHead} role="presentation">
+              <div className={styles.listHead} role="row">
                 <span />
-                <button type="button" data-active={sort === 'name' || undefined} onClick={() => setPrefs({ view, sort: 'name' })}>Name</button>
-                <span className={styles.rowKind}>Kind</span>
-                <span className={styles.rowNum}>Versions</span>
-                <span className={`${styles.rowNum} ${styles.rowBranches}`}>Branches</span>
-                <button type="button" data-active={sort === 'modified' || undefined} onClick={() => setPrefs({ view, sort: 'modified' })}>Modified</button>
+                {LIST_COLUMNS.map((col) => {
+                  const active = sort === col.key;
+                  const ariaSort = active ? (dir === 'asc' ? 'ascending' : 'descending') : 'none';
+                  return (
+                    <button
+                      key={col.key}
+                      type="button"
+                      className={col.className}
+                      data-active={active || undefined}
+                      data-sort-key={col.key}
+                      aria-sort={ariaSort}
+                      aria-label={`Sort by ${col.label}, ${active ? sortDirectionLabel(col.key, dir) : sortDirectionLabel(col.key, defaultSortDir(col.key))}. Click to ${active ? 'reverse' : 'sort'}.`}
+                      onPointerDown={(event) => event.stopPropagation()}
+                      onClick={(event) => { event.stopPropagation(); sortByColumn(col.key); }}
+                    >{col.label}</button>
+                  );
+                })}
               </div>
             )}
             {entries.map(({ doc, parent }, index) => (
@@ -1475,10 +1507,20 @@ function Browser({ mode }: { mode: BrowseMode }) {
                   <Segmented value={kind} onChange={(value) => { setKind(value); setSelectedId(null); clearMarks(); }} options={[{ value: 'all', label: 'All' }, ...kinds.map((value) => ({ value, label: kindLabel(value, true) }))]} />
                   <span className={styles.spacer} />
                   <div className={styles.sort}>
-                    <ArrowDownUp size={13} />
-                    <Select ariaLabel="Sort by" value={sort} onChange={(value) => setPrefs({ view, sort: value })} options={SORTS} />
+                    <ArrowDownUp size={13} aria-hidden="true" />
+                    <Select ariaLabel="Sort by" value={sort} onChange={(value) => setPrefs((prev) => ({ ...prev, sort: value, dir: value === prev.sort ? prev.dir : defaultSortDir(value) }))} options={SORTS} />
+                    <button
+                      type="button"
+                      className={styles.sortDir}
+                      data-testid="open-sort-dir"
+                      aria-label={`Sort ${sortDirectionLabel(sort, dir)}. Click to reverse.`}
+                      title={sortDirectionLabel(sort, dir)}
+                      onClick={() => setPrefs((prev) => ({ ...prev, dir: prev.dir === 'asc' ? 'desc' : 'asc' }))}
+                    >
+                      {dir === 'asc' ? <ArrowUp size={13} strokeWidth={2.2} /> : <ArrowDown size={13} strokeWidth={2.2} />}
+                    </button>
                   </div>
-                  <Segmented value={view} onChange={(value) => setPrefs({ view: value, sort })} options={[{ value: 'grid', icon: <LayoutGrid />, title: 'Grid' }, { value: 'list', icon: <List />, title: 'List' }]} />
+                  <Segmented value={view} onChange={(value) => setPrefs((prev) => ({ ...prev, view: value }))} options={[{ value: 'grid', icon: <LayoutGrid />, title: 'Grid' }, { value: 'list', icon: <List />, title: 'List' }]} />
                   {!linking && (
                     <Button variant="ghost" size="sm" icon={<Trash2 />} id="open-trash" className={styles.trashButton} onClick={() => { clearMarks(); setTrashOpen(true); }}
                       title="Deleted files: restore them, or delete them permanently">

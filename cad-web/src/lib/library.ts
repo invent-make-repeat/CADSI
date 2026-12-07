@@ -1,19 +1,12 @@
 import { Api, isDocumentKind, type CadDocument, type DocumentSummary, type FileKind, type FileSummary, type Folder } from './api';
+import { kindLabel, nameCollator } from './librarySort';
 
 /** The person's saved designs, as the Open dialog and command palette list them. */
 
-export type KindFilter = 'all' | string;
-export type SortKey = 'modified' | 'name' | 'created';
+export { arrange, defaultSortDir, kindLabel, matches, type KindFilter, type SortDir, type SortKey } from './librarySort';
 
 const PAGE = 100;
 const LIMIT = 2000;
-
-const KIND_LABELS: Record<string, [string, string]> = {
-  part: ['Part', 'Parts'], design: ['Design', 'Designs'], circuit: ['Circuit', 'Circuits'], blender: ['Blender scene', 'Blender scenes'], shop: ['Shop', 'Shops'],
-  study: ['Simulation', 'Simulations'], program: ['CAM program', 'CAM programs'],
-};
-const titled = (kind: string) => kind.replace(/^./, (c) => c.toUpperCase());
-export const kindLabel = (kind: string, plural = false) => KIND_LABELS[kind]?.[plural ? 1 : 0] ?? `${titled(kind)}${plural ? 's' : ''}`;
 /** Filter order: parts and designs always, then the other kinds in their usual order when the list has them (or
  * `also`, the open workspace's own kind, so its filter is there even before anything of it exists). */
 const ORDER: FileKind[] = ['part', 'design', 'circuit', 'blender', 'shop', 'study', 'program'];
@@ -50,21 +43,6 @@ export async function loadFiles(onPage?: (files: FileSummary[]) => void): Promis
   }
   return [...byId.values()];
 }
-
-const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
-
-/** Every word of the query must appear in the name; the chosen order is kept. */
-export function arrange<T extends { name: string; kind: string; updated_at: string; created_at: string }>(documents: T[], query: string, kind: KindFilter, sort: SortKey): T[] {
-  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const matches = documents.filter((doc) => (kind === 'all' || doc.kind === kind) && words.every((word) => doc.name.toLowerCase().includes(word)));
-  const time = (value: string) => new Date(value).getTime();
-  return matches.sort(sort === 'name' ? (a, b) => collator.compare(a.name, b.name) || time(b.updated_at) - time(a.updated_at)
-    : sort === 'created' ? (a, b) => time(b.created_at) - time(a.created_at)
-      : (a, b) => time(b.updated_at) - time(a.updated_at));
-}
-
-/** Every word of the query appears in the name. */
-export const matches = (name: string, query: string) => query.trim().toLowerCase().split(/\s+/).filter(Boolean).every((word) => name.toLowerCase().includes(word));
 
 /**
  * The file list as Open shows it: parts, designs and circuits at the top level, each with the simulations and CAM
@@ -119,7 +97,7 @@ export function folderChildren(folders: Folder[]): Map<string | null, Folder[]> 
     const list = children.get(folder.parent_id);
     if (list) list.push(folder); else children.set(folder.parent_id, [folder]);
   }
-  for (const list of children.values()) list.sort((a, b) => collator.compare(a.name, b.name));
+  for (const list of children.values()) list.sort((a, b) => nameCollator.compare(a.name, b.name));
   return children;
 }
 

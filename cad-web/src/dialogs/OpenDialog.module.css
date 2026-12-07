@@ -46,8 +46,22 @@
 .close { margin-left: auto; }
 .toolbar { display: flex; align-items: center; gap: 10px; padding: 0 18px 12px; border-bottom: 1px solid var(--line-1); }
 .spacer { flex: 1; }
-.sort { display: flex; align-items: center; gap: 6px; width: 168px; color: var(--text-3); }
+.sort { display: flex; align-items: center; gap: 6px; min-width: 168px; color: var(--text-3); }
 .sort > button { height: 28px; }
+.sortDir {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  color: var(--ws);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.sortDir:hover { color: var(--text-1); background: var(--bg-4); }
+.sortDir:focus-visible { outline: 2px solid var(--ws); outline-offset: 1px; }
 
 /* Body */
 .body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
@@ -249,12 +263,32 @@
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--line-1);
 }
-.listHead button { text-align: left; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; }
+.listHead button {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
 .listHead button:hover { color: var(--text-2); }
 .listHead button[data-active] { color: var(--ws); }
-.listHead button[data-active]::after { content: ' ↓'; }
-.listHead button:last-child { text-align: right; }
-.listHead button[data-active]:first-of-type::after { content: ' ↑'; }
+.listHead button[aria-sort='ascending']::after,
+.listHead button[aria-sort='descending']::after {
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: inherit;
+}
+.listHead button[aria-sort='ascending']::after { content: ' \2191'; }
+.listHead button[aria-sort='descending']::after { content: ' \2193'; }
+.listHead button.rowNum, .listHead button:last-child { justify-content: flex-end; text-align: right; }
 .row {
   min-height: 54px;
   border-radius: var(--r-md);
