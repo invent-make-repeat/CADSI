@@ -1622,52 +1622,174 @@ const AGENT_TOKEN_COPY_JS = `(function () {
 function agentTokensPage(opts: { tokens: AgentTokenMeta[]; secret?: string; error?: string; notice?: string }, status = 200): Response {
   const nonce = randomId("", 22);
   const fmt = (iso: string | null, n: number) => escapeHtml(iso ? iso.slice(0, n).replace("T", " ") : "—");
+  const signedOut = !opts.secret && opts.error === "Sign in to CAD SI at the main page first, then open this page again.";
+  const statusOf = (t: AgentTokenMeta) => t.revoked_at ? "revoked" : t.active ? "active" : "expired";
+  const STATUS_LABEL: Record<string, string> = { active: "Active", expired: "Expired", revoked: "Revoked" };
+  const scopeBits = (scope: string) => {
+    const parts = scope.split(" ").filter(Boolean);
+    const label: Record<string, string> = { "libraries:write": "Library", "costs:read": "Read costs", "costs:write": "Write costs", "assistant:test": "Grok test runs" };
+    return parts.map((p) => `<span class="badge" data-kind="scope">${escapeHtml(label[p] ?? p)} <code>${escapeHtml(p)}</code></span>`).join("");
+  };
   const rows = opts.tokens.map((t) => {
-    const statusText = t.revoked_at ? "revoked" : t.active ? "active" : "expired";
+    const statusText = statusOf(t);
     const testOn = t.scope.split(" ").includes(TEST_SCOPE);
     const revoke = t.active
-      ? `<form method="post" action="/agent-tokens"><input type="hidden" name="action" value="revoke"><input type="hidden" name="id" value="${escapeHtml(t.id)}"><button type="submit">Revoke</button></form>`
-        + `<form method="post" action="/agent-tokens"><input type="hidden" name="action" value="test_scope"><input type="hidden" name="id" value="${escapeHtml(t.id)}"><input type="hidden" name="on" value="${testOn ? "0" : "1"}"><button type="submit">${testOn ? "Turn off Grok test runs" : "Allow Grok test runs"}</button></form>`
+      ? `<div class="row-actions">`
+        + `<form method="post" action="/agent-tokens"><input type="hidden" name="action" value="revoke"><input type="hidden" name="id" value="${escapeHtml(t.id)}"><button type="submit" class="btn sm">Revoke</button></form>`
+        + `<form method="post" action="/agent-tokens" class="test-runs" data-on="${testOn ? "true" : "false"}"><input type="hidden" name="action" value="test_scope"><input type="hidden" name="id" value="${escapeHtml(t.id)}"><input type="hidden" name="on" value="${testOn ? "0" : "1"}">`
+        + `<span class="badge" data-kind="${testOn ? "test-on" : "test-off"}">Grok test runs: ${testOn ? "On" : "Off"}</span>`
+        + `<button type="submit" class="btn sm">${testOn ? "Turn off Grok test runs" : "Allow Grok test runs"}</button></form>`
+        + `</div>`
       : "";
-    return `<tr><td>${escapeHtml(t.label)}</td><td>${escapeHtml(t.scope)}</td><td>${fmt(t.created_at, 16)}</td><td>${fmt(t.last_used, 16)}</td><td>${fmt(t.expires_at, 10)}</td><td>${statusText}</td><td>${revoke}</td></tr>`;
+    return `<tr data-status="${statusText}" data-token-label="${escapeHtml(t.label)}"><td><b>${escapeHtml(t.label)}</b></td><td class="access">${scopeBits(t.scope)}</td><td>${fmt(t.created_at, 16)}</td><td>${fmt(t.last_used, 16)}</td><td>${fmt(t.expires_at, 10)}</td><td><span class="badge" data-kind="${statusText}">${STATUS_LABEL[statusText]}</span></td><td>${revoke}</td></tr>`;
   }).join("");
   // Copy icon: external script copies when it runs; the same control is a same-page link that focuses the box if it does not.
   const secret = opts.secret
-    ? `<div id="secret"><p><b>Copy this token now; CAD SI shows it only once.</b> Click the copy icon, or select the token in the box and copy it. Send it as <code>Authorization: Bearer</code> plus the token.</p><div class="token-box"><textarea id="agent-token-secret" readonly rows="3" spellcheck="false" autocomplete="off" autofocus>${escapeHtml(opts.secret)}</textarea><a href="#agent-token-secret" id="copy-token" title="Copy token" aria-label="Copy token"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="5.25" y="1.25" width="9.5" height="9.5" rx="1.5" fill="#fff" stroke="currentColor" stroke-width="1.5"/><rect x="1.25" y="5.25" width="9.5" height="9.5" rx="1.5" fill="#fff" stroke="currentColor" stroke-width="1.5"/></svg></a></div></div>`
+    ? `<div id="secret" class="banner" data-kind="warning" role="status"><p><b>Copy this token now; CAD SI shows it only once.</b> Click the copy icon, or select the token in the box and copy it. Send it as <code>Authorization: Bearer</code> plus the token.</p><div class="token-box"><textarea id="agent-token-secret" readonly rows="3" spellcheck="false" autocomplete="off" autofocus>${escapeHtml(opts.secret)}</textarea><a href="#agent-token-secret" id="copy-token" class="btn sm icon" title="Copy token" aria-label="Copy token"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="5.25" y="1.25" width="9.5" height="9.5" rx="1.5" fill="var(--bg-2)" stroke="currentColor" stroke-width="1.5"/><rect x="1.25" y="5.25" width="9.5" height="9.5" rx="1.5" fill="var(--bg-2)" stroke="currentColor" stroke-width="1.5"/></svg></a></div></div>`
     : "";
-  const error = opts.error ? `<p id="msg">${escapeHtml(opts.error)}</p>` : "";
-  const notice = opts.notice ? `<p id="notice">${escapeHtml(opts.notice)}</p>` : "";
+  const error = opts.error ? `<p id="msg" class="banner" data-kind="warning" role="alert">${escapeHtml(opts.error)}</p>` : "";
+  const notice = opts.notice ? `<p id="notice" class="banner" data-kind="info" role="status">${escapeHtml(opts.notice)}</p>` : "";
   const copyScript = opts.secret ? `<script src="/agent-tokens-copy.js" nonce="${nonce}" defer></script>` : "";
   const csp = opts.secret
-    ? `default-src 'none'; style-src 'nonce-${nonce}'; script-src 'nonce-${nonce}'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'`
-    : `default-src 'none'; style-src 'nonce-${nonce}'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'`;
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CAD SI agent tokens</title><style nonce="${nonce}">body{font-family:system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 16px;color:#111}
-input,button,textarea{font:inherit;padding:6px 10px}textarea{width:100%;box-sizing:border-box;word-break:break-all;font-family:ui-monospace,monospace}
-table{border-collapse:collapse;width:100%;margin-top:16px}td,th{border-bottom:1px solid #ddd;padding:6px;text-align:left;font-size:14px;vertical-align:top}
-td form{margin:0}#secret{background:#fff8d6;border:1px solid #e0c200;padding:12px;margin-top:16px}#msg{color:#8a5a00}
-.token-box{position:relative}.token-box textarea{display:block;padding-right:44px}
-#copy-token{position:absolute;top:8px;right:8px;display:inline-flex;align-items:center;justify-content:center;gap:6px;width:32px;height:32px;box-sizing:border-box;border:1px solid #c8c8c8;border-radius:6px;background:#fff;color:#222;text-decoration:none;font:inherit;font-size:13px;font-weight:600;white-space:nowrap}
-#copy-token:hover,#copy-token:focus{background:#f2f2f2;border-color:#888}
-#copy-token[data-copied]{width:auto;padding:0 8px;border-color:#0852c1;background:#e8f0fe;color:#052e80}
-.token-box:has(#copy-token[data-copied]) textarea{padding-right:6.5rem}
-#copy-token svg{display:block}</style></head>
-<body><h1>CAD SI agent tokens</h1>
-<p>Add <code>https://cadsi.studio/mcp</code> as a connector in your Bot; it will ask you to sign in to CAD SI. Bots that can't sign in can use an agent token as a bearer header (<code>Authorization: Bearer</code> plus the token). An agent token lets a Bot or agent read and write <b>your</b> CAD SI library only, through that MCP server or <code>/api/v1/agent/library</code>. It can't open your CAD workspace or anyone else's library, and it never starts the CAD server.</p>
-<form method="post" action="/agent-tokens">
+    ? `default-src 'none'; style-src 'nonce-${nonce}'; script-src 'nonce-${nonce}'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'`
+    : `default-src 'none'; style-src 'nonce-${nonce}'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'`;
+  const form = signedOut ? "" : `<section class="card" id="agent-tokens-create-card">
+<header class="card-head"><div><h2>Create a token</h2><p>The secret is shown once. Copy it now. It lets a Bot or agent read and write your CAD SI library only.</p></div></header>
+<form method="post" action="/agent-tokens" class="card-body" id="agent-tokens-form">
 <input type="hidden" name="action" value="create">
-<input name="label" placeholder="Label, e.g. Agent01" maxlength="64" required autocomplete="off">
-<input name="days" type="number" min="1" max="${AGENT_TOKEN_MAX_DAYS}" value="90" title="Days until it expires"> days
-<button type="submit">Create token</button>
-<p style="font-size:14px;margin:10px 0 4px;max-width:42em">Cost tools (off unless you check them). Cost access also needs a confidential grant on the document.</p>
-<p style="font-size:14px;margin:0 0 8px;display:flex;gap:16px;flex-wrap:wrap">
-<label><input type="checkbox" name="cost_scope" value="costs:read"> Read costs (costs:read)</label>
-<label><input type="checkbox" name="cost_scope" value="costs:write"> Write costs (costs:write)</label>
-<label><input type="checkbox" name="test_scope" value="assistant:test"> Grok test runs (assistant:test, zz-harness- documents only)</label></p>
+<div class="fields">
+<div class="field"><label for="agent-tokens-label">Label</label><input id="agent-tokens-label" name="label" placeholder="Label, e.g. Agent01" maxlength="64" required autocomplete="off" spellcheck="false"></div>
+<div class="field"><label for="agent-tokens-days">Expires after</label><div class="inline"><input id="agent-tokens-days" name="days" type="number" min="1" max="${AGENT_TOKEN_MAX_DAYS}" value="90" title="Days until it expires"><span>days</span></div></div>
+</div>
+<fieldset class="scopes" id="agent-tokens-cost-scopes">
+<legend>Optional access</legend>
+<p class="hint">Cost tools (off unless you check them). Cost access also needs a confidential grant on the document.</p>
+<label class="check"><input type="checkbox" name="cost_scope" value="costs:read"> Read costs (costs:read)</label>
+<label class="check"><input type="checkbox" name="cost_scope" value="costs:write"> Write costs (costs:write)</label>
+<label class="check"><input type="checkbox" name="test_scope" value="assistant:test"> Grok test runs (assistant:test, zz-harness- documents only)</label>
+</fieldset>
+<button type="submit" class="btn primary">Create token</button>
 </form>
-${secret}${error}${notice}
-<table><thead><tr><th>Label</th><th>Access</th><th>Created</th><th>Last used</th><th>Expires</th><th>Status</th><th></th></tr></thead><tbody>${rows || ""}</tbody></table>
-${opts.tokens.length ? "" : "<p>No agent tokens yet.</p>"}
+</section>`;
+  const list = signedOut ? "" : `<section class="card" id="agent-tokens-list-card">
+<header class="card-head"><div><h2>Your tokens</h2><p>The secret is never listed again. Revoking a token stops agents that use it at once.</p></div></header>
+<div class="card-body">
+<table id="agent-tokens-table"><thead><tr><th>Label</th><th>Access</th><th>Created</th><th>Last used</th><th>Expires</th><th>Status</th><th></th></tr></thead><tbody>${rows || ""}</tbody></table>
+${opts.tokens.length ? "" : "<p class=\"empty\">No agent tokens yet.</p>"}
+</div>
+</section>`;
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><meta name="theme-color" content="#0c0e10">
+<title>Agent tokens — CAD SI</title><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style nonce="${nonce}">
+:root{
+  color-scheme:dark;
+  --bg-0:#0c0e10;--bg-1:#121518;--bg-2:#171b1f;--bg-3:#1d2226;--bg-4:#242a2f;--bg-5:#2c3339;
+  --line-1:rgb(255 255 255 / 0.055);--line-2:rgb(255 255 255 / 0.085);--line-3:rgb(255 255 255 / 0.13);--line-4:rgb(255 255 255 / 0.2);
+  --text-1:#eef1f2;--text-2:#b4bcc0;--text-3:#7d878d;--text-4:#555e64;
+  --mint:#8fdcc0;--mint-strong:#5fcfa5;--ws:#8fdcc0;--ws-ink:#07251b;--ws-soft:rgb(143 220 192 / 0.12);--ws-softer:rgb(143 220 192 / 0.07);--ws-glow:rgb(143 220 192 / 0.35);
+  --amber:#e8bd84;--iris:#a99bff;--azure:#5cb8ff;--sel:#53b6ff;--sel-soft:rgb(83 182 255 / 0.16);
+  --warning:#eec077;--warning-soft:rgb(238 192 119 / 0.12);
+  --font-sans:'Inter Variable','Inter',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-mono:'JetBrains Mono Variable','JetBrains Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  --fs-2xs:9.5px;--fs-xs:10.5px;--fs-sm:11.5px;--fs-md:12.5px;--fs-lg:14px;--r-xs:4px;--r-sm:4px;--r-md:6px;--r-lg:8px;--topbar-h:40px;
+}
+@media (prefers-color-scheme:light){:root{
+  color-scheme:light;
+  --bg-0:#e9ecee;--bg-1:#f4f6f7;--bg-2:#fbfcfc;--bg-3:#eef1f3;--bg-4:#e4e8eb;--bg-5:#d9dee2;
+  --line-1:rgb(12 22 28 / 0.07);--line-2:rgb(12 22 28 / 0.1);--line-3:rgb(12 22 28 / 0.15);--line-4:rgb(12 22 28 / 0.24);
+  --text-1:#141a1e;--text-2:#465157;--text-3:#6f7b82;--text-4:#a2acb2;
+  --mint:#1f9a73;--mint-strong:#14805e;--ws:#1f9a73;--ws-ink:#fff;--ws-soft:rgb(31 154 115 / 0.12);--ws-softer:rgb(31 154 115 / 0.06);--ws-glow:rgb(31 154 115 / 0.3);
+  --amber:#b87318;--iris:#6a55e8;--azure:#1d5fb8;--sel:#1682e0;--sel-soft:rgb(22 130 224 / 0.12);
+  --warning:#b87318;--warning-soft:rgb(184 115 24 / 0.1);
+}}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg-0);color:var(--text-1);font-family:var(--font-sans);font-size:var(--fs-md);line-height:1.45}
+a{color:var(--sel)}a:hover{color:var(--azure)}
+.topbar{display:flex;align-items:center;gap:14px;height:var(--topbar-h);padding:0 10px 0 12px;background:var(--bg-1);border-bottom:1px solid var(--line-1);position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:9px;padding-right:4px;flex-shrink:0;text-decoration:none;color:var(--text-1)}
+.brand img{width:22px;height:22px;border-radius:5px;box-shadow:0 0 0 1px var(--line-2);background:var(--bg-2)}
+.wordmark{font-size:12.5px;font-weight:700;letter-spacing:0.2em;color:var(--text-1);white-space:nowrap}
+.divider{width:1px;height:20px;background:var(--line-2)}
+.page-name{font-size:var(--fs-sm);font-weight:600;color:var(--text-1)}
+.spacer{flex:1}
+.tool{display:inline-flex;align-items:center;height:28px;padding:0 8px;border-radius:var(--r-xs);border:0;background:transparent;color:var(--text-2);font:inherit;font-size:var(--fs-sm);font-weight:500;text-decoration:none;cursor:pointer}
+.tool:hover{color:var(--text-1);background:var(--bg-3)}
+main{max-width:860px;margin:0 auto;padding:20px 28px 48px;display:flex;flex-direction:column;gap:16px}
+.page-head{display:flex;align-items:flex-start;gap:14px;padding:2px 0 8px}
+.page-icon{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:10px;color:var(--ws);background:var(--ws-softer);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ws) 22%,transparent)}
+.page-head h1{margin:0;font-size:var(--fs-lg);font-weight:600;letter-spacing:0;word-spacing:0.06em}
+.lede{margin:2px 0 0;color:var(--text-3);font-size:var(--fs-sm);line-height:1.5;max-width:72ch}
+.lede code{font-family:var(--font-mono);font-size:var(--fs-xs);color:var(--text-2)}
+.card{border:1px solid var(--line-2);border-radius:var(--r-lg);background:var(--bg-1);overflow:hidden}
+.card-head{display:flex;align-items:flex-start;gap:12px;padding:14px 18px 10px}
+.card-head h2{margin:0;font-size:var(--fs-md);font-weight:600;letter-spacing:0;word-spacing:0.06em}
+.card-head p{margin:3px 0 0;color:var(--text-3);font-size:var(--fs-xs);line-height:1.5}
+.card-body{padding:0 18px 16px}
+.fields{display:grid;gap:12px;margin:4px 0 14px}
+@media (min-width:640px){.fields{grid-template-columns:1fr 160px;gap:16px}}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label,.scopes legend{color:var(--text-2);font-size:var(--fs-xs);font-weight:500}
+.field input,input,button,textarea,select{font:inherit}
+.field input{width:100%;height:32px;padding:0 10px;border-radius:var(--r-lg);border:1px solid var(--line-2);background:var(--bg-2);color:var(--text-1);font-size:var(--fs-sm)}
+.field input:focus{outline:none;border-color:var(--ws);box-shadow:0 0 0 3px var(--ws-softer)}
+.inline{display:flex;align-items:center;gap:8px;color:var(--text-3);font-size:var(--fs-sm)}
+.scopes{border:0;margin:0 0 14px;padding:0;display:grid;gap:6px}
+.hint{margin:0 0 4px;color:var(--text-2);font-size:var(--fs-xs);line-height:1.45;max-width:42em}
+.check{display:flex;align-items:flex-start;gap:8px;color:var(--text-1);font-size:var(--fs-sm);cursor:pointer;line-height:1.4}
+.check input{margin:3px 0 0;flex:none;accent-color:var(--sel)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:30px;padding:0 12px;border-radius:var(--r-sm);border:1px solid var(--line-2);background:var(--bg-4);color:var(--text-1);font:inherit;font-size:var(--fs-sm);font-weight:500;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--bg-5);border-color:var(--line-3)}
+.btn:focus-visible{outline:2px solid var(--sel);outline-offset:2px}
+.btn.sm{height:26px;padding:0 9px;font-size:var(--fs-xs)}
+.btn.primary{color:var(--ws-ink);background:var(--ws);border-color:color-mix(in srgb,var(--ws) 70%,black 30%);box-shadow:0 1px 0 rgb(255 255 255 / 0.22) inset}
+.btn.primary:hover{background:var(--mint-strong)}
+.btn.icon{width:32px;padding:0}
+#copy-token[data-copied]{width:auto;padding:0 8px;border-color:var(--sel);background:var(--sel-soft);color:var(--text-1)}
+table{border-collapse:collapse;width:100%;margin:0}
+th,td{padding:11px 8px 11px 0;text-align:left;font-size:var(--fs-xs);vertical-align:top;border-top:1px solid var(--line-1);color:var(--text-3)}
+th{font-weight:500;color:var(--text-3);border-top:0;padding-top:4px}
+td b{color:var(--text-1);font-size:var(--fs-sm);font-weight:600}
+tr[data-status="revoked"] b,tr[data-status="expired"] b{color:var(--text-3)}
+.access{display:flex;flex-wrap:wrap;gap:4px}
+.row-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.row-actions form{margin:0;display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px}
+.empty{margin:8px 0 4px;color:var(--text-3);font-size:var(--fs-xs)}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:2px 8px 2px 6px;border-radius:999px;font-size:var(--fs-2xs);font-weight:600;white-space:nowrap;border:1px solid var(--line-3);color:var(--text-2);background:var(--bg-4)}
+.badge code{font-family:var(--font-mono);font-size:9px;font-weight:500;color:var(--text-3)}
+.badge[data-kind="active"]{color:var(--azure);background:color-mix(in srgb,var(--azure) 14%,transparent);border-color:color-mix(in srgb,var(--azure) 55%,transparent)}
+.badge[data-kind="expired"],.badge[data-kind="revoked"]{color:var(--text-3);background:transparent;border-style:dashed}
+.badge[data-kind="test-on"]{color:var(--iris);background:color-mix(in srgb,var(--iris) 16%,transparent);border-color:color-mix(in srgb,var(--iris) 55%,transparent)}
+.badge[data-kind="test-off"]{color:var(--amber);background:color-mix(in srgb,var(--amber) 14%,transparent);border-color:color-mix(in srgb,var(--amber) 55%,transparent)}
+.banner{margin:0;padding:12px 14px;border-radius:var(--r-lg);font-size:var(--fs-sm);line-height:1.5}
+.banner[data-kind="warning"]{color:var(--warning);background:var(--warning-soft);border:1px solid color-mix(in srgb,var(--warning) 40%,transparent)}
+.banner[data-kind="info"]{color:var(--azure);background:color-mix(in srgb,var(--azure) 12%,transparent);border:1px solid color-mix(in srgb,var(--azure) 40%,transparent)}
+#secret p{margin:0 0 8px;color:var(--text-2)}
+#secret b{color:var(--text-1)}
+#secret code{font-family:var(--font-mono);font-size:var(--fs-xs);color:var(--text-1)}
+.token-box{position:relative}
+.token-box textarea{display:block;width:100%;padding:8px 44px 8px 10px;border-radius:var(--r-md);border:1px solid var(--line-2);background:var(--bg-0);color:var(--text-1);font-family:var(--font-mono);font-size:12px;line-height:1.45;word-break:break-all;resize:vertical}
+#copy-token{position:absolute;top:8px;right:8px}
+.token-box:has(#copy-token[data-copied]) textarea{padding-right:6.5rem}
+@media (max-width:640px){.topbar{gap:8px;padding:0 6px 0 8px}main{padding:16px 16px 40px}.wordmark{display:none}}
+</style></head>
+<body id="agent-tokens-page">
+<header class="topbar">
+  <a class="brand" href="/" aria-label="CAD SI home"><img src="/favicon.svg" alt=""><span class="wordmark" id="wordmark">CAD SI</span></a>
+  <span class="divider" aria-hidden="true"></span>
+  <span class="page-name">Agent tokens</span>
+  <span class="spacer"></span>
+  <a class="tool" href="/">Open CAD SI</a>
+</header>
+<main>
+  <header class="page-head">
+    <div class="page-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></svg></div>
+    <div><h1>Agent tokens</h1>
+      <p class="lede">Add <code>https://cadsi.studio/mcp</code> as a connector in your Bot; it will ask you to sign in to CAD SI. Bots that can't sign in can use an agent token as a bearer header (<code>Authorization: Bearer</code> plus the token). An agent token lets a Bot or agent read and write <b>your</b> CAD SI library only, through that MCP server or <code>/api/v1/agent/library</code>. It can't open your CAD workspace or anyone else's library, and it never starts the CAD server.</p>
+    </div>
+  </header>
+${error}${notice}${secret}
+${form}
+${list}
+</main>
 ${copyScript}
 </body></html>`;
   return new Response(html, { status, headers: {
@@ -1675,3 +1797,4 @@ ${copyScript}
     "content-security-policy": csp,
   } });
 }
+

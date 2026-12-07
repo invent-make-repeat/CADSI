@@ -197,6 +197,7 @@ can use an agent token as a bearer header.
 - Token `cadsi_ag_` + 43 base64url chars (32 random bytes). Stored only as HMAC (`tokens.kind = 'agent'`); metadata in
   `agent_tokens` (id `agt_...`, label, per-token client `app_...`, scope `libraries:write`, created/last used/expires/
   revoked). Shown once at mint, never logged (logs carry a 10-char hash prefix). Up to 365 days; 20 active per account.
+- The `/agent-tokens` page uses the same typography, toolbar, cards and buttons as the rest of the hosted app (dark or light from the system preference). Status and “Grok test runs” are labelled badges in blue, orange or purple — never red against green. Approving a test-runs change still only updates that token's scope; the secret is not shown again.
 - `GET /api/v1/agent/token`, `GET /api/v1/agent/library?prefix=&cursor=&limit=`,
   `GET|HEAD|PUT|DELETE /api/v1/agent/library/files/<path>`. Bearer agent token only (401 `invalid_token` otherwise).
 - Absorbed documents (`src/library-docs.ts`, token only, scoped to the token's account; local tests `node test/library_docs_test.mjs`
