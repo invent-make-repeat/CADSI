@@ -1,0 +1,47 @@
+id: replica_shaft_coupler_4_3
+title: 'Replica: 4 mm to 3 mm shaft coupler with M3 set-screw holes'
+prompt: Start a new part and replace the placeholder completely. Make a solid round cylinder 6 mm in diameter and 10 mm tall,
+  centred on the Z axis, from Z = 0 to Z = 10.
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Fasteners/Shaft
+  Couplers & Dowel Pins/ShaftCoupler_4mm_to_3mm_setscrew_M3.step, first committed by 18turbo; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 06_shaft_coupler_4_3.step
+  sha256: da90eb9b6aa3584695e6de21c04800d178adcc1342187f042e26eeaf75e621aa
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Fasteners/Shaft Couplers & Dowel Pins/ShaftCoupler_4mm_to_3mm_setscrew_M3.step
+  author: 18turbo
+reference: fixtures/replica/refs/06_shaft_coupler_4_3.py
+steps:
+- prompt: Start a new part and replace the placeholder completely. Make a solid round cylinder 6 mm in diameter and 10 mm
+    tall, centred on the Z axis, from Z = 0 to Z = 10.
+- prompt: Bore a 4 mm diameter hole up into the bottom face (Z = 0), centred on the axis, 5 mm deep with a flat bottom at
+    Z = 5.
+- prompt: Bore a 3 mm diameter hole down into the top face (Z = 10), centred on the axis, 5 mm deep so it ends at Z = 5 where
+    it meets the 4 mm bore.
+- prompt: 'Add the upper set-screw hole: a 3 mm diameter blind hole coming in from the -X side, along the X axis, at Y = 0,
+    Z = 7.8976. It starts outside the part and ends with a flat bottom at X = 0.0716 (just past the axis). Use a cylinder
+    cut along +X starting at X = -4, length 4.0716.'
+- prompt: 'Add the lower set-screw hole the same way: 3 mm diameter, along X from the -X side at Y = 0, Z = 1.8976, as a cylinder
+    cut along +X starting at X = -4 with length 5.0716 (it ends at X = 1.0716, inside the 4 mm bore).'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - Start a new part and replace the placeholder completely. Make a solid round cylinder 6 mm in diameter and 10 mm tall,
+    centred on the Z axis, from Z = 0 to Z = 10.
+  - Bore a 4 mm diameter hole up into the bottom face (Z = 0), centred on the axis, 5 mm deep with a flat bottom at Z = 5.
+  - Bore a 3 mm diameter hole down into the top face (Z = 10), centred on the axis, 5 mm deep so it ends at Z = 5 where it
+    meets the 4 mm bore.
+  - 'Add the upper set-screw hole: a 3 mm diameter blind hole coming in from the -X side, along the X axis, at Y = 0, Z =
+    7.8976. It starts outside the part and ends with a flat bottom at X = 0.0716 (just past the axis). Use a cylinder cut
+    along +X starting at X = -4, length 4.0716.'
+  - 'Add the lower set-screw hole the same way: 3 mm diameter, along X from the -X side at Y = 0, Z = 1.8976, as a cylinder
+    cut along +X starting at X = -4 with length 5.0716 (it ends at X = 1.0716, inside the 4 mm bore).'

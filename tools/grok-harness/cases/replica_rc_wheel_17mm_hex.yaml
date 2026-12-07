@@ -1,0 +1,59 @@
+id: replica_rc_wheel_17mm_hex
+title: 'Replica: RC 1:8 wheel with 17 mm hex socket'
+prompt: Start a new part and replace the placeholder completely. Make a solid cylinder 112 mm in diameter and 46 mm tall,
+  centred on the Z axis, from Z = 0 to Z = 46.
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Wheels/Wheel-RC-1:8-17mm-hex/Wheel-RC-1:8-17mm-hex.step,
+  first committed by Charles Fox; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 07_rc_wheel_17mm_hex.step
+  sha256: 3268e32095e339669762b4f666d28e0f4d3fc9dc5e5efe5c414c5308a9e21c86
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Wheels/Wheel-RC-1:8-17mm-hex/Wheel-RC-1:8-17mm-hex.step
+  author: Charles Fox
+reference: fixtures/replica/refs/07_rc_wheel_17mm_hex.py
+steps:
+- prompt: Start a new part and replace the placeholder completely. Make a solid cylinder 112 mm in diameter and 46 mm tall,
+    centred on the Z axis, from Z = 0 to Z = 46.
+- prompt: Round the two outer circular edges of the cylinder (at Z = 0 and Z = 46, diameter 112) with 5 mm radius fillets.
+    Expect two torus faces.
+- prompt: 'Hollow the wheel from the top: cut a round pocket 90 mm in diameter, centred, from the top face (Z = 46) down to
+    a flat floor at Z = 6 (40 mm deep).'
+- prompt: 'On the bottom face (Z = 0), cut a 1 mm deep ring-shaped recess: outer diameter 100 mm, inner diameter 25 mm, so
+    a 25 mm hub and an outer rim stay at Z = 0. Expect two new cylindrical faces (radius 50 and 12.5).'
+- prompt: Cut a 12 mm diameter hole along the Z axis through the hub, from the bottom face up through the pocket floor (Z
+    = 0 to Z = 6).
+- prompt: 'Counterbore the bottom of that hole: 17 mm diameter, 1 mm deep from Z = 0 (flat at Z = 1), centred.'
+- prompt: Cut a hexagonal socket 17 mm across the flats into the pocket floor, centred, from Z = 6 down to a flat bottom at
+    Z = 3, with flats at X = +8.5 and X = -8.5 (with inscribed=False the polygon radius is the flat distance, 8.5).
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - Start a new part and replace the placeholder completely. Make a solid cylinder 112 mm in diameter and 46 mm tall, centred
+    on the Z axis, from Z = 0 to Z = 46.
+  - Round the two outer circular edges of the cylinder (at Z = 0 and Z = 46, diameter 112) with 5 mm radius fillets. Expect
+    two torus faces.
+  - 'Hollow the wheel from the top: cut a round pocket 90 mm in diameter, centred, from the top face (Z = 46) down to a flat
+    floor at Z = 6 (40 mm deep).'
+  - On the bottom face (Z = 0), cut a 1 mm deep ring-shaped recess between diameter 25 mm and diameter 100 mm (so the floor
+    of the recess is at Z = 1, leaving a 25 mm hub and an outer rim).
+  - 'The bottom recess removed the whole 100 mm disc, so the hub is gone (only one new cylindrical face). The recess must
+    be a ring: outer diameter 100 mm (radius 50) and inner diameter 25 mm (radius 12.5), 1 mm deep, so a 25 mm diameter hub
+    stays at Z = 0. Fix the recess; expect two new cylindrical faces (radius 50 and radius 12.5).'
+  - Cut a 12 mm diameter hole along the Z axis through the hub, from the bottom face up through the pocket floor (Z = 0 to
+    Z = 6).
+  - 'Counterbore the bottom of that hole: 17 mm diameter, 1 mm deep from Z = 0 (flat at Z = 1), centred.'
+  - Cut a hexagonal socket 17 mm across the flats into the pocket floor, centred on the axis, from Z = 6 down to a flat bottom
+    at Z = 3, with two flats facing +X and -X (flats at X = ±8.5).
+  - 'The hex socket came out too big and turned: its flats are at Y = ±9.815 (19.63 mm across flats) with corners on X. With
+    inscribed=False the polygon radius is the distance to the flats, not to the corners. I need 17 mm across flats with the
+    flats at X = ±8.5: use radius 8.5 with inscribed=False and rotate it so a flat faces +X, then check the six side faces:
+    two of them must be at X = +8.5 and X = -8.5.'

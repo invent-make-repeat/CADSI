@@ -13,5 +13,7 @@ Only the STEP geometry was used; no FCStd or other feature-tree files were opene
 | 03_hex_standoff_m3.step (sha256 2cab3c2ecf765ccbebd64363e76dd80420043d9887483e8db494c10ad1f731bd) | Mechanical Parts/Fasteners/Standoff/Hex-Standoff-M3-12mm-Male-Female.step | nicoguaro | 2026-12-07 |
 | 04_nema17_bracket.step (sha256 ee28ab7d424d166a28d2e92eabe38c1a5dab59d0ca169cd2e3516e0e8015af41) | Electrical Parts/Motors/Stepper/NEMA/Nema-17_Mount_Bracket/Nema-17_MountBracket.step | Charles Fox | 2026-12-07 |
 | 05_iso4032_m8_nut.step (sha256 cd409ee163d21afb2d66ebc77891ecedbd7b3a21902dfe54df7222d6924c8c76) | Mechanical Parts/Fasteners/Nuts/Metric/ISO4032_Hex_Nut_M8.step | obijuan | 2026-12-07 |
+| 06_shaft_coupler_4_3.step (sha256 da90eb9b6aa3584695e6de21c04800d178adcc1342187f042e26eeaf75e621aa) | Mechanical Parts/Fasteners/Shaft Couplers & Dowel Pins/ShaftCoupler_4mm_to_3mm_setscrew_M3.step | 18turbo | 2026-12-07 |
+| 07_rc_wheel_17mm_hex.step (sha256 3268e32095e339669762b4f666d28e0f4d3fc9dc5e5efe5c414c5308a9e21c86) | Mechanical Parts/Wheels/Wheel-RC-1:8-17mm-hex/Wheel-RC-1:8-17mm-hex.step | Charles Fox | 2026-12-07 |
 
 Author = the account that first committed that STEP file to FreeCAD-library (GitHub commit history).
