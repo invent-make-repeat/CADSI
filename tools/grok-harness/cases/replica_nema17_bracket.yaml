@@ -1,0 +1,125 @@
+id: replica_nema17_bracket
+title: 'Replica: NEMA 17 motor mount bracket'
+prompt: 'Start a new part and replace the placeholder completely. Make an L-shaped angle bracket from one closed loop drawn
+  in the XZ plane and extruded 50 mm toward +Y (Y 0 to 50). The loop, as (X, Z): a line from (-47, 0) to (0, 0); an arc of
+  radius 3 centred at (0, 3) from (0, 0) to (3, 3) (the rounded outside of the bend); then straight lines through (3, 50),
+  (0, 50), (0, 3), (-47, 3) and back to (-47, 0). Base 3 mm thick, upright 3 mm thick and 50 mm tall.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Electrical Parts/Motors/Stepper/NEMA/Nema-17_Mount_Bracket/Nema-17_MountBracket.step,
+  first committed by Charles Fox; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 04_nema17_bracket.step
+  sha256: ee28ab7d424d166a28d2e92eabe38c1a5dab59d0ca169cd2e3516e0e8015af41
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Electrical Parts/Motors/Stepper/NEMA/Nema-17_Mount_Bracket/Nema-17_MountBracket.step
+  author: Charles Fox
+reference: fixtures/replica/refs/04_nema17_bracket.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Make an L-shaped angle bracket from one closed loop drawn
+    in the XZ plane and extruded 50 mm toward +Y (Y 0 to 50). The loop, as (X, Z): a line from (-47, 0) to (0, 0); an arc
+    of radius 3 centred at (0, 3) from (0, 0) to (3, 3) (the rounded outside of the bend); then straight lines through (3,
+    50), (0, 50), (0, 3), (-47, 3) and back to (-47, 0). Base 3 mm thick, upright 3 mm thick and 50 mm tall.'
+- prompt: 'Add two triangular gussets inside the bend, 3 mm thick, joined: one from Y = 0 to 3 and one from Y = 47 to 50.
+    In XZ each is a right triangle with corners (0, 3), (-15, 3) and (0, 23), with its two sharp corners rounded to 1 mm radius;
+    sketches have no fillet, so draw it as lines and tangent arcs: line (0,3)-(-13,3); arc centre (-13,4) r 1 to (-13.8,4.6);
+    line to (-1.8,20.6); arc centre (-1,20) r 1 to (0,20); line back to (0,3). Make the second gusset by mirroring the first
+    across the plane Y = 25. Check Y bounds stay 0 to 50 and there is one solid.'
+- prompt: 'Fillet the inside corner of the bend with a 0.5 mm radius: the edge along Y at X = 0, Z = 3, between the gussets
+    (Y 3 to 47).'
+- prompt: 'Chamfer four outer corners by 4 mm at 45 degrees: the short edges along Z at (X = -47, Y = 0) and (X = -47, Y =
+    50), and the short edges along X at (Y = 0, Z = 50) and (Y = 50, Z = 50). Pick them by position and keep 4 mm.'
+- prompt: 'Round both ends of each of those four chamfers with a 1 mm fillet: the 8 short edges where a chamfer face meets
+    its neighbouring side face (edge(<chamfer face>|<side face>)). Expect 8 new radius-1 cylindrical faces.'
+- prompt: Cut two slots straight through the base plate (Z 0 to 3), 4 mm wide with fully rounded ends, centre lines along
+    X from X = -37 to X = -7, one at Y = 10 and one at Y = 40.
+- prompt: Cut a 22.5 mm diameter hole straight through the upright along X, centred at Y = 25, Z = 28.75 (a cylinder cut along
+    X from X = -1, 5 mm long).
+- prompt: Cut four 4 mm diameter holes straight through the upright along X, centred at (Y, Z) = (9.5, 13.35), (40.5, 13.35),
+    (9.5, 44.35) and (40.5, 44.35), as cylinder cuts along X from X = -1, 5 mm long.
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Make an L-shaped angle bracket from one closed outline drawn
+    in the XZ plane and extruded 50 mm so it spans Y = 0 to Y = 50 (check the extrude goes toward +Y). The outline points,
+    as (X, Z): (-47, 0), (3, 0), (3, 50), (0, 50), (0, 3), (-47, 3). So the base leg is 3 mm thick (Z 0 to 3) reaching to
+    X = -47, and the upright leg is 3 mm thick (X 0 to 3) rising to Z = 50.'
+  - 'Round the outside corner of the bend with a 3 mm radius: that is the edge running along Y at X = 3, Z = 0. Leave the
+    inside corner sharp for now.'
+  - 'The outside round has to be exactly 3 mm, not 2.9. Since the fillet tool won''t take 3 mm there, put the round into the
+    outline instead: remove the fillet feature and, in the outline, replace the corner point (3, 0) with a 90 degree arc of
+    radius 3 centred at (0, 3), running from (0, 0) to (3, 3).'
+  - 'That outline is wrong now (volume dropped to about 10928 mm3; the L should be about 14530 mm3 with the 3 mm round). Please
+    rebuild the sketch as one closed loop made of three pieces that meet end to end: (1) a line from (-47, 0) to (0, 0); (2)
+    the arc of radius 3 centred at (0, 3) from (0, 0) counter-clockwise to (3, 3); (3) an open polyline (closed=False) from
+    (3, 3) through (3, 50), (0, 50), (0, 3), (-47, 3) and back to (-47, 0). No other points or extra lines. Extrude it 50
+    mm toward +Y as before.'
+  - '(New chat.) The current bracket outline is wrong and the last fixes kept failing with "polyline ''outline'' repeats point
+    2": a two-point polyline is closed by default, so it doubles back on itself. Replace the whole sketch with: s.line from
+    (-47, 0) to (0, 0); s.arc centred (0, 3), radius 3, from 270 to 360 degrees (it runs from (0, 0) to (3, 3)); then s.polyline
+    with closed=False through (3, 3), (3, 50), (0, 50), (0, 3), (-47, 3), (-47, 0). Keep the extrude of 50 mm toward +Y. The
+    result should be about 14453 mm3 with one cylindrical face of radius 3.'
+  - 'Add two triangular stiffening gussets inside the bend, joined to the bracket. Each is 3 mm thick: one spans Y = 0 to
+    3 and the other Y = 47 to 50 (flush with the two ends). In the XZ plane each gusset is a right triangle with corners at
+    (X, Z) = (0, 3), (-15, 3) and (0, 23), so it sits on top of the base and against the inside of the upright. Round the
+    triangle''s two sharp corners, at (-15, 3) and (0, 23), with a 1 mm radius in the sketch, and leave the right-angle corner
+    square.'
+  - 'The gussets came out wrong: the second one is at Z 47..67 instead of Y 47..50, and the corner arcs are loose curves (sketches
+    have no fillet). Please remove both gusset sketches, both gusset extrudes and the gusset_rounds fillet, then redo it like
+    this. One sketch on XZ, a single closed loop of lines and arcs (all in (X, Z)): line (0, 3) to (-13, 3); arc centred (-13,
+    4) radius 1 from (-13, 3) to (-13.8, 4.6) (angles 143.13 to 270 degrees); line (-13.8, 4.6) to (-1.8, 20.6); arc centred
+    (-1, 20) radius 1 from (-1.8, 20.6) to (0, 20) (angles 0 to 143.13 degrees); line (0, 20) back to (0, 3). Extrude it 3
+    mm toward +Y (Y 0 to 3) and join. For the second gusset, extrude the same profile from Y = 47 to Y = 50 (for example a
+    sketch on a construction plane offset 47 mm from XZ toward +Y, or a mirror across the plane Y = 25). Check the bounds
+    stay Y 0..50, Z 0..50.'
+  - 'Two problems with the gussets: the corner arcs were dropped (the profile is now plain straight lines), and gusset2 sits
+    at Y -47..-44 because a plane offset from XZ moves toward -Y (the XZ normal is -Y); the bounds show Y from -47. Please
+    fix: (1) gusset_profile must be the loop of three lines and two arcs I gave: line (0,3)-(-13,3); arc centre (-13,4) r
+    1 from 143.13 to 270 degrees; line (-13.8,4.6)-(-1.8,20.6); arc centre (-1,20) r 1 from 0 to 143.13 degrees; line (0,20)-(0,3).
+    Use a = math.degrees(math.atan2(0.6, -0.8)) for the 143.13 so the arc ends meet the lines exactly. (2) Drop gusset2''s
+    plane, sketch and extrude, and instead mirror gusset1 across a construction plane at Y = 25 (model.plane on XZ with offset
+    -25). Expect Y bounds 0..50 and two cylindrical faces of radius 1 per gusset.'
+  - 'One small change only: in gusset_profile, replace the polyline with five separate entities that meet end to end, so the
+    two sharp corners are rounded. Use exactly: a = math.degrees(math.atan2(0.6, -0.8)); s.line(''g_l1'', (0, 3), (-13, 3));
+    s.arc(''g_a1'', (-13, 4), 1, a, 270); s.line(''g_l2'', (-13.8, 4.6), (-1.8, 20.6)); s.arc(''g_a2'', (-1, 20), 1, 0, a);
+    s.line(''g_l3'', (0, 20), (0, 3)). Leave everything else as it is for now, build, and tell me the volume and how many
+    cylindrical faces of radius 1 there are.'
+  - 'Good. Now the second gusset: it is currently a separate floating body at Y -47..-44 (an offset plane from XZ goes toward
+    -Y). Delete gusset2_plane, gusset2_profile and the gusset2 extrude. Instead add model.plane(''mid_y'', on=''XZ'', offset=-25)
+    (that plane sits at Y = 25) and model.mirror(''gusset2'', ''mid_y'', features=[''gusset1'']). Build and check: one solid,
+    Y bounds 0 to 50, four cylindrical faces of radius 1.'
+  - 'Fillet the inside corner of the bend with a 0.5 mm radius: the edge along Y at X = 0, Z = 3, which now runs between the
+    two gussets (from Y = 3 to Y = 47). Pick it by checking edge positions; don''t touch any other edge.'
+  - 'Chamfer four outer corners by 4 mm (equal 45 degree chamfers): the two corners at the free end of the base, i.e. the
+    short edges running along Z at (X = -47, Y = 0) and (X = -47, Y = 50); and the two top corners of the upright, i.e. the
+    short edges running along X at (Y = 0, Z = 50) and (Y = 50, Z = 50). Pick the edges by position and confirm four new flat
+    45 degree faces.'
+  - The chamfers are on the right four edges now, but they must be 4 mm, not 1.5 mm. The earlier 'doesn't fit' messages came
+    from the edges you tried first. Change both chamfer distances to 4 and rebuild; volume should drop by about 96 mm3 from
+    the unchamfered part.
+  - 'Round the two ends of each chamfer with a 1 mm fillet: that is the 8 short edges where the four 45 degree chamfer faces
+    meet their neighbouring side faces (two edges per chamfer, each 3 mm long, running through the plate thickness). Pick
+    them by position. Expect 8 new cylindrical faces of radius 1.'
+  - 'The chamfer_rounds fillet failed and its list includes gusset edges, which I don''t want. Replace its edge list with
+    exactly these 8 edges (each is a chamfer face meeting one of its two neighbouring side faces): edge(base_free_corners.face(edge(bracket.side(rest.side4)|bracket.start))|bracket.side(rest.side4));
+    edge(base_free_corners.face(edge(bracket.side(rest.side4)|bracket.start))|bracket.start); edge(base_free_corners.face(edge(bracket.end|bracket.side(rest.side4)))|bracket.side(rest.side4));
+    edge(base_free_corners.face(edge(bracket.end|bracket.side(rest.side4)))|bracket.end); edge(upright_top_corners.face(edge(bracket.side(rest.side1)|bracket.start))|bracket.side(rest.side1));
+    edge(upright_top_corners.face(edge(bracket.side(rest.side1)|bracket.start))|bracket.start); edge(upright_top_corners.face(edge(bracket.end|bracket.side(rest.side1)))|bracket.side(rest.side1));
+    edge(upright_top_corners.face(edge(bracket.end|bracket.side(rest.side1)))|bracket.end). Radius 1 mm. Build and confirm
+    8 new radius-1 cylindrical faces (14 cylindrical faces in total).'
+  - Cut two slots straight through the base plate (Z 0 to 3). Each slot is 4 mm wide with fully rounded ends (end radius 2
+    mm), and its centre line runs along X from X = -37 to X = -7. One slot is centred at Y = 10 and the other at Y = 40.
+  - Cut a 22.5 mm diameter hole straight through the upright (along X, through X = 0 to 3), centred at Y = 25, Z = 28.75.
+  - 'Thanks for flagging it. The hole points are in that face''s own sketch coordinates, not (Y, Z), so it missed. Replace
+    upright_hole with a plain cylinder cut along X: radius 11.25, starting at X = -1 and 5 mm long in +X, centred at Y = 25,
+    Z = 28.75. Confirm one new cylindrical face of radius 11.25.'
+  - 'Last feature: four 4 mm diameter holes straight through the upright along X (the motor screw holes), centred at (Y, Z)
+    = (9.5, 13.35), (40.5, 13.35), (9.5, 44.35) and (40.5, 44.35). Make them the same way as the big hole (cylinder cuts along
+    X from X = -1, 5 mm long). Confirm four new radius-2 cylindrical faces.'

@@ -1,0 +1,48 @@
+id: replica_heb100_profile
+title: 'Replica: HE-B 100 beam section, 50 mm long'
+prompt: 'Start a new part and replace the placeholder completely. Make a 50 mm long H-beam section: draw its cross-section
+  on the XY plane as one single closed polyline through the 12 corners of the H, centred on the origin, and extrude it 50
+  mm in +Z (Z from 0 to 50). The section is 100 mm wide in X and 100 mm tall in Y: two flanges 100 mm long in X and 10 mm
+  thick (Y 40 to 50 and Y -50 to -40) joined by a 6 mm thick web (X -3 to 3). Expect 14 flat faces.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Profiles EN/DIN1025-2
+  HE-B-Profiles/HE-B-Profile 100 DIN1025-2 S235JR.step, first committed by Peta-T; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 02_heb100_profile.step
+  sha256: 5935d7e56892e45022901276937d4086ece53b01c8970669102df3b1a88487c1
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Profiles EN/DIN1025-2 HE-B-Profiles/HE-B-Profile
+    100 DIN1025-2 S235JR.step
+  author: Peta-T
+reference: fixtures/replica/refs/02_heb100_profile.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Make a 50 mm long H-beam section: draw its cross-section
+    on the XY plane as one single closed polyline through the 12 corners of the H, centred on the origin, and extrude it 50
+    mm in +Z (Z from 0 to 50). The section is 100 mm wide in X and 100 mm tall in Y: two flanges 100 mm long in X and 10 mm
+    thick (Y 40 to 50 and Y -50 to -40) joined by a 6 mm thick web (X -3 to 3). Expect 14 flat faces.'
+- prompt: 'Round the four inside corners where the web meets the flanges with 12 mm radius fillets: the four edges along Z
+    at X = ±3, Y = ±40. Leave the outer corners sharp. If a fillet does not fit, first check the chosen edges are at those
+    positions; keep 12 mm.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Make a 50 mm long H-beam (I-beam) section: draw its cross-section
+    on the XY plane, centred on the origin, and extrude it 50 mm in +Z (Z from 0 to 50). The section is 100 mm wide in X and
+    100 mm tall in Y. It has two flanges, each 100 mm long in X and 10 mm thick: one from Y = 40 to 50 and one from Y = -50
+    to -40. A 6 mm thick web (X from -3 to 3) joins the two flanges.'
+  - 'The section came out split into many faces (24 flat faces; a clean H-beam has 14) and the web rectangle is off-centre.
+    Please redraw the cross-section as one single closed outline, a polyline through the 12 corner points of the H, so each
+    side of the beam is one face. Keep the same sizes: flanges 100 x 10 mm at Y 40..50 and Y -50..-40, web 6 mm thick from
+    X -3 to 3, extruded 50 mm in +Z.'
+  - Now round the four inside corners where the web meets the flanges with 12 mm radius fillets. These are the four edges
+    that run along Z at X = ±3, Y = ±40. Leave the outer corners sharp.
+  - The fillets are now on the right four edges, but the radius must be 12 mm, not 4.9. The 4.9 mm limit was for the edges
+    you picked first (the flange tips). Change the radius in inner_fillet to 12 and rebuild.

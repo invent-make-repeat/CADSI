@@ -1,0 +1,33 @@
+id: replica_din125_m8_washer
+title: 'Replica: DIN 125 M8 flat washer'
+prompt: Start a new part and replace the placeholder completely. Make a flat round disc 16 mm in diameter and 1.8 mm thick,
+  centred on the origin, with its bottom face on the XY plane (Z from 0 to 1.8 mm).
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Fasteners/Washers/Metric/DIN
+  125 class 4 M8 Flat Washer.step, first committed by Normand C; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 01_din125_m8_washer.step
+  sha256: 53b5666c7796144a9c9d8eb3077dfda79a81c8d49535856093ab48d44a25082d
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Fasteners/Washers/Metric/DIN 125 class
+    4 M8 Flat Washer.step
+  author: Normand C
+reference: fixtures/replica/refs/01_din125_m8_washer.py
+steps:
+- prompt: Start a new part and replace the placeholder completely. Make a flat round disc 16 mm in diameter and 1.8 mm thick,
+    centred on the origin, with its bottom face on the XY plane (Z from 0 to 1.8 mm).
+- prompt: Now cut a hole 8.4 mm in diameter straight through the centre of the disc.
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - Start a new part and replace the placeholder completely. Make a flat round disc 16 mm in diameter and 1.8 mm thick, centred
+    on the origin, with its bottom face on the XY plane (Z from 0 to 1.8 mm).
+  - Now cut a hole 8.4 mm in diameter straight through the centre of the disc.

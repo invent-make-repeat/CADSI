@@ -203,7 +203,7 @@ can use an agent token as a bearer header.
   and `test/run-agent-test.sh`): `GET /api/v1/agent/library/documents[?refresh=1]` lists every document the library absorbed
   (name, kind, revision, id, state, and the library file it came from with `exists`), including documents whose file was
   already deleted. It answers from the Worker's records and does not wake CAD; `refresh=1` asks CAD (wakes it) and updates the
-  records. `GET .../documents/<id>`, `GET .../documents/folders`, `POST .../documents/<id>/rename {"name"}` (a new revision),
+  records. `GET .../documents/<id>`, `GET .../documents/folders`, `POST .../documents/folders {"name", "parent_id"|"parent_path"?}` (a subfolder inside the token's own library folder only; an existing name is returned), `POST .../documents/<id>/rename {"name"}` (a new revision),
   `POST .../documents/<id>/move {"folder_id"|"folder_path"}`, `DELETE .../documents/<id>` (moves to CAD SI Trash; the person can
   restore it; refused while other documents link to it unless `{"allow_in_use": true}`). Each names one document by id, refuses
   with a reason if it can't be done, and never changes another. Changes wake CAD and take the same per-account lock as the sync.

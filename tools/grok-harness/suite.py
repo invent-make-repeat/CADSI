@@ -356,6 +356,23 @@ def _register_step_edit_cases():
 _register_step_edit_cases()
 
 
+# --- replica cases (cases/replica_*.yaml): rebuild a public STEP part from timeline prompts, check it is exact -----------
+def _register_replica_cases():
+    try:
+        import replica_check as rc
+        cases = rc.replica_cases()
+    except Exception:
+        return
+    for cid, raw in cases.items():
+        if cid in T:
+            continue
+        T[cid] = {'prompt': raw['steps'][0]['prompt'], 'rule': None, 'group': 'replica', 'base': rc.STARTER.read_text(encoding='utf-8'),
+                  'selection': None, 'replica_steps': [s['prompt'] for s in raw['steps']], 'raw': raw}
+
+
+_register_replica_cases()
+
+
 def summarize(geo):
     types = {}
     for f in geo.get('faces', []):

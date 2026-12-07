@@ -6,6 +6,9 @@
 //                                                        refresh=1 asks CAD (WAKES CAD). With path=, also says whether that
 //                                                        file is absorbed yet, pending, or why not (the absorb receipt).
 //   GET    documents/folders                            folders a document can be moved to (WAKES CAD)
+//   POST   documents/folders          {name, parent_id?|parent_path?}   a subfolder inside this account's own library folder
+//                                                        (default parent: the library folder); an existing one of that
+//                                                        name is returned, not duplicated              (WAKES CAD)
 //   GET    documents/<id>[?refresh=1]                   one document (records; refresh=1 WAKES CAD)
 //   GET    documents/<id>/source                        read-back: source, components, links, joints, pinned revisions, class (WAKES CAD)
 //   GET    documents/<id>?class=1                       also the current security class (WAKES CAD)
@@ -56,7 +59,7 @@ import { IMPORTABLE, PYTHON, RESERVED, cadJson, cadState, documentSource, ensure
 import { componentsOf, jointsOf, linkImports } from "./library-source";
 import { buildProblems, checkAgentSource, engineFile, type LinkUse, type Problem } from "./library-check";
 import { INVALID_CLASS, cadClassOf, classLabel, classReply, readLevel, setCadClass, type ClassLevel } from "./doc-class";
-import { folderTree, roleOf, scopeFor, type ShareEnv } from "./shares";
+import { folderTree, roleOf, scopeFor, treeChanged, type ShareEnv } from "./shares";
 import { handleMetadata } from "./library-meta";
 import { handleComments } from "./library-comments";
 import { handleDocMaterial, materialsView } from "./library-material";
@@ -265,7 +268,8 @@ export async function handleAgentDocuments(request: Request, env: LibraryCadEnv,
     });
   }
   if (parts.length === 1 && parts[0] === "folders") {
-    if (method !== "GET") return err(405, "method_not_allowed", "Use GET.", {}, { allow: "GET" });
+    if (method === "POST") return createFolder(request, env, accountId);
+    if (method !== "GET") return err(405, "method_not_allowed", "Use GET to list folders or POST to make one in your library folder.", {}, { allow: "GET, POST" });
     const snap = await snapshot(env);
     const hidden = await foreignFolders(env, accountId, snap.folders);
     const folders = snap.folders.filter((f) => !hidden.has(f.id)).map((f) => ({ id: f.id, name: f.name, path: folderPath(snap.folders, f.id), parent_id: f.parent_id, library: !!f.library }));
@@ -849,6 +853,39 @@ async function reviseDocument(env: LibraryCadEnv, accountId: string, id: string,
 //                              already became (or the one named by document_id).                                (WAKES CAD)
 // Both check the source statically first (library-check.ts), resolve links to this account's own documents, run the hosted
 // build, and only then create or revise. Any refusal lists every problem; nothing is created or changed.
+
+/** POST documents/folders: a subfolder somewhere inside this account's own library folder, nowhere else. */
+async function createFolder(request: Request, env: LibraryCadEnv, accountId: string): Promise<Response> {
+  const parsed = await readBody(request);
+  if ("error" in parsed) return parsed.error;
+  const b = parsed.body;
+  const name = validName(b.name);
+  if (!name || name.length > 80 || name.includes("/")) return err(400, "invalid_name", 'Send "name" as text of 1 to 80 characters, without "/" or control characters.');
+  if (!(await store(env).cadLock(accountId, true))) return err(409, "busy", "Another change or sync for this library is running. Try again in a moment.", {}, { "retry-after": "5" });
+  try {
+    const lib = await ensureFolder(env, accountId);
+    const snap = await snapshot(env);
+    let parent = lib;
+    if (b.parent_id !== undefined || b.parent_path !== undefined) {
+      const where = await targetFolder(env, accountId, snap, { ...(b.parent_id !== undefined ? { folder_id: b.parent_id } : {}), ...(b.parent_path !== undefined ? { folder_path: b.parent_path } : {}) }, true);
+      if (where instanceof Response) return where;
+      if (!where.id) return err(403, "outside_library", "New folders go inside your library folder. Nothing was changed.");
+      parent = where.id;
+    }
+    // The parent must be the library folder or below it.
+    const byId = new Map(snap.folders.map((f) => [f.id, f]));
+    let at: string | null = parent, inside = false;
+    for (let n = 0; at && n < 18; n++) { if (at === lib) { inside = true; break; } at = byId.get(at)?.parent_id ?? null; }
+    if (!inside) return err(403, "outside_library", "New folders go inside your library folder. Nothing was changed.");
+    const existing = snap.folders.find((f) => f.parent_id === parent && f.name === name);
+    if (existing) return json({ created: false, folder: { id: existing.id, name, path: folderPath(snap.folders, existing.id), parent_id: parent }, woke_cad: true });
+    const made = await cadJson<{ id: string }>(env, "/v1/folders", "POST", { name, parent_id: parent });
+    if ((made.status !== 200 && made.status !== 201) || typeof made.body?.id !== "string") return err(502, "cad_refused", "The CAD server did not make the folder.");
+    treeChanged();
+    const folders = [...snap.folders, { id: made.body.id, name, parent_id: parent }];
+    return json({ created: true, folder: { id: made.body.id, name, path: folderPath(folders, made.body.id), parent_id: parent }, woke_cad: true }, 201);
+  } finally { await store(env).cadLock(accountId, false); }
+}
 
 /** `folder_id` (id or null for the top level) or `folder_path`; never another account's library folder. `need` = one is required. */
 async function targetFolder(env: LibraryCadEnv, accountId: string, snap: Snapshot, body: Record<string, unknown>, need: boolean): Promise<{ id: string | null } | { id: undefined } | Response> {

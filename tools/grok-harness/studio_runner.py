@@ -138,6 +138,30 @@ def run_case(st: Studio, spec: dict, cid: str, suite):
     rec = {'case': cid, 'passed': False, 'checks': {}}
     name = f'{PREFIX}{cid[:60]}-{secrets.token_hex(3)}'
     t0 = time.time()
+    if spec.get('group') == 'replica':            # replica: timeline prompts on a new part, each in a fresh chat
+        import replica_check as rc
+        doc = st.create(name, spec['base'])
+        st.internal(doc)
+        for i, prompt in enumerate(spec['replica_steps']):
+            s, b = st.ask(doc, prompt, None)
+            if s != 200:
+                rec['error'] = (b.get('detail') or {}).get('code') or f'http {s}'
+                rec['failed_step'] = i + 1
+                break
+            rec.setdefault('step_replies', []).append((b.get('reply') or '')[:300])
+            u = rec.setdefault('usage', {'requests': 0, 'prompt_tokens': 0, 'completion_tokens': 0})
+            for k in u: u[k] += (b.get('usage') or {}).get(k, 0)
+            if b.get('status') not in (None, 'done') or b.get('error'):
+                rec['model_error'] = b.get('error') or b.get('status')
+        src = st.source(doc) or {}
+        code = (src.get('source') or {}).get('code') or ''
+        rec['final_code'] = code[:4000]
+        res = rc.check_code(code, spec['raw'])
+        rec['checks'] = res.get('checks') or {}
+        rec['replica'] = {k: res.get(k) for k in ('got', 'ref', 'symdiff', 'hausdorff', 'rebuild_error') if k in res}
+        rec['passed'] = bool(res.get('replica')) and 'error' not in rec
+        rec['secs'] = round(time.time() - t0, 1)
+        return rec
     if spec.get('steps'):                        # STEP edit sequence
         import step_edit as sx
         doc = st.create(name, 'import cadquery as cq\nresult = cq.Workplane("XY").box(1, 1, 1)\n')
@@ -256,7 +280,7 @@ def main(argv=None):
                 print(cid, n, 'PASS' if rec['passed'] else 'FAIL', *([] if a.blind else [rec.get('secs'), note]), flush=True)
                 row = registry.result_record(cid, passed=rec['passed'], checks=rec.get('checks') or {}, app_update=a.app_update,
                     commit=a.commit, model=(a.model or 'studio-default'), provider='xai-studio', batch=a.batch, run=n, secs=rec.get('secs'),
-                    extra={**({'error_message': rec['error_message']} if 'error_message' in rec else {}), **({'guidance_sha_len': len(st.guidance)} if st.guidance else {}), **{k: rec[k] for k in ('error', 'status', 'build', 'rule_error', 'rebuild_error', 'reply', 'tools_used', 'geometry', 'model_error', 'failed_step', 'usage', 'build_errors', 'final_code', 'step_codes', 'step_replies') if k in rec}})
+                    extra={**({'error_message': rec['error_message']} if 'error_message' in rec else {}), **({'guidance_sha_len': len(st.guidance)} if st.guidance else {}), **{k: rec[k] for k in ('error', 'status', 'build', 'rule_error', 'rebuild_error', 'reply', 'tools_used', 'geometry', 'model_error', 'failed_step', 'usage', 'build_errors', 'final_code', 'step_codes', 'step_replies', 'replica') if k in rec}})
                 records.append(row)
                 registry.append_results([row])
                 stop = rec.get('error') in ('not_configured', 'missing_scope', 'invalid_token')

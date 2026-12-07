@@ -109,6 +109,16 @@ no-op and on a deliberately wrong edit. Validation reports go to `<corpus>/valid
     python suite.py xai list                       # shows each sequence and its prompts
     python run.py --tag step-edit --times 1 --dry-run
 
+### Replica cases (tag `replica`)
+
+`cases/replica_*.yaml` rebuild a public STEP part (CC-BY 3.0 parts from FreeCAD-library, mirrored in `fixtures/replica/`
+with `fixtures/replica/LICENSES.md`) from plain-English timeline prompts, one feature per prompt, starting from
+`fixtures/replica_starter.py`. `studio_runner.py --tag replica` sends each step in a fresh chat on one new document,
+then `replica_check.py` compares the result with the STEP: volume and area within 0.01%, bounds within 0.001 mm, the
+same face types and counts, one solid, symmetric difference ~0 and a two-way Hausdorff distance <= 0.001 mm (same
+placement required). `fixtures/replica/refs/<model>.py` is a source that passed; `python -m unittest test_replica.py`
+checks the cases, the licences and the checker offline. `timeline_sent` keeps the prompts first sent live, corrections included.
+
 ### Archived cases that never passed
 
 Tutorial and STEP-edit cases that never passed a recorded live run were moved to `cases/archived-failed/` (see the README there). The registry, the suite, and `studio_runner.py` load only YAML files in the top-level `cases/` folder, so those archived cases are not part of future regression runs. They are kept, not deleted. Other groups (plate edits, docs cases, and any later `replica_*` cases) are unchanged.

@@ -31,6 +31,7 @@ RUNNERS = ('grok', 'steve-docs', 'reply')
 FIXTURES = {
     'plate_model': FIXTURES_DIR / 'plate_model.py',
     'plate_legacy': FIXTURES_DIR / 'plate_legacy.py',
+    'replica_starter': FIXTURES_DIR / 'replica_starter.py',   # replica cases: a placeholder the first prompt replaces
 }
 
 

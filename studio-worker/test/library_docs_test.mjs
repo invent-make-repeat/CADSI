@@ -391,6 +391,28 @@ const P = "/api/v1/agent/library/documents";
   ok("move: exactly one document, by id or path, root allowed; foreign/unknown/ambiguous folders and documents refused");
 }
 
+// ---- 6b. make a folder (inside the account's own library folder only) ----
+{
+  const w = await seeded();
+  const P = "/api/v1/agent/library/documents";
+  let r = await w.call("POST", P + "/folders", { body: { name: "cadsi" } });
+  assert.equal(r.status, 201, JSON.stringify(r.json));
+  assert.equal(r.json.folder.parent_id, "f-lib-a"); assert.equal(r.json.folder.path, "Agent library/cadsi");
+  const made = r.json.folder.id;
+  r = await w.call("POST", P + "/folders", { body: { name: "cadsi" } });
+  assert.equal(r.status, 200); assert.equal(r.json.created, false); assert.equal(r.json.folder.id, made);
+  r = await w.call("POST", P + "/folders", { body: { name: "deeper", parent_path: "Agent library/Rails" } });
+  assert.equal(r.status, 201); assert.equal(r.json.folder.parent_id, "f-sub-a");
+  for (const body of [{ name: "x", parent_id: "f-plain" }, { name: "x", parent_id: null }]) assert.equal((await w.call("POST", P + "/folders", { body })).json.detail.code, "outside_library");
+  assert.equal((await w.call("POST", P + "/folders", { body: { name: "x", parent_id: "f-sub-b" } })).status, 404);
+  for (const name of ["", "a/b", "x".repeat(81), 5]) assert.equal((await w.call("POST", P + "/folders", { body: { name } })).json.detail.code, "invalid_name");
+  r = await w.call("POST", P + "/folders", { token: TOK_B, body: { name: "cadsi" } });
+  assert.equal(r.status, 201); assert.equal(r.json.folder.parent_id, "f-lib-b");
+  r = await w.call("POST", `${P}/${D.rail}/move`, { body: { folder_path: "Agent library/cadsi" } });
+  assert.equal(r.status, 200, JSON.stringify(r.json));
+  ok("folders: made only inside the token's own library folder, existing name reused, bad names refused, documents can move in");
+}
+
 // ---- 7. delete ----
 {
   const w = await seeded();

@@ -1,0 +1,48 @@
+id: replica_iso4032_m8_nut
+title: 'Replica: ISO 4032 M8 hex nut'
+prompt: Start a new part and replace the placeholder completely. Make a hexagonal prism 13 mm across the flats and 6.5 mm
+  tall, centred on the Z axis, from Z = 0 to Z = 6.5, with two flats facing +X and -X (X bounds -6.5 to 6.5, Y bounds about
+  -7.51 to 7.51).
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Fasteners/Nuts/Metric/ISO4032_Hex_Nut_M8.step,
+  first committed by obijuan; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 05_iso4032_m8_nut.step
+  sha256: cd409ee163d21afb2d66ebc77891ecedbd7b3a21902dfe54df7222d6924c8c76
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Fasteners/Nuts/Metric/ISO4032_Hex_Nut_M8.step
+  author: obijuan
+reference: fixtures/replica/refs/05_iso4032_m8_nut.py
+steps:
+- prompt: Start a new part and replace the placeholder completely. Make a hexagonal prism 13 mm across the flats and 6.5 mm
+    tall, centred on the Z axis, from Z = 0 to Z = 6.5, with two flats facing +X and -X (X bounds -6.5 to 6.5, Y bounds about
+    -7.51 to 7.51).
+- prompt: 'Give the hex the standard nut corner chamfer on both ends by keeping only the volume it shares with a revolved
+    solid around the Z axis (op="intersect"). The revolved profile in the XZ plane, as (X, Z), is one closed polyline: (0,
+    0), (6.5, 0), (7.5, 0.57735), (7.5, 5.92265), (6.5, 6.5), (0, 6.5).'
+- prompt: Cut an 8 mm diameter hole straight through the nut along the Z axis.
+- prompt: Chamfer both rims of the 8 mm hole (at Z = 6.5 and Z = 0) by 0.5 mm at 45 degrees, so each opening is 9 mm across.
+    Select only those two circular edges.
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - Start a new part and replace the placeholder completely. Make a hexagonal prism 13 mm across the flats and 6.5 mm tall,
+    centred on the Z axis, from Z = 0 to Z = 6.5, with two flats facing +X and -X (corners pointing along +Y and -Y).
+  - 'It''s rotated 30 degrees the wrong way: the bounds show X from -7.51 to 7.51, so the corners point along X. I need the
+    flats facing +X and -X: X bounds -6.5..6.5 and Y bounds -7.51..7.51. Rotate the hexagon by 30 degrees and check the bounds.'
+  - 'Now give the hex the standard nut corner chamfer on both ends. Do it by keeping only the volume the hex shares with a
+    revolved solid around the Z axis (op="intersect"). The revolved profile, drawn in the XZ plane as (X, Z), is one closed
+    polyline: (0, 0), (6.5, 0), (7.5, 0.57735), (7.5, 5.92265), (6.5, 6.5), (0, 6.5). That trims each corner with a 30 degree
+    cone at both ends (meeting the end faces at 13 mm diameter) and a 15 mm diameter cylinder between them. Expect 12 small
+    cone faces and 6 thin cylinder strips; height stays 6.5 and the end faces become 13 mm circles clipped by the flats.'
+  - Cut an 8 mm diameter hole straight through the nut along the Z axis (centred, through both end faces).
+  - Chamfer both rims of the 8 mm hole (where it meets the top face at Z = 6.5 and the bottom face at Z = 0) by 0.5 mm at
+    45 degrees, so each opening is 9 mm across. Select only those two circular edges and confirm two new cone faces.

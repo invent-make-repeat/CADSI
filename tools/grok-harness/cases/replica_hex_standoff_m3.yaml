@@ -1,0 +1,48 @@
+id: replica_hex_standoff_m3
+title: 'Replica: M3 x 12 hex standoff, male/female'
+prompt: Start a new part and replace the placeholder completely. Make a hexagonal prism 5.5 mm across the flats and 12 mm
+  tall, centred on the Z axis, from Z = 0 to Z = 12. Orient it so two of the flat faces face +X and -X (X bounds -2.75 to
+  2.75).
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Fasteners/Standoff/Hex-Standoff-M3-12mm-Male-Female.step,
+  first committed by nicoguaro; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 03_hex_standoff_m3.step
+  sha256: 2cab3c2ecf765ccbebd64363e76dd80420043d9887483e8db494c10ad1f731bd
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Fasteners/Standoff/Hex-Standoff-M3-12mm-Male-Female.step
+  author: nicoguaro
+reference: fixtures/replica/refs/03_hex_standoff_m3.py
+steps:
+- prompt: Start a new part and replace the placeholder completely. Make a hexagonal prism 5.5 mm across the flats and 12 mm
+    tall, centred on the Z axis, from Z = 0 to Z = 12. Orient it so two of the flat faces face +X and -X (X bounds -2.75 to
+    2.75).
+- prompt: 'Add a round stud on the bottom face: 3 mm diameter, centred on the Z axis, sticking straight down 6 mm (from Z
+    = 0 to Z = -6), joined to the hexagon.'
+- prompt: Chamfer the circular edge at the bottom end of the stud (at Z = -6) by 0.5 mm at 45 degrees, so the end face is
+    2 mm across.
+- prompt: 'Drill a plain 3 mm diameter blind hole into the top face of the hexagon (Z = 12), centred, 7 mm deep (flat bottom
+    at Z = 5, no countersink). Then add the drill point as its own cut: a cone 3 mm in diameter at Z = 5 narrowing to a point
+    at Z = 3.5.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - Start a new part and replace the placeholder completely. Make a hexagonal prism 5.5 mm across the flats and 12 mm tall,
+    centred on the Z axis, from Z = 0 to Z = 12. Orient it so two of the flat faces face +X and -X (the corners point along
+    +Y and -Y).
+  - 'Add a round stud on the bottom face: 3 mm diameter, centred on the Z axis, sticking straight down 6 mm (from Z = 0 to
+    Z = -6), joined to the hexagon.'
+  - Chamfer the circular edge at the bottom end of the stud (at Z = -6) by 0.5 mm at 45 degrees, so the end face is 2 mm across.
+  - Drill a 3 mm diameter blind hole into the top face of the hexagon (Z = 12), centred on the Z axis, 7 mm deep so the straight
+    wall ends at Z = 5, with a standard 90 degree drill-point cone at the bottom (cone tip at Z = 3.5).
+  - 'Not quite: the hole has a flat bottom at Z = 5 and a tiny countersink cone at the top, which I don''t want. Remove the
+    countersink (make it a plain 3 mm hole, 7 mm deep). Then add the drill point at the bottom as its own cut: a cone that
+    is 3 mm in diameter at Z = 5 and narrows to a sharp point at Z = 3.5.'

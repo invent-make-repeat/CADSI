@@ -1,0 +1,17 @@
+# Replica STEP fixtures: sources and licenses
+
+All models below come from the FreeCAD-library repository (https://github.com/FreeCAD/FreeCAD-library).
+Its README: "All Parts in this repository are licensed under CC-BY 3.0 http://creativecommons.org/licenses/by/3.0/
+Each Part is copyrighted by and should be attributed to its respective author(s). See commit details to find the authors of each Part."
+CC-BY 3.0 allows redistribution with attribution, so the STEP files are mirrored into the repo's harness fixtures with this note.
+Only the STEP geometry was used; no FCStd or other feature-tree files were opened.
+
+| file | source path in FreeCAD-library | author (from commit history) | retrieved |
+|---|---|---|---|
+| 01_din125_m8_washer.step (sha256 53b5666c7796144a9c9d8eb3077dfda79a81c8d49535856093ab48d44a25082d) | Mechanical Parts/Fasteners/Washers/Metric/DIN 125 class 4 M8 Flat Washer.step | Normand C | 2026-12-07 |
+| 02_heb100_profile.step (sha256 5935d7e56892e45022901276937d4086ece53b01c8970669102df3b1a88487c1) | Mechanical Parts/Profiles EN/DIN1025-2 HE-B-Profiles/HE-B-Profile 100 DIN1025-2 S235JR.step | Peta-T | 2026-12-07 |
+| 03_hex_standoff_m3.step (sha256 2cab3c2ecf765ccbebd64363e76dd80420043d9887483e8db494c10ad1f731bd) | Mechanical Parts/Fasteners/Standoff/Hex-Standoff-M3-12mm-Male-Female.step | nicoguaro | 2026-12-07 |
+| 04_nema17_bracket.step (sha256 ee28ab7d424d166a28d2e92eabe38c1a5dab59d0ca169cd2e3516e0e8015af41) | Electrical Parts/Motors/Stepper/NEMA/Nema-17_Mount_Bracket/Nema-17_MountBracket.step | Charles Fox | 2026-12-07 |
+| 05_iso4032_m8_nut.step (sha256 cd409ee163d21afb2d66ebc77891ecedbd7b3a21902dfe54df7222d6924c8c76) | Mechanical Parts/Fasteners/Nuts/Metric/ISO4032_Hex_Nut_M8.step | obijuan | 2026-12-07 |
+
+Author = the account that first committed that STEP file to FreeCAD-library (GitHub commit history).
