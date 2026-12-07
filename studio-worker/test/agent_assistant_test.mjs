@@ -197,7 +197,7 @@ async function testWorld({ key = "test-key-not-real", scope = "libraries:write a
   w.cad.docs.set(ZZ, { id: ZZ, name, kind: "part", revision: 1, code: "import cadquery as cq\nresult = cq.Workplane().box(10, 10, 2)\n", files: {}, links: {}, folder_id: "f-lib-a", preview_build_id: "b0", updated_at: "t", classification: cls });
   await w.authStore.cadDocNote(A, ZZ, { name, kind: "part", revision: 1, state: "present", checked: true });
   w.authors = [];
-  const geo = (d) => ({ document_id: d.id, revision: d.revision, built: true, solids: 1, volume: d.revision * 100, area: 10, bounds: [-5, 5, -5, 5, -1, 1], face_types: { PLANE: 6 }, faces: [{ id: "face:0", type: "PLANE" }], edges: [] });
+  const geo = (d) => ({ document_id: d.id, revision: d.revision, built: true, solids: 1, volume: d.revision * 100, area: 10, bounds: [-5, 5, -5, 5, -1, 1], face_types: { PLANE: 6 }, faces: [{ id: "face:0", type: "PLANE" }], edges: [], ...(String(d.code).includes("BADFACE") ? { feature_problems: [{ id: "h1", kind: "hole", status: "error", error: "Unknown face reference 'body.top'." }] } : {}) });
   const stub = { async fetch(request) {
     const url = new URL(request.url);
     if (request.method !== "GET") w.authors.push(request.headers.get("x-cadsi-author"));
@@ -334,6 +334,13 @@ const tc = (name, args = {}) => ({ content: "", tool_calls: [{ id: "c" + Math.ra
   const rnu2 = await callAs(w, TOK_T, "POST", AP(), { prompt: "Add a boss" });
   assert.equal(xaiCalls.length, 3, "two nudges at most"); assert.equal(rnu2.json.build.attempts, 0);
   assert.ok(rnu2.json.usage && typeof rnu2.json.usage.requests === "number");
+  // a feature the engine skipped makes cad_build report a failed build, and a reply on top of it is sent back once
+  xaiCalls = []; fakeXai([tc("cad_read"), tc("cad_build", { code: "# BADFACE\nimport cadquery as cq\nresult = cq.Workplane().box(10, 10, 6)\n" }), { content: "Done." }, { content: "Sorry, the hole is missing." }]);
+  const rfp = await callAs(w, TOK_T, "POST", AP(), { prompt: "Add a hole on top" });
+  const buildMsg = xaiCalls[2].body.messages.find((m) => m.role === "tool" && /BUILD FAILED/.test(m.content));
+  assert.ok(buildMsg, "the tool result says BUILD FAILED"); assert.match(buildMsg.content, /Unknown face reference/);
+  assert.equal(rfp.json.build.succeeded, 0); assert.equal(rfp.json.feature_problems_at_end, 1);
+  assert.match(JSON.stringify(xaiCalls[3].body.messages.at(-1)), /did not apply/); assert.equal(rfp.json.reply, "Sorry, the hole is missing.");
   ok("Grok run builds through the agent API as the Bot and returns reply, revision and geometry");
 }
 // ---- round cap and model errors ----

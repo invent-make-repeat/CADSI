@@ -175,6 +175,7 @@ async function runLoop(env: AssistantEnv, forward: Forward, origin: string, auth
   messages.push({ role: "user", content: prompt });
 
   let nudges = 0;
+  let lastFeatureProblems = 0, featureNudged = false;
   const guardOn = !CHANGE_INTENT.test(prompt);
   let before: Json | null = null, beforeTaken = false;
   let lastRead: { revision: number; files: Json } | null = null;
@@ -229,7 +230,14 @@ async function runLoop(env: AssistantEnv, forward: Forward, origin: string, auth
       const g = await geometryOf(env, id, null, false);
       const out: Json = { built: true, updated: true, revision: lastRead!.revision, geometry: g.body };
       const fp = (g.body.feature_problems ?? []) as Json[];
-      if (fp.length) out.feature_problems_note = `WARNING: ${fp.length} feature(s) did not apply and changed nothing (see geometry.feature_problems, e.g. ${String(fp[0]!.id)}: ${String(fp[0]!.error ?? fp[0]!.status).slice(0, 160)}). The part is NOT what the source says. Fix them before replying.`;
+      lastFeatureProblems = fp.length;
+      if (fp.length) {
+        // Test route: a feature the engine skipped counts as a FAILED build, so it cannot be missed.
+        builds[builds.length - 1]!.ok = false;
+        builds[builds.length - 1]!.feature_errors = fp.length;
+        buildErrors.push(JSON.stringify({ code: "feature_errors", problems: fp.slice(0, 5) }).slice(0, 1200));
+        return { built: false, error: `BUILD FAILED: ${fp.length} feature(s) did not apply and changed nothing. The source was saved as revision ${String(lastRead!.revision)}, but the part is NOT what it says. Fix every problem below (usually a wrong face, edge or feature name), rebuild, and do not reply until a build has no feature_problems.`, feature_problems: fp.slice(0, 20), revision: lastRead!.revision, geometry: g.body, hint: BUILD_ERROR_HINT };
+      }
       if (guardOn) {
         const warning = editWarning(before, g.body);
         if (warning) out.edit_warning = warning;
@@ -263,6 +271,11 @@ async function runLoop(env: AssistantEnv, forward: Forward, origin: string, auth
     messages.push({ role: "assistant", content: msg.content ?? "", ...(calls.length ? { tool_calls: calls } : {}) });
     if (!calls.length) {
       // A reply with no successful build for a request to build or change something is an unchecked claim: ask for the work once or twice.
+      if (!featureNudged && lastFeatureProblems > 0) {
+        featureNudged = true;
+        messages.push({ role: "user", content: `The last build still has ${lastFeatureProblems} feature(s) that did not apply (feature_problems). Do not say it is done: fix them and rebuild, or say plainly which features are missing.` });
+        continue;
+      }
       if (nudges < 2 && !builds.some((b) => b.ok) && (CHANGE_INTENT.test(prompt) || BUILD_INTENT.test(prompt))) {
         nudges++;
         messages.push({ role: "user", content: "You have not run a successful cad_build in this conversation turn, so the document has not changed. Do not say it is done. Read the document, build the change with cad_build, check the result with cad_inspect, then reply." });
@@ -280,7 +293,7 @@ async function runLoop(env: AssistantEnv, forward: Forward, origin: string, auth
   }
 
   // Keep the conversation like the desktop does (tool calls and results included), with long results shortened.
-  let kept = messages.slice(1).map((m) => (m.role === "tool" && typeof m.content === "string" && m.content.length > 6000 ? { ...m, content: (m.content as string).slice(0, 6000) + "…(shortened)" } : m));
+  let kept = messages.slice(1).map((m) => (m.role === "tool" && typeof m.content === "string" && m.content.length > 1500 ? { ...m, content: (m.content as string).slice(0, 1500) + "…(shortened)" } : m));
   while (kept.length > 120 || (kept.length && kept[0]!.role !== "user")) kept = kept.slice(1);
   history.messages = kept; delete history.turns;
   await env.DATA.put(convKey, JSON.stringify(history), { httpMetadata: { contentType: "application/json" } });
@@ -292,6 +305,7 @@ async function runLoop(env: AssistantEnv, forward: Forward, origin: string, auth
     document_id: id, revision: ((finalDoc.body.document ?? {}) as Json).revision ?? null,
     usage,
     build_errors: buildErrors.slice(-4),
+    feature_problems_at_end: lastFeatureProblems,
     build: { attempts: builds.length, succeeded: builds.filter((b) => b.ok).length, last_ok: builds.length ? builds[builds.length - 1]!.ok : null },
     geometry: g.status === 200 ? g.body : null, tools_used: toolsUsed, elapsed_ms: now() - started, author: "bot",
   });

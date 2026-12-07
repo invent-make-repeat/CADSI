@@ -97,13 +97,14 @@ class Studio:
             print(f'pacing: {len(self.ask_times)} runs in the last hour, waiting {int(wait)}s', flush=True)
             time.sleep(min(wait, 120))
 
+    model = None      # optional xAI model override (the route's default otherwise)
     guidance = None   # extra guidance text sent with every prompt (server appends it to Grok's instructions)
 
     def ask(self, doc_id, prompt, conversation_id=None):
-        body = {'prompt': prompt, **({'conversation_id': conversation_id} if conversation_id else {}), **({'guidance': self.guidance} if self.guidance else {})}
+        body = {'prompt': prompt, **({'conversation_id': conversation_id} if conversation_id else {}), **({'guidance': self.guidance} if self.guidance else {}), **({'model': self.model} if self.model else {})}
         for _ in range(40):
             self._pace()
-            s, b = self.call('POST', f'/documents/{doc_id}/assistant', body)
+            s, b = self.call('POST', f'/documents/{doc_id}/assistant', body, timeout=1000)  # route cap is 8 min of model time plus builds
             if s in (409, 429) and (b.get('detail') or {}).get('code') in ('busy', 'rate_limited'):
                 print('server asked us to wait (' + (b.get('detail') or {}).get('code') + '); sleeping 75s', flush=True)
                 time.sleep(75)
@@ -147,6 +148,7 @@ def run_case(st: Studio, spec: dict, cid: str, suite):
         def feats():
             src = st.source(doc) or {}
             code = (src.get('source') or {}).get('code') or ''
+            rec.setdefault('step_codes', []).append(code[:3000])
             return sx.features(sx.shape_from_code(code, imports, {sha: sha}))
         before, conv, ok_all = feats(), None, True
         for i, step in enumerate(spec['steps']):
@@ -158,6 +160,7 @@ def run_case(st: Studio, spec: dict, cid: str, suite):
                 break
             rec['status'] = b.get('status')
             rec['reply'] = (b.get('reply') or '')[:400]
+            rec.setdefault('step_replies', []).append(rec['reply'][:300])
             rec['tools_used'] = (rec.get('tools_used') or []) + (b.get('tools_used') or [])
             u = rec.setdefault('usage', {'requests': 0, 'prompt_tokens': 0, 'completion_tokens': 0})
             for k in u: u[k] += (b.get('usage') or {}).get(k, 0)
@@ -219,7 +222,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('--id'); ap.add_argument('--tag'); ap.add_argument('--times', type=int, default=1)
     ap.add_argument('--batch', default=''); ap.add_argument('--app-update', default='studio'); ap.add_argument('--commit', default='')
-    ap.add_argument('--dry-run', action='store_true'); ap.add_argument('--guidance-file'); ap.add_argument('--blind', action='store_true', help='print only PASS/FAIL per case (held-out sets)'); ap.add_argument('--keep', action='store_true', help='leave the test documents (still zz-harness-)')
+    ap.add_argument('--dry-run', action='store_true'); ap.add_argument('--guidance-file'); ap.add_argument('--model'); ap.add_argument('--blind', action='store_true', help='print only PASS/FAIL per case (held-out sets)'); ap.add_argument('--keep', action='store_true', help='leave the test documents (still zz-harness-)')
     a = ap.parse_args(argv)
     import suite
     ids = a.id.split(',') if a.id else None
@@ -232,6 +235,7 @@ def main(argv=None):
     if not token:
         sys.exit('set CADSI_TEST_BOT_TOKEN (a test-only agent token with assistant:test)')
     st = Studio(token)
+    st.model = a.model
     if a.guidance_file:
         st.guidance = Path(a.guidance_file).read_text(encoding='utf-8')
     records = []
@@ -251,8 +255,8 @@ def main(argv=None):
                     note = (note + ' ').strip() + 'failed:' + ','.join(failed[:8])
                 print(cid, n, 'PASS' if rec['passed'] else 'FAIL', *([] if a.blind else [rec.get('secs'), note]), flush=True)
                 row = registry.result_record(cid, passed=rec['passed'], checks=rec.get('checks') or {}, app_update=a.app_update,
-                    commit=a.commit, model='studio-default', provider='xai-studio', batch=a.batch, run=n, secs=rec.get('secs'),
-                    extra={**({'error_message': rec['error_message']} if 'error_message' in rec else {}), **({'guidance_sha_len': len(st.guidance)} if st.guidance else {}), **{k: rec[k] for k in ('error', 'status', 'build', 'rule_error', 'rebuild_error', 'reply', 'tools_used', 'geometry', 'model_error', 'failed_step', 'usage', 'build_errors', 'final_code') if k in rec}})
+                    commit=a.commit, model=(a.model or 'studio-default'), provider='xai-studio', batch=a.batch, run=n, secs=rec.get('secs'),
+                    extra={**({'error_message': rec['error_message']} if 'error_message' in rec else {}), **({'guidance_sha_len': len(st.guidance)} if st.guidance else {}), **{k: rec[k] for k in ('error', 'status', 'build', 'rule_error', 'rebuild_error', 'reply', 'tools_used', 'geometry', 'model_error', 'failed_step', 'usage', 'build_errors', 'final_code', 'step_codes', 'step_replies') if k in rec}})
                 records.append(row)
                 registry.append_results([row])
                 stop = rec.get('error') in ('not_configured', 'missing_scope', 'invalid_token')
