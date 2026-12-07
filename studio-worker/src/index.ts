@@ -10,6 +10,7 @@ import { handleMcpOAuth, isMcpOAuthPath } from "./mcp-oauth";
 import { COMMENT_PATH, withCommentScope, withWho } from "./comments-who";
 import { personAuthor, undoRefused, withAuthor } from "./doc-author";
 import { STUDIO_COSTS, handleRecovery, handleStudioCosts } from "./private-costs";
+import { handleStudioFeedback, isStudioFeedbackPath } from "./feedback";
 import { publicGuard, sweepGrants } from "./confidential";
 import type { LibraryCadEnv } from "./library-cad";
 export { AuthStore } from "./auth";
@@ -522,7 +523,7 @@ export default {
     // The one gate: the CAD SI session (cookie from the emailed code). Without it only the static app and the sign-in /
     // desktop-OAuth routes answer; anything that wakes CAD or reads or writes models is 401.
     const person = await webPerson(request, env);
-    if (!person && (url.pathname === "/info" || url.pathname === "/storage" || url.pathname === "/studio/ready" || isOwnLibraryPath(url.pathname) || isStudioPagesPath(url.pathname) || isStudioProductsPath(url.pathname) || SHARE_PATH.test(url.pathname) || STUDIO_COSTS.test(url.pathname)
+    if (!person && (url.pathname === "/info" || url.pathname === "/storage" || url.pathname === "/studio/ready" || isOwnLibraryPath(url.pathname) || isStudioPagesPath(url.pathname) || isStudioProductsPath(url.pathname) || isStudioFeedbackPath(url.pathname) || SHARE_PATH.test(url.pathname) || STUDIO_COSTS.test(url.pathname)
       || (CAD_PATH.test(url.pathname) && !SIGN_IN_PATH.test(url.pathname)))) return unsigned();
     if (url.pathname === "/info") {
       return Response.json({
@@ -540,6 +541,8 @@ export default {
     if (isStudioPagesPath(url.pathname)) return handleStudioPages(request, env as unknown as PagesEnv, person!);
     // Products (src/products.ts): the top-level object of a library; list, create, open (its docs), change, Trash.
     if (isStudioProductsPath(url.pathname)) return handleStudioProducts(request, env as unknown as PagesEnv, person!);
+    // Feedback (src/feedback.ts): bug reports and enhancement suggestions; the workspace owner approves or declines. Worker + AuthStore only.
+    if (isStudioFeedbackPath(url.pathname)) return handleStudioFeedback(request, env, person!);
     // Folder share (src/shares.ts): who a folder is shared with, and this person's role for a folder or document.
     if (SHARE_PATH.test(url.pathname)) {
       const res = await handleShares(request, env, ctx, person!);

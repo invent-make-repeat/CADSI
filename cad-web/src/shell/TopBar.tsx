@@ -39,7 +39,8 @@ import { useWorkspace } from '@/teams/current';
 import { openCopyDialog } from '@/teams/CopyDialog';
 import { workIn } from '@/teams/switch';
 import styles from './TopBar.module.css';
-import { Undo2, Redo2 } from 'lucide-react';
+import { Undo2, Redo2, MessageSquarePlus } from 'lucide-react';
+import { openStudioFeedback, refreshWaiting, useStudioFeedback } from '@/feedback/studioFeedback';
 import { undoDocument, useLocalHistory } from '@/localHistory';
 
 // experimental: shown with an Experimental pill wherever the workspace is named (owner, 2026-10-18).
@@ -515,6 +516,22 @@ function FeedbackMenu() {
   );
 }
 
+/**
+ * Hosted CAD SI: the feedback icon, between Documentation and MCP. It opens the panel to send a bug report or an enhancement;
+ * the workspace owner also sees how many reports wait for a decision (a number, not only a color).
+ */
+function StudioFeedbackButton() {
+  const waiting = useStudioFeedback((state) => state.waiting);
+  useEffect(() => { void refreshWaiting(); }, []);
+  return (
+    <IconButton label="Send feedback" description={waiting ? `Report a bug or suggest an enhancement. ${waiting} report${waiting === 1 ? '' : 's'} waiting for your decision.` : 'Report a bug or suggest an enhancement.'}
+      onClick={() => openStudioFeedback(waiting ? 'reports' : 'send')} id="studio-feedback-button" className={styles.feedbackButton} data-waiting={waiting || undefined}>
+      <MessageSquarePlus />
+      {waiting > 0 && <span className={styles.feedbackCount} aria-hidden>{waiting > 9 ? '9+' : waiting}</span>}
+    </IconButton>
+  );
+}
+
 const THEMES: { value: ThemeChoice; label: string; icon: typeof Sun }[] = [
   { value: 'light', label: 'Light', icon: Sun },
   { value: 'dark', label: 'Dark', icon: Moon },
@@ -706,6 +723,7 @@ export default function TopBar() {
         <IconButton label="Documentation" shortcut="F1" description="How-tos, concepts and reference, in a new tab." onClick={() => openDocs()} id="docs-button">
           <CircleHelp />
         </IconButton>
+        {isHostedWorkspace() && <StudioFeedbackButton />}
         <Tip label="MCP servers" description="Connect CAD SI to your configured MCP tools">
           <button type="button" className={styles.mcp} onClick={() => void openDesktop('mcp')} data-mcp-button>
             <Plug size={14} />

@@ -21,6 +21,7 @@ import BugReportDialog from './BugReportDialog';
 import ReportsDialog from './ReportsDialog';
 import ClassifyDialog from './ClassifyDialog';
 import ConfidentialDialog from './ConfidentialDialog';
+import StudioFeedbackDialog from '@/feedback/StudioFeedbackDialog';
 import { applyDefaultClass } from '@/state/documentClass';
 import ShareDialog, { pendingShare } from './ShareDialog';
 import CarbonDialog from './CarbonDialog';
@@ -71,6 +72,7 @@ export default function Dialogs() {
       <ShareDialog open={dialog === 'share'} />
       <ClassifyDialog open={dialog === 'classify'} />
       {isHostedWorkspace() && <ConfidentialDialog open={dialog === 'confidential'} />}
+      {isHostedWorkspace() && <StudioFeedbackDialog open={dialog === 'studioFeedback'} />}
       <CarbonDialog open={dialog === 'carbon'} />
       <RmfgDialog open={dialog === 'rmfg'} />
       <RunActionDialog open={dialog === 'runAction'} />

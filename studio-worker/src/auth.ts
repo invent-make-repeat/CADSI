@@ -12,6 +12,7 @@
 //   library API (src/library.ts). The secret is shown once at mint and never stored or logged.
 // - Logs never contain an email address, a code or a token: at most a short hash prefix.
 import { DurableObject } from "cloudflare:workers";
+import { feedbackAdd, feedbackDecide, feedbackList, feedbackQueue, feedbackTables, feedbackTake, type FeedbackContext, type FeedbackStatus, type FeedbackType } from "./feedback-store";
 
 export interface AuthEnv {
   AUTH: DurableObjectNamespace<AuthStore>;
@@ -255,6 +256,7 @@ export class AuthStore extends DurableObject {
     // Step-up confirmations: an emailed code for the first set / transfer of a Confidential Owner, and the one-time confirm
     // value of a Public-class warning. Only HMAC hashes are kept.
     sql.exec("CREATE TABLE IF NOT EXISTS conf_confirm (hash TEXT PRIMARY KEY, account_id TEXT NOT NULL, purpose TEXT NOT NULL, secret_hash TEXT NOT NULL, expires_at INTEGER NOT NULL, attempts INTEGER NOT NULL)");
+    feedbackTables(sql);   // bug reports and enhancement suggestions (src/feedback.ts)
     if (!sql.exec<{ v: string }>("SELECT v FROM meta WHERE k = 'workspace_owner'").toArray()[0]) this.chooseWorkspaceOwner();
     const row = sql.exec<{ v: string }>("SELECT v FROM meta WHERE k = 'pepper'").toArray()[0];
     if (row) this.pepper = row.v;
@@ -1101,6 +1103,13 @@ export class AuthStore extends DurableObject {
     const rev = await this.pageRevision(m[1]!, Number(m[2]));
     return rev ? { doc_id: m[1]!, revision: rev.revision, entry: rev.entry, redirects: rev.redirects } : null;
   }
+
+  // ---- Feedback reports (src/feedback.ts; the SQL is in src/feedback-store.ts). Account ids come from a verified session or token. ----
+  async feedbackAdd(o: { id: string; accountId: string; reporter: string; type: FeedbackType; title: string; description: string; context: FeedbackContext }) { return feedbackAdd(this.ctx.storage.sql, o); }
+  async feedbackList(accountId: string, owner: boolean, type?: FeedbackType, status?: FeedbackStatus) { return feedbackList(this.ctx.storage.sql, { accountId, owner, type, status }); }
+  async feedbackDecide(id: string, decision: "approved" | "declined", by: string) { return feedbackDecide(this.ctx.storage.sql, id, decision, by); }
+  async feedbackQueue(limit: number) { return feedbackQueue(this.ctx.storage.sql, limit); }
+  async feedbackTake(id: string, by: string) { return feedbackTake(this.ctx.storage.sql, id, by); }
 
   // ---- Private costs, stage 1 (src/confidential.ts and src/private-costs.ts call these; nothing else does) ----
   async workspaceOwnerId(): Promise<string | null> { return this.workspaceOwner(); }

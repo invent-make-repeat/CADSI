@@ -173,6 +173,9 @@ button.toolMenu:hover, .toolMenu[data-state='open'] { background: var(--bg-3); c
   border: 0; background: transparent; color: var(--text-2); font-size: var(--fs-sm); font-weight: 500; cursor: pointer;
 }
 .mcp:hover { color: var(--text-1); background: var(--bg-3); }
+/* Hosted feedback icon; the owner's count of reports waiting is a number on a blue badge (blue/orange, never red/green). */
+.feedbackButton { position: relative; }
+.feedbackCount { position: absolute; top: -3px; right: -4px; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 8px; display: grid; place-items: center; font-size: 10px; font-weight: 700; line-height: 1; background: var(--sel); color: #06121c; box-shadow: 0 0 0 2px var(--bg-1); }
 .mcp svg { color: var(--text-3); }
 .mcp:hover svg { color: var(--ws); }
 /* Something there waits for the person (an RMFG purchase an agent asked for). */

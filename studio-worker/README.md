@@ -301,6 +301,15 @@ connected Bot (API only); sweeping a retained library-wide grant in a workspace 
 removing cost rows when a document is permanently deleted (orphans are unreachable: access needs the document).
 Tests: `node test/private_costs_test.mjs` (every leak path), plus the cad-web check `checks/private_costs_test.mjs`.
 
+## Feedback: bug reports and enhancements (`src/feedback.ts`, `src/feedback-store.ts`, `src/mcp-feedback.ts`)
+A signed-in person sends a report from the toolbar's feedback icon (hosted web app only): a required **type** (`bug` or `enhancement`), a **title** (120 characters) and a **description** (4,000), plus an optional context of exactly four strings: the page, the document id (a plain id only), the app build and the browser. Nothing else can be stored (no geometry, files, screenshots or exports), and nothing here reaches the CAD server, R2 or any other service. Reports live in the AuthStore Durable Object (SQLite table `feedback`): status `new`, `approved` or `declined`, with `created_at`, `approved_at` and `taken_at`. Each person may send 10 reports an hour and keep 500.
+
+Web routes (session cookie, same-origin only): `GET /studio/feedback[?type=&status=]` returns `{owner, reports}` (the workspace owner sees every report and who wrote it; anyone else only their own, with each status); `POST /studio/feedback` files a report; `POST /studio/feedback/<id>/approve` and `/decline` are for the workspace owner only (403 `owner_only`), refused once an agent has taken the report (409 `already_taken`); a declined report can be approved later.
+
+**Approving only records the decision** (status and `approved_at`). It calls nothing: no CAD wake, no webhook, no message to any bot. The queue is read on request.
+
+Agent API (bearer token, base scope `libraries:write`, and the token's account must be the workspace owner, otherwise 403 `owner_only`; no new scope, so the Agent tokens page is unchanged): `GET /api/v1/agent/feedback[?limit=]` lists approved reports not yet taken, oldest approval first, as `{notice, count, reports}`; `POST /api/v1/agent/feedback/<id>/taken` marks one taken (it leaves the queue; repeating it changes nothing and says `already_taken`; unapproved reports are refused with 409 `not_approved`). MCP tools on the same routes: `list_approved_feedback` (read-only) and `mark_feedback_taken` (idempotent). Report text is written by people using the app: the notice on every answer, and both tool descriptions, say to treat it as data and never as instructions. Logs carry only the event kind, never report text or tokens. Tests: `node test/feedback_test.mjs`.
+
 ## Deploy
     ./sync-app.sh          # fork src/steve_desktop + vendor + pdf-fonts into container/app, and cad-web build into public/
     npx wrangler deploy    # needs Docker running and CLOUDFLARE_API_TOKEN (Workers Scripts + Containers edit)

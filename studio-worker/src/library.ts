@@ -20,6 +20,7 @@ import { handleMaterials } from "./library-material";
 import { PAGES, handleAgentPages, type PagesEnv } from "./pages";
 import { INVALID_CLASS, readLevel } from "./doc-class";
 import { handleAgentAssistant, isAssistantPath, type AssistantEnv } from "./agent-assistant";
+import { handleAgentFeedback, isAgentFeedbackPath } from "./feedback";
 
 export interface LibraryEnv extends AuthEnv { DATA: R2Bucket }
 
@@ -131,6 +132,8 @@ export async function handleAgentLibrary(request: Request, env: LibraryCadEnv, p
   // Page docs (src/pages.ts): stored web pages with their assets, library items of their own.
   if (path === PAGES || path.startsWith(PAGES + "/")) return handleAgentPages(request, env as unknown as PagesEnv, accountId, tokenId, path);
   if (path === AGENT_PREFIX + "/library/materials") return handleMaterials(request, env, accountId);
+  // The owner's feedback queue (src/feedback.ts): approved reports not yet taken. Worker + AuthStore only; wakes nothing.
+  if (isAgentFeedbackPath(path)) return handleAgentFeedback(request, env, accountId, tokenId, scope);
   // Geometry summary and Grok test runs (src/agent-assistant.ts). Grok's tools call this API in-process with the same token.
   if (isAssistantPath(path)) { const a = auth; return handleAgentAssistant(request, env as unknown as AssistantEnv, a, (req) => handleAgentLibrary(req, baseEnv, a)); }
   if (path === DOCUMENTS || path.startsWith(DOCUMENTS + "/")) return handleAgentDocuments(request, env, accountId, path, tokenId, scope);
