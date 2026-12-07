@@ -260,8 +260,13 @@ export function syncActiveTab() {
   if (current.name !== fields.name || current.kind !== fields.kind || current.dirty !== fields.dirty || current.id !== fields.id || current.branch !== fields.branch || current.buildId !== fields.buildId || current.classification !== fields.classification) updateTab(current.key, fields);
 }
 
+/** True when the saved session had no open tabs, so startup leaves the workspace empty. */
+let closedAll = false;
+
 /** Reopens the previously active tab; false when there is nothing to resume (or its design no longer exists). */
 export async function resumeActiveTab(): Promise<boolean> {
+  // The last session ended with every tab closed: start empty rather than reopening the latest document.
+  if (closedAll && !tabs().length) { clearWorkspace(); return true; }
   const tab = tabs().find((item) => item.key === get().activeTab);
   if (!tab || (!tab.id && !tab.buildId && !tab.stash)) return false;
   return load(tab);
@@ -277,6 +282,7 @@ export function restoreTabs() {
   forgetShared(STORAGE_KEY);
   try {
     const saved = JSON.parse(localStorage.getItem(accountKey(STORAGE_KEY)) || 'null') as { tabs: Omit<DocTab, 'pose'>[]; activeTab: string | null } | null;
+    closedAll = !!saved && Array.isArray(saved.tabs) && !saved.tabs.length;
     if (!saved?.tabs?.length) return;
     const params = new URLSearchParams(location.search);
     const previous = saved.tabs.find((tab) => tab.key === saved.activeTab);
