@@ -13,6 +13,10 @@ time in America/Detroit, the app update number, the git commit, the model and pr
 pass or fail for the case and for each check. Backfilled lines from earlier raw output are marked
 `"backfilled": true`.
 
+**Active regression (since 2026-12-07) is the `replica_*` cases only**, plus the offline `/docs` checks
+(`docs_*`, runner `steve-docs`, no model). Every other Grok case (plate edits, feature vocabulary, tutorial
+`tut_*`, STEP-edit `step_*`, the reply-style case) moved to `cases/archived/`; see "Archived cases" below.
+
 YAML is used for cases (they are edited by hand). JSONL is used for results (they are only ever
 appended). Starting parts live in `fixtures/` (`plate_model` is the Model-API plate, `plate_legacy`
 is the same plate in plain CadQuery).
@@ -119,9 +123,15 @@ same face types and counts, one solid, symmetric difference ~0 and a two-way Hau
 placement required). `fixtures/replica/refs/<model>.py` is a source that passed; `python -m unittest test_replica.py`
 checks the cases, the licences and the checker offline. `timeline_sent` keeps the prompts first sent live, corrections included.
 
-### Archived cases that never passed
+### Archived cases
 
-Tutorial and STEP-edit cases that never passed a recorded live run were moved to `cases/archived-failed/` (see the README there). The registry, the suite, and `studio_runner.py` load only YAML files in the top-level `cases/` folder, so those archived cases are not part of future regression runs. They are kept, not deleted. Other groups (plate edits, docs cases, and any later `replica_*` cases) are unchanged.
+The registry, the suite, and `studio_runner.py` load only YAML files in the top-level `cases/` folder, so nothing in a
+subfolder runs. Two archive folders, both kept rather than deleted:
+
+- `cases/archived-failed/`: tutorial and STEP-edit cases that never passed a recorded live run (see the README there).
+- `cases/archived/`: every other Grok case retired on 2026-12-07 so that active regression is the replica cases only
+  (plate edits, feature vocabulary, the remaining `tut_*` and `step_fc_*` cases, `edit_reply_brief`). `test_registry.py`
+  still loads and validates them. To bring one back, `git mv` it to `cases/`; `suite.py` keeps their rules.
 
 ### Tests (box-safe)
 

@@ -26,12 +26,18 @@ from registry import Case, RegistryError, recorded_at, result_record, validate_c
 
 DETROIT = ZoneInfo('America/Detroit')
 HERE = Path(__file__).resolve().parent
+ARCHIVED = registry.CASES_DIR / 'archived'
+
+
+def archived_cases():
+    """Grok cases retired from active regression (2026-12-07); still kept valid so they can come back."""
+    return registry.load_cases(ARCHIVED)
 
 
 class ReplyBrief(unittest.TestCase):
     def test_edit_reply_case_is_registered_and_rejects_the_flagged_reply(self):
         import reply_check
-        case = registry.load_cases()['edit_reply_brief']
+        case = archived_cases()['edit_reply_brief']
         self.assertEqual(case.runner, 'reply')
         flagged = ('Done. The plate is now 11 mm thick. New revision 3f9a1c7e2b40 built, '
                    'volume changed from 21600 mm3 to 39600 mm3.')
@@ -43,12 +49,10 @@ class ReplyBrief(unittest.TestCase):
 
 
 class Seeding(unittest.TestCase):
-    def test_every_seeded_case_loads_and_ids_match_file_names(self):
+    def test_active_regression_is_replica_cases_plus_offline_docs_checks(self):
         cases = registry.load_cases()
-        self.assertGreaterEqual(len(cases), 53)
-        self.assertIn('edit_cbore_screws', cases)
-        self.assertIn('edit_csk_legacy', cases)
-        self.assertIn('box', cases)
+        replica = [i for i in cases if i.startswith('replica_')]
+        self.assertGreaterEqual(len(replica), 8)
         for ident in ('docs_build', 'docs_redaction', 'docs_export_roundtrip', 'docs_stale_revision'):
             self.assertEqual(cases[ident].runner, 'steve-docs')
             self.assertIn('docs', cases[ident].tags)
@@ -59,13 +63,26 @@ class Seeding(unittest.TestCase):
             self.assertTrue(case.prompt)
             self.assertTrue(case.checks)
             if case.runner == 'grok':
+                # the only Grok cases in active regression are replica cases
+                self.assertTrue(ident.startswith('replica_'), ident)
                 self.assertIn(case.fixture, registry.FIXTURES)
                 self.assertTrue(case.fixture_code.strip())
             else:
-                self.assertIn(case.runner, ('steve-docs', 'reply'))
+                self.assertEqual(case.runner, 'steve-docs')
+
+    def test_archived_cases_still_load_and_are_not_active(self):
+        old = archived_cases()
+        self.assertGreaterEqual(len(old), 50)
+        for ident in ('box', 'edit_cbore_screws', 'edit_csk_legacy', 'tut_simple_pin', 'edit_reply_brief'):
+            self.assertIn(ident, old)
+        self.assertFalse(set(old) & set(registry.load_cases()))
+        for ident, case in old.items():
+            self.assertEqual(ident, case.path.stem)
+            if case.runner == 'grok':
+                self.assertIn(case.fixture, registry.FIXTURES)
 
     def test_manual_countersink_and_screws_cases_keep_their_prompts(self):
-        cases = registry.load_cases()
+        cases = archived_cases()
         csk = cases['edit_csk_legacy']
         self.assertEqual(csk.origin, 'manual, 2026-12-02')
         self.assertIn('12mm countersunk', csk.prompt)
@@ -191,11 +208,11 @@ class History(unittest.TestCase):
     def test_run_dry_run_prints_the_suite_command_and_does_not_need_a_vault(self):
         buf = io.StringIO()
         with patch('sys.stdout', buf):
-            code = runmod.main(['--id', 'box', '--times', '3', '--dry-run', '--batch', 'dry'])
+            code = runmod.main(['--id', 'replica_mgn12c_block', '--times', '3', '--dry-run', '--batch', 'dry'])
         self.assertEqual(code, 0)
         text = buf.getvalue()
         self.assertIn('suite.py', text)
-        self.assertIn('box', text)
+        self.assertIn('replica_mgn12c_block', text)
         self.assertIn(' 3 ', text)
 
 
@@ -209,7 +226,7 @@ class History(unittest.TestCase):
         self.assertTrue(archived_ids)
         self.assertFalse(archived_ids & set(cases))
         for case in cases.values():
-            self.assertNotEqual(case.path.parent.name, 'archived-failed')
+            self.assertNotIn(case.path.parent.name, ('archived-failed', 'archived'))
         import step_edit
         self.assertFalse(archived_ids & set(step_edit.step_cases()))
 
