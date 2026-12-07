@@ -315,6 +315,25 @@ const tc = (name, args = {}) => ({ content: "", tool_calls: [{ id: "c" + Math.ra
   fakeXai([{ content: "It is 4 mm." }]);
   const r2 = await callAs(w, TOK_T, "POST", AP(), { prompt: "How thick is it?", conversation_id: r.json.conversation_id });
   assert.equal(r2.status, 200); assert.equal(xaiCalls[0].body.messages.filter((m) => m.role === "user").length, 2, "history carried");
+  assert.ok(xaiCalls[0].body.messages.some((m) => m.role === "tool"), "tool calls and results are carried like the desktop does");
+  assert.match(xaiCalls[0].body.messages[0].content, /CAD editing rules/, "the desktop's CAD rules are in the system prompt");
+  // guidance field: appended to the system prompt, same scope, size-limited
+  xaiCalls = []; fakeXai([{ content: "ok" }]);
+  const rg = await callAs(w, TOK_T, "POST", AP(), { prompt: "hi", guidance: "Always check the numbers." });
+  assert.equal(rg.status, 200); assert.match(xaiCalls[0].body.messages[0].content, /Always check the numbers\./);
+  const rb = await callAs(w, TOK_T, "POST", AP(), { prompt: "hi", guidance: "x".repeat(30001) });
+  assert.equal(rb.json.detail.code, "invalid_guidance");
+  const rn = await callAs(w, TOK_A, "POST", AP(), { prompt: "hi", guidance: "x" });
+  assert.equal(rn.json.detail.code, "missing_scope", "guidance needs the same scope");
+  // a "Done" with no build for a build request is sent back for the work (twice at most); a question is not
+  xaiCalls = []; fakeXai([{ content: "Done. It is built." }, tc("cad_read"), tc("cad_build", { code: "import cadquery as cq\nresult = cq.Workplane().box(10, 10, 5)\n" }), { content: "Done: 5 mm." }]);
+  const rnu = await callAs(w, TOK_T, "POST", AP(), { prompt: "Make the plate 5 mm thick" });
+  assert.equal(rnu.json.reply, "Done: 5 mm."); assert.ok(rnu.json.build.succeeded >= 1);
+  assert.match(JSON.stringify(xaiCalls[1].body.messages.at(-1)), /not run a successful cad_build/);
+  xaiCalls = []; fakeXai([{ content: "Done." }, { content: "Done." }, { content: "Done." }]);
+  const rnu2 = await callAs(w, TOK_T, "POST", AP(), { prompt: "Add a boss" });
+  assert.equal(xaiCalls.length, 3, "two nudges at most"); assert.equal(rnu2.json.build.attempts, 0);
+  assert.ok(rnu2.json.usage && typeof rnu2.json.usage.requests === "number");
   ok("Grok run builds through the agent API as the Bot and returns reply, revision and geometry");
 }
 // ---- round cap and model errors ----
@@ -322,11 +341,11 @@ const tc = (name, args = {}) => ({ content: "", tool_calls: [{ id: "c" + Math.ra
   const w = await testWorld();
   fakeXai([tc("cad_read")]);
   let r = await callAs(w, TOK_T, "POST", AP(), { prompt: "loop" });
-  assert.equal(r.json.status, "round_limit");
+  assert.equal(r.json.status, "round_limit"); assert.ok(r.json.tools_used.length <= 40);
   fakeXai([{ status: 401 }]);
   r = await callAs(w, TOK_T, "POST", AP(), { prompt: "x" });
   assert.equal(r.json.status, "model_error"); assert.match(r.json.error, /XAI_API_KEY_TESTS/);
-  ok("12-round cap and a refused key are reported, the lease is released");
+  ok("32-request cap and a refused key are reported, the lease is released");
 }
 // ---- geometry summary: any token, own docs only, GET only ----
 {

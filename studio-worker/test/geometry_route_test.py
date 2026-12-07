@@ -13,7 +13,7 @@ rev = 'abcdef012345'
 folder = tmp / 'builds' / 'b1' / 'revisions' / rev
 folder.mkdir(parents=True)
 (folder / 'geometry.json').write_text(json.dumps({'valid': True, 'volume': 1234.56789, 'area': 10.0, 'solids': 1, 'center': [0, 0, 0],
-    'bounds': [-5, 5, -5, 5, -1, 1], 'size': [10, 10, 2], 'features': [{'id': 'plate', 'kind': 'box', 'secret': 'x'}],
+    'bounds': [-5, 5, -5, 5, -1, 1], 'size': [10, 10, 2], 'features': [{'id': 'plate', 'kind': 'box', 'secret': 'x', 'status': 'ok'}, {'id': 'h1', 'kind': 'hole', 'status': 'error', 'error': "Unknown face reference 'plate.nope'."}],
     'faces': [{'id': 'face:0', 'type': 'PLANE', 'area': 1.0, 'center': [0, 0, 1], 'normal': [0, 0, 1], 'vertices': [1, 2], 'triangles': [3]},
               {'id': 'face:1', 'type': 'CYLINDER', 'area': 2.0, 'center': [1, 1, 0]}],
     'edges': [{'id': 'edge:0', 'type': 'CIRCLE', 'length': 6.28, 'center': [1, 1, 1], 'radius': 1.0, 'points': [[0, 0, 0]]}]}))
@@ -34,7 +34,8 @@ r = c.get(f'/__cadsi/geometry/{DOC}').json()
 assert r['built'] and r['solids'] == 1 and r['volume'] == 1234.5679 and r['face_types'] == {'PLANE': 1, 'CYLINDER': 1}, r
 assert r['edge_types'] == {'CIRCLE': 1} and r['faces'][0].get('normal') == [0, 0, 1]
 assert 'vertices' not in json.dumps(r) and 'triangles' not in json.dumps(r) and 'points' not in json.dumps(r), 'no mesh data'
-assert r['features'] == [{'id': 'plate', 'kind': 'box'}]
+assert r['features'][0] == {'id': 'plate', 'kind': 'box', 'status': 'ok'} and 'secret' not in json.dumps(r)
+assert r['feature_problems'] == [{'id': 'h1', 'kind': 'hole', 'status': 'error', 'error': "Unknown face reference 'plate.nope'."}], r
 assert 'faces' not in c.get(f'/__cadsi/geometry/{DOC}?detail=0').json()
 assert c.get(f'/__cadsi/geometry/{DOC}?revision=1').json()['built'] is False
 assert c.get(f'/__cadsi/geometry/{DOC}?revision=9').status_code == 404

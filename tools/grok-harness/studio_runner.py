@@ -27,10 +27,6 @@ PREFIX = 'zz-harness-'
 
 
 class Studio:
-    def __init__(self, token):
-        self.token = token
-        self.made_docs, self.made_files = [], []
-
     def call(self, method, path, body=None, raw=None, ctype='application/json', timeout=600):
         data = raw if raw is not None else (None if body is None else json.dumps(body).encode())
         req = urllib.request.Request(BASE + path, method=method, data=data,
@@ -77,13 +73,47 @@ class Studio:
             raise RuntimeError(f'STEP revision failed {s} {(b.get("detail") or {}).get("code")}')
         return hashlib.sha256(data).hexdigest()
 
+    def __init__(self, token):
+        self.token = token
+        self.made_docs, self.made_files = [], []
+        self.ask_times = []   # unix times of assistant POSTs, for the 60/hour cap
+        self._pace_path = ROOT / 'results' / '.studio-pace.json'
+        try:
+            import json as _j
+            prev = _j.loads(self._pace_path.read_text())
+            if isinstance(prev, list):
+                self.ask_times = [t for t in prev if time.time() - t < 3600]
+        except Exception:
+            pass
+
+    def _pace(self, limit=55, window=3600):
+        """Stay under the server's 60 assistant runs per token per hour."""
+        while True:
+            now = time.time()
+            self.ask_times = [t for t in self.ask_times if now - t < window]
+            if len(self.ask_times) < limit:
+                return
+            wait = window - (now - self.ask_times[0]) + 2
+            print(f'pacing: {len(self.ask_times)} runs in the last hour, waiting {int(wait)}s', flush=True)
+            time.sleep(min(wait, 120))
+
+    guidance = None   # extra guidance text sent with every prompt (server appends it to Grok's instructions)
+
     def ask(self, doc_id, prompt, conversation_id=None):
-        body = {'prompt': prompt, **({'conversation_id': conversation_id} if conversation_id else {})}
-        for _ in range(30):
+        body = {'prompt': prompt, **({'conversation_id': conversation_id} if conversation_id else {}), **({'guidance': self.guidance} if self.guidance else {})}
+        for _ in range(40):
+            self._pace()
             s, b = self.call('POST', f'/documents/{doc_id}/assistant', body)
             if s in (409, 429) and (b.get('detail') or {}).get('code') in ('busy', 'rate_limited'):
-                time.sleep(20)
+                print('server asked us to wait (' + (b.get('detail') or {}).get('code') + '); sleeping 75s', flush=True)
+                time.sleep(75)
                 continue
+            self.ask_times.append(time.time())
+            try:
+                self._pace_path.parent.mkdir(parents=True, exist_ok=True)
+                self._pace_path.write_text(json.dumps(self.ask_times[-80:]))
+            except Exception:
+                pass
             return s, b
         return s, b
 
@@ -123,8 +153,18 @@ def run_case(st: Studio, spec: dict, cid: str, suite):
             s, b = st.ask(doc, step['prompt'], conv)
             if s != 200:
                 rec['error'] = (b.get('detail') or {}).get('code') or f'http {s}'
+                rec['failed_step'] = i + 1
                 ok_all = False
                 break
+            rec['status'] = b.get('status')
+            rec['reply'] = (b.get('reply') or '')[:400]
+            rec['tools_used'] = (rec.get('tools_used') or []) + (b.get('tools_used') or [])
+            u = rec.setdefault('usage', {'requests': 0, 'prompt_tokens': 0, 'completion_tokens': 0})
+            for k in u: u[k] += (b.get('usage') or {}).get(k, 0)
+            if b.get('build_errors'): rec['build_errors'] = b['build_errors']
+            rec['build'] = b.get('build')
+            if b.get('status') not in (None, 'done') or b.get('error'):
+                rec['model_error'] = b.get('error') or b.get('status')
             conv = b.get('conversation_id')
             try:
                 after = feats()
@@ -138,24 +178,39 @@ def run_case(st: Studio, spec: dict, cid: str, suite):
         rec['passed'] = ok_all and 'error' not in rec
     else:
         base = spec.get('base') or suite.BASE_CODE
+        if spec.get('group') == 'tutorial' and not spec.get('checks'):
+            raw = __import__('yaml').safe_load((ROOT / 'cases' / f'{cid}.yaml').read_text())
+            spec['checks'] = raw.get('checks') or []
         doc = st.create(name, base)
         st.internal(doc)
         b0 = st.geometry(doc)
         s, b = st.ask(doc, spec['prompt'])
         if s != 200:
             rec['error'] = (b.get('detail') or {}).get('code') or f'http {s}'
+            rec['error_message'] = str((b.get('detail') or {}).get('message') or b)[:300]
         else:
             rec['status'] = b.get('status')
+            rec['reply'] = (b.get('reply') or '')[:400]
+            rec['tools_used'] = b.get('tools_used') or []
+            rec['usage'] = b.get('usage') or {}
+            rec['build_errors'] = b.get('build_errors') or []
+            rec['build'] = b.get('build')
+            rec['model_error'] = b.get('error')
             g1 = st.geometry(doc)
+            if g1:
+                rec['geometry'] = {k: g1.get(k) for k in ('built', 'solids', 'volume', 'area', 'size', 'face_types', 'face_count', 'revision')}
             if b0 and g1 and g1.get('built'):
                 bs, gs = suite.summarize(b0), suite.summarize(g1)
                 src = st.source(doc) or {}
                 gs['_code'] = (src.get('source') or {}).get('code') or ''
+                rec['final_code'] = gs['_code'][:4000]
                 try:
+                    import tutorial_corpus as tc
+                    if spec.get('group') == 'tutorial' and spec.get('checks'):
+                        rec['checks'] = tc.evaluate(spec['checks'], gs)
                     rec['passed'] = bool(spec['rule'](bs, gs, []))
                 except Exception as exc:
                     rec['rule_error'] = repr(exc)[:160]
-            rec['build'] = b.get('build')
     rec['secs'] = round(time.time() - t0, 1)
     return rec
 
@@ -164,7 +219,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('--id'); ap.add_argument('--tag'); ap.add_argument('--times', type=int, default=1)
     ap.add_argument('--batch', default=''); ap.add_argument('--app-update', default='studio'); ap.add_argument('--commit', default='')
-    ap.add_argument('--dry-run', action='store_true'); ap.add_argument('--keep', action='store_true', help='leave the test documents (still zz-harness-)')
+    ap.add_argument('--dry-run', action='store_true'); ap.add_argument('--guidance-file'); ap.add_argument('--blind', action='store_true', help='print only PASS/FAIL per case (held-out sets)'); ap.add_argument('--keep', action='store_true', help='leave the test documents (still zz-harness-)')
     a = ap.parse_args(argv)
     import suite
     ids = a.id.split(',') if a.id else None
@@ -177,6 +232,8 @@ def main(argv=None):
     if not token:
         sys.exit('set CADSI_TEST_BOT_TOKEN (a test-only agent token with assistant:test)')
     st = Studio(token)
+    if a.guidance_file:
+        st.guidance = Path(a.guidance_file).read_text(encoding='utf-8')
     records = []
     try:
         for cid, spec in chosen:
@@ -188,13 +245,24 @@ def main(argv=None):
                 finally:
                     if not a.keep:
                         st.cleanup()
-                print(cid, n, 'PASS' if rec['passed'] else 'FAIL', rec.get('error') or rec.get('status') or '', flush=True)
-                records.append(registry.result_record(cid, passed=rec['passed'], checks=rec.get('checks') or {}, app_update=a.app_update,
+                note = rec.get('error') or rec.get('model_error') or rec.get('status') or ''
+                failed = [k for k, v in (rec.get('checks') or {}).items() if not v]
+                if failed:
+                    note = (note + ' ').strip() + 'failed:' + ','.join(failed[:8])
+                print(cid, n, 'PASS' if rec['passed'] else 'FAIL', *([] if a.blind else [rec.get('secs'), note]), flush=True)
+                row = registry.result_record(cid, passed=rec['passed'], checks=rec.get('checks') or {}, app_update=a.app_update,
                     commit=a.commit, model='studio-default', provider='xai-studio', batch=a.batch, run=n, secs=rec.get('secs'),
-                    extra={k: rec[k] for k in ('error', 'status', 'build', 'rule_error', 'rebuild_error') if k in rec}))
+                    extra={**({'error_message': rec['error_message']} if 'error_message' in rec else {}), **({'guidance_sha_len': len(st.guidance)} if st.guidance else {}), **{k: rec[k] for k in ('error', 'status', 'build', 'rule_error', 'rebuild_error', 'reply', 'tools_used', 'geometry', 'model_error', 'failed_step', 'usage', 'build_errors', 'final_code') if k in rec}})
+                records.append(row)
+                registry.append_results([row])
+                stop = rec.get('error') in ('not_configured', 'missing_scope', 'invalid_token')
+                if stop:
+                    print('stopping: server/config error', rec.get('error'), flush=True)
+                    break
+            if rec.get('error') in ('not_configured', 'missing_scope', 'invalid_token'):
+                break
     finally:
         st.cleanup()
-    registry.append_results(records)
     print(f'{sum(r["passed"] for r in records)}/{len(records)} passed')
     return 0
 

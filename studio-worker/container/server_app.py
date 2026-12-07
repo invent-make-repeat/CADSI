@@ -510,8 +510,13 @@ def geometry(document_id: str, revision: int | None = None, detail: int = 1):
            'volume': _round(g.get('volume')), 'area': _round(g.get('area')), 'center': _round(g.get('center')),
            'bounds': _round(g.get('bounds')), 'size': _round(g.get('size')), 'face_count': len(faces), 'edge_count': len(edges),
            'face_types': face_types, 'edge_types': edge_types,
-           'features': [{k: f[k] for k in ('id', 'name', 'kind', 'type') if k in f} if isinstance(f, dict) else str(f)[:80]
-                        for f in (g.get('features') or [])][:500]}
+           'features': [{k: (f[k][:300] if isinstance(f[k], str) else f[k]) for k in ('id', 'name', 'kind', 'type', 'status', 'error', 'warning') if f.get(k) is not None}
+                        if isinstance(f, dict) else str(f)[:80] for f in (g.get('features') or [])][:500]}
+    # Features the engine skipped (status error) leave the build "succeeded" but did nothing: list them plainly.
+    problems = [{'id': f.get('id'), 'kind': f.get('kind'), 'status': f.get('status'), 'error': str(f.get('error') or f.get('warning') or '')[:300]}
+                for f in (g.get('features') or []) if isinstance(f, dict) and (f.get('status') not in (None, 'ok') or f.get('error'))]
+    if problems:
+        out['feature_problems'] = problems[:50]
     if detail:
         keep_f = ('id', 'reference', 'type', 'area', 'center', 'normal')
         keep_e = ('id', 'reference', 'type', 'length', 'center', 'radius')
