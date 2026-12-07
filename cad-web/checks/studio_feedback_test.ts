@@ -50,14 +50,15 @@ ok('owner actions follow the report; each status reads in words');
 const bar = src('shell/TopBar.tsx');
 assert.match(bar, /isHostedWorkspace\(\) && <StudioFeedbackButton \/>/);
 assert.match(bar, /label="Send feedback"/);
-assert.ok(bar.indexOf('<StudioFeedbackButton />') > bar.indexOf('id="docs-button"') && bar.indexOf('<StudioFeedbackButton />') < bar.indexOf('data-mcp-button'), 'sits between Documentation and MCP');
+assert.ok(bar.indexOf('<StudioFeedbackButton />') > bar.indexOf('id="docs-button"') && bar.indexOf('<StudioFeedbackButton />') < bar.indexOf('fullscreenAvailable() && ('), 'sits between Documentation and full screen');
+assert.ok(!bar.includes('data-mcp-button'), 'the toolbar has no MCP button');
 assert.match(src('dialogs/Dialogs.tsx'), /isHostedWorkspace\(\) && <StudioFeedbackDialog open=\{dialog === 'studioFeedback'\}/);
 assert.match(src('state/store.ts'), /'studioFeedback'/);
 const client = src('feedback/studioFeedback.ts');
 assert.match(client, /const BASE = '\/studio\/feedback'/);
 assert.ok(!/localStorage|sessionStorage|sendBeacon|export(Document|Step)|\/v1\/(documents|models)|captureCanvas|toDataURL/.test(client), 'the client reads no model, canvas or storage');
 assert.ok(!/\.code\b|\.files\b|savedSnapshot|links/.test(client), 'no document content is read for the context');
-ok('wiring: hosted-only icon between Documentation and MCP, dialog registered, only /studio/feedback is called');
+ok('wiring: hosted-only icon after Documentation, no MCP toolbar button, dialog registered, only /studio/feedback is called');
 
 // The panel: a required type with words and icons, filters, and Approve/Decline for the owner only; no red/green pairing.
 const dialog = src('feedback/StudioFeedbackDialog.tsx');

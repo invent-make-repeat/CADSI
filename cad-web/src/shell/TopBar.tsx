@@ -6,7 +6,7 @@ import { openDesktop } from '@/localDesktop';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useIsPresent } from 'motion/react';
 import { DropdownMenu } from 'radix-ui';
-import { BookOpen, Trash2, Bolt, Box, Bug, ChevronDown, CircleHelp, Copy, Download, Eye, FolderInput, Hand, Factory, FolderOpen, Import, Inbox, KeyRound, Layers3, Library, Lightbulb, Lock, LogOut, Maximize2, MessageSquare, Minimize2, Monitor, Moon, Package, Pencil, Plug, Save, Search, Settings, Shapes, ShieldCheck, Sparkles, Store, Sun, User, Users, Workflow, X } from 'lucide-react';
+import { BookOpen, Trash2, Bolt, Box, Bug, ChevronDown, CircleHelp, Copy, Download, Eye, FolderInput, Hand, Factory, FolderOpen, Import, Inbox, KeyRound, Layers3, Library, Lightbulb, Lock, LogOut, Maximize2, MessageSquare, Minimize2, Monitor, Moon, Package, Pencil, Save, Search, Settings, Shapes, ShieldCheck, Sparkles, Store, Sun, User, Users, Workflow, X } from 'lucide-react';
 import { openDocs, openWhatsNew } from '@/lib/docs';
 import { usePendingRuns, watchPendingRuns } from '@/lib/pendingRuns';
 import { openRmfgOrders, ordersSummary, useRmfgOrders } from '@/lib/rmfgOrders';
@@ -492,7 +492,7 @@ function ExportButton() {
   );
 }
 
-/** Feedback, next to MCP: report a bug, request a feature, see "My reports" or "What's new". Only when reports can reach CADSI (feedback/feedback.ts). */
+/** Feedback: report a bug, request a feature, see "My reports" or "What's new". Only when reports can reach CADSI (feedback/feedback.ts). */
 function FeedbackMenu() {
   const reporting = useFeedback((state) => state.enabled);
   const unseen = useFeedback((state) => state.unseen);
@@ -517,7 +517,7 @@ function FeedbackMenu() {
 }
 
 /**
- * Hosted CAD SI: the feedback icon, between Documentation and MCP. It opens the panel to send a bug report or an enhancement;
+ * Hosted CAD SI: the feedback icon, after Documentation. It opens the panel to send a bug report or an enhancement;
  * the workspace owner also sees how many reports wait for a decision (a number, not only a color).
  */
 function StudioFeedbackButton() {
@@ -724,12 +724,6 @@ export default function TopBar() {
           <CircleHelp />
         </IconButton>
         {isHostedWorkspace() && <StudioFeedbackButton />}
-        <Tip label="MCP servers" description="Connect CAD SI to your configured MCP tools">
-          <button type="button" className={styles.mcp} onClick={() => void openDesktop('mcp')} data-mcp-button>
-            <Plug size={14} />
-            <span>MCP</span>
-          </button>
-        </Tip>
         {HOSTED_SERVICES && <RmfgButton />}
         {HOSTED_SERVICES && <WaitingRunsButton />}
         {HOSTED_SERVICES && <FeedbackMenu />}
