@@ -409,7 +409,40 @@ class Model(SheetMetalMixin):
                 if not found:
                     raise FeatureError(f"Reference {ref!r} matches no faces.")
                 return found
-        raise FeatureError(f"Unknown face reference {ref!r}.{_numbered_hint(ref)}")
+        alias = re.fullmatch(r"(.+)\.(x_max|x_min|y_min|y_max|z_max|z_min)", ref)
+        if alias and (owner := self.feature(alias.group(1))) is not None and owner.kind == "box":
+            return self._faces_one(f"{alias.group(1)}.{BOX_FACE_ALIASES[alias.group(2)]}")
+        raise FeatureError(f"Unknown face reference {ref!r}.{_numbered_hint(ref)}{self._unknown_hint(ref)}")
+
+    def _unknown_hint(self, ref: str) -> str:
+        """Why a face reference names nothing, and what does exist: a placeholder copied from advice, an id that isn't a
+        feature, a feature that failed or makes no faces, or the names that feature has (with the nearest spelling)."""
+        import difflib
+        if re.search(r"<[^<>]*>", ref):
+            return (" The <...> in it is a placeholder, not a name: use a real feature id with a face name, like "
+                    "\"extrude_1.end\" or \"plate.top\".")
+        prefix, dot, _ = ref.partition(".")
+        known = [name for name, faces in self.names.faces.items() if faces]
+        parts = []
+        owner = self.feature(prefix) if dot else None
+        if not dot:
+            parts.append("A face reference is \"<feature id>.<face>\", like \"plate.top\" or \"extrude_1.end\".")
+        elif owner is None and prefix not in self.bodies:
+            ids = [f.id for f in self.features if f.status == "ok" and f.kind != "sketch"]
+            parts.append(f"No feature or body is called {prefix!r}" + (f"; the features so far are {_listed(ids)}." if ids else "; nothing is built yet."))
+        elif owner is not None and owner.status == "error":
+            parts.append(f"Feature {prefix!r} failed ({str(owner.error)[:120]}), so it made no faces: fix it first.")
+        elif owner is not None and owner.kind == "sketch":
+            parts.append(f"{prefix!r} is a sketch, which has no faces: extrude or cut it, then use that feature's faces.")
+        own = [name[len(prefix) + 1:] for name in known if name.startswith(prefix + ".")] if dot else []
+        if own and not parts:
+            parts.append(f"{prefix!r} has the faces {_listed(own)}.")
+        near = difflib.get_close_matches(ref, [name for name in known if name.startswith(prefix + ".")] if own else known, n=3, cutoff=0.7)
+        if near:
+            parts.append(f"Did you mean {_listed(near)}?")
+        if owner is not None and owner.kind == "box":
+            parts.append(BOX_FACE_NOTE)
+        return (" " + " ".join(parts)) if parts else ""
 
     def edges(self, ref) -> list[cq.Edge]:
         """The edges one reference (or a list of them) names: "edge(<face>|<face>)", "extrude_1.lateral_edges",
@@ -458,6 +491,11 @@ class Model(SheetMetalMixin):
                 # "The edge between these two faces": if a later cut split it, all of its pieces.
                 if pieces:
                     return pieces
+                inner = re.fullmatch(r"edge\((.+)\|(.+)\)", base)
+                if inner:  # A face name nothing ever had is a misspelling, not a consumed edge.
+                    for face_ref in inner.groups():
+                        if face_ref not in self.names.faces and not re.fullmatch(r"(.+)\[\d+\]", face_ref):
+                            raise FeatureError(f"Edge {ref!r} names an unknown face {face_ref!r}.{self._unknown_hint(face_ref)}")
                 raise FeatureError(f"Edge {ref!r} no longer exists: the two faces it joined no longer meet.{_numbered_hint(ref)}")
             if ref in table and len(pieces) > 1:
                 return [table[ref]]
@@ -575,6 +613,10 @@ class Model(SheetMetalMixin):
                 out.extend(getattr(cq.Workplane(obj=scope), kind)(selector).vals())
             except (ValueError, AttributeError, IndexError) as exc:
                 raise FeatureError(f"{label} couldn't be applied to {kind}: {exc}") from exc
+            except Exception as exc:  # noqa: BLE001 - pyparsing's ParseException (a string selector that doesn't parse)
+                if type(exc).__module__.split(".")[0] == "pyparsing" and isinstance(selector, str):
+                    raise FeatureError(_selector_problem(selector, kind, exc)) from exc
+                raise
         if not out:
             raise FeatureError(f"{label} selects nothing.")
         return out
@@ -638,10 +680,29 @@ class Model(SheetMetalMixin):
         combined = self._boolean(op, target, [tool], tool_names, f"of {label} with {target_id}" if label else f"with {target_id}")
         if not combined.Solids():
             raise FeatureError(f"The {op} left no material in {target_id}.")
+        if op == "cut":
+            self._warn_empty_cut(feature, target, combined, target_id)
         self.bodies[target_id] = _solid(combined)
         self.active = target_id
         feature.body = target_id
         feature.created = [name for name in tool_names.faces if self.names.faces.get(name)]
+
+    @staticmethod
+    def _warn(feature: Feature, text: str) -> None:
+        feature.warning = f"{feature.warning} {text}" if feature.warning and text not in feature.warning else (feature.warning or text)
+
+    def _warn_empty_cut(self, feature: Feature, target: cq.Shape, combined: cq.Shape, target_id: str) -> None:
+        """A cut that took nothing out reads ok but isn't what was meant (a tool beside the body, or too shallow):
+        say so as advice. Compares volumes only when the face count didn't change, so the usual cut costs nothing."""
+        try:
+            if len(combined.Faces()) != len(target.Faces()):
+                return
+            before, after = target.Volume(), combined.Volume()
+        except Exception:  # noqa: BLE001 - advice only, never a reason to fail a feature
+            return
+        if before - after <= max(abs(before), 1.0) * 1e-9:
+            self._warn(feature, f"This cut removed nothing from {target_id!r}: its tool doesn't overlap the body, so check its "
+                                "position, depth and direction.")
 
     def _apply_many(self, feature: Feature, tools: list, tool_names: Names, op: str, body: str | None):
         """Like _apply for several tools at once (patterns): one boolean against the target body. New bodies (copies
@@ -661,6 +722,8 @@ class Model(SheetMetalMixin):
         combined = self._boolean(op, target, tools, tool_names, f"of {len(tools)} copies with {target_id}")
         if not combined.Solids():
             raise FeatureError(f"The {op} left no material in {target_id}.")
+        if op == "cut":
+            self._warn_empty_cut(feature, target, combined, target_id)
         self.bodies[target_id] = _solid(combined)
         self.active = target_id
         feature.body = target_id
@@ -964,7 +1027,10 @@ class Model(SheetMetalMixin):
         labels = edge_names(before, self.names)
         maker, done = _make_fillet(before, picked, radius if radius2 is None else (start, end))
         if not done:
-            raise self._fillet_failure(maker, before, picked, labels, radius, radius2, start, end)
+            error = self._fillet_failure(maker, before, picked, labels, radius, radius2, start, end)
+            if (seams := self._seam_note(before, edges, labels, "fillet")):
+                error = FeatureError(f"{seams} {error}", error.detail)
+            raise error
         if radius2 is not None:  # A constant fillet too big for its faces fails in the kernel; a variable one is clipped.
             self._fillet_stays_on_its_faces(maker, before, edges, labels, radius, radius2)
         new = Names()
@@ -974,6 +1040,22 @@ class Model(SheetMetalMixin):
         new.prune(after)
         self.names.merge(new)
         return body_id, list(new.faces)
+
+    @staticmethod
+    def _seam_note(body: cq.Shape, edges, labels, verb: str) -> str:
+        """Names the picked edges that are seams (where a cylinder's, cone's or sphere's curved face closes on itself):
+        they have no corner to round, so a fillet or chamfer fails on them; "" when none is picked."""
+        from OCP.BRep import BRep_Tool
+        adjacency = edge_faces(body)
+        seams = [labels.get(edge, "an edge") for edge in edges
+                 if any(BRep_Tool.IsClosed_s(edge.wrapped, face.wrapped) for face in adjacency.get(edge, []))]
+        if not seams:
+            return ""
+        many = len(seams) > 1
+        return (f"{_listed(seams)} {'are seams' if many else 'is a seam'}: the line where a curved face (a cylinder's, cone's or "
+                f"sphere's side) closes on itself, with no corner to round, so {'they' if many else 'it'} can't take a {verb}. "
+                "Pick the circular edges at its ends instead: a cap face stands for all its edges (\"<id>.top\"), or "
+                "select(edges, \"%CIRCLE\", on=\"<body>\").")
 
     def _fillet_failure(self, maker, before, picked, labels, radius, radius2, start, end) -> FeatureError:
         """Why a fillet failed, by name: the edges of the contours the kernel couldn't blend (with the largest size
@@ -1134,19 +1216,29 @@ class Model(SheetMetalMixin):
         labels = edge_names(before, self.names)
         face_name = self.names.index()
         adjacency = edge_faces(before)
-        maker = BRepFilletAPI_MakeChamfer(before.wrapped)
-        for edge, face, _ in measured:
-            if not uneven:
-                maker.Add(float(distance), edge.wrapped)
-            elif angle is None:
-                maker.Add(float(distance), float(distance2), edge.wrapped, face.wrapped)
-            else:
-                maker.AddDA(float(distance), math.radians(float(angle)), edge.wrapped, face.wrapped)
-        maker.Build()
-        if not maker.IsDone():
+        def _chamfer_failed():
             size = f"{distance} mm × {angle}°" if angle is not None else f"{distance} mm"
-            raise FeatureError(f"A {size} chamfer doesn't fit on {len(measured)} edge(s); try a smaller distance"
+            seams = self._seam_note(before, [edge for edge, _, _ in measured], labels, "chamfer")
+            return FeatureError((f"{seams} " if seams else "") + f"A {size} chamfer doesn't fit on {len(measured)} edge(s); try a smaller distance"
                                + (" or a different angle." if angle is not None else "."))
+
+        maker = BRepFilletAPI_MakeChamfer(before.wrapped)
+        try:
+            for edge, face, _ in measured:
+                if not uneven:
+                    maker.Add(float(distance), edge.wrapped)
+                elif angle is None:
+                    maker.Add(float(distance), float(distance2), edge.wrapped, face.wrapped)
+                else:
+                    maker.AddDA(float(distance), math.radians(float(angle)), edge.wrapped, face.wrapped)
+            maker.Build()
+        except Exception as exc:  # noqa: BLE001 - OCCT raises Standard_Failure on a seam before IsDone()
+            error = _chamfer_failed()
+            if "seam" in str(error).lower():
+                raise error from exc
+            raise
+        if not maker.IsDone():
+            raise _chamfer_failed()
         new = Names()
         legs = []
         for edge, face, prefix in measured:
@@ -1212,7 +1304,11 @@ class Model(SheetMetalMixin):
         """A box `length` × `width` × `height` mm along X, Y and Z, centred on `at` (or with its lowest corner there
         when `centered=False`). Faces "<id>.top" (+Z), ".bottom" (-Z), ".front" (+X), ".back" (-X), ".left" (-Y) and
         ".right" (+Y): OCCT's names for a box's sides, which saved designs rely on; they aren't the drawing views'
-        sides (a front view looks at ".left"). `op`/`body` as for extrude."""
+        sides (a front view looks at ".left"). The same sides also answer to the direction names ".x_max" (+X, the
+        ".front"), ".x_min", ".y_min", ".y_max", ".z_max" and ".z_min", which can't be mistaken for a view; both
+        spellings reach the same face.
+        A box is centred on `at`; a cylinder and a cone are anchored at their bottom (`at` is the middle of the bottom
+        face) and rise along `direction`; a sphere is centred. `op`/`body` as for extrude."""
         with self._feature(id, "box", name, suppressed) as feature:
             if feature is None:
                 return
@@ -1228,7 +1324,8 @@ class Model(SheetMetalMixin):
             self._record_tool(feature, cq.Shape.cast(maker.Shape()), names, op, body)
 
     def cylinder(self, id, radius, height, at=(0, 0, 0), direction=(0, 0, 1), op=None, body=None, name=None, suppressed=False):
-        """A cylinder of `radius` and `height` mm, its bottom centred on `at`, rising along `direction`. Faces
+        """A cylinder of `radius` and `height` mm, its bottom centred on `at`, rising along `direction`: unlike a box,
+        which is centred on `at`, a cylinder sits on it (`at=(0, 0, 0)` spans z 0..height, not ±height/2). Faces
         "<id>.side", "<id>.top", "<id>.bottom"; `op`/`body` as for extrude."""
         with self._feature(id, "cylinder", name, suppressed) as feature:
             if feature is None:
@@ -1335,8 +1432,37 @@ class Model(SheetMetalMixin):
                     parts.append(cone)
                 tools.extend(parts)
             tool = tools[0] if len(tools) == 1 else _fuse_all(tools, names)
+            missed = self._holes_off_face(on, plane, pts)  # Before the cut: its own holes would leave the face.
             self._record_tool(feature, tool, names, "cut", None)
             feature.detail = {"holes": len(pts), **({"thread": thread.strip()} if thread else {})}
+            if missed:
+                every = missed == len(pts)
+                if every and feature.warning:  # The empty cut's advice, said better here.
+                    feature.warning = None
+                self._warn(feature, ("None of this hole's points lie on the face it is placed on" if every else
+                                     f"{missed} of this hole's {len(pts)} points lie outside the face it is placed on")
+                           + ", so " + ("nothing is drilled there." if every else "those holes don't start on it.")
+                           + " Check the points (they are in that face's sketch coordinates).")
+
+    def _holes_off_face(self, on, plane: cq.Plane, pts) -> int:
+        """How many hole points lie off the planar face the holes are placed on (0 when `on` isn't one named face, as a
+        datum plane or sketch is: nothing to test)."""
+        if not isinstance(on, str) or on in self.sketches:
+            return 0
+        try:
+            faces = self._faces_one(on)
+            if len(faces) != 1 or faces[0].geomType() != "PLANE":
+                return 0
+            from OCP.BRepClass import BRepClass_FaceClassifier
+            from OCP.TopAbs import TopAbs_IN, TopAbs_ON
+            missed = 0
+            for u, v in pts:
+                point = plane.toWorldCoords((u, v))
+                state = BRepClass_FaceClassifier(faces[0].wrapped, gp_Pnt(point.x, point.y, point.z), 1e-6).State()
+                missed += state not in (TopAbs_IN, TopAbs_ON)
+            return missed
+        except Exception:  # noqa: BLE001 - advice only
+            return 0
 
     def loft(self, id, sections, ruled=False, op=None, body=None, name=None, suppressed=False, *, continuity=None,
              smoothing=False, max_degree=None):
@@ -1940,6 +2066,11 @@ class Model(SheetMetalMixin):
         """Re-applies feature tools (or copies bodies) under each transform, carrying names as `<id>[i].<name>`, or
         `<id>[<label>].<name>` with `labels` (one per transform)."""
         keys = labels or range(1, len(transforms) + 1)
+        if isinstance(sources, str):
+            sources = [sources]
+        if not sources:
+            raise FeatureError("Nothing to repeat: give features=[...] (ids of extrudes, holes, fillets...) or bodies=[...] "
+                               "to repeat.")
         if bodies_mode:
             for body_id in sources:
                 if body_id not in self.bodies:
@@ -1956,6 +2087,9 @@ class Model(SheetMetalMixin):
                     self._apply(feature, shape, renamed, "new", f"{body_id}_{id}_{n}")  # Bodies keep numbered ids.
             return
         for source in sources:
+            if source in self.sketches and source not in self._tools:
+                raise FeatureError(f"{source!r} is a sketch, and a sketch can't be patterned: it only draws. Pattern the "
+                                   "feature made from it (the extrude, cut or hole), or draw every copy in the sketch itself.")
             if source not in self._tools and source not in self._edge_ops:
                 owner = self.feature(source)
                 if owner is not None and owner.status == "error":
@@ -2483,7 +2617,8 @@ class Model(SheetMetalMixin):
 
     def cone(self, id, radius1, radius2, height, at=(0, 0, 0), direction=(0, 0, 1), op=None, body=None, name=None, suppressed=False):
         """A cone (or frustum) of `height` mm along `direction`: `radius1` at its bottom, centred on `at`, `radius2` at
-        its top (0 for a point). Faces "<id>.side", "<id>.top", "<id>.bottom"; `op`/`body` as for extrude."""
+        its top (0 for a point). Anchored at the bottom like a cylinder (`at` is the middle of the bottom face, not of
+        the cone), unlike a box, which is centred. Faces "<id>.side", "<id>.top", "<id>.bottom"; `op`/`body` as for extrude."""
         with self._feature(id, "cone", name, suppressed) as feature:
             if feature is None:
                 return
@@ -3059,6 +3194,31 @@ def _foreign(ref, model=None):
     if model is not None and getattr(ref.target, "_steve_linked", False):
         model._cacheable = False
     return ref.target, ref.ref
+
+
+# A box's side names are OCCT's, which saved designs and the replica references rely on, so they stay as they are
+# (".front" is +X; the drawing views' front looks along +Y at the -Y side). These direction aliases are looked up
+# only when a face reference doesn't match a name, never stored in the names, so nothing saved changes.
+BOX_FACE_ALIASES = {"x_max": "front", "x_min": "back", "y_min": "left", "y_max": "right", "z_max": "top", "z_min": "bottom"}
+BOX_FACE_NOTE = ('A box\'s sides are named by OCCT\'s axes, not the drawing views: ".front" is +X, ".back" -X, ".left" -Y, '
+                 '".right" +Y, ".top" +Z, ".bottom" -Z (also ".x_max", ".x_min", ".y_min", ".y_max", ".z_max", ".z_min").')
+
+
+def _selector_problem(selector, kind: str, exc: Exception) -> str:
+    """A selector the parser rejected, said plainly instead of as raw pyparsing text: where it stopped and what
+    selectors look like."""
+    text = str(selector)
+    loc = getattr(exc, "loc", None)
+    where = ""
+    if isinstance(loc, int) and 0 <= loc <= len(text):
+        where = f" (it stops at character {loc + 1}, " + (f"{text[loc]!r})" if loc < len(text) else "the end of it)")
+    out = (f"Selector {text!r} isn't a valid CadQuery selector{where}. Selectors look like \">Z\" (highest in Z), \"<X\", "
+           "\"|Z\" (parallel to Z), \"#Z\" (perpendicular to Z), \"%CIRCLE\" or \"%PLANE\" (by geometry type), \">Z[1]\" "
+           "(second highest) and \"|Z and >X\" (and, or, not, parentheses).")
+    if re.search(r"\w\.\w|edge\(|face\(|vertex\(", text):
+        out += (" A face or edge name (\"body.top\", \"edge(a|b)\") isn't a selector: pass it as the reference itself, "
+                "not inside select().")
+    return out
 
 
 def _numbered_hint(ref: str) -> str:

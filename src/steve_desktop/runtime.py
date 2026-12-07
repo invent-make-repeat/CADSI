@@ -175,7 +175,7 @@ XAI_CAD_NOTE = (
     'call cad_inspect and confirm CONE faces exist (counterbore: extra CYLINDER and PLANE faces) before saying it is done. '
     'If they are missing, fix and rebuild, or say plainly that it did not work. Never claim a feature without that evidence. '
     'Model references are plain strings (edge(...) and ids like pocket.lateral_edges are passed as they are; select(...) is only for '
-    'CadQuery selectors, inside a string, never a Python call); primitives are centred (a 6 mm plate spans z -3..+3, read real face heights from cad_inspect). Before using a Model or Sketch method, call cad_api_reference for it and follow its notes; '
+    'CadQuery selectors, inside a string, never a Python call); boxes are centred (a 6 mm plate spans z -3..+3) and cylinders and cones sit on their bottom at the given position along their direction (a 6 mm cylinder at the origin spans z 0..6; read real face heights from cad_inspect). Before using a Model or Sketch method, call cad_api_reference for it and follow its notes; '
     'give every new feature a new unique id and keep every existing feature (add new ones before result =; do not delete or rewrite '
     'earlier features unless asked); do not add materials, appearance or decals unless asked; after building, verify face types, '
     'volume and bounds with cad_inspect. '

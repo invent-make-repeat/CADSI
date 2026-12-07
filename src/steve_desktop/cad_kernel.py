@@ -74,6 +74,23 @@ def local_runtime(runtime):
     install_timing()
 
 
+def feature_problems(features):
+    """The features that did not apply, as the build result reports them: [{id, kind, status, error}]. The engine records
+    a failed feature as status "error" with its message and builds on without it, so a build can succeed with a feature
+    missing; this is the one definition of "missing" (a suppressed feature is deliberate, not a problem). The Studio
+    geometry route and the assistant's BUILD FAILED reply use the same list."""
+    return [{'id': f.get('id'), 'kind': f.get('kind'), 'status': f.get('status'), 'error': str(f.get('error') or '')[:300]}
+            for f in (features or []) if isinstance(f, dict) and (f.get('status') == 'error' or f.get('error'))][:50]
+
+
+def strict_features(document):
+    """Whether a feature that did not apply fails the build: the document's `strict_features` flag, or
+    CADSI_STRICT_FEATURES=1 in the build's environment. Off by default, so a saved model that builds today (with a
+    feature skipped) still opens; the problems are reported either way."""
+    import os
+    return bool(document.get('strict_features')) or os.environ.get('CADSI_STRICT_FEATURES') == '1'
+
+
 def build(document, folder):
     import cadquery as cq
     import os
@@ -123,6 +140,10 @@ def build(document, folder):
     summary = model.summary() if model is not None and hasattr(model, 'summary') else {}
     refs = model.refs(shape) if model is not None and hasattr(model, 'refs') else {}
     feature_info = summary.get('features', [])
+    problems = feature_problems(feature_info)
+    if problems and strict_features(document):
+        raise ValueError(f"{len(problems)} feature(s) did not apply: " + "; ".join(f"{p['id']}: {p['error']}" for p in problems[:5])
+                         + ("; ..." if len(problems) > 5 else ""))
     # assembly.step and model.brep are written on first export or share, not every build.
     # Exact inspection metadata. The Studio viewer uses preview.glb/topology.json;
     # do not tessellate a second mesh or sample polylines for the retired Qt view.
@@ -148,6 +169,9 @@ def build(document, folder):
                 'bounds': [box[0], box[3], box[1], box[4], box[2], box[5]], 'upstream': summary,
                 'size': [box[3]-box[0], box[4]-box[1], box[5]-box[2]], 'features': feature_info,
                 'faces': faces, 'edges': edges}
+    if problems:
+        metadata['feature_problems'] = problems
+        report['feature_problems'] = problems
     (folder / 'geometry.json').write_text(json.dumps(metadata), encoding='utf-8')
     report['cadquery_source'] = {'url': 'https://github.com/invent-make-repeat/cadquery', 'commit': '42af352cc6999a739fc88a31657e69aa22c90e15'}
     report.update(ocp_version='8.0.1.1.0', occt_version='8.0.1')

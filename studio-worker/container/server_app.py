@@ -512,11 +512,22 @@ def geometry(document_id: str, revision: int | None = None, detail: int = 1):
            'face_types': face_types, 'edge_types': edge_types,
            'features': [{k: (f[k][:300] if isinstance(f[k], str) else f[k]) for k in ('id', 'name', 'kind', 'type', 'status', 'error', 'warning') if f.get(k) is not None}
                         if isinstance(f, dict) else str(f)[:80] for f in (g.get('features') or [])][:500]}
-    # Features the engine skipped (status error) leave the build "succeeded" but did nothing: list them plainly.
-    problems = [{'id': f.get('id'), 'kind': f.get('kind'), 'status': f.get('status'), 'error': str(f.get('error') or f.get('warning') or '')[:300]}
-                for f in (g.get('features') or []) if isinstance(f, dict) and (f.get('status') not in (None, 'ok') or f.get('error'))]
+    # Features the engine skipped (status error) leave the build "succeeded" but did nothing: list them plainly. The same
+    # list the engine's build result carries (steve_desktop.cad_kernel.feature_problems); older geometry.json files
+    # without it are read the same way.
+    try:
+        from steve_desktop.cad_kernel import feature_problems
+    except ImportError:  # An image from before the helper; same definition as cad_kernel.feature_problems.
+        def feature_problems(features):
+            return [{'id': f.get('id'), 'kind': f.get('kind'), 'status': f.get('status'), 'error': str(f.get('error') or '')[:300]}
+                    for f in (features or []) if isinstance(f, dict) and (f.get('status') == 'error' or f.get('error'))][:50]
+    problems = g.get('feature_problems') or feature_problems(g.get('features'))
     if problems:
         out['feature_problems'] = problems[:50]
+    advice = [{'id': f.get('id'), 'warning': str(f['warning'])[:300]} for f in (g.get('features') or [])
+              if isinstance(f, dict) and f.get('warning') and f.get('status') in (None, 'ok')]
+    if advice:
+        out['feature_warnings'] = advice[:50]
     if detail:
         keep_f = ('id', 'reference', 'type', 'area', 'center', 'normal')
         keep_e = ('id', 'reference', 'type', 'length', 'center', 'radius')

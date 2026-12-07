@@ -43,4 +43,26 @@ assert c.get('/__cadsi/geometry/not-a-uuid').status_code == 404
 ref = c.get('/__cadsi/api-reference?class_name=Model&method=hole').json()
 assert ref.get('class') == 'Model' and ref['methods'] and ref['methods'][0]['name'] == 'hole', ref
 assert 'error' in c.get('/__cadsi/api-reference?class_name=Nope').json()
-print('geometry route: 3 passed')
+
+# Warnings on an ok feature are advice, not a failed feature; a suppressed feature is deliberate.
+geo = json.loads((folder / 'geometry.json').read_text())
+geo['features'] = [
+    {'id': 'plate', 'kind': 'box', 'status': 'ok'},
+    {'id': 'cut1', 'kind': 'extrude', 'status': 'ok', 'warning': "This cut removed nothing from 'plate'."},
+    {'id': 'old', 'kind': 'fillet', 'status': 'suppressed'},
+]
+if 'feature_problems' in geo:
+    del geo['feature_problems']
+(folder / 'geometry.json').write_text(json.dumps(geo))
+r = c.get(f'/__cadsi/geometry/{DOC}').json()
+assert 'feature_problems' not in r, r
+assert r['feature_warnings'] == [{'id': 'cut1', 'warning': "This cut removed nothing from 'plate'."}], r
+assert {'id': 'old', 'kind': 'fillet', 'status': 'suppressed'} in r['features']
+
+# When geometry.json already carries feature_problems, that list is used as-is.
+geo['feature_problems'] = [{'id': 'h1', 'kind': 'hole', 'status': 'error', 'error': 'already listed'}]
+(folder / 'geometry.json').write_text(json.dumps(geo))
+r = c.get(f'/__cadsi/geometry/{DOC}').json()
+assert r['feature_problems'] == [{'id': 'h1', 'kind': 'hole', 'status': 'error', 'error': 'already listed'}], r
+
+print('geometry route: 5 passed')
