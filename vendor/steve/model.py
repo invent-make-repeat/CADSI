@@ -153,6 +153,17 @@ def _solid(shape: cq.Shape) -> cq.Shape:
 SURFACE_NOTE = "surface bodies aren't solids; thicken or solidify them first"
 
 
+def _shell_result_ok(shape: cq.Shape) -> bool:
+    """Whether a shell result is a usable solid: BRepCheck/isValid, every shell closed, and a positive volume.
+    OCCT's MakeThickSolidByJoin can return a done shape that is none of these."""
+    try:
+        if not shape.Solids() or not shape.isValid() or not shape.Volume() > 0:
+            return False
+        return all(shell.Closed() for shell in shape.Shells())
+    except Exception:  # noqa: BLE001 - a check that itself fails is an invalid result
+        return False
+
+
 def is_surface(shape: cq.Shape) -> bool:
     """A surface body (model.fill, model.boundary_surface, model.add of faces): faces or an open shell, no solid."""
     return not shape.Solids() and bool(shape.Faces())
@@ -1291,6 +1302,12 @@ class Model(SheetMetalMixin):
             if not 0 < result.Volume() < before.Volume() * (1 - 1e-9):  # Never report a shell that didn't hollow.
                 raise FeatureError(f"A {thickness} mm shell didn't hollow the body; try a thinner wall"
                                    + (" or different open faces." if opened else " or open a face with `remove`."))
+            # MakeThickSolidByJoin can report done and a smaller volume while leaving an invalid or open solid;
+            # refuse that the same way a no-op shell is refused, and leave the body as it was. The kernel itself is not "fixed".
+            if not _shell_result_ok(result):
+                raise FeatureError(f"A {thickness} mm shell produced invalid geometry; try a smaller thickness"
+                                   + (" or a different face." if opened else " or open a face with `remove`.")
+                                   + " The body was left as it was.")
             self.names.update(maker, result, [before])
             after = _solid(result)
             self.bodies[body_id] = after
