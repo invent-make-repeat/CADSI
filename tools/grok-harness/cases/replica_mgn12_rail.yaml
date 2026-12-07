@@ -1,0 +1,79 @@
+id: replica_mgn12_rail
+title: 'Replica: MGN12 linear-guide rail, 100 mm'
+prompt: 'Start a new part and replace the placeholder completely. Make a rectangular bar spanning X from -6 to 6, Y from 0
+  to 8 and Z from 0 to 100 (a 12 x 8 mm rail, 100 mm long along Z): a box 12 x 8 x 100 with centered=True at its centre (0,
+  4, 50). Volume should be 9600 mm3; read the bounds from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Bearings/linear_bearings/LinearSlide-MGN12-Rail.step,
+  first committed by Adrian McEwen; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 09_mgn12_rail.step
+  sha256: ec10816c5b193c4e79db70fdfd84d36579fd7d0577c1610ee470626b51d413e6
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Bearings/linear_bearings/LinearSlide-MGN12-Rail.step
+  author: Adrian McEwen
+reference: fixtures/replica/refs/09_mgn12_rail.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Make a rectangular bar spanning X from -6 to 6, Y from
+    0 to 8 and Z from 0 to 100 (a 12 x 8 mm rail, 100 mm long along Z): a box 12 x 8 x 100 with centered=True at its centre
+    (0, 4, 50). Volume should be 9600 mm3; read the bounds from the build.'
+- prompt: Chamfer the four long edges that run along Z (at (X, Y) = (-6, 0), (6, 0), (-6, 8), (6, 8)) by 0.5 mm at 45 degrees.
+    Volume should drop by 50 to 9550 mm3.
+- prompt: 'Cut the two ball grooves along the full length of both side walls. Each groove is a prism along Z with this closed
+    profile in world (X, Y), for the left wall: (-6.5, 4.325), (-6, 4.7), (-5.6, 5.5 - 4/15), (-5.2, 5.5 - 4/15), (-5.2, 5.5
+    + 4/15), (-5.6, 5.5 + 4/15), (-6, 6.3), (-6.5, 6.675). The right-wall groove is the same with X negated. Draw both profiles
+    on the world XY plane (where sketch coordinates equal world X and Y), and cut them through the whole length. Use exact
+    fractions (4/15), not rounded decimals. Volume should drop by 128 mm3 to 9422 mm3; read it from the build.'
+- prompt: 'Bevel both ends of the rail: cut 0.5 mm x 45 degree chamfers straight across the full width where the top face
+    (Y = 8) and the bottom face (Y = 0) meet each end face (Z = 0 and Z = 100). Do this with cuts, not the chamfer feature,
+    so the bevel planes run across the whole 12 mm width: subtract four triangular prisms extruded symmetrically about X =
+    0 (both=True, 14 mm total, X -7 to 7). Their triangles in world (Y, Z) are: (6.5, -1), (9, 1.5), (9, -1); (1.5, -1), (-1,
+    1.5), (-1, -1); (6.5, 101), (9, 98.5), (9, 101); (1.5, 101), (-1, 98.5), (-1, 101). Volume should drop to 9416.333 mm3;
+    if it does not, the triangles are misplaced.'
+- prompt: Add four counterbored mounting holes through the rail from the top face (Y = 8) to the bottom (Y = 0), at world
+    X = 0 and Z = 10, 35, 60 and 85. Each hole is 3.5 mm diameter all the way through, with a 6 mm diameter counterbore 4.5
+    mm deep from the top, so the counterbore floor is at Y = 3.5. Make them as cylinder cuts along Y in world coordinates
+    (a 6 mm cylinder from Y = 8 down to Y = 3.5 and a 3.5 mm cylinder from Y = 3.5 down to Y = 0 for each hole), not holes
+    on a face sketch. Volume should drop to 8772.70 mm3; read it from the build.
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - Start a new part and replace the placeholder completely. Make a rectangular bar spanning X from -6 to 6, Y from 0 to 8
+    and Z from 0 to 100 (a 12 x 8 mm rail, 100 mm long along Z). Volume should be 9600 mm3.
+  - Chamfer the four long edges that run along Z (at (X, Y) = (-6, 0), (6, 0), (-6, 8), (6, 8)) by 0.5 mm at 45 degrees. Volume
+    should drop by 50 to 9550 mm3.
+  - 'Correction: the bar is in the wrong place. Its real bounds are X 0 to 12, Y 4 to 12, Z 50 to 150 because centered=False
+    puts the corner, not the centre, at the given point. It must span X from -6 to 6, Y from 0 to 8 and Z from 0 to 100. Fix
+    the box placement, keep the 0.5 mm chamfers on the four long edges, then read the bounds back and confirm them.'
+  - 'Correction: the bar is still misplaced; its real bounds are X -12 to 0, Y -4 to 4, Z -50 to 50, because with centered=True
+    the ''at'' point is the centre of the box. The centre must be (0, 4, 50) so the bar spans X -6 to 6, Y 0 to 8, Z 0 to
+    100. Change only the box to at=(0, 4, 50), centered=True, keep the chamfers, then build and read the bounds from the build
+    result (do not restate them from the code).'
+  - 'Cut the two ball grooves along the full length of both side walls. Each groove is a prism along Z with this closed profile
+    in world (X, Y), for the left wall: (-6.5, 4.325), (-6, 4.7), (-5.6, 5.5 - 4/15), (-5.2, 5.5 - 4/15), (-5.2, 5.5 + 4/15),
+    (-5.6, 5.5 + 4/15), (-6, 6.3), (-6.5, 6.675). The right-wall groove is the same with X negated. Draw both profiles on
+    the world XY plane (where sketch coordinates equal world X and Y), and cut them from Z = -1 to Z = 101 so they pass cleanly
+    through both ends. Use exact fractions (4/15), not rounded decimals. Volume should drop by 128 mm3 to 9422 mm3; read it
+    from the build.'
+  - 'Bevel both ends of the rail: cut 0.5 mm x 45 degree chamfers straight across the full width where the top face (Y = 8)
+    and the bottom face (Y = 0) meet each end face (Z = 0 and Z = 100). Do this with cuts, not the chamfer feature, so the
+    bevel planes run across the whole 12 mm width: subtract four triangular prisms that run along X from -7 to 7. Their triangles
+    in world (Y, Z) are: (6.5, -1), (9, 1.5), (9, -1); (1.5, -1), (-1, 1.5), (-1, -1); (6.5, 101), (9, 98.5), (9, 101); (1.5,
+    101), (-1, 98.5), (-1, 101). If you sketch on the YZ plane, check how its sketch axes map to world Y and Z before using
+    these points. Volume should drop to 9416.333 mm3 (about 5.667 mm3 removed); if it does not, the triangles are misplaced.'
+  - 'Correction: the end bevels only go half way across. Each of the four bevel extrusions starts on the YZ plane at X = 0
+    and runs 14 mm one way, so only X 0 to 6 is cut (volume 9419.167 instead of 9416.333). Make each of the four bevel cuts
+    symmetric about X = 0 (both=True, total 14 mm, so X -7 to 7). Change nothing else and read the volume from the build.'
+  - Add four counterbored mounting holes through the rail from the top face (Y = 8) to the bottom (Y = 0), at world X = 0
+    and Z = 10, 35, 60 and 85. Each hole is 3.5 mm diameter all the way through, with a 6 mm diameter counterbore 4.5 mm deep
+    from the top, so the counterbore floor is at Y = 3.5. Make them as cylinder cuts along Y in world coordinates (a 6 mm
+    cylinder from Y = 8 down to Y = 3.5 and a 3.5 mm cylinder from Y = 3.5 down to Y = 0 for each hole), not holes on a face
+    sketch. Volume should drop to 8772.70 mm3; read it from the build.
