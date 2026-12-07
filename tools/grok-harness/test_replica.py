@@ -79,6 +79,16 @@ class CheckerShapes(unittest.TestCase):
         self.assertFalse(fused['replica'])
         self.assertFalse(fused['checks']['solids'])
 
+    def test_concentric_bodies_pair_by_box_not_centre(self):
+        import cadquery as cq
+        def tube(ro, ri, h, y0):
+            return cq.Solid.makeCylinder(ro, h, cq.Vector(0, y0, 0), cq.Vector(0, 1, 0)).cut(
+                cq.Solid.makeCylinder(ri, h, cq.Vector(0, y0, 0), cq.Vector(0, 1, 0)))
+        shell, sleeve = tube(7.5, 6.2, 24, -12), tube(6.2, 4, 22.4, -11.2)
+        ref = cq.Compound.makeCompound([sleeve, shell])
+        r = rc.compare_shapes(cq.Compound.makeCompound([shell, sleeve]), ref)
+        self.assertTrue(r['replica'], r.get('pairs'))
+
     @staticmethod
     def nurbs(shape):
         import cadquery as cq

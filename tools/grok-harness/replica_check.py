@@ -12,7 +12,7 @@ Same placement and orientation are required. OCCT booleans can return 0 for iden
 when cut + common volumes don't add up, the symmetric difference is taken from the Hausdorff distance.
 
 Multi-solid parts (an assembly-like STEP with several bodies, e.g. a bearing with its housing): each built solid is
-paired with one reference solid (closest centre, then volume), every pair must pass the single-solid check, and the
+paired with one reference solid (closest bounding box, then volume), every pair must pass the single-solid check, and the
 whole-part totals (volume, area, bounds, face types, solid count) must match too. Pair results are under 'pairs'.
 
 Free-form faces (BSPLINE, BEZIER, OFFSET, REVOLUTION, EXTRUSION, OTHER): many STEP exporters write threads, fillets on
@@ -122,10 +122,13 @@ def _compare_one(got, ref, rel_tol, abs_len, max_hausdorff, freeform_area_tol) -
 
 
 def pair_solids(got_solids, ref_solids) -> list[tuple[int, int]]:
-    """Greedy pairing: closest centres first (ties broken by volume). Returns (got index, ref index) pairs."""
+    """Greedy pairing: closest bounding boxes first (largest corner-coordinate difference), then volume. Centres alone
+    can't tell concentric bodies apart (a sleeve inside a shell share one centre). Returns (got, ref) index pairs."""
+    def box(s):
+        bb = s.BoundingBox()
+        return (bb.xmin, bb.ymin, bb.zmin, bb.xmax, bb.ymax, bb.zmax)
     def key(g, r):
-        cg, cr = g.Center(), r.Center()
-        return ((cg - cr).Length, abs(g.Volume() - r.Volume()) / max(r.Volume(), 1e-9))
+        return (round(max(abs(x - y) for x, y in zip(box(g), box(r))), 6), abs(g.Volume() - r.Volume()) / max(r.Volume(), 1e-9))
     cand = sorted((key(g, r), i, j) for i, g in enumerate(got_solids) for j, r in enumerate(ref_solids))
     used_g, used_r, pairs = set(), set(), []
     for _, i, j in cand:

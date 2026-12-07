@@ -1,0 +1,69 @@
+id: replica_lm8uu
+title: 'Replica: LM8UU linear bearing (shell and sleeve, 2 solids)'
+prompt: 'Start a new part and replace the placeholder completely. Make the outer shell of a linear bearing as a body named
+  shell: a tube along the Y axis, outer diameter 15, inner diameter 12.4, from Y = -12 to Y = 12, centred on the Y axis (X
+  = 0, Z = 0). Volume should be about 1342.84 mm3; read it and the bounds from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Mountings/LM8UU/LM8UU.step,
+  first committed by hasecilu; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 11_lm8uu.step
+  sha256: 1e2fb3226e6df8be982b76e1101e0a8bd2bf2db09a29ea3842beca4c3d29a1a0
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Mountings/LM8UU/LM8UU.step
+  author: hasecilu
+reference: fixtures/replica/refs/11_lm8uu.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Make the outer shell of a linear bearing as a body named
+    shell: a tube along the Y axis, outer diameter 15, inner diameter 12.4, from Y = -12 to Y = 12, centred on the Y axis
+    (X = 0, Z = 0). Volume should be about 1342.84 mm3; read it and the bounds from the build.'
+- prompt: Chamfer the two outer circular edges of the shell (diameter 15, at Y = -12 and Y = 12) by 0.25 mm at 45 degrees.
+    Leave the inner (12.4 mm) edges sharp. Volume should drop by about 2.91 mm3 to 1339.93 mm3.
+- prompt: 'Cut two retaining-ring grooves around the outside of the shell by revolving: on the XY plane (sketch coordinates
+    there are world X and Y) draw a rectangle from (6.7, 7.6) to (7.6, 8.8) and another from (6.7, -8.8) to (7.6, -7.6), and
+    revolve each 360 degrees about the Y axis as a cut on the shell body only. Shell volume should drop to 1254.28 mm3 and
+    it must stay one solid.'
+- prompt: 'Add the inner sleeve as a second, separate body named sleeve (op new, not joined to the shell): a tube along the
+    Y axis, outer diameter 12.4, inner diameter 8, from Y = -11.2 to Y = 11.2, centred on the Y axis. Its outside touches
+    the shell bore, so keep it a separate body. The part should then have two solids, the sleeve about 1579.14 mm3 and the
+    shell 1254.28 mm3.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Make the outer shell of a linear bearing as a body named shell:
+    a tube along the Y axis, outer diameter 15, inner diameter 12.4, from Y = -12 to Y = 12, centred on the Y axis (X = 0,
+    Z = 0). Volume should be about 1342.84 mm3; read it and the bounds from the build.'
+  - Chamfer the two outer circular edges of the shell (diameter 15, at Y = -12 and Y = 12) by 0.25 mm at 45 degrees. Leave
+    the inner (12.4 mm) edges sharp. Volume should drop by about 2.91 mm3 to 1339.93 mm3.
+  - 'Cut two retaining-ring grooves around the outside of the shell: each groove takes the outer diameter from 15 down to
+    13.4 mm, is 1.2 mm wide, and spans Y = 7.6 to 8.8 and Y = -8.8 to -7.6. Make them as ring-shaped cuts (a 15.2 mm cylinder
+    minus nothing inside 13.4 mm) in world coordinates on the shell body. Volume should drop by about 85.65 mm3 to 1254.28
+    mm3.'
+  - 'Add the inner sleeve as a second, separate body named sleeve (op new, not joined to the shell): a tube along the Y axis,
+    outer diameter 12.4, inner diameter 8, from Y = -11.2 to Y = 11.2, centred on the Y axis. Its outside touches the shell''s
+    bore, so keep it a separate body. The part should then have two solids, the sleeve with volume about 1579.14 mm3 and the
+    shell 1254.28 mm3.'
+  - 'Correction: the groove cuts are wrong. groove1 and groove2 are solid 15.2 mm cylinders, so they cut the shell clean through
+    and split it into three pieces (the part now has 4 solids; it must have 2), and groove1_inner/groove2_inner then cut nothing.
+    Delete those four groove features and cut each groove as a ring instead: a ring-shaped profile between radius 7.6 and
+    radius 6.7 centred on the Y axis, 1.2 mm long along Y, spanning Y 7.6 to 8.8 and Y -8.8 to -7.6, cut from the shell body
+    only. Remember a plane offset from XZ moves toward -Y. After building, check there are exactly 2 solids, the shell volume
+    is 1254.28 mm3 and the sleeve 1579.14 mm3.'
+  - 'Correction: the two groove sweeps cut nothing (the shell volume is still 1339.93 mm3; it must be 1254.28). Delete the
+    groove planes, sketches and sweeps. Make each groove by revolving instead: on the world XY plane draw a rectangle from
+    (X 6.7, Y 7.6) to (X 7.6, Y 8.8) for the first groove and from (X 6.7, Y -8.8) to (X 7.6, Y -7.6) for the second, and
+    revolve each 360 degrees about the Y axis as a cut on the shell body only. Then read the shell volume from the build and
+    confirm 1254.28 mm3 with 2 solids.'
+  - 'Correction: the groove revolves fail because their profiles are drawn on the XZ plane, where the second sketch axis is
+    Z, not Y, so the rectangles sit beside the part. Draw both groove profiles on the XY plane instead (sketch coordinates
+    there are world X and Y): rectangle from (6.7, 7.6) to (7.6, 8.8) and rectangle from (6.7, -8.8) to (7.6, -7.6), each
+    revolved 360 degrees about Y as a cut on the shell body. Change nothing else, then confirm 2 solids and a shell volume
+    of 1254.28 mm3 from the build.'
