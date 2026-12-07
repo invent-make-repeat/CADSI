@@ -12,6 +12,7 @@
 //   library API (src/library.ts). The secret is shown once at mint and never stored or logged.
 // - Logs never contain an email address, a code or a token: at most a short hash prefix.
 import { DurableObject } from "cloudflare:workers";
+import { applyOwnerPatch, domainHashAllowed, effectiveDomainHashes, normalizeOwnerSettings, MAX_DOMAIN_HASHES, OWNER_BOUNDS, SIGN_OUT_EVERYONE, type OwnerSettings } from "./owner-bounds";
 import { feedbackAdd, feedbackDecide, feedbackList, feedbackQueue, feedbackTables, feedbackTake, type FeedbackContext, type FeedbackStatus, type FeedbackType } from "./feedback-store";
 
 export interface AuthEnv {
@@ -31,14 +32,15 @@ export function configureAllowedDomains(csv: string | undefined): void {
 export const FROM = { email: "auth@cadsi.studio", name: "CAD SI" };
 const CODE_TTL_MS = 10 * 60 * 1000;
 const CODE_MAX_ATTEMPTS = 5;
-const WEB_SESSION_MS = 7 * 24 * 3600 * 1000;
+// The web session length is the workspace owner's setting (src/owner-settings.ts, session_hours; 7 days unless changed).
+// It applies to sessions made after a change; existing sessions keep the expiry they were given.
 const ACCESS_TOKEN_S = 900;
 const REFRESH_TOKEN_MS = 30 * 24 * 3600 * 1000;
 const OAUTH_CODE_MS = 60 * 1000;
 export const SESSION_COOKIE = "__Host-cadsi_session";
 // MCP sign-in (OAuth 2.1 for Bots, src/mcp-oauth.ts): short-lived access tokens, rotating refresh tokens, one grant per Allow.
-export const MCP_ACCESS_S = 3600;
-const MCP_REFRESH_MS = 30 * 24 * 3600 * 1000;
+// MCP access and refresh lifetimes are owner settings too (mcp_access_minutes, mcp_refresh_days; 1 hour and 30 days by default).
+export const MCP_ACCESS_S = OWNER_BOUNDS.mcp_access_minutes[2] * 60;
 const MCP_CODE_MS = 5 * 60 * 1000;
 const MCP_PENDING_MS = 10 * 60 * 1000;
 const MCP_RESTART_MS = 24 * 3600 * 1000;
@@ -52,9 +54,7 @@ const LIMITS = {
   sendPerIp: [10, 60 * 60 * 1000],
   verifyPerIp: [30, 60 * 60 * 1000],
   tokenPerIp: [60, 60 * 60 * 1000],
-  agentPerIp: [1200, 60 * 60 * 1000],
-  agentPerToken: [1200, 60 * 60 * 1000],
-  agentMintPerAccount: [20, 60 * 60 * 1000],
+  // agentPerIp, agentPerToken and agentMintPerAccount are owner settings (agent_requests_per_hour, agent_mints_per_hour).
   assistantPerToken: [60, 60 * 60 * 1000],
 } as const;
 
@@ -84,7 +84,7 @@ export function agentScopeString(extra: unknown): string {
   const asked = Array.isArray(extra) ? extra.filter((x): x is string => typeof x === "string") : [];
   return [AGENT_SCOPE, ...COST_SCOPES.filter((c) => asked.includes(c))].join(" ");
 }
-const AGENT_TOKEN_MAX_DAYS = 365;
+// Agent token lifetimes (default and longest) are owner settings: agent_token_default_days, agent_token_max_days.
 const AGENT_TOKENS_PER_ACCOUNT = 20;
 
 // The CADSI desktop app's public OAuth client (what /api/v1/capabilities advertises). Shape required by the desktop:
@@ -146,9 +146,13 @@ export function normalizeEmail(input: unknown): string | null {
 }
 /** Local test harness only (test/harness.ts): lets a made-up test domain sign in. Never called by the Worker itself. */
 export function allowDomainHashForTests(hash: string): void { ALLOWED_DOMAIN_HASHES.add(hash); }
-export async function domainAllowed(email: string): Promise<boolean> {
-  const domain = email.slice(email.lastIndexOf("@") + 1);
-  return ALLOWED_DOMAIN_HASHES.has(await sha256Hex(domain));
+/** Hash of an email's normalized domain (what the allow list holds). */
+export const domainHashOf = (email: string) => sha256Hex(email.slice(email.lastIndexOf("@") + 1));
+/** Allowed: a built-in hash the owner hasn't removed, or one the owner added (Settings, Workspace (owner)). */
+export async function domainAllowed(email: string, env?: AuthEnv): Promise<boolean> {
+  const hash = await domainHashOf(email);
+  if (!env) return ALLOWED_DOMAIN_HASHES.has(hash);
+  return domainHashAllowed(hash, ALLOWED_DOMAIN_HASHES, await store(env).ownerSettings());
 }
 /** Stable account id from the normalized email; never a display name, never "local". */
 export async function accountIdFor(email: string): Promise<string> {
@@ -266,6 +270,64 @@ export class AuthStore extends DurableObject {
     }
   }
 
+  // ---- Workspace owner settings (src/owner-settings.ts): one JSON row in meta, read on each use ----
+  private settings(): OwnerSettings {
+    const row = this.ctx.storage.sql.exec<{ v: string }>("SELECT v FROM meta WHERE k = 'owner_settings'").toArray()[0];
+    let raw: unknown = null;
+    try { raw = row ? JSON.parse(row.v) : null; } catch { raw = null; }
+    return normalizeOwnerSettings(raw);
+  }
+  private saveSettings(next: OwnerSettings) {
+    this.ctx.storage.sql.exec("INSERT INTO meta (k, v) VALUES ('owner_settings', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v", JSON.stringify({ ...next, updated_at: Date.now() }));
+  }
+  async ownerSettings(): Promise<OwnerSettings> { return this.settings(); }
+  async ownerSettingsView(ownerEmail: string) {
+    const s = this.settings();
+    const own = await domainHashOf(ownerEmail);
+    return {
+      settings: s, bounds: OWNER_BOUNDS,
+      domains: { builtin: [...ALLOWED_DOMAIN_HASHES].sort(), added: s.domains_added, removed: s.domains_removed, effective: effectiveDomainHashes(ALLOWED_DOMAIN_HASHES, s), own: own, max: MAX_DOMAIN_HASHES },
+      exports: { off: true, locked: true, note: "Exports stay off in this build: the export routes are refused in code." },
+      sign_out_confirm: SIGN_OUT_EVERYONE,
+      sessions: { active: this.ctx.storage.sql.exec<{ n: number }>("SELECT COUNT(*) AS n FROM tokens WHERE kind = 'web' AND expires_at > ?", Date.now()).one().n },
+    };
+  }
+  async ownerSettingsPut(body: Record<string, unknown>): Promise<{ changed: string[] } | { error: string; message: string }> {
+    const result = applyOwnerPatch(this.settings(), body);
+    if ("error" in result) return result;
+    if (result.changed.length) this.saveSettings(result.settings);
+    return { changed: result.changed };
+  }
+  async ownerDomainAdd(hash: string): Promise<"ok" | "too_many"> {
+    const s = this.settings();
+    if (domainHashAllowed(hash, ALLOWED_DOMAIN_HASHES, s)) return "ok";
+    const removed = s.domains_removed.filter((h) => h !== hash);
+    const added = ALLOWED_DOMAIN_HASHES.has(hash) ? s.domains_added : [...s.domains_added, hash];
+    if (added.length > MAX_DOMAIN_HASHES) return "too_many";
+    this.saveSettings({ ...s, domains_added: added, domains_removed: removed });
+    return "ok";
+  }
+  async ownerDomainRemove(hash: string, ownerEmail: string): Promise<"ok" | "own_domain" | "last_domain" | "not_found"> {
+    const s = this.settings();
+    if (!domainHashAllowed(hash, ALLOWED_DOMAIN_HASHES, s)) return "not_found";
+    if (hash === await domainHashOf(ownerEmail)) return "own_domain";
+    if (effectiveDomainHashes(ALLOWED_DOMAIN_HASHES, s).length <= 1) return "last_domain";
+    const added = s.domains_added.filter((h) => h !== hash);
+    const removed = ALLOWED_DOMAIN_HASHES.has(hash) ? [...new Set([...s.domains_removed, hash])] : s.domains_removed;
+    this.saveSettings({ ...s, domains_added: added, domains_removed: removed });
+    return "ok";
+  }
+  /** Ends web sessions: one account's, or (null) everyone's. Agent tokens and MCP connections are not touched. */
+  async endWebSessions(accountId: string | null): Promise<number> {
+    const sql = this.ctx.storage.sql;
+    const n = accountId === null ? sql.exec<{ n: number }>("SELECT COUNT(*) AS n FROM tokens WHERE kind = 'web'").one().n
+      : sql.exec<{ n: number }>("SELECT COUNT(*) AS n FROM tokens WHERE kind = 'web' AND account_id = ?", accountId).one().n;
+    if (accountId === null) sql.exec("DELETE FROM tokens WHERE kind = 'web'");
+    else sql.exec("DELETE FROM tokens WHERE kind = 'web' AND account_id = ?", accountId);
+    return n;
+  }
+  private agentLimit(): [number, number] { return [this.settings().agent_requests_per_hour, 60 * 60 * 1000]; }
+
   private async mac(value: string): Promise<string> {
     const key = await crypto.subtle.importKey("raw", enc.encode(this.pepper), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
     return hex(await crypto.subtle.sign("HMAC", key, enc.encode(value)));
@@ -311,7 +373,7 @@ export class AuthStore extends DurableObject {
   }
 
   /** Checks a code; on success creates or updates the account and returns a new web session token. */
-  async verifyCode(email: string, code: string): Promise<{ token: string; person: Person } | null> {
+  async verifyCode(email: string, code: string): Promise<{ token: string; person: Person; session_s: number } | null> {
     const now = Date.now();
     this.sweep(now);
     const sql = this.ctx.storage.sql;
@@ -329,9 +391,10 @@ export class AuthStore extends DurableObject {
     sql.exec("INSERT INTO accounts (id, email, name, created_at, last_sign_in) VALUES (?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET last_sign_in = excluded.last_sign_in",
       id, email, name, now, now);
     const token = randomToken("cadsi_ws_");
+    const sessionMs = this.settings().session_hours * 3600 * 1000;   // the owner's setting at sign-in; later changes don't move it
     sql.exec("INSERT INTO tokens (hash, kind, account_id, client_id, scope, family, expires_at) VALUES (?, 'web', ?, 'web', 'web', ?, ?)",
-      await this.mac("token:" + token), id, randomToken("", 12), now + WEB_SESSION_MS);
-    return { token, person: this.person(id)! };
+      await this.mac("token:" + token), id, randomToken("", 12), now + sessionMs);
+    return { token, person: this.person(id)!, session_s: sessionMs / 1000 };
   }
 
   /** The account for a normalized email (created on first sight). Same id as verifyCode makes. */
@@ -441,7 +504,7 @@ export class AuthStore extends DurableObject {
     const now = Date.now();
     this.sweep(now);
     const sql = this.ctx.storage.sql;
-    if (!(await this.hit("agent-mint:" + accountId, ...LIMITS.agentMintPerAccount))) return { error: "rate_limited" };
+    if (!(await this.hit("agent-mint:" + accountId, this.settings().agent_mints_per_hour, 60 * 60 * 1000))) return { error: "rate_limited" };
     const active = sql.exec<{ n: number }>("SELECT COUNT(*) AS n FROM agent_tokens WHERE account_id = ? AND revoked_at IS NULL AND expires_at > ?", accountId, now).one().n;
     if (active >= AGENT_TOKENS_PER_ACCOUNT) return { error: "too_many_tokens" };
     const token = randomToken("cadsi_ag_");
@@ -576,9 +639,10 @@ export class AuthStore extends DurableObject {
   private async mcpTokens(grant: string, clientId: string, scope: string, accountId: string): Promise<Json> {
     const sql = this.ctx.storage.sql, now = Date.now();
     const access = randomToken("cadsi_mt_"), refresh = randomToken("cadsi_mr_");
-    sql.exec("INSERT INTO tokens (hash, kind, account_id, client_id, scope, family, expires_at) VALUES (?, 'mcp_access', ?, ?, ?, ?, ?)", await this.mac("token:" + access), accountId, clientId, scope, grant, now + MCP_ACCESS_S * 1000);
-    sql.exec("INSERT INTO tokens (hash, kind, account_id, client_id, scope, family, expires_at) VALUES (?, 'mcp_refresh', ?, ?, ?, ?, ?)", await this.mac("token:" + refresh), accountId, clientId, scope, grant, now + MCP_REFRESH_MS);
-    return { access_token: access, token_type: "Bearer", expires_in: MCP_ACCESS_S, refresh_token: refresh, scope };
+    const set = this.settings(), accessS = set.mcp_access_minutes * 60;
+    sql.exec("INSERT INTO tokens (hash, kind, account_id, client_id, scope, family, expires_at) VALUES (?, 'mcp_access', ?, ?, ?, ?, ?)", await this.mac("token:" + access), accountId, clientId, scope, grant, now + accessS * 1000);
+    sql.exec("INSERT INTO tokens (hash, kind, account_id, client_id, scope, family, expires_at) VALUES (?, 'mcp_refresh', ?, ?, ?, ?, ?)", await this.mac("token:" + refresh), accountId, clientId, scope, grant, now + set.mcp_refresh_days * 24 * 3600 * 1000);
+    return { access_token: access, token_type: "Bearer", expires_in: accessS, refresh_token: refresh, scope };
   }
   /** authorization_code grant: the code once, the same client and redirect, and the PKCE S256 verifier. */
   async mcpExchange(code: string, clientId: string, redirectUri: string, verifier: string): Promise<Json | { error: string }> {
@@ -629,14 +693,14 @@ export class AuthStore extends DurableObject {
   /** Checks an MCP access token (kind, expiry, live grant) and the agent rate limits, like agentGrant. */
   async mcpAccess(token: string, ip: string): Promise<{ account_id: string; token_id: string; scope: string } | { error: "invalid_token" | "rate_limited" }> {
     const now = Date.now();
-    if (!(await this.hit("agent-ip:" + ip, ...LIMITS.agentPerIp))) return { error: "rate_limited" };
+    if (!(await this.hit("agent-ip:" + ip, ...this.agentLimit()))) return { error: "rate_limited" };
     const sql = this.ctx.storage.sql;
     const row = sql.exec<{ account_id: string; client_id: string; scope: string; family: string; expires_at: number }>(
       "SELECT account_id, client_id, scope, family, expires_at FROM tokens WHERE hash = ? AND kind = 'mcp_access'", await this.mac("token:" + token)).toArray()[0];
     if (!row || row.expires_at < now || !agentScopeOk(row.scope)) return { error: "invalid_token" };
     const g = this.liveGrant(row.family);
     if (!g || g.account_id !== row.account_id || g.client_id !== row.client_id || !agentScopeOk(g.scope)) return { error: "invalid_token" };
-    if (!(await this.hit("agent-token:" + row.family, ...LIMITS.agentPerToken))) return { error: "rate_limited" };
+    if (!(await this.hit("agent-token:" + row.family, ...this.agentLimit()))) return { error: "rate_limited" };
     sql.exec("UPDATE mcp_grants SET last_used = ? WHERE id = ? AND (last_used IS NULL OR last_used < ?)", now, row.family, now - 60 * 1000);
     return { account_id: row.account_id, token_id: row.family, scope: g.scope };   // the connection's current scope (cost scopes can be turned off later)
   }
@@ -665,7 +729,7 @@ export class AuthStore extends DurableObject {
   /** Checks an agent token (kind, expiry, scope, not revoked) and the agent rate limits, in one call. */
   async agentGrant(token: string, ip: string): Promise<{ account_id: string; token_id: string; scope: string } | { error: "invalid_token" | "rate_limited" }> {
     const now = Date.now();
-    if (!(await this.hit("agent-ip:" + ip, ...LIMITS.agentPerIp))) return { error: "rate_limited" };
+    if (!(await this.hit("agent-ip:" + ip, ...this.agentLimit()))) return { error: "rate_limited" };
     const sql = this.ctx.storage.sql;
     const row = sql.exec<{ account_id: string; client_id: string; scope: string; family: string; expires_at: number }>(
       "SELECT account_id, client_id, scope, family, expires_at FROM tokens WHERE hash = ? AND kind = 'agent'", await this.mac("token:" + token)).toArray()[0];
@@ -673,7 +737,7 @@ export class AuthStore extends DurableObject {
     const meta = sql.exec<{ account_id: string; client_id: string; revoked_at: number | null }>(
       "SELECT account_id, client_id, revoked_at FROM agent_tokens WHERE id = ?", row.family).toArray()[0];
     if (!meta || meta.revoked_at || meta.account_id !== row.account_id || meta.client_id !== row.client_id || !this.person(row.account_id)) return { error: "invalid_token" };
-    if (!(await this.hit("agent-token:" + row.family, ...LIMITS.agentPerToken))) return { error: "rate_limited" };
+    if (!(await this.hit("agent-token:" + row.family, ...this.agentLimit()))) return { error: "rate_limited" };
     sql.exec("UPDATE agent_tokens SET last_used = ? WHERE id = ? AND (last_used IS NULL OR last_used < ?)", now, row.family, now - 60 * 1000);
     return { account_id: row.account_id, token_id: row.family, scope: row.scope };
   }
@@ -1354,7 +1418,8 @@ export async function handleAuth(request: Request, env: AuthEnv, ctx: ExecutionC
     return json({ mode: "email", workspaces: ["design"], unavailable: { simulate: "CAD only locally", manufacture: "CAD only locally", electronics: "CAD only locally" }, blender_installed: false, cad_server_wait: true, hosted_workspace: true });
   }
   if ((path === "/v1/me" || path === "/v1/auth/me") && method === "GET") {
-    return person ? json(meBody(person)) : unauthenticated();
+    // workspace_owner: whether Settings shows the Workspace (owner) sections. Only for looks: the owner routes check again.
+    return person ? json({ ...meBody(person), workspace_owner: (await store(env).workspaceOwnerId()) === person.id }) : unauthenticated();
   }
   if (path === "/v1/auth/email/request" && method === "POST") {
     if (!sameOrigin) return json({ detail: "Cross-site request refused." }, 403);
@@ -1365,7 +1430,7 @@ export async function handleAuth(request: Request, env: AuthEnv, ctx: ExecutionC
     const body = await readJson(request);
     const email = normalizeEmail(body?.email);
     if (!email) return json({ detail: { code: "invalid_email", message: "Enter a valid email address." } }, 400);
-    if (await domainAllowed(email)) {
+    if (await domainAllowed(email, env)) {
       const code = await store(env).newCode(email);
       if (code) {
         const who = await logId(email);
@@ -1384,9 +1449,9 @@ export async function handleAuth(request: Request, env: AuthEnv, ctx: ExecutionC
     const body = await readJson(request);
     const email = normalizeEmail(body?.email);
     const code = typeof body?.code === "string" ? body.code.trim() : "";
-    const result = email && /^\d{6}$/.test(code) && (await domainAllowed(email)) ? await store(env).verifyCode(email, code) : null;
+    const result = email && /^\d{6}$/.test(code) && (await domainAllowed(email, env)) ? await store(env).verifyCode(email, code) : null;
     if (!result) return json({ detail: { code: "invalid_code", message: "That code didn't work. Check it, or ask for a new one." } }, 400);
-    return json(meBody(result.person), 200, { "set-cookie": sessionCookie(result.token, WEB_SESSION_MS / 1000) });
+    return json(meBody(result.person), 200, { "set-cookie": sessionCookie(result.token, result.session_s) });
   }
   if (path === "/v1/auth/session" && method === "DELETE") {
     if (!sameOrigin) return json({ detail: "Cross-site request refused." }, 403);
@@ -1406,62 +1471,69 @@ export async function handleAuth(request: Request, env: AuthEnv, ctx: ExecutionC
     } });
   }
   if (path === "/agent-tokens" && (method === "GET" || method === "POST")) {
+    const life = await store(env).ownerSettings();   // the owner's default and longest agent token lifetimes
+    const page = (o: Parameters<typeof agentTokensPage>[0], status?: number) => agentTokensPage({ ...o, life: { def: life.agent_token_default_days, max: life.agent_token_max_days } }, status);
     if (!person) {
-      return agentTokensPage({ tokens: [], error: "Sign in to CAD SI at the main page first, then open this page again." }, 401);
+      return page({ tokens: [], error: "Sign in to CAD SI at the main page first, then open this page again." }, 401);
     }
     const listed = () => store(env).listAgentTokens(person.id);
-    if (method === "GET") return agentTokensPage({ tokens: await listed() });
+    if (method === "GET") return page({ tokens: await listed() });
     // A normal form post, so the page works when the browser (or a proxy in front of it) doesn't run the page script.
     // Same-origin Origin is enough. Some clients send Origin "null" (or omit it); then the browser's Sec-Fetch-Site
     // must say the form came from this site. A cross-site form still has Sec-Fetch-Site cross-site.
     const origin = request.headers.get("origin");
     const formOk = sameOrigin || ((origin === null || origin === "null") && request.headers.get("sec-fetch-site") === "same-origin");
-    if (!formOk) return agentTokensPage({ tokens: await listed(), error: "Cross-site request refused." }, 403);
+    if (!formOk) return page({ tokens: await listed(), error: "Cross-site request refused." }, 403);
     const form = await readForm(request);
-    if (!form) return agentTokensPage({ tokens: await listed(), error: "Send the form from this page." }, 400);
+    if (!form) return page({ tokens: await listed(), error: "Send the form from this page." }, 400);
     if (form.get("action") === "revoke") {
       const id = form.get("id") ?? "";
       if (!/^agt_[a-z0-9]{16}$/.test(id) || !(await store(env).revokeAgentToken(person.id, id))) {
-        return agentTokensPage({ tokens: await listed(), error: "No such agent token." }, 404);
+        return page({ tokens: await listed(), error: "No such agent token." }, 404);
       }
-      return agentTokensPage({ tokens: await listed(), notice: "Revoked. Agents using that token stop working right away." });
+      return page({ tokens: await listed(), notice: "Revoked. Agents using that token stop working right away." });
     }
     if (form.get("action") === "test_scope") {
       const id = form.get("id") ?? "", on = form.get("on") === "1";
       if (!/^agt_[a-z0-9]{16}$/.test(id) || (await store(env).setAgentTokenTestScope(person.id, id, on)) === null) {
-        return agentTokensPage({ tokens: await listed(), error: "No such active agent token." }, 404);
+        return page({ tokens: await listed(), error: "No such active agent token." }, 404);
       }
-      return agentTokensPage({ tokens: await listed(), notice: on ? "Grok test runs are on for that token (same token, nothing to copy)." : "Grok test runs are off for that token." });
+      return page({ tokens: await listed(), notice: on ? "Grok test runs are on for that token (same token, nothing to copy)." : "Grok test runs are off for that token." });
     }
     const label = (form.get("label") ?? "").trim();
     if (!/^[A-Za-z0-9 ._()+,:@#/-]{1,64}$/.test(label)) {
-      return agentTokensPage({ tokens: await listed(), error: "Give the token a label of 1-64 letters, digits, spaces or ._()+,:@#/-" }, 400);
+      return page({ tokens: await listed(), error: "Give the token a label of 1-64 letters, digits, spaces or ._()+,:@#/-" }, 400);
     }
     const daysRaw = (form.get("days") ?? "").trim();
-    const days = daysRaw === "" ? AGENT_TOKEN_MAX_DAYS : Number(daysRaw);
-    if (!Number.isInteger(days) || days < 1 || days > AGENT_TOKEN_MAX_DAYS) {
-      return agentTokensPage({ tokens: await listed(), error: `Days until it expires must be a whole number from 1 to ${AGENT_TOKEN_MAX_DAYS}.` }, 400);
+    const days = daysRaw === "" ? life.agent_token_default_days : Number(daysRaw);
+    if (!Number.isInteger(days) || days < 1 || days > life.agent_token_max_days) {
+      return page({ tokens: await listed(), error: `Days until it expires must be a whole number from 1 to ${life.agent_token_max_days}.` }, 400);
     }
     const minted = await store(env).mintAgentToken(person.id, label, days, form.getAll("cost_scope"), form.get("test_scope") === "assistant:test");
     if ("error" in minted) {
       return minted.error === "rate_limited"
-        ? agentTokensPage({ tokens: await listed(), error: "Too many new tokens. Try again later." }, 429)
-        : agentTokensPage({ tokens: await listed(), error: `Revoke a token first; an account can have ${AGENT_TOKENS_PER_ACCOUNT} active agent tokens.` }, 409);
+        ? page({ tokens: await listed(), error: "Too many new tokens. Try again later." }, 429)
+        : page({ tokens: await listed(), error: `Revoke a token first; an account can have ${AGENT_TOKENS_PER_ACCOUNT} active agent tokens.` }, 409);
     }
-    return agentTokensPage({ tokens: await listed(), secret: minted.token });
+    return page({ tokens: await listed(), secret: minted.token });
   }
   if (path === "/v1/auth/agent-tokens" || path.startsWith("/v1/auth/agent-tokens/")) {
     if (!person) return unauthenticated();
-    if (path === "/v1/auth/agent-tokens" && method === "GET") return json({ tokens: await store(env).listAgentTokens(person.id) });
+    if (path === "/v1/auth/agent-tokens" && method === "GET") {
+      const life = await store(env).ownerSettings();   // lifetimes the owner set, for the form's choices (enforced on POST)
+      return json({ tokens: await store(env).listAgentTokens(person.id), lifetime: { default_days: life.agent_token_default_days, max_days: life.agent_token_max_days } });
+    }
     if (method !== "GET" && !sameOrigin) return json({ detail: { code: "cross_site", message: "Cross-site request refused." } }, 403);
     if (path === "/v1/auth/agent-tokens" && method === "POST") {
       const body = await readJson(request);
       if (!body) return json({ detail: { code: "invalid_request", message: "Send a JSON body." } }, 400);
       const label = typeof body.label === "string" ? body.label.trim() : "";
       if (!/^[A-Za-z0-9 ._()+,:@#/-]{1,64}$/.test(label)) return json({ detail: { code: "invalid_label", message: "Give the token a label of 1-64 letters, digits, spaces or ._()+,:@#/-" } }, 400);
-      const days = body.expires_in_days === undefined ? AGENT_TOKEN_MAX_DAYS : body.expires_in_days;
-      if (typeof days !== "number" || !Number.isInteger(days) || days < 1 || days > AGENT_TOKEN_MAX_DAYS) {
-        return json({ detail: { code: "invalid_expiry", message: `expires_in_days must be a whole number from 1 to ${AGENT_TOKEN_MAX_DAYS}.` } }, 400);
+      const life = await store(env).ownerSettings();
+      // Left out: the longest the owner allows (as before, when that was always 365 days).
+      const days = body.expires_in_days === undefined ? life.agent_token_max_days : body.expires_in_days;
+      if (typeof days !== "number" || !Number.isInteger(days) || days < 1 || days > life.agent_token_max_days) {
+        return json({ detail: { code: "invalid_expiry", message: `expires_in_days must be a whole number from 1 to ${life.agent_token_max_days}.` } }, 400);
       }
       const minted = await store(env).mintAgentToken(person.id, label, days, Array.isArray(body.scopes) ? body.scopes : []);
       if ("error" in minted) {
@@ -1619,7 +1691,8 @@ const AGENT_TOKEN_COPY_JS = `(function () {
 `;
 
 /** Owner page to mint, list and revoke agent tokens (behind the CAD SI session). Renders the list on the server; the new secret is only put into the page that created it. */
-function agentTokensPage(opts: { tokens: AgentTokenMeta[]; secret?: string; error?: string; notice?: string }, status = 200): Response {
+function agentTokensPage(opts: { tokens: AgentTokenMeta[]; secret?: string; error?: string; notice?: string; life?: { def: number; max: number } }, status = 200): Response {
+  const life = opts.life ?? { def: OWNER_BOUNDS.agent_token_default_days[2], max: OWNER_BOUNDS.agent_token_max_days[2] };
   const nonce = randomId("", 22);
   const fmt = (iso: string | null, n: number) => escapeHtml(iso ? iso.slice(0, n).replace("T", " ") : "—");
   const signedOut = !opts.secret && opts.error === "Sign in to CAD SI at the main page first, then open this page again.";
@@ -1659,7 +1732,7 @@ function agentTokensPage(opts: { tokens: AgentTokenMeta[]; secret?: string; erro
 <input type="hidden" name="action" value="create">
 <div class="fields">
 <div class="field"><label for="agent-tokens-label">Label</label><input id="agent-tokens-label" name="label" placeholder="Label, e.g. Agent01" maxlength="64" required autocomplete="off" spellcheck="false"></div>
-<div class="field"><label for="agent-tokens-days">Expires after</label><div class="inline"><input id="agent-tokens-days" name="days" type="number" min="1" max="${AGENT_TOKEN_MAX_DAYS}" value="90" title="Days until it expires"><span>days</span></div></div>
+<div class="field"><label for="agent-tokens-days">Expires after</label><div class="inline"><input id="agent-tokens-days" name="days" type="number" min="1" max="${life.max}" value="${life.def}" title="Days until it expires"><span>days</span></div></div>
 </div>
 <fieldset class="scopes" id="agent-tokens-cost-scopes">
 <legend>Optional access</legend>

@@ -11,6 +11,8 @@ import { COMMENT_PATH, withCommentScope, withWho } from "./comments-who";
 import { personAuthor, undoRefused, withAuthor } from "./doc-author";
 import { STUDIO_COSTS, handleRecovery, handleStudioCosts } from "./private-costs";
 import { handleStudioFeedback, isStudioFeedbackPath } from "./feedback";
+import { handleOwnerSettings, isOwnerPath } from "./owner-settings";
+import { ownerOnlyCadRoute } from "./owner-routes";
 import { publicGuard, sweepGrants } from "./confidential";
 import type { LibraryCadEnv } from "./library-cad";
 export { AuthStore } from "./auth";
@@ -543,6 +545,7 @@ export default {
     if (isStudioProductsPath(url.pathname)) return handleStudioProducts(request, env as unknown as PagesEnv, person!);
     // Feedback (src/feedback.ts): bug reports and enhancement suggestions; the workspace owner approves or declines. Worker + AuthStore only.
     if (isStudioFeedbackPath(url.pathname)) return handleStudioFeedback(request, env, person!);
+    if (isOwnerPath(url.pathname)) return person ? handleOwnerSettings(request, env, person) : unsigned();
     // Folder share (src/shares.ts): who a folder is shared with, and this person's role for a folder or document.
     if (SHARE_PATH.test(url.pathname)) {
       const res = await handleShares(request, env, ctx, person!);
@@ -586,6 +589,11 @@ export default {
         return Response.json({ detail: "Cross-site request refused." }, { status: 403 });
       }
       if (EXPORT_OFF.some((re) => re.test(url.pathname))) return exportsOff();
+      // Workspace settings that moved to Settings → Workspace (owner): refused to anyone but the workspace owner.
+      if (ownerOnlyCadRoute(method, url.pathname, method === "PUT" && url.pathname === "/v1/settings" ? await request.clone().text() : null)
+        && (await store(env).workspaceOwnerId()) !== person.id) {
+        return Response.json({ detail: { code: "owner_only", message: "Only the workspace owner can change this setting." } }, { status: 403, headers: { "cache-control": "no-store" } });
+      }
       const headers = new Headers(request.headers);
       for (const name of FORWARD_DROP) headers.delete(name);
       return scopedCad(request, env, person, url, headers);

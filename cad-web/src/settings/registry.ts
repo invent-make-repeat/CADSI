@@ -6,14 +6,16 @@
 import { createElement, lazy, type ComponentType, type LazyExoticComponent, type ReactNode } from 'react';
 import { create } from 'zustand';
 import type { LucideIcon } from 'lucide-react';
-import { AppWindow, Bell, BookOpen, Bot, Cloud, Cpu, MousePointerClick, Cable, Code2, Factory, GitBranch, Info, KeyRound, LayoutGrid, Monitor, Mouse, Network, Package, Plug, ShieldCheck, Sparkles, UserCog, Users } from 'lucide-react';
+import { AppWindow, AtSign, Bell, Clock, MessageSquare, ShieldOff, Timer, BookOpen, Bot, Cloud, Cpu, MousePointerClick, Cable, Code2, Factory, GitBranch, Info, KeyRound, LayoutGrid, Monitor, Mouse, Network, Package, Plug, ShieldCheck, Sparkles, UserCog, Users } from 'lucide-react';
 import { set as setApp } from '@/state/store';
 import { api } from '@/lib/api';
 import { useAccount } from '@/auth/auth';
+import { isHostedWorkspace } from '@/hosted';
 import { docsUrl } from '@/lib/docs';
 
-export type SettingsGroup = 'CADSI' | 'Integrations' | 'Developers' | 'Workspace' | 'General';
-export const GROUP_ORDER: SettingsGroup[] = ['CADSI', 'Integrations', 'Developers', 'Workspace', 'General'];
+// Groups and the Workspace (owner) rules live in ownerSections.ts (standalone, so checks can load them).
+import { GROUP_ORDER, ownerScoped, type SettingsGroup } from './ownerSections';
+export { GROUP_ORDER, GROUP_TITLE, OWNER_SECTIONS, type SettingsGroup } from './ownerSections';
 
 /** Where an integration stands, for its card in Integrations and whether the nav lists it. */
 export interface IntegrationStatus { connected: boolean; label: string; attention?: boolean }
@@ -36,6 +38,11 @@ export interface SettingsSectionDef {
   /** In a team's workspace only its admins manage this (the server refuses others: docs/TEAMS.md): members and viewers
    * see that instead of the section. */
   teamAdmin?: boolean;
+  /** Hosted CAD SI: a workspace setting only its owner changes (the Worker refuses anyone else with 403). Shown to the
+   * owner under Workspace (owner), and not at all to anyone else. */
+  owner?: boolean;
+  /** Hosted only (the owner's workspace settings live on the hosted Worker). */
+  hostedOnly?: boolean;
 }
 
 const sections: SettingsSectionDef[] = [];
@@ -68,10 +75,19 @@ export async function loadIntegrationStatus() {
 }
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-const localSections = new Set(['local-blender', 'local-git', 'local-updates', 'local-performance', 'local-cloud-storage', 'steve', 'navigation', 'keyboard', 'display', 'editor', 'classification', 'about', 'agent-tokens']);
-export const settingsSections = () => sections.filter((section) => localSections.has(section.id))
-  .map((section) => ({ ...section, docs: docsUrl('local', section.id === 'steve' ? 'assistant' : 'settings') }))
-  .sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group) || a.order - b.order);
+const localSections = new Set(['local-blender', 'local-git', 'local-updates', 'local-performance', 'local-cloud-storage', 'steve', 'navigation', 'keyboard', 'display', 'editor', 'classification', 'about', 'agent-tokens',
+  'owner-sessions', 'owner-tokens', 'owner-domains', 'owner-exports', 'owner-feedback']);
+/** This person owns the hosted workspace (/v1/me workspace_owner). Only decides what Settings shows: the Worker checks again. */
+export const isWorkspaceOwner = () => useAccount.getState().account?.workspace_owner === true;
+export const settingsSections = () => {
+  const hosted = isHostedWorkspace();
+  const owner = hosted && isWorkspaceOwner();
+  return sections.filter((section) => localSections.has(section.id))
+    .map((section) => ownerScoped(section, hosted, owner))
+    .filter((section): section is SettingsSectionDef => section !== null)
+    .map((section) => ({ ...section, docs: section.docs ?? docsUrl('local', section.id === 'steve' ? 'assistant' : 'settings') }))
+    .sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group) || a.order - b.order);
+};
 
 registerSection({ id: 'local-performance', label: 'Performance', icon: Cpu, group: 'Workspace', order: 5,
   keywords: ['cpu', 'workers', 'parallel', 'speed', 'memory'], description: 'CPU budget and local CAD workers.',
@@ -237,3 +253,15 @@ registerSection({ id: 'local-git', label: 'Version control', icon: GitBranch, gr
 registerSection({ id: 'local-updates', label: 'Updates', icon: Package, group: 'General', order: 2, description: 'Signed releases, update channels and automatic installation.', panel: lazy(() => import('./sections/LocalUpdateSettings')) });
 
 registerSection({ id: 'local-blender', label: 'Blender', icon: Package, group: 'Workspace', order: 7, description: 'Local scene building and rendering on Windows and Linux.', panel: lazy(() => import('./sections/LocalBlender')) });
+
+// Hosted CAD SI, Settings → Workspace (owner): the workspace owner's own settings, on the hosted Worker
+// (/studio/owner/*, owner only: 403 for anyone else). Colorblind-safe: states are words and shapes, never red vs green.
+const OwnerSettings = lazy(() => import('./sections/OwnerSettingsSection'));
+for (const [id, label, icon, description, order, keywords] of [
+  ['owner-sessions', 'Sign-in & sessions', Clock, 'How long a sign-in lasts, and signing out everywhere.', 1, ['session', 'timeout', 'sign out', 'logout', 'expire', 'cookie']],
+  ['owner-tokens', 'Tokens & limits', Timer, 'How long agent and connector tokens last, and how much agents may do.', 2, ['agent', 'token', 'lifetime', 'mcp', 'connector', 'refresh', 'rate limit', 'requests']],
+  ['owner-domains', 'Allowed email domains', AtSign, 'Which email domains can sign in. Kept only as hashes.', 3, ['domain', 'email', 'sign in', 'allow', 'hash']],
+  ['owner-exports', 'Exports', ShieldOff, 'Whether anything can be exported off the server.', 4, ['export', 'download', 'off', 'step', 'stl']],
+  ['owner-feedback', 'Feedback queue', MessageSquare, 'Approve or turn down the reports people send.', 5, ['feedback', 'reports', 'queue', 'approve', 'bug']],
+] as const) registerSection({ id, label, icon, description, group: 'Owner', order, keywords: [...keywords], owner: true, hostedOnly: true,
+  panel: () => createElement(OwnerSettings, { section: id }) });

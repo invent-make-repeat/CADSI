@@ -31,6 +31,8 @@ export interface Account {
   /** Their role in the team whose workspace this is; null in their own. */
   team_role?: 'owner' | 'admin' | 'member' | 'viewer' | null;
   admin: boolean;
+  /** Hosted CAD SI: this person owns the workspace (Settings shows Workspace (owner)). The Worker checks it again. */
+  workspace_owner?: boolean;
 }
 
 export const useAccount = create<{ account: Account | null }>(() => ({ account: null }));

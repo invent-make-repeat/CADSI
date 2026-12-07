@@ -10,7 +10,7 @@
 // A grant gives what that person's agent token gives (libraries:write on their own library, the agent API's limits,
 // source check and exports_off) and only on /mcp (src/mcp.ts). Grants are listed and revoked in Settings → Agent tokens.
 // Tokens, codes, pending requests and CSRF values are stored only as HMAC hashes in the AuthStore; none is ever logged.
-import { clientIp, escapeHtml, readForm, store, webPerson, AGENT_SCOPE, MCP_ACCESS_S, type AuthEnv } from "./auth";
+import { clientIp, escapeHtml, readForm, store, webPerson, AGENT_SCOPE, type AuthEnv } from "./auth";
 
 const PATHS = new Set(["/mcp/register", "/mcp/authorize", "/mcp/token", "/mcp/revoke", "/mcp/signin.js",
   "/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp",
@@ -274,7 +274,7 @@ export async function handleMcpOAuth(request: Request, env: AuthEnv): Promise<Re
       result = (await store(env).mcpRefresh(form.get("refresh_token") ?? "", clientId)) as unknown as Record<string, unknown>;
     } else return oauthError("unsupported_grant_type", "Use authorization_code or refresh_token.");
     if ("error" in result) return oauthError(String(result.error), "The code or refresh token is invalid, expired, already used or revoked.");
-    return json({ ...result, expires_in: MCP_ACCESS_S });
+    return json(result);   // expires_in is the owner's MCP access lifetime (set by the AuthStore)
   }
 
   if (path === "/mcp/revoke") {

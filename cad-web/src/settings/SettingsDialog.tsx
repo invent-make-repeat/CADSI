@@ -8,7 +8,7 @@ import { set, useApp } from '@/state/store';
 import { isPhone } from '@/phone/detect';
 import { Spinner } from '@/ui';
 import { SectionedDialog } from '@/ui/SectionedDialog';
-import { GROUP_ORDER, loadIntegrationStatus, settingsSections, teamManagedElsewhere, useIntegrationStatus, useSettingsDialog } from './registry';
+import { GROUP_ORDER, GROUP_TITLE, loadIntegrationStatus, settingsSections, teamManagedElsewhere, useIntegrationStatus, useSettingsDialog } from './registry';
 import { Note, SettingsPage } from './ui';
 import { useAccount } from '@/auth/auth';
 import { loadSettings } from './store';
@@ -18,6 +18,7 @@ export default function SettingsDialog({ open }: { open: boolean }) {
   const active = useSettingsDialog((state) => state.section);
   const [query, setQuery] = useState('');
   const status = useIntegrationStatus();
+  useAccount((state) => state.account?.workspace_owner);   // re-render when ownership is known (Workspace (owner))
   useEffect(() => { if (open) { setQuery(''); void loadSettings(); void loadIntegrationStatus(); } }, [open]);
   const all = settingsSections();
   const shown = useMemo(() => {
@@ -49,8 +50,8 @@ export default function SettingsDialog({ open }: { open: boolean }) {
         </div>
       )}
       nav={GROUP_ORDER.map((group) => ({
-        // The group's key stays CADSI (an identifier); its heading is the name as people read it.
-        title: group === 'CADSI' ? 'CAD SI' : group,
+        // The group's key stays an identifier (CADSI, Owner); its heading is the name as people read it.
+        title: GROUP_TITLE[group],
         items: shown.filter((section) => section.group === group).map((section) => {
           const Icon = section.icon;
           return { id: section.id, label: section.label, icon: <Icon size={15} />, count: status[section.id]?.attention ? '!' : undefined,

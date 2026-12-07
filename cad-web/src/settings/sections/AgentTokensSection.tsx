@@ -41,6 +41,9 @@ interface ConnectedBot {
 
 const LABEL_OK = /^[A-Za-z0-9 ._()+,:@#/-]{1,64}$/;
 const DAY_CHOICES = [7, 30, 90, 180, 365];
+/** The usual choices up to the owner's longest, plus the owner's default and longest themselves. */
+export const dayChoices = ({ default_days, max_days }: { default_days: number; max_days: number }) =>
+  [...new Set([...DAY_CHOICES.filter((count) => count <= max_days), default_days, max_days])].filter((count) => count >= 1 && count <= max_days).sort((a, b) => a - b);
 const when = (value: string | null) => (value ? new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : 'never');
 const day = (value: string) => new Date(value).toLocaleDateString(undefined, { dateStyle: 'medium' });
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
@@ -96,6 +99,8 @@ export default function AgentTokensSection() {
   const [unavailable, setUnavailable] = useState<string | null>(null);
   const [label, setLabel] = useState('');
   const [days, setDays] = useState(90);
+  // The workspace owner's lifetimes (Settings → Workspace (owner)); the server enforces the longest.
+  const [lifetime, setLifetime] = useState<{ default_days: number; max_days: number }>({ default_days: 90, max_days: 365 });
   const [costRead, setCostRead] = useState(false);
   const [costWrite, setCostWrite] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -106,8 +111,16 @@ export default function AgentTokensSection() {
 
   const load = useCallback(async () => {
     try {
-      const answer = await api<{ tokens: AgentToken[] }>('/v1/auth/agent-tokens');
+      const answer = await api<{ tokens: AgentToken[]; lifetime?: { default_days: number; max_days: number } }>('/v1/auth/agent-tokens');
       setTokens(answer.tokens);
+      if (answer.lifetime) {
+        const life = answer.lifetime;
+        setLifetime((before) => {
+          // Move the choice to the owner's default the first time, or when it no longer fits.
+          if (before.default_days !== life.default_days || before.max_days !== life.max_days) setDays((now) => (now > life.max_days || now === before.default_days ? life.default_days : now));
+          return life;
+        });
+      }
       setUnavailable(null);
     } catch (failure) {
       setTokens(null);
@@ -215,7 +228,7 @@ export default function AgentTokensSection() {
             <div>
               <label className={styles.label} htmlFor="agent-tokens-days">Expires after</label>
               <select id="agent-tokens-days" className={styles.input} value={days} onChange={(event) => setDays(Number(event.target.value))}>
-                {DAY_CHOICES.map((count) => <option key={count} value={count}>{count} days</option>)}
+                {dayChoices(lifetime).map((count) => <option key={count} value={count}>{count} days{count === lifetime.default_days ? ' (default)' : ''}</option>)}
               </select>
             </div>
             <div className={styles.scopes} id="agent-tokens-cost-scopes">
