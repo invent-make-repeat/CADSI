@@ -17,5 +17,6 @@ Only the STEP geometry was used; no FCStd or other feature-tree files were opene
 | 07_rc_wheel_17mm_hex.step (sha256 3268e32095e339669762b4f666d28e0f4d3fc9dc5e5efe5c414c5308a9e21c86) | Mechanical Parts/Wheels/Wheel-RC-1:8-17mm-hex/Wheel-RC-1:8-17mm-hex.step | Charles Fox | 2026-12-07 |
 | 08_mgn12c_block.step (sha256 104132801bf361cc8a87c5240286dc46ef20d1c7527b916c191a52f7f311ab81) | Mechanical Parts/Bearings/linear_bearings/LinearSlide-MGN12C.step | Adrian McEwen | 2026-12-07 |
 | 09_mgn12_rail.step (sha256 ec10816c5b193c4e79db70fdfd84d36579fd7d0577c1610ee470626b51d413e6) | Mechanical Parts/Bearings/linear_bearings/LinearSlide-MGN12-Rail.step | Adrian McEwen | 2026-12-07 |
+| 10_din_rail.step (sha256 b0fc1c394788449b7477b3c75fdc326639620a005696a9e111cb7458120a3f38) | Mechanical Parts/Mountings/DIN rail EN60715/din_rail.step | Charles Fox | 2026-12-07 |
 
 Author = the account that first committed that STEP file to FreeCAD-library (GitHub commit history).

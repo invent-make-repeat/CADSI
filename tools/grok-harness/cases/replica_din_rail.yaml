@@ -1,0 +1,49 @@
+id: replica_din_rail
+title: 'Replica: DIN rail EN60715 35 x 7.5, 100 mm'
+prompt: 'Start a new part and replace the placeholder completely. Make a 35 x 7.5 mm top-hat DIN rail from 1 mm sheet, 100
+  mm long along X from X = 0 to X = 100. Sketch this closed profile on the world YZ plane (sketch coordinates are world (Y,
+  Z)) and extrude it 100 mm in +X: (-17.5, 7.5), (-12.5, 7.5), (-12.5, 1), (12.5, 1), (12.5, 7.5), (17.5, 7.5), (17.5, 6.5),
+  (13.5, 6.5), (13.5, 0), (-13.5, 0), (-13.5, 6.5), (-17.5, 6.5). Volume should be 4800 mm3 and bounds X 0..100, Y -17.5..17.5,
+  Z 0..7.5; read both from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Mountings/DIN
+  rail EN60715/din_rail.step, first committed by Charles Fox; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 10_din_rail.step
+  sha256: b0fc1c394788449b7477b3c75fdc326639620a005696a9e111cb7458120a3f38
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Mountings/DIN rail EN60715/din_rail.step
+  author: Charles Fox
+reference: fixtures/replica/refs/10_din_rail.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Make a 35 x 7.5 mm top-hat DIN rail from 1 mm sheet, 100
+    mm long along X from X = 0 to X = 100. Sketch this closed profile on the world YZ plane (sketch coordinates are world
+    (Y, Z)) and extrude it 100 mm in +X: (-17.5, 7.5), (-12.5, 7.5), (-12.5, 1), (12.5, 1), (12.5, 7.5), (17.5, 7.5), (17.5,
+    6.5), (13.5, 6.5), (13.5, 0), (-13.5, 0), (-13.5, 6.5), (-17.5, 6.5). Volume should be 4800 mm3 and bounds X 0..100, Y
+    -17.5..17.5, Z 0..7.5; read both from the build.'
+- prompt: 'Cut four obround slots straight through the 1 mm bottom web (Z 0 to 1), centred on Y = 0 and lying along X: each
+    slot is 5.2 mm wide with round ends (end radius 2.6) and 15 mm long overall, so its end-arc centres are 4.9 mm either
+    side of its middle. Slot middles at X = 12.5, 37.5, 62.5 and 87.5 (end-arc centres at X 7.6/17.4, 32.6/42.4, 57.6/67.4,
+    82.6/92.4). Sketch them on the world XY plane at Z = 0 and cut through the web only. Volume should drop by 288.79 mm3
+    to 4511.21 mm3; read it from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Make a 35 x 7.5 mm top-hat DIN rail from 1 mm sheet, 100 mm
+    long along X from X = 0 to X = 100. Sketch this closed profile on the world YZ plane (sketch coordinates are world (Y,
+    Z)) and extrude it 100 mm in +X: (-17.5, 7.5), (-12.5, 7.5), (-12.5, 1), (12.5, 1), (12.5, 7.5), (17.5, 7.5), (17.5, 6.5),
+    (13.5, 6.5), (13.5, 0), (-13.5, 0), (-13.5, 6.5), (-17.5, 6.5). Volume should be 4800 mm3 and bounds X 0..100, Y -17.5..17.5,
+    Z 0..7.5; read both from the build.'
+  - 'Cut four obround slots straight through the 1 mm bottom web (Z 0 to 1), centred on Y = 0 and lying along X: each slot
+    is 5.2 mm wide with round ends (end radius 2.6) and 15 mm long overall, so its end-arc centres are 4.9 mm either side
+    of its middle. Slot middles at X = 12.5, 37.5, 62.5 and 87.5 (end-arc centres at X 7.6/17.4, 32.6/42.4, 57.6/67.4, 82.6/92.4).
+    Sketch them on the world XY plane at Z = 0 and cut through the web only. Volume should drop by 288.79 mm3 to 4511.21 mm3;
+    read it from the build.'
