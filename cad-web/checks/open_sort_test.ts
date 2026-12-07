@@ -120,7 +120,7 @@ check('header clicks are not swallowed by the file list handlers',
 check('arrange is called with the current direction',
   /arrange\([^)]*sort, dir\)/.test(dialog));
 check('the chosen sort and direction are persisted',
-  /JSON\.stringify\(\{ view, sort, dir \}\)/.test(dialog));
+  /writeOpenPrefs\(\{ view, sort, dir \}\)/.test(dialog));
 check('header direction arrows follow aria-sort, not a first-button CSS hack',
   /aria-sort='ascending'/.test(css) && /aria-sort='descending'/.test(css) && !/first-of-type::after/.test(css));
 check('active sort styling uses the accent color, not red versus green',

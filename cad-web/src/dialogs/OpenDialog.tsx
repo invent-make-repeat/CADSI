@@ -1,6 +1,7 @@
 import StudioProjects from '@/studio/StudioProjects';
 import { isHostedWorkspace } from '@/hosted';
 import { folderShown, useReview } from '@/review/review';
+import { readOpenPrefs, rememberFolder, rememberedFolder, writeOpenPrefs } from './openPlace';
 import FolderShareDialog from '@/review/FolderShareDialog';
 import {finishStudioBrowserExit,useStudio} from '@/studio/studio';
 import { Fragment, memo, useEffect, useMemo, useRef, useState, type DragEvent, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
@@ -45,7 +46,6 @@ const WORKSPACE_CHILDREN: Record<string, string> = { simulate: 'study', manufact
 type Sample = { id: string; name: string; description: string };
 type Notice = { tone: 'success' | 'danger'; text: string; undo?: () => void };
 
-const PREFS = 'steve-open-browser';
 const SORTS: { value: SortKey; label: string }[] = [
   { value: 'modified', label: 'Last modified' }, { value: 'name', label: 'Name' }, { value: 'kind', label: 'Kind' },
   { value: 'versions', label: 'Versions' }, { value: 'branches', label: 'Branches' }, { value: 'created', label: 'Date created' },
@@ -65,7 +65,7 @@ function sortDirectionLabel(sort: SortKey, dir: SortDir) {
 }
 function readPrefs(): Prefs {
   try {
-    const saved = JSON.parse(localStorage.getItem(PREFS) || '{}') as { view?: string; sort?: string; dir?: string };
+    const saved = readOpenPrefs() as { view?: string; sort?: string; dir?: string };
     const sort = SORTS.some((item) => item.value === saved.sort) ? saved.sort as SortKey : 'modified';
     const dir = saved.dir === 'asc' || saved.dir === 'desc' ? saved.dir : defaultSortDir(sort);
     return { view: saved.view === 'list' ? 'list' : 'grid', sort, dir };
@@ -816,7 +816,9 @@ function Browser({ mode }: { mode: BrowseMode }) {
   const [foldersIn, setFoldersIn] = useState(false);
   // File → Libraries opens the link picker in that library.
   // A shared folder's link (?folder=) opens here once signed in; the address itself grants nothing, the folder must be shared with this person.
-  const [here, setHere] = useState<string | null>(() => (linking ? get().linkFolder : useReview.getState().folder));
+  // Back on the Open page: the folder a file was last opened from (checked against the folder list once it arrives).
+  // A shared folder's link, or a library to link from, still decides.
+  const [here, setHere] = useState<string | null>(() => (linking ? get().linkFolder : useReview.getState().folder ?? rememberedFolder()));
   useEffect(() => { if (!linking && useReview.getState().folder) folderShown(); }, [linking]);
   const [folderEdit, setFolderEdit] = useState<FolderEdit | null>(null);
   const [moving, setMoving] = useState<FileSummary[] | null>(null);
@@ -835,7 +837,9 @@ function Browser({ mode }: { mode: BrowseMode }) {
       .catch((caught: Error) => { if (live) setError(caught.message || 'The server didn’t answer.'); })
       .finally(() => { if (live) setLoadingMore(false); });
     // Without its folders the list still works: everything shows under All documents.
-    Api.folders().then(({ folders: list }) => { if (live) { setFolders(list); setFoldersIn(true); adoptFolders(list); } }).catch(() => undefined);
+    // Without its folders the remembered one can't be checked: back to All documents (a link's folder stays).
+    Api.folders().then(({ folders: list }) => { if (live) { setFolders(list); setFoldersIn(true); adoptFolders(list); } })
+      .catch(() => { if (live && !linking) setHere((current) => (current && current === rememberedFolder() ? null : current)); });
     return () => { live = false; };
   }, [attempt, linking]);
   // Hosted CAD SI: files an agent added to the person's library become documents in the Agent library folder first.
@@ -847,7 +851,7 @@ function Browser({ mode }: { mode: BrowseMode }) {
   useEffect(countTrash, [linking]);
   // Deleted here, restored by Undo or from the Trash: the list follows.
   useEffect(() => onTrashChange(() => { setAttempt((n) => n + 1); countTrash(); }), [linking]);
-  useEffect(() => { try { localStorage.setItem(PREFS, JSON.stringify({ view, sort, dir })); } catch { /* Optional. */ } }, [view, sort, dir]);
+  useEffect(() => { writeOpenPrefs({ view, sort, dir }); }, [view, sort, dir]);
   const sortByColumn = (key: SortKey) => {
     setPrefs((prev) => ({ ...prev, sort: key, dir: prev.sort === key ? (prev.dir === 'asc' ? 'desc' : 'asc') : defaultSortDir(key) }));
   };
@@ -943,15 +947,22 @@ function Browser({ mode }: { mode: BrowseMode }) {
   });
 
   const close = () => set({ dialog: null });
+  // The folder the opened file was shown in: the open folder, or, from a search across folders or All documents, the
+  // file's own folder. Linking picks a part for a design; it doesn't change where Open comes back to.
+  const rememberOpened = (doc?: FileSummary) => {
+    if (linking) return;
+    rememberFolder(searching ? doc?.folder_id ?? here : here);
+  };
   const actions = useRef<Handlers>(null!);
   actions.current = {
     openNew: (doc, branch) => {
+      rememberOpened(doc);
       close();
       if (linking) { void linkDocument(doc.id, doc.name, doc.revision, [0, 0, 0]); return; }
       if (!isDocumentKind(doc.kind)) { openStudyOrProgram(doc); return; }
       openTab({ id: doc.id, ...(branch && branch !== 'main' ? { branch } : {}) });
     },
-    openHere: (doc) => { close(); if (isDocumentKind(doc.kind)) openHere({ id: doc.id }); else openStudyOrProgram(doc, true); },
+    openHere: (doc) => { rememberOpened(doc); close(); if (isDocumentKind(doc.kind)) openHere({ id: doc.id }); else openStudyOrProgram(doc, true); },
     rename: (doc) => { if (!viewOnly(doc) && renamable(doc) === true) { if (visible.includes(doc)) setSelectedId(doc.id); setRenaming(doc.id); } },
     renamed: (doc, name) => { void finishRename(doc, name); },
     duplicate: (doc) => { if (!viewOnly(doc)) void duplicate(doc); },
@@ -1009,6 +1020,7 @@ function Browser({ mode }: { mode: BrowseMode }) {
   /** Documents open in tabs; a study or program opens on its own (only one is active at a time). */
   const openAll = (docs: FileSummary[]) => {
     const documents = docs.filter((doc) => isDocumentKind(doc.kind));
+    rememberOpened(docs[0]);
     close();
     if (!documents.length) { if (docs[0]) openStudyOrProgram(docs[0]); return; }
     for (const doc of documents) openTab({ id: doc.id });
@@ -1548,7 +1560,7 @@ function Browser({ mode }: { mode: BrowseMode }) {
                 ? <SelectionDetails docs={chosen} onOpen={() => openAll(chosen)} onDelete={() => { void requestDelete(chosen); }} />
                 : selected
                   ? <Details key={selected.id} doc={selected} openInTab={openIds.has(selected.id)} onOpenBranch={(branch) => handlers.openNew(selected, branch)}
-                      onOpenDesign={(id) => { close(); openTab({ id }); }}>
+                      onOpenDesign={(id) => { rememberOpened(docs?.find((doc) => doc.id === id)); close(); openTab({ id }); }}>
                       {!linking && nested.children.get(selected.id)?.length ? (
                         <Children files={nested.children.get(selected.id)!} matched={new Set((matchedOf.get(selected.id) ?? []).map((child) => child.id))}
                           renaming={renaming} handlers={handlers} renamable={renamable} />
