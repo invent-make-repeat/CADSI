@@ -15,5 +15,6 @@ Only the STEP geometry was used; no FCStd or other feature-tree files were opene
 | 05_iso4032_m8_nut.step (sha256 cd409ee163d21afb2d66ebc77891ecedbd7b3a21902dfe54df7222d6924c8c76) | Mechanical Parts/Fasteners/Nuts/Metric/ISO4032_Hex_Nut_M8.step | obijuan | 2026-12-07 |
 | 06_shaft_coupler_4_3.step (sha256 da90eb9b6aa3584695e6de21c04800d178adcc1342187f042e26eeaf75e621aa) | Mechanical Parts/Fasteners/Shaft Couplers & Dowel Pins/ShaftCoupler_4mm_to_3mm_setscrew_M3.step | 18turbo | 2026-12-07 |
 | 07_rc_wheel_17mm_hex.step (sha256 3268e32095e339669762b4f666d28e0f4d3fc9dc5e5efe5c414c5308a9e21c86) | Mechanical Parts/Wheels/Wheel-RC-1:8-17mm-hex/Wheel-RC-1:8-17mm-hex.step | Charles Fox | 2026-12-07 |
+| 08_mgn12c_block.step (sha256 104132801bf361cc8a87c5240286dc46ef20d1c7527b916c191a52f7f311ab81) | Mechanical Parts/Bearings/linear_bearings/LinearSlide-MGN12C.step | Adrian McEwen | 2026-12-07 |
 
 Author = the account that first committed that STEP file to FreeCAD-library (GitHub commit history).

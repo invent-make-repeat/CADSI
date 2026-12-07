@@ -1,0 +1,64 @@
+id: replica_mgn12c_block
+title: 'Replica: MGN12C linear-guide block'
+prompt: Start a new part and replace the placeholder completely. Make a rectangular block spanning X from -13.5 to 13.5, Y
+  from 3 to 13 and Z from 0 to 34.7.
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Bearings/linear_bearings/LinearSlide-MGN12C.step,
+  first committed by Adrian McEwen; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 08_mgn12c_block.step
+  sha256: 104132801bf361cc8a87c5240286dc46ef20d1c7527b916c191a52f7f311ab81
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Bearings/linear_bearings/LinearSlide-MGN12C.step
+  author: Adrian McEwen
+reference: fixtures/replica/refs/08_mgn12c_block.py
+steps:
+- prompt: Start a new part and replace the placeholder completely. Make a rectangular block spanning X from -13.5 to 13.5,
+    Y from 3 to 13 and Z from 0 to 34.7.
+- prompt: 'Cut the rail channel along the whole length by subtracting a plain box given in world coordinates: X from -6 to
+    6, Y from 2 to 8, Z from -1 to 35.7 (it overhangs the bottom and both ends so the cut is clean). Read the volume after
+    building and confirm it is 7287 mm3.'
+- prompt: 'Add two half-round ridges along the channel walls: join two cylinders of radius 0.75 mm running along Z from 0
+    to 34.7, with axes at X = -6, Y = 5.5 and at X = 6, Y = 5.5. Half of each cylinder sits inside the wall and merges with
+    it; the other half sticks into the channel. Use world coordinates and check the X bounds of the channel opening at Y =
+    5.5 are now -5.25 to 5.25.'
+- prompt: 'Chamfer six edges that run along Z, each 0.5 mm at 45 degrees: the four outer corner edges of the block at (X,
+    Y) = (-13.5, 3), (13.5, 3), (-13.5, 13), (13.5, 13), and the two channel mouth edges at (-6, 3) and (6, 3). Check with
+    cad_inspect that the chosen edges are exactly at those coordinates before chamfering, and do not change the 0.5 mm size.'
+- prompt: 'Add four flat-bottomed blind holes, 3 mm diameter and 3.5 mm deep, drilled down (-Y) from the top face at Y = 13,
+    so each hole bottom is at Y = 9.5. Hole centres in world (X, Z): (-10, 9.85), (10, 9.85), (-10, 24.85), (10, 24.85). Make
+    them as cylinder cuts along Y given in world coordinates (not a hole on a face sketch), and check the volume drops by
+    4*pi*1.5^2*3.5 = 98.96 mm3.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - Start a new part and replace the placeholder completely. Make a rectangular block spanning X from -13.5 to 13.5, Y from
+    3 to 13 and Z from 0 to 34.7.
+  - 'Cut a rectangular channel along the whole length of the block (Z 0 to 34.7) into its bottom face (Y = 3): the channel
+    spans X from -6 to 6 and goes up to Y = 8 (5 mm deep).'
+  - 'Correction: the channel did not cut anything. The face named block.bottom is the Z = 0 end of this block, not the Y =
+    3 face. Draw the channel profile on the Z = 0 end face as a rectangle in world coordinates X from -6 to 6 and Y from 3
+    to 8, and cut it through the whole 34.7 mm length of the block in +Z. Check the volume drops by 12*5*34.7 = 2082 mm3.'
+  - 'Correction: the channel still cuts nothing (volume is still 9369 mm3; it should be 7287 mm3). Sketches on a face use
+    that face''s own coordinates, so world points miss. Remove the channel sketch and its extrude, and instead subtract a
+    plain box given in world coordinates: X from -6 to 6, Y from 2 to 8, Z from -1 to 35.7 (it overhangs the bottom and both
+    ends so the cut is clean). Read the volume after building and confirm it is 7287 mm3.'
+  - 'Add two half-round ridges along the channel walls: join two cylinders of radius 0.75 mm running along Z from 0 to 34.7,
+    with axes at X = -6, Y = 5.5 and at X = 6, Y = 5.5. Half of each cylinder sits inside the wall and merges with it; the
+    other half sticks into the channel. Use world coordinates and check the X bounds of the channel opening at Y = 5.5 are
+    now -5.25 to 5.25.'
+  - 'Chamfer six edges that run along Z, each 0.5 mm at 45 degrees: the four outer corner edges of the block at (X, Y) = (-13.5,
+    3), (13.5, 3), (-13.5, 13), (13.5, 13), and the two channel mouth edges at (-6, 3) and (6, 3). Check with cad_inspect
+    that the chosen edges are exactly at those coordinates before chamfering, and do not change the 0.5 mm size.'
+  - 'Add four flat-bottomed blind holes, 3 mm diameter and 3.5 mm deep, drilled down (-Y) from the top face at Y = 13, so
+    each hole bottom is at Y = 9.5. Hole centres in world (X, Z): (-10, 9.85), (10, 9.85), (-10, 24.85), (10, 24.85). Make
+    them as cylinder cuts along Y given in world coordinates (not a hole on a face sketch), and check the volume drops by
+    4*pi*1.5^2*3.5 = 98.96 mm3.'

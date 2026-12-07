@@ -1,0 +1,13 @@
+from steve import Model
+model = Model()
+model.box("block", length=27, width=10, height=34.7, at=(0, 8, 17.35), centered=True)
+model.box("channel", length=12, width=6, height=36.7, at=(0, 5, 17.35), centered=True, op="cut")
+model.cylinder("ridge1", radius=0.75, height=34.7, at=(-6, 5.5, 0), op="join")
+model.cylinder("ridge2", radius=0.75, height=34.7, at=(6, 5.5, 0), op="join")
+model.chamfer("chamfer_outer_corners", ["edge(block.back|block.left)", "edge(block.back|block.right)", "edge(block.front|block.left)", "edge(block.front|block.right)"], 0.5, angle=45)
+model.chamfer("chamfer_channel_mouths", ["edge(block.left|channel.back)", "edge(block.left|channel.front)"], 0.5, angle=45)
+model.cylinder("hole1", radius=1.5, height=3.5, at=(-10, 13, 9.85), direction=(0, -1, 0), op="cut")
+model.cylinder("hole2", radius=1.5, height=3.5, at=(10, 13, 9.85), direction=(0, -1, 0), op="cut")
+model.cylinder("hole3", radius=1.5, height=3.5, at=(-10, 13, 24.85), direction=(0, -1, 0), op="cut")
+model.cylinder("hole4", radius=1.5, height=3.5, at=(10, 13, 24.85), direction=(0, -1, 0), op="cut")
+result = model.result()
