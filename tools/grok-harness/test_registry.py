@@ -200,6 +200,19 @@ class History(unittest.TestCase):
 
 
 
+
+    def test_archived_failed_cases_are_not_loaded(self):
+        cases = registry.load_cases()
+        archived = registry.CASES_DIR / 'archived-failed'
+        self.assertTrue(archived.is_dir())
+        archived_ids = {p.stem for p in archived.glob('*.yaml')}
+        self.assertTrue(archived_ids)
+        self.assertFalse(archived_ids & set(cases))
+        for case in cases.values():
+            self.assertNotEqual(case.path.parent.name, 'archived-failed')
+        import step_edit
+        self.assertFalse(archived_ids & set(step_edit.step_cases()))
+
 class StepEdit(unittest.TestCase):
     """Random STEP edit sequences (cases/step_*.yaml). The STEP files live outside the repo."""
 

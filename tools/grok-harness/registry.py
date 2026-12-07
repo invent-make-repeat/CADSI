@@ -123,6 +123,7 @@ def load_cases(directory: Path | None = None) -> dict[str, Case]:
     cases: dict[str, Case] = {}
     if not folder.exists():
         return cases
+    # Top-level YAML only: subfolders such as cases/archived-failed/ are not loaded.
     for path in sorted(folder.glob('*.yaml')):
         if path.name.startswith('.'):
             continue

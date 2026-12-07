@@ -109,7 +109,12 @@ no-op and on a deliberately wrong edit. Validation reports go to `<corpus>/valid
     python suite.py xai list                       # shows each sequence and its prompts
     python run.py --tag step-edit --times 1 --dry-run
 
+### Archived cases that never passed
+
+Tutorial and STEP-edit cases that never passed a recorded live run were moved to `cases/archived-failed/` (see the README there). The registry, the suite, and `studio_runner.py` load only YAML files in the top-level `cases/` folder, so those archived cases are not part of future regression runs. They are kept, not deleted. Other groups (plate edits, docs cases, and any later `replica_*` cases) are unchanged.
+
 ### Tests (box-safe)
+
 
 The registry and summary tests do not need CADSI, a vault, or a model:
 
@@ -122,7 +127,7 @@ The token needs "Allow Grok test runs" on the cadsi.studio agent tokens page, an
 
     python studio_runner.py --id box,edit_cbore_screws --times 3 --batch studio-r1
     python studio_runner.py --tag tutorial --times 1
-    python studio_runner.py --tag step-edit --times 1
+    python studio_runner.py --tag step-edit --times 1   # only if any step-edit cases remain in cases/
 
 Each attempt makes its own `zz-harness-` document, sets it Internal (only its own), and moves it to Trash afterwards
 (STEP files it uploaded under `zz-harness/` are deleted). Plate and tutorial cases score from the geometry summary;

@@ -343,6 +343,7 @@ def step_cases(case_dir=None) -> dict:
     import yaml
     folder = Path(case_dir) if case_dir else Path(__file__).resolve().parent / 'cases'
     out = {}
+    # Top-level YAML only: cases/archived-failed/ is not loaded.
     for path in sorted(folder.glob('step_*.yaml')):
         raw = yaml.safe_load(path.read_text(encoding='utf-8'))
         if isinstance(raw, dict) and is_step_edit(raw):
