@@ -121,7 +121,11 @@ with `fixtures/replica/LICENSES.md`) from plain-English timeline prompts, one fe
 then `replica_check.py` compares the result with the STEP: volume and area within 0.01%, bounds within 0.001 mm, the
 same face types and counts, one solid, symmetric difference ~0 and a two-way Hausdorff distance <= 0.001 mm (same
 placement required). `fixtures/replica/refs/<model>.py` is a source that passed; `python -m unittest test_replica.py`
-checks the cases, the licences and the checker offline. `timeline_sent` keeps the prompts first sent live, corrections included.
+checks the cases, the licences and the checker offline.
+Multi-solid STEPs (a bearing in its housing, a screw in a bracket) pair each built solid with the nearest reference
+solid; every pair must pass and the totals must match. Free-form faces (BSPLINE and friends, e.g. exported threads)
+are compared by total area instead of count, while analytic face counts stay exact; a case can loosen `rel_tol`,
+`hausdorff` or `freeform_area_tol` on its `replica` check for approximated surfaces. `timeline_sent` keeps the prompts first sent live, corrections included.
 
 ### Archived cases
 

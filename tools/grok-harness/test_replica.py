@@ -53,5 +53,56 @@ class ReplicaCases(unittest.TestCase):
             self.assertFalse(rc.check_code(bad, raw)['replica'])
 
 
+class CheckerShapes(unittest.TestCase):
+    """Multi-solid pairing and free-form face handling in replica_check.compare_shapes (no case files needed)."""
+
+    @staticmethod
+    def two_bodies(dx=0.0, order=1):
+        import cadquery as cq
+        a = cq.Solid.makeBox(10, 10, 10)
+        b = cq.Solid.makeCylinder(3, 8, cq.Vector(20 + dx, 5, 0))
+        return cq.Compound.makeCompound([a, b][::order])
+
+    def test_multi_solid_pairs_regardless_of_order(self):
+        r = rc.compare_shapes(self.two_bodies(order=-1), self.two_bodies())
+        self.assertTrue(r['replica'], r['checks'])
+        self.assertEqual(len(r['pairs']), 2)
+        self.assertTrue(all(p['replica'] for p in r['pairs']))
+
+    def test_multi_solid_moved_or_missing_body_fails(self):
+        import cadquery as cq
+        moved = rc.compare_shapes(self.two_bodies(dx=0.1), self.two_bodies())
+        self.assertFalse(moved['replica'])
+        self.assertFalse(moved['checks']['pairs'])
+        self.assertEqual(sorted(p['replica'] for p in moved['pairs']), [False, True])
+        fused = rc.compare_shapes(cq.Solid.makeBox(10, 10, 10), self.two_bodies())
+        self.assertFalse(fused['replica'])
+        self.assertFalse(fused['checks']['solids'])
+
+    @staticmethod
+    def nurbs(shape):
+        import cadquery as cq
+        from OCP.BRepBuilderAPI import BRepBuilderAPI_NurbsConvert
+        return cq.Shape.cast(BRepBuilderAPI_NurbsConvert(shape.wrapped, True).Shape())
+
+    def test_freeform_faces_compare_by_area_not_count(self):
+        import cadquery as cq
+        ref = cq.Solid.makeBox(10, 10, 4).fuse(cq.Solid.makeCylinder(3, 6, cq.Vector(5, 5, 4)))
+        ref = cq.Shape.cast(ref.wrapped)
+        spl = self.nurbs(ref)
+        self.assertIn('BSPLINE', rc.props(spl)['faces'])
+        same = rc.compare_shapes(spl, spl)
+        self.assertTrue(same['replica'], same['checks'])
+        self.assertIn('freeform_area', same['checks'])
+        bigger = self.nurbs(cq.Shape.cast(cq.Solid.makeBox(10, 10, 4).fuse(cq.Solid.makeCylinder(3.2, 6, cq.Vector(5, 5, 4))).wrapped))
+        r = rc.compare_shapes(bigger, spl)
+        self.assertFalse(r['replica'])
+        self.assertFalse(r['checks']['hausdorff'])
+        # analytic counts stay exact: an analytic rebuild of a spline-faced reference is reported, not waved through
+        self.assertFalse(rc.compare_shapes(ref, spl)['checks']['face_types'])
+        # analytic-only parts keep the exact-count check and have no free-form check
+        self.assertNotIn('freeform_area', rc.compare_shapes(ref, ref)['checks'])
+
+
 if __name__ == '__main__':
     unittest.main()
