@@ -54,6 +54,7 @@ const LIMITS = {
   agentPerIp: [1200, 60 * 60 * 1000],
   agentPerToken: [1200, 60 * 60 * 1000],
   agentMintPerAccount: [20, 60 * 60 * 1000],
+  assistantPerToken: [60, 60 * 60 * 1000],
 } as const;
 
 // Agent tokens: one per agent, revocable by the owner, limited to that owner's library.
@@ -62,12 +63,21 @@ export const AGENT_SCOPE = "libraries:write";
 // never gives cost access: the cost routes also check that the token's own account has confidential access (src/confidential.ts).
 export const COST_SCOPES = ["costs:read", "costs:write"] as const;
 /** A stored token scope is valid when it is libraries:write plus, optionally, costs:read and/or costs:write (any order). */
-export function agentScopeOk(scope: string): boolean {
+export function agentScopeOk(scope: string, allowTest = false): boolean {
   const parts = scope.split(" ");
   if (!parts.includes(AGENT_SCOPE) || new Set(parts).size !== parts.length) return false;
-  return parts.every((p) => p === AGENT_SCOPE || (COST_SCOPES as readonly string[]).includes(p));
+  return parts.every((p) => p === AGENT_SCOPE || (COST_SCOPES as readonly string[]).includes(p) || (allowTest && p === TEST_SCOPE));
 }
-export const scopeHas = (scope: string, want: (typeof COST_SCOPES)[number]) => agentScopeOk(scope) && scope.split(" ").includes(want);
+// Grok test runs (src/agent-assistant.ts): agent tokens only, never an MCP sign-in connection. Off unless the owner turns
+// it on for one token on the agent tokens page. It only reaches documents whose name starts with the test prefix.
+export const TEST_SCOPE = "assistant:test";
+export const scopeHasTest = (scope: string) => agentScopeOk(scope, true) && scope.split(" ").includes(TEST_SCOPE);
+/** Adds or removes assistant:test on a scope string, keeping the rest. */
+export function withTestScope(scope: string, on: boolean): string {
+  const parts = scope.split(" ").filter((p) => p && p !== TEST_SCOPE);
+  return (on ? [...parts, TEST_SCOPE] : parts).join(" ");
+}
+export const scopeHas = (scope: string, want: (typeof COST_SCOPES)[number]) => agentScopeOk(scope, true) && scope.split(" ").includes(want);
 /** libraries:write plus the cost scopes asked for (unknown names are dropped). */
 export function agentScopeString(extra: unknown): string {
   const asked = Array.isArray(extra) ? extra.filter((x): x is string => typeof x === "string") : [];
@@ -425,7 +435,7 @@ export class AuthStore extends DurableObject {
   }
 
   /** Mints an agent token for an account. The secret is returned once and only its HMAC is stored. */
-  async mintAgentToken(accountId: string, label: string, days: number, costScopes: string[] = []): Promise<{ token: string; meta: AgentTokenMeta } | { error: string }> {
+  async mintAgentToken(accountId: string, label: string, days: number, costScopes: string[] = [], testScope = false): Promise<{ token: string; meta: AgentTokenMeta } | { error: string }> {
     const now = Date.now();
     this.sweep(now);
     const sql = this.ctx.storage.sql;
@@ -435,7 +445,7 @@ export class AuthStore extends DurableObject {
     const token = randomToken("cadsi_ag_");
     const id = randomId("agt_"), clientId = randomId("app_"), expires = now + days * 24 * 3600 * 1000;
     const hash = await this.mac("token:" + token);
-    const scope = agentScopeString(costScopes);
+    const scope = withTestScope(agentScopeString(costScopes), testScope);
     sql.exec("INSERT INTO tokens (hash, kind, account_id, client_id, scope, family, expires_at) VALUES (?, 'agent', ?, ?, ?, ?, ?)",
       hash, accountId, clientId, scope, id, expires);
     sql.exec("INSERT INTO agent_tokens (id, account_id, client_id, label, scope, log_id, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
@@ -451,6 +461,32 @@ export class AuthStore extends DurableObject {
   }
 
   /** Revokes one of the account's agent tokens by id. False if the account has no such token. */
+  /** The owner turns Grok test runs (assistant:test) on or off for one of their agent tokens. Same secret, no new token. */
+  async setAgentTokenTestScope(accountId: string, id: string, on: boolean): Promise<string | null> {
+    const sql = this.ctx.storage.sql;
+    const row = sql.exec<{ scope: string; revoked_at: number | null; expires_at: number }>("SELECT scope, revoked_at, expires_at FROM agent_tokens WHERE id = ? AND account_id = ?", id, accountId).toArray()[0];
+    if (!row || row.revoked_at || row.expires_at < Date.now()) return null;
+    const scope = withTestScope(row.scope, on);
+    sql.exec("UPDATE agent_tokens SET scope = ? WHERE id = ?", scope, id);
+    sql.exec("UPDATE tokens SET scope = ? WHERE kind = 'agent' AND family = ? AND account_id = ?", scope, id, accountId);
+    console.log(JSON.stringify({ kind: "agent-token-test-scope", on }));
+    return scope;
+  }
+  /** Grok test runs: per-token rate limit plus one run at a time per token (a lease that ends by itself after leaseMs). */
+  async assistantStart(tokenId: string, leaseMs: number): Promise<"ok" | "rate_limited" | "busy"> {
+    const sql = this.ctx.storage.sql, now = Date.now();
+    sql.exec("CREATE TABLE IF NOT EXISTS assistant_runs (token_id TEXT PRIMARY KEY, until INTEGER NOT NULL)");
+    const held = sql.exec<{ until: number }>("SELECT until FROM assistant_runs WHERE token_id = ?", tokenId).toArray()[0];
+    if (held && held.until > now) return "busy";
+    if (!(await this.hit("assistant:" + tokenId, ...LIMITS.assistantPerToken))) return "rate_limited";
+    sql.exec("INSERT OR REPLACE INTO assistant_runs (token_id, until) VALUES (?, ?)", tokenId, now + leaseMs);
+    return "ok";
+  }
+  async assistantEnd(tokenId: string): Promise<void> {
+    const sql = this.ctx.storage.sql;
+    sql.exec("CREATE TABLE IF NOT EXISTS assistant_runs (token_id TEXT PRIMARY KEY, until INTEGER NOT NULL)");
+    sql.exec("DELETE FROM assistant_runs WHERE token_id = ?", tokenId);
+  }
   async revokeAgentToken(accountId: string, id: string): Promise<boolean> {
     const sql = this.ctx.storage.sql;
     const row = sql.exec<{ log_id: string; revoked_at: number | null }>("SELECT log_id, revoked_at FROM agent_tokens WHERE id = ? AND account_id = ?", id, accountId).toArray()[0];
@@ -631,7 +667,7 @@ export class AuthStore extends DurableObject {
     const sql = this.ctx.storage.sql;
     const row = sql.exec<{ account_id: string; client_id: string; scope: string; family: string; expires_at: number }>(
       "SELECT account_id, client_id, scope, family, expires_at FROM tokens WHERE hash = ? AND kind = 'agent'", await this.mac("token:" + token)).toArray()[0];
-    if (!row || row.expires_at < now || !agentScopeOk(row.scope)) return { error: "invalid_token" };
+    if (!row || row.expires_at < now || !agentScopeOk(row.scope, true)) return { error: "invalid_token" };
     const meta = sql.exec<{ account_id: string; client_id: string; revoked_at: number | null }>(
       "SELECT account_id, client_id, revoked_at FROM agent_tokens WHERE id = ?", row.family).toArray()[0];
     if (!meta || meta.revoked_at || meta.account_id !== row.account_id || meta.client_id !== row.client_id || !this.person(row.account_id)) return { error: "invalid_token" };
@@ -1381,6 +1417,13 @@ export async function handleAuth(request: Request, env: AuthEnv, ctx: ExecutionC
       }
       return agentTokensPage({ tokens: await listed(), notice: "Revoked. Agents using that token stop working right away." });
     }
+    if (form.get("action") === "test_scope") {
+      const id = form.get("id") ?? "", on = form.get("on") === "1";
+      if (!/^agt_[a-z0-9]{16}$/.test(id) || (await store(env).setAgentTokenTestScope(person.id, id, on)) === null) {
+        return agentTokensPage({ tokens: await listed(), error: "No such active agent token." }, 404);
+      }
+      return agentTokensPage({ tokens: await listed(), notice: on ? "Grok test runs are on for that token (same token, nothing to copy)." : "Grok test runs are off for that token." });
+    }
     const label = (form.get("label") ?? "").trim();
     if (!/^[A-Za-z0-9 ._()+,:@#/-]{1,64}$/.test(label)) {
       return agentTokensPage({ tokens: await listed(), error: "Give the token a label of 1-64 letters, digits, spaces or ._()+,:@#/-" }, 400);
@@ -1390,7 +1433,7 @@ export async function handleAuth(request: Request, env: AuthEnv, ctx: ExecutionC
     if (!Number.isInteger(days) || days < 1 || days > AGENT_TOKEN_MAX_DAYS) {
       return agentTokensPage({ tokens: await listed(), error: `Days until it expires must be a whole number from 1 to ${AGENT_TOKEN_MAX_DAYS}.` }, 400);
     }
-    const minted = await store(env).mintAgentToken(person.id, label, days, form.getAll("cost_scope"));
+    const minted = await store(env).mintAgentToken(person.id, label, days, form.getAll("cost_scope"), form.get("test_scope") === "assistant:test");
     if ("error" in minted) {
       return minted.error === "rate_limited"
         ? agentTokensPage({ tokens: await listed(), error: "Too many new tokens. Try again later." }, 429)
@@ -1572,8 +1615,10 @@ function agentTokensPage(opts: { tokens: AgentTokenMeta[]; secret?: string; erro
   const fmt = (iso: string | null, n: number) => escapeHtml(iso ? iso.slice(0, n).replace("T", " ") : "—");
   const rows = opts.tokens.map((t) => {
     const statusText = t.revoked_at ? "revoked" : t.active ? "active" : "expired";
+    const testOn = t.scope.split(" ").includes(TEST_SCOPE);
     const revoke = t.active
       ? `<form method="post" action="/agent-tokens"><input type="hidden" name="action" value="revoke"><input type="hidden" name="id" value="${escapeHtml(t.id)}"><button type="submit">Revoke</button></form>`
+        + `<form method="post" action="/agent-tokens"><input type="hidden" name="action" value="test_scope"><input type="hidden" name="id" value="${escapeHtml(t.id)}"><input type="hidden" name="on" value="${testOn ? "0" : "1"}"><button type="submit">${testOn ? "Turn off Grok test runs" : "Allow Grok test runs"}</button></form>`
       : "";
     return `<tr><td>${escapeHtml(t.label)}</td><td>${escapeHtml(t.scope)}</td><td>${fmt(t.created_at, 16)}</td><td>${fmt(t.last_used, 16)}</td><td>${fmt(t.expires_at, 10)}</td><td>${statusText}</td><td>${revoke}</td></tr>`;
   }).join("");
@@ -1608,7 +1653,8 @@ td form{margin:0}#secret{background:#fff8d6;border:1px solid #e0c200;padding:12p
 <p style="font-size:14px;margin:10px 0 4px;max-width:42em">Cost tools (off unless you check them). Cost access also needs a confidential grant on the document.</p>
 <p style="font-size:14px;margin:0 0 8px;display:flex;gap:16px;flex-wrap:wrap">
 <label><input type="checkbox" name="cost_scope" value="costs:read"> Read costs (costs:read)</label>
-<label><input type="checkbox" name="cost_scope" value="costs:write"> Write costs (costs:write)</label></p>
+<label><input type="checkbox" name="cost_scope" value="costs:write"> Write costs (costs:write)</label>
+<label><input type="checkbox" name="test_scope" value="assistant:test"> Grok test runs (assistant:test, zz-harness- documents only)</label></p>
 </form>
 ${secret}${error}${notice}
 <table><thead><tr><th>Label</th><th>Access</th><th>Created</th><th>Last used</th><th>Expires</th><th>Status</th><th></th></tr></thead><tbody>${rows || ""}</tbody></table>

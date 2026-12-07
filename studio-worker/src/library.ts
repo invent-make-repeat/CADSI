@@ -19,6 +19,7 @@ import { absorbReceipt, handleAgentAbsorb, handleAgentDocuments, handleAgentLink
 import { handleMaterials } from "./library-material";
 import { PAGES, handleAgentPages, type PagesEnv } from "./pages";
 import { INVALID_CLASS, readLevel } from "./doc-class";
+import { handleAgentAssistant, isAssistantPath, type AssistantEnv } from "./agent-assistant";
 
 export interface LibraryEnv extends AuthEnv { DATA: R2Bucket }
 
@@ -108,6 +109,7 @@ export async function handleAgentLibrary(request: Request, env: LibraryCadEnv, p
     return invalidToken();
   }
   const { account_id: accountId, token_id: tokenId, scope } = auth;
+  const baseEnv = env;
   // Every version this request saves is the Bot's (src/doc-author.ts): its requests to the CAD server name it.
   env = { ...env, CAD: authoredCad(env.CAD, botAuthor(await store(env).agentLabel(tokenId))) };
 
@@ -129,6 +131,8 @@ export async function handleAgentLibrary(request: Request, env: LibraryCadEnv, p
   // Page docs (src/pages.ts): stored web pages with their assets, library items of their own.
   if (path === PAGES || path.startsWith(PAGES + "/")) return handleAgentPages(request, env as unknown as PagesEnv, accountId, tokenId, path);
   if (path === AGENT_PREFIX + "/library/materials") return handleMaterials(request, env, accountId);
+  // Geometry summary and Grok test runs (src/agent-assistant.ts). Grok's tools call this API in-process with the same token.
+  if (isAssistantPath(path)) { const a = auth; return handleAgentAssistant(request, env as unknown as AssistantEnv, a, (req) => handleAgentLibrary(req, baseEnv, a)); }
   if (path === DOCUMENTS || path.startsWith(DOCUMENTS + "/")) return handleAgentDocuments(request, env, accountId, path, tokenId, scope);
   if (path === AGENT_PREFIX + "/library/links/resolve") return handleAgentLinks(request, env, accountId);
   if (path === AGENT_PREFIX + "/library/absorb") return handleAgentAbsorb(request, env, accountId, tokenId);

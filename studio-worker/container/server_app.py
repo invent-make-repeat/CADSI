@@ -455,6 +455,96 @@ HOP = {'host', 'connection', 'keep-alive', 'transfer-encoding', 'te', 'upgrade',
        'origin', 'referer', 'cookie', 'content-length', 'accept-encoding'}
 
 
+# Read-only geometry summary of one saved revision (the Worker's agent API, documents/<id>/geometry, and Grok test runs).
+# Metadata only, from the geometry.json every build already writes: no mesh, no BREP/STEP, nothing exported.
+MAX_GEO_ITEMS = 3000
+
+
+def _round(v, n=4):
+    if isinstance(v, float):
+        return round(v, n)
+    if isinstance(v, (list, tuple)):
+        return [_round(x, n) for x in v]
+    return v
+
+
+@app.get('/__cadsi/geometry/{document_id}')
+def geometry(document_id: str, revision: int | None = None, detail: int = 1):
+    import json as _json
+    server = state['server']
+    if server is None:
+        raise HTTPException(503, 'not started')
+    if not DOC_ID.match(document_id):
+        raise HTTPException(404, 'Document not found')
+    with server.lock:
+        current = server.state['documents'].get(document_id)
+        if not current or current.get('deleted_at'):
+            raise HTTPException(404, 'Document not found')
+        doc = current if revision is None or current['revision'] == revision else next(
+            (d for d in server.state.get('history', {}).get(document_id, []) if d.get('revision') == revision), None)
+        if doc is None:
+            raise HTTPException(404, 'No such revision')
+        build_id = doc.get('preview_build_id')
+        entry = server.state['builds'].get(build_id) if build_id else None
+    base = {'document_id': document_id, 'revision': doc['revision'], 'build_id': build_id, 'units': 'mm'}
+    if not entry or entry.get('status') != 'succeeded' or entry.get('kind') == 'blender' or not entry.get('_revision'):
+        return {**base, 'built': False, 'note': 'This revision has no successful CAD build to summarize.'}
+    folder = server.folder / 'builds' / build_id / 'revisions' / entry['_revision']
+    path = folder / 'geometry.json'
+    if not path.is_file():
+        try:
+            _, project, folder = server.build_folder(build_id)
+            path = folder / 'geometry.json'
+        except Exception:
+            pass
+    if not path.is_file():
+        return {**base, 'built': False, 'note': 'The build summary is not on the CAD server.'}
+    g = _json.loads(path.read_text(encoding='utf-8'))
+    faces, edges = g.get('faces') or [], g.get('edges') or []
+    face_types, edge_types = {}, {}
+    for f in faces:
+        face_types[f.get('type')] = face_types.get(f.get('type'), 0) + 1
+    for e in edges:
+        edge_types[e.get('type')] = edge_types.get(e.get('type'), 0) + 1
+    out = {**base, 'built': True, 'valid': g.get('valid'), 'empty': bool(g.get('empty')), 'solids': g.get('solids'),
+           'volume': _round(g.get('volume')), 'area': _round(g.get('area')), 'center': _round(g.get('center')),
+           'bounds': _round(g.get('bounds')), 'size': _round(g.get('size')), 'face_count': len(faces), 'edge_count': len(edges),
+           'face_types': face_types, 'edge_types': edge_types,
+           'features': [{k: f[k] for k in ('id', 'name', 'kind', 'type') if k in f} if isinstance(f, dict) else str(f)[:80]
+                        for f in (g.get('features') or [])][:500]}
+    if detail:
+        keep_f = ('id', 'reference', 'type', 'area', 'center', 'normal')
+        keep_e = ('id', 'reference', 'type', 'length', 'center', 'radius')
+        out['faces'] = [{k: _round(f[k]) for k in keep_f if k in f} for f in faces[:MAX_GEO_ITEMS]]
+        out['edges'] = [{k: _round(e[k]) for k in keep_e if k in e} for e in edges[:MAX_GEO_ITEMS]]
+        out['truncated'] = len(faces) > MAX_GEO_ITEMS or len(edges) > MAX_GEO_ITEMS
+    return out
+
+
+@app.get('/__cadsi/api-reference')
+def api_reference(class_name: str = 'Model', method: str | None = None):
+    """The same answer as the desktop's cad_api_reference tool (signatures and notes from vendor/steve), for Grok test runs."""
+    import ast
+    from steve_desktop import cad_service as cs
+    names = {'Model': 'model.py', 'Sketch': 'sketch.py', 'Component': 'design.py', 'Design': 'design.py'}
+    if class_name not in names:
+        return {'error': 'Choose Model, Sketch, Component or Design.'}
+    path = cs.RESOURCE_ROOT / 'vendor' / 'steve' / names[class_name]
+    tree = ast.parse(path.read_text(encoding='utf-8'))
+    cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == class_name)
+    methods = [n for n in cls.body if isinstance(n, ast.FunctionDef) and not n.name.startswith('_')]
+    if method:
+        available = [n.name for n in methods]
+        methods = [n for n in methods if n.name == method]
+        if not methods:
+            return {'error': f'{class_name} has no method {method!r}. Available: ' + ', '.join(available) + '.'}
+    result = {'class': class_name, 'methods': [{'name': n.name, 'signature': ast.unparse(n.args), 'doc': ast.get_docstring(n)} for n in methods]}
+    notes = (cs.MODEL_NOTES if not method else cs.METHOD_NOTES.get(method)) if class_name == 'Model' else (cs.SKETCH_NOTES if class_name == 'Sketch' else None)
+    if notes:
+        result['notes'] = notes
+    return result
+
+
 @app.api_route('/{rest:path}', methods=['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'])
 async def proxy(rest: str, request: Request):
     if rest.startswith('__cadsi'):

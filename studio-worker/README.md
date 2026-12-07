@@ -364,3 +364,20 @@ a Bot by its agent token's label (or its MCP connection's name), never an email.
 `POST /v1/documents/<id>/history/undo` restores the version before a Bot's change as a new revision credited to the person; nothing
 is deleted, and later changes on top need `later: N` confirmed. The Worker refuses it outside Edit mode (`x-cadsi-mode: edit`),
 and the folder-share role check refuses Reviewers and viewers. Test: `node test/doc_author_test.mjs`.
+
+## Grok test runs and geometry summary (`src/agent-assistant.ts`, 2026-12-06)
+
+- `GET /api/v1/agent/library/documents/<id>/geometry[?revision=N][&detail=0]` (MCP `get_geometry_summary`): any agent token,
+  own documents only. Solids, volume, area, bounds, size, face/edge counts by type, features, and (detail) each face and edge
+  (type, area/length, center, normal, radius) from the build's geometry.json (container `/__cadsi/geometry/<id>`). Metadata
+  only: no mesh, BREP or STEP, so exports_off is unchanged.
+- `POST /api/v1/agent/library/documents/<id>/assistant {prompt, conversation_id?}` (MCP `run_grok_test`): CAD SI's Grok runs
+  in the Worker (the container has no internet) on one document and returns reply, revision, build result and geometry.
+  Needs scope `assistant:test` (agent tokens only; MCP sign-in connections are refused it), a document name starting
+  `zz-harness-`, class Internal or Public. 60 runs/hour and one at a time per token; 12 model turns and 8 minutes per
+  prompt. Grok's tools (cad_read, cad_build, cad_inspect, cad_api_reference; no cost tool) are this agent API called
+  in-process with the same token, so saves are the Bot's. Conversations: R2 `cadsi/assistant-tests/<account>/<token>/`.
+- xAI key: Worker secret `XAI_API_KEY_TESTS` (optional var `XAI_MODEL_TESTS`). Unset: 503 `not_configured`.
+- Agent tokens page (`/agent-tokens`): "Allow Grok test runs" / "Turn off Grok test runs" on each active token (same
+  secret), and a "Grok test runs" box when creating one.
+- Tests: `node test/agent_assistant_test.mjs`, `python test/geometry_route_test.py` (needs fastapi).

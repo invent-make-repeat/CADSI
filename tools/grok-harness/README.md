@@ -115,6 +115,19 @@ The registry and summary tests do not need CADSI, a vault, or a model:
 
     python -m unittest test_registry.py
 
+### Live runs on cadsi.studio (`studio_runner.py`)
+
+Runs the same cases against Grok on cadsi.studio with a test-only agent token (`CADSI_TEST_BOT_TOKEN`, never printed).
+The token needs "Allow Grok test runs" on the cadsi.studio agent tokens page, and the server needs its xAI key.
+
+    python studio_runner.py --id box,edit_cbore_screws --times 3 --batch studio-r1
+    python studio_runner.py --tag tutorial --times 1
+    python studio_runner.py --tag step-edit --times 1
+
+Each attempt makes its own `zz-harness-` document, sets it Internal (only its own), and moves it to Trash afterwards
+(STEP files it uploaded under `zz-harness/` are deleted). Plate and tutorial cases score from the geometry summary;
+STEP edit cases read the source back and rebuild locally against the corpus file. Never touches cost or empties Trash.
+
 ## Other scripts
 
 - `trace_xai.py`: a one-shot, request-by-request trace of the xAI chat path.

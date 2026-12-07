@@ -354,7 +354,7 @@ const tool = async (w, name, args, opts) => {
   const names = r.json.result.tools.map((t) => t.name).join(" ");
   assert.ok(!/export|download|step|mesh|stl|share|trash|delete|restore/i.test(names), "no export, download, share, delete or Trash tools");
   for (const t of MCP.TOOLS) {
-    const args = { document_id: D.rail, page_id: "p", path: "a/b.md", folder: "f", name: "n", code: "c", text: "t", files: [], expected_revision: 1, classification: "internal", pins: "latest", density_kg_m3: 1000, body: "b", comment_id: "c", email: "person@example.invalid" };
+    const args = { document_id: D.rail, page_id: "p", path: "a/b.md", folder: "f", name: "n", code: "c", text: "t", files: [], expected_revision: 1, classification: "internal", pins: "latest", density_kg_m3: 1000, body: "b", comment_id: "c", email: "person@example.invalid", prompt: "p" };
     if (t.name === "set_document_class") delete args.page_id;
     const c = t.call(args);
     assert.ok(typeof c === "object" && c.path.startsWith("/api/v1/agent/library") || c.path === "/api/v1/agent/token", t.name + " stays on the agent API");

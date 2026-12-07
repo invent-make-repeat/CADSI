@@ -145,6 +145,14 @@ export const TOOLS: Tool[] = [
       if (!!d === !!p) return "Send exactly one of \"document_id\" or \"page_id\".";
       return { method: "POST", path: d ? LIB + "/documents/" + seg(d) + "/class" : LIB + "/pages/" + seg(p) + "/class", body: { classification: c } };
     } },
+  { name: "get_geometry_summary", title: "Geometry summary", annotations: READ,
+    inputSchema: obj({ document_id: DOC_ID, revision: I("Optional revision (default: the current one).", { minimum: 1 }), detail: B("Also list each face and edge (type, area or length, center, normal, radius). Default true.") }, ["document_id"]),
+    description: "Read-only geometry summary of a document revision from its hosted build: solids, volume (mm3), area (mm2), bounds, size, face and edge counts by type, features, and optionally each face and edge. Metadata only; exports stay off.",
+    call: (a) => str(a, "document_id") ? { method: "GET", path: LIB + "/documents/" + seg(a.document_id) + "/geometry", query: { revision: a.revision === undefined ? undefined : String(a.revision), detail: a.detail === false ? "0" : undefined } } : "\"document_id\" is required." },
+  { name: "run_grok_test", title: "Grok test run (one prompt)", annotations: WRITE,
+    inputSchema: obj({ document_id: DOC_ID, prompt: S("Plain-English request for Grok."), conversation_id: S("Optional: continue a conversation this tool returned.") }, ["document_id", "prompt"]),
+    description: "Test only: CAD SI's Grok works on one document (name must start with zz-harness-, class Internal or Public) and returns when it is done: reply text, revision, build result and geometry summary. Needs a token with the assistant:test scope. Saves are recorded as this Bot's.",
+    call: (a) => str(a, "document_id") && str(a, "prompt") ? { method: "POST", path: LIB + "/documents/" + seg(a.document_id) + "/assistant", body: pick(a, ["prompt", "conversation_id"]) } : "\"document_id\" and \"prompt\" are required." },
   ...METADATA_TOOLS,
   ...MATERIAL_TOOLS,
   ...PIN_TOOLS,

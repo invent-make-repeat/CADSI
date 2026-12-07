@@ -18,6 +18,7 @@ interface Env extends AuthEnv {
   CAD: DurableObjectNamespace<CadContainer>;
   ASSETS: Fetcher;
   DATA: R2Bucket;
+  XAI_API_KEY_TESTS?: string;   // Grok test runs (src/agent-assistant.ts): unset = the route answers 503 not_configured
   CADSI_RECOVERY_KEY?: string;   // operator recovery of a Confidential Owner: unset (the route is a 404) except during a recovery
 }
 
