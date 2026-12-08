@@ -114,5 +114,5 @@ export const drawingRibbon: RibbonGroup[] = [
   { title: 'Views', priority: KEEP, items: ['drawing.base', 'drawing.projected', { menu: 'drawing-views', label: 'Views', icon: TOOL_ICONS.section, items: ['drawing.section', 'drawing.detail'] }] },
   { title: 'Annotate', priority: HIGH, items: ['drawing.dimension', 'drawing.note', { menu: 'drawing-annotate', label: 'Symbols', icon: TOOL_ICONS.balloon, items: ['drawing.balloon', 'drawing.frame', 'drawing.datum', 'drawing.weld'] }] },
   { title: 'Tables', priority: MID, items: ['drawing.parts-list', { menu: 'drawing-tables', label: 'Tables', icon: ListOrdered, items: ['drawing.hole-table', 'drawing.revision', 'drawing.cut-list'] }] },
-  { title: 'Export', priority: MID, items: [{ menu: 'drawing-export', label: 'Export', icon: FileText, items: ['export.drawing', 'export.drawings', 'export.productDrawings'] }] },
+  { title: 'Export', priority: MID, items: [{ menu: 'drawing-export', fixed: true, label: 'Export', icon: FileText, items: ['export.drawing', 'export.drawings', 'export.productDrawings'] }] },
 ];

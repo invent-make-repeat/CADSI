@@ -142,7 +142,7 @@ export const placeRibbon: RibbonGroup[] = [
       'circuit.place',
       'circuit.place.jlcpcb',
       ...QUICK.map((tag) => `circuit.place.${tag}`),
-      ...MENUS.map(({ menu, label, icon, categories }) => ({ menu, label, icon, items: PARTS.filter((part) => categories.includes(part.category) && !QUICK.includes(part.tag)).map((part) => `circuit.place.${part.tag}`) })),
+      ...MENUS.map(({ menu, label, icon, categories }) => ({ menu, label, icon, fixed: true as const, items: PARTS.filter((part) => categories.includes(part.category) && !QUICK.includes(part.tag)).map((part) => `circuit.place.${part.tag}`) })),
     ],
   },
   { title: 'Edit', priority: MID, visible: (state) => state.doc.kind === 'circuit', items: ['circuit.rotate', 'circuit.flip', 'circuit.delete', 'circuit.board'] },

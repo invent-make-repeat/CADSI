@@ -29,7 +29,7 @@ import { defaultSectionFlip, sectionAxisFromView } from '@/viewport/sectionCut';
 import { togglePresentation, usePresent } from '@/present/state';
 import { simulateCommands, simulateRibbon } from '@/workspaces/simulate/commands';
 import { sketchCommands, SKETCH_RIBBON } from '@/sketch/commands';
-import { HIGH, KEEP, SEP, moreGroup } from '@/ribbonPriority';
+import { HIGH, KEEP, LOW, MID, SEP, moreGroup } from '@/ribbonPriority';
 export { moreGroup };
 import { sheetMetalCommands, sheetMetalRibbon } from '@/workspaces/sheetmetal/commands';
 import { motionCommands, motionRibbon } from '@/motion/commands';
@@ -423,13 +423,19 @@ export const EXPORT_MENU = ['export.step', 'export.3mf', 'export.stl', 'export.c
 
 export { SEP };
 /** A ribbon dropdown: its label, icon and commands, SEP between sections. */
-export interface RibbonMenuItem { menu: string; label: string; icon: IconType; items: string[] }
+export interface RibbonMenuItem {
+  menu: string; label: string; icon: IconType; items: string[];
+  /** Stays a dropdown at every width (Inspect, Boundary conditions…). Other dropdowns give their tools up to the strip as one-click buttons when there is room (shell/Ribbon.tsx). */
+  fixed?: true;
+}
 export { menuCommandIds, tidySeparators };
 /** The key a group's `show` gets for a dropdown item. */
 export const menuKey = (item: RibbonMenuItem) => `menu:${item.menu}`;
 
 export interface RibbonGroup {
   title: string; items: (string | RibbonMenuItem)[]; visible?: (state: AppState) => boolean;
+  /** The Pinned / Recent slot: its tools are left out while the ribbon already shows them as buttons. */
+  quick?: true;
   /** Per-button visibility inside a shown group (e.g. only the boundaries a study's physics takes); a dropdown is asked as `menu:<name>`. */
   show?: (item: string, state: AppState) => boolean;
   /**
@@ -454,19 +460,20 @@ export const RIBBONS: Record<Workspace, RibbonGroup[]> = {
       visible: (state) => state.doc.kind === 'design' || (state.doc.kind === 'part' && Object.keys(state.doc.links).length > 0),
       show: (item, state) => (state.doc.kind === 'part' ? item === 'design.updateLinks' : item !== 'design.linkCircuit' || state.workspaces.includes('electronics')) },
     { title: 'Sketch', priority: KEEP, items: ['model.sketch'] },
+    // Each dropdown's tools come out onto the strip as one-click buttons, in this order, as the window widens.
     { title: 'Create', priority: KEEP, items: ['model.extrude', 'model.hole',
       { menu: 'create', label: 'Shapes', icon: SPECS.revolve.icon as IconType, items: ['model.revolve', 'model.sweep', 'model.loft', 'model.boundary_fill', SEP,
         'model.box', 'model.cylinder', 'model.sphere', 'model.cone', 'model.torus', 'model.text', SEP,
         'model.fill', 'model.boundary_surface', 'model.thicken', 'model.solidify'] }] },
     { title: 'Modify', priority: HIGH, items: ['model.fillet',
       { menu: 'modify', label: 'Modify', icon: SPECS.chamfer.icon as IconType, items: ['model.chamfer', 'model.shell', 'model.draft', 'model.move', SEP,
-        'model.linear_pattern', 'model.circular_pattern', 'model.point_pattern', 'model.mirror', SEP, 'modify.parameters', SEP,
-        'model.material', 'model.appearance', 'model.decal'] }] },
-    // Measure and Section cut first, then the analysis tools.
-    { title: 'Inspect', priority: HIGH, items: [{ menu: 'inspect', label: 'Inspect', icon: Ruler as IconType, items: ['inspect.measure', 'inspect.section', SEP,
+        'modify.parameters', 'model.material', 'model.appearance', 'model.decal'] }] },
+    { title: 'Pattern', priority: MID, items: [{ menu: 'pattern', label: 'Pattern', icon: SPECS.linear_pattern.icon as IconType, items: ['model.linear_pattern', 'model.circular_pattern', 'model.mirror', 'model.point_pattern'] }] },
+    { title: 'Construct', priority: LOW, items: [{ menu: 'construct', label: 'Plane', icon: OriginIcon, items: ['model.plane', 'construct.plane', 'construct.midplane', 'construct.points'] }] },
+    // Measure and Section cut first, then the analysis tools. Always a dropdown.
+    { title: 'Inspect', priority: HIGH, items: [{ menu: 'inspect', label: 'Inspect', icon: Ruler as IconType, fixed: true, items: ['inspect.measure', 'inspect.section', SEP,
       'inspect.clearance', 'inspect.profile', 'inspect.mass', 'inspect.stackup', SEP, 'inspect.wall'] }] },
     moreGroup([
-      { menu: 'construct', label: 'Plane', icon: OriginIcon, items: ['model.plane', 'construct.plane', 'construct.midplane', 'construct.points'] },
       { menu: 'parts', label: 'Parts', icon: Bolt, items: ['insert.standardPart', 'insert.library', 'insert.mcmaster'] },
       { menu: 'assemble', label: 'Assemble', icon: Layers3, items: ['assemble.explode', 'motion.explode', 'assemble.openPart'] },
       { menu: 'visibility', label: 'Visibility', icon: Eye, items: ['visibility.isolate', 'visibility.showAll'] },

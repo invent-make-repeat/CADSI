@@ -114,6 +114,6 @@ export const motionRibbon: RibbonGroup[] = [
   { title: 'Animate', priority: MID, items: [{ menu: 'animate', label: 'Animate', icon: Clapperboard, items: ['motion.animation', 'motion.explode', SEP, 'motion.pose', 'motion.rest', SEP, 'view.present'] }] },
   moreGroup([
     { menu: 'gears', label: 'Gears & links', icon: Cog, items: ['motion.gear', 'motion.rack', 'motion.belt', 'motion.couple'] },
-    { menu: 'motion-export', label: 'Export', icon: Film, items: ['motion.exportGlb', 'motion.exportVideo', 'motion.exportSimulation'] },
+    { menu: 'motion-export', fixed: true, label: 'Export', icon: Film, items: ['motion.exportGlb', 'motion.exportVideo', 'motion.exportSimulation'] },
   ]),
 ];

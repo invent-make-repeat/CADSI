@@ -162,11 +162,11 @@ const BOUNDARY_SECTIONS: StudyLoad['type'][][] = [['fixed'], ['force', 'pressure
 const BOUNDARY_TYPES = BOUNDARY_SECTIONS.flat();
 
 export const simulateRibbon: RibbonGroup[] = [
-  { title: 'Study', priority: KEEP, items: [{ menu: 'study', label: 'New study', icon: StudyIcon, items: NEW_STUDY_TYPES.map((type) => `sim.study.${type}`) }] },
+  { title: 'Study', priority: KEEP, items: [{ menu: 'study', fixed: true, label: 'New study', icon: StudyIcon, items: NEW_STUDY_TYPES.map((type) => `sim.study.${type}`) }] },
   { title: 'Material', priority: HIGH, items: ['sim.material'], visible: (state) => !!activeStudy(state) && !['flow', 'compressible'].includes(activeStudy(state)!.type) },
   // Supports, loads, thermal and flow boundaries in one dropdown: only those the study's physics takes.
   { title: 'Boundaries', priority: HIGH, visible: (state) => BOUNDARY_TYPES.some((type) => shows(type)(state)),
-    items: [{ menu: 'boundaries', label: 'Boundary conditions', icon: StudyIcon, items: BOUNDARY_SECTIONS.flatMap((types, index) => [...(index ? [SEP] : []), ...types.map((type) => `sim.load.${type}`)]) }],
+    items: [{ menu: 'boundaries', fixed: true, label: 'Boundary conditions', icon: StudyIcon, items: BOUNDARY_SECTIONS.flatMap((types, index) => [...(index ? [SEP] : []), ...types.map((type) => `sim.load.${type}`)]) }],
     show: (item, state) => !item.startsWith('sim.load.') || shows(item.replace('sim.load.', '') as StudyLoad['type'])(state) },
   { title: 'Solve', priority: KEEP, items: ['sim.mesh', 'sim.solve'], visible: (state) => !!activeStudy(state) },
   { title: 'Results', priority: HIGH, items: [{ menu: 'results', label: 'Results', icon: StudyIcon, items: Object.keys(RESULT_PHYSICS) }], visible: (state) => !!activeStudy(state),

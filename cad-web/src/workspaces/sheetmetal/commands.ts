@@ -70,6 +70,6 @@ export const sheetMetalRibbon: RibbonGroup[] = [
   { title: 'Create', priority: KEEP, items: ['sheet.base', 'sheet.flange', { menu: 'sheet-create', label: 'Flanges', icon: SHEET_SPECS.sheet_hem.icon, items: ['sheet.contour', 'sheet.hem', 'sheet.jog', 'sheet.tab', 'sheet.roll'] }] },
   { title: 'Modify', priority: HIGH, items: ['sheet.cut', 'sheet.bend', { menu: 'sheet-modify', label: 'Modify', icon: SHEET_SPECS.sheet_relief.icon, items: ['sheet.relief', 'sheet.corner', 'sheet.rip', SEP, 'sheet.form', 'sheet.formTools', SEP, 'sheet.convert'] }] },
   { title: 'Unfold', priority: HIGH, items: ['sheet.unfold', 'sheet.flat', { menu: 'sheet-unfold', label: 'Flat', icon: FlatPatternIcon, items: ['sheet.refold', 'sheet.dxf'] }] },
-  { title: 'Inspect', priority: MID, items: [{ menu: 'inspect', label: 'Inspect', icon: MeasureIcon, items: ['inspect.measure', 'inspect.section'] }] },
+  { title: 'Inspect', priority: MID, items: [{ menu: 'inspect', fixed: true, label: 'Inspect', icon: MeasureIcon, items: ['inspect.measure', 'inspect.section'] }] },
   moreGroup(['sheet.rules']),
 ];
