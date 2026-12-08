@@ -24,6 +24,7 @@ import { displayDefaults } from '@/settings/store';
 import { isStaleChunk, markDraftRestored, reloadForStaleChunk } from './updateWatch';
 import { restorePanels, takeView } from './reloadView';
 import { linkParams } from '@/lib/safeUrl';
+import { addressChooses } from './session';
 import { zip } from '@/lib/zip';
 import { openXlsx, tableFileKind, XLSX_LIMITS, XlsxProblem } from '@/lib/xlsx';
 import { narrow } from './layout';
@@ -1360,7 +1361,7 @@ export async function boot(resume?: () => Promise<boolean>) {
     const latestBuild = latestModelBuild(builds.builds, previews);
     const latestDocument = documents.documents.find((doc) => doc.kind !== 'shop' && doc.kind !== 'cam');
     if (params.has('document')) await openDocument(params.get('document')!, params.get('branch') || 'main', { pose: view?.pose ?? null });
-    else if (!params.size && resume && await resume()) { /* The last session's active tab is back. */ }
+    else if (!addressChooses(params) && resume && await resume()) { /* The last session's active tab is back. */ }
     else if (params.has('model') || params.has('build')) await openBuild((params.get('model') || params.get('build'))!);
     else if (params.has('new')) newDocument(draft?.kind ?? 'part');
     else if (params.has('empty') || (!latestDocument && !latestBuild)) clearWorkspace();

@@ -7,6 +7,9 @@ import { viewer } from '@/viewport/viewer';
 import { selectionContext } from '@/viewport/semantics';
 import { installLocalHistory } from '@/localHistory';
 import { infoForNode } from '@/state/partProperties';
+import { hasSavedSession } from '@/state/tabs';
+import { addressChooses, mayRestoreServerContext } from '@/state/session';
+import { isHostedWorkspace } from '@/hosted';
 
 function document() {
   const { doc } = get();
@@ -19,7 +22,7 @@ function canonical(value: unknown): string {
 }
 let syncing: Promise<void> | null = null;
 let ack = 0;
-const restoreInitial = !location.search;
+const restoreInitial = !addressChooses(new URLSearchParams(location.search));
 export async function syncLocalDocument(flush = false): Promise<void> {
   // A chat submission needs a fresh snapshot, even when a periodic request
   // carrying an older draft is still in flight. Never overlap context writes.
@@ -42,7 +45,9 @@ async function postLocalDocument(): Promise<void> {
     if (!response.ok) return;
     const { pending } = await response.json() as { pending: { version: number; expected: unknown; document: CadDocument; build: Build } | null };
     if (pending && pending.version !== ack) {
-      if (canonical(document()) === canonical(pending.expected)) {
+      // Nothing is open in the hosted app: a result built for another window's document never opens one here uninvited.
+      if (isHostedWorkspace() && !get().doc.open) { /* Acknowledged below, not applied. */ }
+      else if (canonical(document()) === canonical(pending.expected)) {
         await applyDocumentRevision(pending.document, pending.build);
       } else {
         toast('warning', 'Your edits were preserved', 'CAD SI finished a build while you were editing. Its result is saved in the document library; reconcile the versions before continuing.');
@@ -62,7 +67,8 @@ export async function startLocalDesktop() {
   try {
     const response = await fetch('/v1/local/context');
     const context = await response.json();
-    if (context.document && restoreInitial) {
+    // The server's one remembered document is the desktop app's; this browser's own tab session (even an empty one) outranks it (state/session.ts).
+    if (context.document && mayRestoreServerContext({ hosted: isHostedWorkspace(), hadSession: hasSavedSession(), bareAddress: restoreInitial })) {
       const doc = context.document as CadDocument;
       let saved: CadDocument | null = null;
       if (context.document_id) {

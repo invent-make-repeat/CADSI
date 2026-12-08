@@ -3,6 +3,7 @@ import type { Kind } from '@/lib/api';
 import { abandonQuietBuild, canLeave, clearWorkspace, isOpening, leave, newDocument, openBuild, openDocument, reopenUnsaved, takeStash, type DocStash } from './actions';
 import { viewer, type CameraPose } from '@/viewport/viewer';
 import { accountKey, forgetShared } from './accountStorage';
+import { addressChooses, planResume, readSession } from './session';
 
 /**
  * Open documents as tabs. Only the active tab is live in the store; the others keep
@@ -260,16 +261,24 @@ export function syncActiveTab() {
   if (current.name !== fields.name || current.kind !== fields.kind || current.dirty !== fields.dirty || current.id !== fields.id || current.branch !== fields.branch || current.buildId !== fields.buildId || current.classification !== fields.classification) updateTab(current.key, fields);
 }
 
-/** True when the saved session had no open tabs, so startup leaves the workspace empty. */
-let closedAll = false;
+/** True when this browser has a saved session for the signed-in account (even one with no tabs): it, not the latest document, decides what start-up opens. */
+let hadSession = false;
+export const hasSavedSession = () => hadSession;
 
-/** Reopens the previously active tab; false when there is nothing to resume (or its design no longer exists). */
+/** Reopens the previously active tab. False only when there is no saved session at all, so start-up may open the latest document; a session whose tabs were all closed (or can't reopen) starts empty. */
 export async function resumeActiveTab(): Promise<boolean> {
-  // The last session ended with every tab closed: start empty rather than reopening the latest document.
-  if (closedAll && !tabs().length) { clearWorkspace(); return true; }
-  const tab = tabs().find((item) => item.key === get().activeTab);
-  if (!tab || (!tab.id && !tab.buildId && !tab.stash)) return false;
-  return load(tab);
+  const plan = planResume(tabs(), get().activeTab, hadSession);
+  if (plan.kind === 'latest') return false;
+  if (plan.kind === 'empty') {
+    // Placeholders that can't reopen go too, so they don't linger in the strip or the saved session.
+    if (tabs().length) set({ tabs: [], activeTab: null });
+    clearWorkspace();
+    return true;
+  }
+  if (plan.tab.key !== get().activeTab) set({ activeTab: plan.tab.key });
+  if (await load(plan.tab)) return true;
+  // Its design is gone and nothing took its place (missingTab): the workspace was left empty, not for another document to fill.
+  return !get().doc.open;
 }
 
 export function persistTabs() {
@@ -281,13 +290,13 @@ export function persistTabs() {
 export function restoreTabs() {
   forgetShared(STORAGE_KEY);
   try {
-    const saved = JSON.parse(localStorage.getItem(accountKey(STORAGE_KEY)) || 'null') as { tabs: Omit<DocTab, 'pose'>[]; activeTab: string | null } | null;
-    closedAll = !!saved && Array.isArray(saved.tabs) && !saved.tabs.length;
+    const saved = readSession<Omit<DocTab, 'pose'>>(localStorage, accountKey(STORAGE_KEY));
+    hadSession = !!saved;
     if (!saved?.tabs?.length) return;
     const params = new URLSearchParams(location.search);
     const previous = saved.tabs.find((tab) => tab.key === saved.activeTab);
     const model = params.get('model') || params.get('build');
-    const matches = !!previous && (!params.size
+    const matches = !!previous && (!addressChooses(params)
       || (params.has('document') ? previous.id === params.get('document') && previous.branch === (params.get('branch') || 'main')
         : model ? !previous.id && previous.buildId === model
           : params.has('new') && !previous.id));
