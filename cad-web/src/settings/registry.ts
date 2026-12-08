@@ -258,7 +258,7 @@ registerSection({ id: 'local-blender', label: 'Blender', icon: Package, group: '
 // (/studio/owner/*, owner only: 403 for anyone else). Colorblind-safe: states are words and shapes, never red vs green.
 const OwnerSettings = lazy(() => import('./sections/OwnerSettingsSection'));
 for (const [id, label, icon, description, order, keywords] of [
-  ['owner-sessions', 'Sign-in & sessions', Clock, 'How long a sign-in lasts, and signing out everywhere.', 1, ['session', 'timeout', 'sign out', 'logout', 'expire', 'cookie']],
+  ['owner-sessions', 'Sign-in & sessions', Clock, 'How long a sign-in lasts, signing out everywhere, and transferring ownership.', 1, ['session', 'timeout', 'sign out', 'logout', 'expire', 'cookie', 'transfer', 'owner', 'ownership']],
   ['owner-tokens', 'Tokens & limits', Timer, 'How long agent and connector tokens last, and how much agents may do.', 2, ['agent', 'token', 'lifetime', 'mcp', 'connector', 'refresh', 'rate limit', 'requests']],
   ['owner-domains', 'Allowed email domains', AtSign, 'Which email domains can sign in. Kept only as hashes.', 3, ['domain', 'email', 'sign in', 'allow', 'hash']],
   ['owner-exports', 'Exports', ShieldOff, 'Whether anything can be exported off the server.', 4, ['export', 'download', 'off', 'step', 'stl']],

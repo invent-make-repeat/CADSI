@@ -14,6 +14,7 @@ import { store, type AuthEnv, type Person } from "./auth";
 export { OWNER_BOUNDS, OWNER_NUMBERS, DOMAIN_HASH, MAX_DOMAIN_HASHES, SIGN_OUT_EVERYONE, defaultOwnerSettings, normalizeOwnerSettings, applyOwnerPatch, domainHashAllowed, effectiveDomainHashes } from "./owner-bounds";
 export type { OwnerNumber, OwnerSettings } from "./owner-bounds";
 import { DOMAIN_HASH, SIGN_OUT_EVERYONE } from "./owner-bounds";
+import { handleOwnerTransfer, isTransferPath, type TransferEnv } from "./owner-transfer";
 
 type Json = Record<string, unknown>;
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { "cache-control": "no-store" } });
@@ -37,6 +38,7 @@ export async function handleOwnerSettings(request: Request, env: AuthEnv, person
   // The gate: the workspace owner only, checked here on every request (the web app's hiding is only for looks).
   if ((await store(env).workspaceOwnerId()) !== person.id) return err(403, "owner_only", "Only the workspace owner can see or change workspace settings.");
   if (method !== "GET" && request.headers.get("origin") !== url.origin) return err(403, "cross_site", "Cross-site request refused.");
+  if (isTransferPath(path)) return handleOwnerTransfer(request, env as TransferEnv, person);   // ownership transfer (src/owner-transfer.ts)
   const s = store(env);
   if (path === OWNER_PREFIX + "/settings") {
     if (method === "GET") return json(await s.ownerSettingsView(person.email));

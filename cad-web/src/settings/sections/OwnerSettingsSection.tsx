@@ -14,6 +14,7 @@ import { settingsSections } from '../registry';
 import { Card, SettingsPage } from '../ui';
 import { DOMAIN_OK, hashDomain, normalizeDomain } from '../ownerDomains';
 import styles from './OwnerSettings.module.css';
+import { TransferOwnership } from './OwnershipTransfer';
 
 type Num = 'session_hours' | 'agent_token_default_days' | 'agent_token_max_days' | 'mcp_access_minutes' | 'mcp_refresh_days' | 'agent_requests_per_hour' | 'agent_mints_per_hour';
 export interface OwnerView {
@@ -113,6 +114,7 @@ function Sessions({ view }: { view: OwnerView }) {
         {note ? <span className={styles.message} data-tone={note.warn ? 'warn' : undefined} role="status">{note.warn ? '▲ ' : '● '}{note.text}</span> : null}
       </div>
     </Card>
+    <TransferOwnership />
   </>;
 }
 

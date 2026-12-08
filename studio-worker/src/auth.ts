@@ -13,6 +13,7 @@
 // - Logs never contain an email address, a code or a token: at most a short hash prefix.
 import { DurableObject } from "cloudflare:workers";
 import { applyOwnerPatch, domainHashAllowed, effectiveDomainHashes, normalizeOwnerSettings, MAX_DOMAIN_HASHES, OWNER_BOUNDS, SIGN_OUT_EVERYONE, type OwnerSettings } from "./owner-bounds";
+import { transferApply, transferLog, transferObjects, transferPending, transferPlan, transferSetPending, type TransferPending } from "./owner-transfer-store";
 import { feedbackAdd, feedbackDecide, feedbackList, feedbackQueue, feedbackTables, feedbackTake, type FeedbackContext, type FeedbackStatus, type FeedbackType } from "./feedback-store";
 
 export interface AuthEnv {
@@ -1175,6 +1176,24 @@ export class AuthStore extends DurableObject {
   async feedbackQueue(limit: number) { return feedbackQueue(this.ctx.storage.sql, limit); }
   async feedbackTake(id: string, by: string) { return feedbackTake(this.ctx.storage.sql, id, by); }
 
+  // ---- Workspace ownership transfer (src/owner-transfer.ts; SQL in src/owner-transfer-store.ts) ----
+  async transferAccount(id: string): Promise<{ id: string; email: string } | null> { const p = this.person(id); return p ? { id: p.id, email: p.email } : null; }
+  async transferPlan(from: string, to: string) { return transferPlan(this.ctx.storage.sql, from, to); }
+  async transferObjects(from: string) { return transferObjects(this.ctx.storage.sql, from); }
+  async transferPending() { return transferPending(this.ctx.storage.sql); }
+  async transferSetPending(p: TransferPending | null) { transferSetPending(this.ctx.storage.sql, p); }
+  async transferLog() { return transferLog(this.ctx.storage.sql); }
+  /** Whether a live (not expired) ownership offer waits for this account. */
+  async transferOfferedTo(accountId: string): Promise<boolean> { const p = transferPending(this.ctx.storage.sql); return !!p && p.to === accountId && p.expires_at > Date.now(); }
+  /** The whole rewrite in one transaction: all of it, or (on a clash or any error) none of it. */
+  async transferApply(from: string, to: string) {
+    const email = this.person(to)?.email;
+    if (!email) throw new Error("no_account");
+    const run = () => transferApply(this.ctx.storage.sql, from, to, email);
+    const storage = this.ctx.storage as DurableObjectStorage & { transactionSync?: <T>(fn: () => T) => T };
+    return typeof storage.transactionSync === "function" ? storage.transactionSync(run) : run();
+  }
+
   // ---- Private costs, stage 1 (src/confidential.ts and src/private-costs.ts call these; nothing else does) ----
   async workspaceOwnerId(): Promise<string | null> { return this.workspaceOwner(); }
   async confOwner(libraryKey: string): Promise<{ account_id: string; email: string; set_at: number } | null> {
@@ -1419,7 +1438,7 @@ export async function handleAuth(request: Request, env: AuthEnv, ctx: ExecutionC
   }
   if ((path === "/v1/me" || path === "/v1/auth/me") && method === "GET") {
     // workspace_owner: whether Settings shows the Workspace (owner) sections. Only for looks: the owner routes check again.
-    return person ? json({ ...meBody(person), workspace_owner: (await store(env).workspaceOwnerId()) === person.id }) : unauthenticated();
+    return person ? json({ ...meBody(person), workspace_owner: (await store(env).workspaceOwnerId()) === person.id, ownership_offered: await store(env).transferOfferedTo(person.id) }) : unauthenticated();
   }
   if (path === "/v1/auth/email/request" && method === "POST") {
     if (!sameOrigin) return json({ detail: "Cross-site request refused." }, 403);

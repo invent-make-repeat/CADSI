@@ -365,7 +365,9 @@ const QUOTE = { amount: AMOUNT, source_type: "quote", as_of_date: "2026-12-01" }
   assert.ok(!logs.some((l) => l.includes(String(AMOUNT))), "no amount in any log line");
   const src = (f) => fs.readFileSync(path.join(root, "src", f), "utf8");
   const callers = fs.readdirSync(path.join(root, "src")).filter((f) => f.endsWith(".ts") && /costGet|costPut|costHeld|cost_sidecar/.test(src(f)));
-  assert.deepEqual(callers.sort(), ["auth.ts", "confidential.ts", "private-costs.ts"], "only the cost modules touch the cost store");
+  assert.deepEqual(callers.sort(), ["auth.ts", "confidential.ts", "owner-transfer-store.ts", "private-costs.ts"], "only the cost modules touch the cost store");
+  // The ownership transfer only re-keys a library (library_key); it never reads or writes cost data or amounts.
+  assert.ok(!/SELECT[^"`]*\bdata\b|SET data|costGet|costPut/.test(src("owner-transfer-store.ts")), "the ownership transfer never reads cost data");
   assert.ok(!fs.readdirSync(path.join(root, "src")).some((f) => f.endsWith(".ts") && /fetch\([^)]*webhook|webhook_url|webhooks?\s*[:=]/i.test(src(f))), "no webhook sender exists");
   for (const f of ["library-meta.ts", "library-material.ts", "mcp-meta.ts", "pages.ts", "products.ts", "shares.ts", "library-comments.ts", "library.ts"]) if (fs.existsSync(path.join(root, "src", f))) assert.ok(!/private-costs|cost_revision|costGet/.test(src(f)), f + " has no cost code");
   const imports = [...src("library-docs.ts").matchAll(/import \{([^}]*)\} from "\.\/(private-costs|confidential)"/g)].map((m) => m[1].trim());

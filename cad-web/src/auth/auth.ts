@@ -33,6 +33,8 @@ export interface Account {
   admin: boolean;
   /** Hosted CAD SI: this person owns the workspace (Settings shows Workspace (owner)). The Worker checks it again. */
   workspace_owner?: boolean;
+  /** Hosted CAD SI: a workspace ownership offer waits for this account (Settings shows Accept / Decline). */
+  ownership_offered?: boolean;
 }
 
 export const useAccount = create<{ account: Account | null }>(() => ({ account: null }));

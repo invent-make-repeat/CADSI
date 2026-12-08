@@ -13,6 +13,7 @@ import { Note, SettingsPage } from './ui';
 import { useAccount } from '@/auth/auth';
 import { loadSettings } from './store';
 import styles from './Settings.module.css';
+import { OwnershipOffer } from './sections/OwnershipTransfer';
 
 export default function SettingsDialog({ open }: { open: boolean }) {
   const active = useSettingsDialog((state) => state.section);
@@ -60,6 +61,7 @@ export default function SettingsDialog({ open }: { open: boolean }) {
       })).filter((group) => group.items.length)}
       navFooter={!shown.length ? <p className={styles.navEmpty}>No settings match “{query}”.</p> : undefined}>
       <section className={styles.panel} aria-label={current.label} id={`settings-${current.id}`} data-section={current.id}>
+        <OwnershipOffer />
         <Suspense fallback={<div className={styles.loading}><Spinner size={18} /></div>}>
           {current.teamAdmin && managedElsewhere ? <TeamAdminsOnly section={current} /> : <Panel />}
         </Suspense>

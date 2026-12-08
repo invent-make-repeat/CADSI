@@ -17,3 +17,4 @@
 .hash { font-family: var(--font-mono, ui-monospace, monospace); font-size: 12px; }
 .state { display: flex; gap: 10px; align-items: center; font-size: 14px; }
 .state b { font-size: 15px; }
+.offer { display: flex; flex-direction: column; gap: 4px; margin: 0 0 12px; padding: 10px 12px; border-radius: 8px; border-left: 4px solid #7c3aed; background: rgba(124,58,237,.10); }

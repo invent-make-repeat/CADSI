@@ -13,6 +13,7 @@ import { STUDIO_COSTS, handleRecovery, handleStudioCosts } from "./private-costs
 import { handleStudioFeedback, isStudioFeedbackPath } from "./feedback";
 import { handleOwnerSettings, isOwnerPath } from "./owner-settings";
 import { ownerOnlyCadRoute } from "./owner-routes";
+import { handleOwnership, isOwnershipPath, type TransferEnv } from "./owner-transfer";
 import { publicGuard, sweepGrants } from "./confidential";
 import type { LibraryCadEnv } from "./library-cad";
 export { AuthStore } from "./auth";
@@ -546,6 +547,8 @@ export default {
     // Feedback (src/feedback.ts): bug reports and enhancement suggestions; the workspace owner approves or declines. Worker + AuthStore only.
     if (isStudioFeedbackPath(url.pathname)) return handleStudioFeedback(request, env, person!);
     if (isOwnerPath(url.pathname)) return person ? handleOwnerSettings(request, env, person) : unsigned();
+    // An ownership offer to this account (src/owner-transfer.ts): see, accept or decline. Only the offered account may act.
+    if (isOwnershipPath(url.pathname)) return person ? handleOwnership(request, env as unknown as TransferEnv, person) : unsigned();
     // Folder share (src/shares.ts): who a folder is shared with, and this person's role for a folder or document.
     if (SHARE_PATH.test(url.pathname)) {
       const res = await handleShares(request, env, ctx, person!);
