@@ -72,10 +72,10 @@ export function TransferOwnership() {
           <li>{pre.moves.folders_and_documents} folders and documents with a recorded owner (plus everything else in the workspace that has none)</li>
           <li>{pre.moves.agent_library_files} agent library files · {pre.moves.page_docs} page docs · {pre.moves.products} Products</li>
           <li>{pre.moves.confidential_and_cost_records} private cost and confidential records · {pre.moves.shares_given} shares you gave</li>
-          <li>{pre.r2.page_blobs + pre.r2.library_files} stored files copied to the other account</li>
+          <li>{pre.r2.page_blobs + pre.r2.library_files} stored files to copy to the other account ({pre.r2.page_blobs} used by page docs · {pre.r2.library_files} agent library)</li>
         </ul>
         {pre.clashes.length ? <div className={styles.message} data-tone="warn" role="alert" id="owner-transfer-clashes">
-          ▲ This can’t be transferred: the other account isn’t empty.
+          ▲ This can’t be transferred: both accounts hold something that would collide.
           <ul>{pre.clashes.map((c) => <li key={c.code}>{c.message} ({c.count})</li>)}</ul>
         </div> : <div className={styles.actions}>
           <Button variant="primary" disabled={busy} onClick={() => void offer()} id="owner-transfer-offer">Transfer ownership…</Button>

@@ -30,5 +30,7 @@ check('accepting reloads so the owner sections appear', ui.includes("if (action 
 check('Settings search finds it by transfer', /'owner-sessions'[^\n]*'transfer'/.test(registry));
 check('no red or green in the styles', !/#(?:e5|dc|ef|f4|b9|ff0000|16a34a|22c55e|10b981|00ff00)|\bred\b|\bgreen\b/i.test(css));
 
+check('the preview says "to copy", never "copied"', ui.includes('stored files to copy to the other account') && !/stored files copied/.test(ui));
+
 if (failed) { console.log(`\n${failed} failed`); process.exit(1); }
 console.log('\nall passed');

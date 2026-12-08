@@ -73,6 +73,9 @@ function world({ seed = true } = {}) {
     run("INSERT INTO library_cad_docs (account_id, document_id, name, state, updated_at) VALUES (?, ?, 'a', 'present', ?)", ID.owner, D2, now);
     run("INSERT INTO page_docs (id, account_id, name, revision, state, entry, folder_id, folder_path, linked, created_at, updated_at, updated_by) VALUES ('pgd_aaaaaaaaaaaaaaaaaaaaaaaa', ?, 'Guide', 1, 'present', 'index.html', NULL, NULL, '[]', ?, ?, 'x')", ID.owner, now, now);
     run("INSERT INTO page_blobs (account_id, sha256, size) VALUES (?, ?, 3)", ID.owner, BLOB);
+    run("INSERT INTO page_doc_files (doc_id, revision, path, sha256, size, content_type) VALUES ('pgd_aaaaaaaaaaaaaaaaaaaaaaaa', 1, 'index.html', ?, 3, 'text/html')", BLOB);
+    // uploaded page files that no page doc uses any more (the live "1973"): never copied
+    for (let i = 0; i < 5; i++) { const h = String(i).repeat(64).slice(0, 64); run("INSERT INTO page_blobs (account_id, sha256, size) VALUES (?, ?, 9)", ID.owner, h); DATA.m.set(`cadsi/pages/${ID.owner}/blobs/${h}`, { bytes: new Uint8Array(9) }); }
     run("INSERT INTO products (id, account_id, name, revision, state, folder_id, design_ids, docs_ids, created_at, updated_at, updated_by) VALUES ('prd_1', ?, 'Thing', 1, 'present', ?, '[]', '[]', ?, ?, 'x')", ID.owner, F1, now, now);
     run("INSERT INTO folder_shares (folder_id, email, role, added_by, created_at, updated_at) VALUES (?, ?, 'reviewer', ?, ?, ?)", F1, E.user, ID.owner, now, now);
     run("INSERT INTO conf_owner (library_key, account_id, email, set_at, set_by) VALUES (?, ?, ?, ?, ?)", "a:" + ID.owner, ID.owner, E.owner, now, ID.owner);
@@ -173,12 +176,13 @@ const START = (email = E.next) => ({ email, confirm: "TRANSFER OWNERSHIP" });
   w.run("INSERT INTO page_docs (id, account_id, name, revision, state, entry, folder_id, folder_path, linked, created_at, updated_at, updated_by) VALUES ('pgd_bbbbbbbbbbbbbbbbbbbbbbbb', ?, 'Mine', 1, 'present', 'index.html', NULL, NULL, '[]', 1, 1, 'x')", ID.next);
   w.run("INSERT INTO library_cad_folder (account_id, folder_id, updated_at) VALUES (?, 'other', 1)", ID.next);
   const pre = await w.owner("owner", "GET", "/studio/owner/transfer/preflight?email=" + E.next);
-  assert.deepEqual(pre.json.clashes.map((c) => c.code).sort(), ["agent_library_folder", "page_docs"]);
+  // Both have an Agent library folder: a real clash. The target's page doc "Mine" vs the owner's "Guide": no clash.
+  assert.deepEqual(pre.json.clashes.map((c) => c.code).sort(), ["agent_library_folder"]);
   const st = await w.owner("owner", "POST", "/studio/owner/transfer", START());
   assert.equal(st.status, 409); assert.equal(st.json.detail.code, "transfer_clash");
   assert.equal(await w.s.transferPending(), null);
   ok("preflight lists clashes and start refuses (409, nothing offered)");
-  w.run("DELETE FROM page_docs WHERE account_id = ?", ID.next); w.run("DELETE FROM library_cad_folder WHERE account_id = ?", ID.next);
+  w.run("DELETE FROM library_cad_folder WHERE account_id = ?", ID.next);
   await w.owner("owner", "POST", "/studio/owner/transfer", START());
   w.run("INSERT INTO cost_settings (library_key, currency, set_at, set_by) VALUES (?, 'USD', 1, 'x')", "a:" + ID.next);
   const acc = await w.target("next", "POST", "/studio/ownership/accept");
@@ -212,10 +216,12 @@ const START = (email = E.next) => ({ email, confirm: "TRANSFER OWNERSHIP" });
   assert.equal(await w.s.workspaceOwnerId(), ID.next);
   ok("accept makes the other account the workspace owner");
   const n = (q, ...p) => w.all(q, ...p)[0].n;
-  for (const t of ["cad_owner", "library_cad_folder", "library_cad", "library_cad_docs", "library_files", "page_docs", "page_blobs", "products"]) {
+  for (const t of ["cad_owner", "library_cad_folder", "library_cad", "library_cad_docs", "library_files", "page_docs", "products"]) {
     assert.equal(n(`SELECT COUNT(*) AS n FROM ${t} WHERE account_id = ?`, ID.owner), 0, t);
     assert.ok(n(`SELECT COUNT(*) AS n FROM ${t} WHERE account_id = ?`, ID.next) > 0, t);
   }
+  assert.equal(n("SELECT COUNT(*) AS n FROM page_blobs WHERE account_id = ? AND sha256 = ?", ID.next, BLOB), 1, "used blob indexed for the new owner");
+  assert.equal(n("SELECT COUNT(*) AS n FROM page_blobs WHERE account_id = ?", ID.owner), 6, "unused blobs stay with the old account");
   assert.equal(await w.s.cadOwnsDocument(ID.next, D2), true); assert.equal(await w.s.cadOwnsDocument(ID.owner, D2), false);
   ok("explicitly owned rows moved (folders, documents, agent library, page docs, Products); agent access follows");
   assert.equal(n("SELECT COUNT(*) AS n FROM conf_owner WHERE library_key = ? AND account_id = ? AND email = ?", "a:" + ID.next, ID.next, E.next), 1);
@@ -270,3 +276,47 @@ const START = (email = E.next) => ({ email, confirm: "TRANSFER OWNERSHIP" });
   ok("the rewrite is one transaction: a failure part-way changes nothing");
 }
 origLog(`\n${passed} passed`);
+
+// T8. the target has its own data with no clash: allowed, and the target keeps its data (the owner's case: target has an
+// Agent library folder, page docs and Products; the owner has no recorded rows of its own, only unused uploaded page files)
+{
+  const w = world({ seed: false });
+  await w.s.ownerDomainAdd(sha("example.invalid"));
+  const now = Date.now();
+  for (let i = 0; i < 7; i++) w.run("INSERT INTO page_blobs (account_id, sha256, size) VALUES (?, ?, 9)", ID.owner, ("abcdef0"[i]).repeat(64));
+  w.run("INSERT INTO library_cad_folder (account_id, folder_id, updated_at) VALUES (?, 'target-lib', ?)", ID.next, now);
+  w.run("INSERT INTO page_docs (id, account_id, name, revision, state, entry, folder_id, folder_path, linked, created_at, updated_at, updated_by) VALUES ('pgd_cccccccccccccccccccccccc', ?, 'Mine', 1, 'present', 'index.html', NULL, NULL, '[]', 1, 1, 'x')", ID.next);
+  w.run("INSERT INTO products (id, account_id, name, revision, state, folder_id, design_ids, docs_ids, created_at, updated_at, updated_by) VALUES ('prd_t', ?, 'Theirs', 1, 'present', 'target-lib', '[]', '[]', 1, 1, 'x')", ID.next);
+  w.run("INSERT INTO cost_settings (library_key, currency, set_at, set_by) VALUES (?, 'USD', 1, 'x')", "a:" + ID.next);
+  const before = w.all("SELECT k, v FROM meta ORDER BY k").filter((r) => r.k !== "pepper");
+  const pre = await w.owner("owner", "GET", "/studio/owner/transfer/preflight?email=" + E.next);
+  assert.equal(pre.status, 200); assert.deepEqual(pre.json.clashes, []);
+  assert.deepEqual(pre.json.r2, { page_blobs: 0, library_files: 0 });
+  assert.deepEqual(w.all("SELECT k, v FROM meta ORDER BY k").filter((r) => r.k !== "pepper"), before, "preflight wrote nothing");
+  ok("target's own Agent library folder, page docs, Products and cost records with nothing of the owner's to move: no clash");
+  ok("unused uploaded page files (no page doc uses them) are not counted to copy; preflight is read-only");
+  assert.equal((await w.owner("owner", "POST", "/studio/owner/transfer", START())).status, 201);
+  const acc = await w.target("next", "POST", "/studio/ownership/accept");
+  assert.equal(acc.status, 200, JSON.stringify(acc.json)); assert.equal(acc.json.copied, 0);
+  const n = (q, ...p) => w.all(q, ...p)[0].n;
+  assert.equal(await w.s.workspaceOwnerId(), ID.next);
+  assert.equal(n("SELECT COUNT(*) AS n FROM library_cad_folder WHERE account_id = ? AND folder_id = 'target-lib'", ID.next), 1);
+  assert.equal(n("SELECT COUNT(*) AS n FROM page_docs WHERE account_id = ?", ID.next), 1);
+  assert.equal(n("SELECT COUNT(*) AS n FROM products WHERE account_id = ?", ID.next), 1);
+  assert.equal(n("SELECT COUNT(*) AS n FROM cost_settings WHERE library_key = ?", "a:" + ID.next), 1);
+  assert.equal(n("SELECT COUNT(*) AS n FROM page_blobs WHERE account_id = ?", ID.owner), 7, "unused blobs stay with the old account");
+  ok("accept succeeds; the target keeps its own data; nothing copied");
+}
+
+// T9. real collisions: same library path; same present page doc name
+{
+  const w = world();
+  await w.s.ownerDomainAdd(sha("example.invalid"));
+  w.run("INSERT INTO library_files (account_id, path, sha256, size, content_type, updated_at, updated_by) VALUES (?, 'parts/a.step', ?, 5, 'model/step', 1, 'x')", ID.next, "d".repeat(64));
+  w.run("INSERT INTO page_docs (id, account_id, name, revision, state, entry, folder_id, folder_path, linked, created_at, updated_at, updated_by) VALUES ('pgd_dddddddddddddddddddddddd', ?, 'Guide', 1, 'present', 'index.html', NULL, NULL, '[]', 1, 1, 'x')", ID.next);
+  const pre = await w.owner("owner", "GET", "/studio/owner/transfer/preflight?email=" + E.next);
+  assert.deepEqual(pre.json.clashes.map((c) => c.code).sort(), ["library_paths", "page_docs"]);
+  const st = await w.owner("owner", "POST", "/studio/owner/transfer", START());
+  assert.equal(st.status, 409);
+  ok("real collisions (same agent library path, same present page doc name) refuse");
+}
