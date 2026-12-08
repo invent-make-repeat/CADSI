@@ -9,7 +9,8 @@ import { set, useApp, type DesignTab, type DockTab } from '@/state/store';
 import { setDesignTab, shownTab } from '@/state/designTab';
 import { partsTabShown } from '@/shell/Dock';
 import { command } from '@/commands';
-import { allCommands, listed, search, toolGroups, VIEW_GROUPS } from './commandModel';
+import { allCommands, listed, recentCommands, search, toolGroups, VIEW_GROUPS } from './commandModel';
+import { useCommandUse } from '@/state/commandUse';
 import { CommandRow, CommandTile } from './CommandButtons';
 import Sheet from './Sheet';
 import { closeSheet, usePhoneUi } from './state';
@@ -86,6 +87,9 @@ export function ToolsSheet() {
   // Re-list when anything that decides the shown groups changes (the masks, like Ribbon.tsx).
   const key = useApp((state) => toolGroups(state).map((group) => `${group.title}:${group.items.join(',')}`).join('|'));
   const groups = useMemo(() => toolGroups(useApp.getState()), [key]);
+  const use = useCommandUse((state) => `${state.pinned.join(',')}|${state.recent.join(',')}`);
+  const recent = useApp((state) => recentCommands(state, useCommandUse.getState()).join(','));
+  void use;
   const [query, setQuery] = useState('');
   const [everything, setEverything] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -105,6 +109,12 @@ export function ToolsSheet() {
       ) : (
         <>
           {workspace === 'design' && !sketching && <DesignTabs />}
+          {recent && (
+            <section className={styles.group} aria-label="Recent" id="phone-recent">
+              <h3>Recent</h3>
+              <div className={styles.grid}>{recent.split(',').map((id) => <CommandTile key={id} id={id} after={closeSheet} />)}</div>
+            </section>
+          )}
           {groups.map((group) => (
             <section key={group.title} className={styles.group} aria-label={group.title}>
               <h3>{group.title}</h3>

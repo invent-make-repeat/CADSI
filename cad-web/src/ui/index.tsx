@@ -101,15 +101,29 @@ export function MenuContent({ children, align = 'start', side = 'bottom', sideOf
 }
 
 /** `reason` shows under a disabled item why it is unavailable; `command` tags the item with its command id (data-command). */
-export function MenuItem({ icon, children, shortcut, hint, reason, disabled, danger, onSelect, checked, command }: { icon?: ReactNode; children: ReactNode; shortcut?: string; hint?: ReactNode; reason?: ReactNode; disabled?: boolean; danger?: boolean; checked?: boolean; onSelect?: () => void; command?: string }) {
+export function MenuItem({ icon, children, shortcut, hint, reason, disabled, danger, onSelect, checked, command, onContextMenu }: { onContextMenu?: (event: React.MouseEvent) => void; icon?: ReactNode; children: ReactNode; shortcut?: string; hint?: ReactNode; reason?: ReactNode; disabled?: boolean; danger?: boolean; checked?: boolean; onSelect?: () => void; command?: string }) {
   return (
-    <DropdownMenu.Item className={clsx(styles.menuItem, danger && styles.dangerItem)} disabled={disabled} onSelect={onSelect} data-command={command} data-active={checked || undefined} data-reason={reason ? '' : undefined}>
+    <DropdownMenu.Item className={clsx(styles.menuItem, danger && styles.dangerItem)} disabled={disabled} onSelect={onSelect} onContextMenu={onContextMenu} data-command={command} data-active={checked || undefined} data-reason={reason ? '' : undefined}>
       {icon}
       {reason ? <span className={styles.menuText}><span>{children}</span><small className={styles.menuReason}>{reason}</small></span> : <span>{children}</span>}
       {checked && <span className={styles.menuCheck}><Check size={14} /></span>}
       {shortcut && !checked && <span className={styles.menuShortcut}><Shortcut keys={shortcut} /></span>}
       {hint && !shortcut && !checked && <span className={styles.menuHint}>{hint}</span>}
     </DropdownMenu.Item>
+  );
+}
+
+/** A dropdown row that opens more items beside it (File ▸ New ▸ …). */
+export function MenuSub({ icon, label, children, id }: { icon?: ReactNode; label: ReactNode; children: ReactNode; id?: string }) {
+  return (
+    <DropdownMenu.Sub>
+      <DropdownMenu.SubTrigger className={styles.menuItem} id={id}>
+        {icon}<span>{label}</span><span className={styles.menuHint}><ChevronRight /></span>
+      </DropdownMenu.SubTrigger>
+      <DropdownMenu.Portal>
+        <DropdownMenu.SubContent className={styles.menu} collisionPadding={10} sideOffset={4} alignOffset={-6}>{children}</DropdownMenu.SubContent>
+      </DropdownMenu.Portal>
+    </DropdownMenu.Sub>
   );
 }
 

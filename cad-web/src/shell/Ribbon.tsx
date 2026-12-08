@@ -5,12 +5,23 @@ import { ChevronDown } from 'lucide-react';
 import clsx from 'clsx';
 import { Menu, MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuTrigger, Tip } from '@/ui';
 import { useApp, type AppState, type DesignTab, type Workspace } from '@/state/store';
-import { availability, command, isRemoved, RIBBONS, SKETCH_RIBBON, drawingRibbon, motionRibbon, sceneRibbon, sheetMetalRibbon, surfaceRibbon, type Command, type IconType, type RibbonGroup } from '@/commands';
+import { availability, command, commands, isRemoved, menuCommandIds, menuKey, SEP, switchedOff, tidySeparators, RIBBONS, SKETCH_RIBBON, drawingRibbon, motionRibbon, sceneRibbon, sheetMetalRibbon, surfaceRibbon, type Command, type IconType, type RibbonGroup } from '@/commands';
 import { shownTab } from '@/state/designTab';
 import { displayShortcut } from '@/lib/format';
 import { useCommandEpoch } from '@/commandEpoch';
 import styles from './Ribbon.module.css';
 import ExportMenuItems from './ExportMenu';
+import { HIGH } from '@/ribbonPriority';
+import { pickQuick } from '@/ribbonMenus';
+import { commandUse, togglePin, useCommandUse, PIN_LIMIT, type CommandUse } from '@/state/commandUse';
+import { toast } from '@/state/store';
+
+/** Right-click on a ribbon button or dropdown row: pin it to (or unpin it from) the ribbon's Pinned slot. */
+export function pinFromRibbon(id: string) {
+  const pinned = commandUse().pinned.includes(id);
+  if (!togglePin(id)) { toast('info', 'The Pinned slot is full', `Unpin one first (up to ${PIN_LIMIT}).`); return; }
+  toast('info', pinned ? `Unpinned ${command(id).label}` : `Pinned ${command(id).label}`, pinned ? undefined : 'It stays on the ribbon. Right-click it again to unpin.');
+}
 
 function useCommandState(cmd: Command) {
   useCommandEpoch((epoch) => epoch.n);   // Availability that reads a workspace's own store (commandEpoch.ts).
@@ -36,6 +47,7 @@ function RibbonButton({ id }: { id: string }) {
         aria-disabled={!enabled}
         aria-pressed={cmd.active ? active === '1' : undefined}
         onClick={() => enabled && cmd.run()}
+        onContextMenu={(event) => { event.preventDefault(); pinFromRibbon(cmd.id); }}
       >
         <span className={styles.icon}>
           <Icon size={20} strokeWidth={1.55} />
@@ -47,10 +59,15 @@ function RibbonButton({ id }: { id: string }) {
   );
 }
 
-function RibbonMenu({ menu, label, icon: Icon, items }: { menu: string; label: string; icon: IconType; items: string[] }) {
+function RibbonMenu({ menu, label, icon: Icon, items: all, show }: { menu: string; label: string; icon: IconType; items: string[]; show?: RibbonGroup['show'] }) {
   useCommandEpoch((epoch) => epoch.n);
-  const states = useApp((state) => items.map((id) => availability(command(id), state)).join('|'));
+  // The group's per-button visibility applies inside its dropdowns too (e.g. only the boundaries a study's physics takes).
+  const mask = useApp((state) => all.map((id) => (id === SEP || !show || show(id, state) ? '1' : '0')).join(''));
+  const items = tidySeparators(all.filter((_, index) => mask[index] === '1'));
+  const ids = menuCommandIds(items);
+  const states = useApp((state) => ids.map((id) => availability(command(id), state)).join('|'));
   const availabilities = states.split('|');
+  const availableOf = new Map(ids.map((id, index) => [id, availabilities[index]]));
   const anyEnabled = availabilities.some((value) => value === 'true');
   return (
     <Menu>
@@ -64,11 +81,12 @@ function RibbonMenu({ menu, label, icon: Icon, items }: { menu: string; label: s
       </Tip>
       <MenuContent>
         {menu === 'export' ? <ExportMenuItems /> : items.map((id, index) => {
+          if (id === SEP) return <MenuSeparator key={`sep${index}`} />;
           const cmd = command(id);
           const ItemIcon = cmd.icon;
-          const available = availabilities[index];
+          const available = availableOf.get(id);
           return (
-            <MenuItem key={id} icon={<ItemIcon size={15} />} disabled={available !== 'true'} hint={cmd.soon ? 'Soon' : undefined} onSelect={cmd.run}>
+            <MenuItem key={id} command={id} onContextMenu={(event) => { event.preventDefault(); pinFromRibbon(id); }} icon={<ItemIcon size={15} />} disabled={available !== 'true'} hint={cmd.soon ? 'Soon' : undefined} onSelect={cmd.run}>
               {cmd.label}
             </MenuItem>
           );
@@ -82,7 +100,7 @@ type GroupItem = RibbonGroup['items'][number];
 
 /** The group's buttons, without those its per-button mask hides. */
 const shownItems = (group: RibbonGroup, hidden: string) => group.items.filter((_, i) => hidden[i] !== '0');
-const commandIds = (items: GroupItem[]) => items.flatMap((item) => (typeof item === 'string' ? [item] : item.items));
+const commandIds = (items: GroupItem[]) => items.flatMap((item) => (typeof item === 'string' ? [item] : menuCommandIds(item.items)));
 const groupIcon = (group: RibbonGroup): IconType => {
   if (group.icon) return group.icon;
   const first = group.items[0];
@@ -95,7 +113,10 @@ const groupIcon = (group: RibbonGroup): IconType => {
  * while one of them is (e.g. Section on), and tagged data-group / data-collapsed.
  */
 function GroupMenu({ group, hidden }: { group: RibbonGroup; hidden: string }) {
-  const items = shownItems(group, hidden);
+  const inner = useApp((state) => (group.show ? group.items.map((item) => (typeof item === 'string' ? '' : item.items.map((id) => (id === SEP || group.show!(id, state) ? '1' : '0')).join(''))).join('|') : ''));
+  const masks = inner.split('|');
+  const items = shownItems(group, hidden).map((item) => (typeof item === 'string' || !group.show ? item
+    : { ...item, items: tidySeparators(item.items.filter((_, at) => masks[group.items.indexOf(item)]?.[at] !== '0')) })).filter((item) => typeof item === 'string' || item.items.length > 0);
   const ids = commandIds(items);
   useCommandEpoch((epoch) => epoch.n);
   // One string per state change: "1" or the reason, then the active flag, per command.
@@ -105,7 +126,7 @@ function GroupMenu({ group, hidden }: { group: RibbonGroup; hidden: string }) {
     return `${available === true ? '1' : available}\u0001${cmd.active?.(state) ? 1 : 0}`;
   }).join('\u0002')).split('\u0002').map((value) => value.split('\u0001'));
   const stateOf = new Map(ids.map((id, index) => [id, { enabled: states[index][0] === '1', reason: states[index][0], active: states[index][1] === '1' }]));
-  const anyEnabled = items.some((item) => (typeof item === 'string' ? stateOf.get(item)!.enabled : item.menu === 'export' || item.items.some((id) => stateOf.get(id)!.enabled)));
+  const anyEnabled = items.some((item) => (typeof item === 'string' ? stateOf.get(item)!.enabled : item.menu === 'export' || menuCommandIds(item.items).some((id) => stateOf.get(id)!.enabled)));
   const anyActive = ids.some((id) => stateOf.get(id)!.active);
   const Icon = groupIcon(group);
   const entry = (id: string) => {
@@ -113,7 +134,7 @@ function GroupMenu({ group, hidden }: { group: RibbonGroup; hidden: string }) {
     const ItemIcon = cmd.icon;
     const { enabled, reason, active } = stateOf.get(id)!;
     return (
-      <MenuItem key={id} command={id} icon={<ItemIcon size={15} />} disabled={!enabled} reason={enabled ? undefined : reason} checked={active}
+      <MenuItem key={id} command={id} onContextMenu={(event) => { event.preventDefault(); pinFromRibbon(id); }} icon={<ItemIcon size={15} />} disabled={!enabled} reason={enabled ? undefined : reason} checked={active}
         shortcut={displayShortcut(cmd.shortcut)} hint={cmd.soon ? 'Soon' : undefined} onSelect={() => { if (availability(cmd, useApp.getState()) === true) cmd.run(); }}>
         {cmd.label}
       </MenuItem>
@@ -140,7 +161,7 @@ function GroupMenu({ group, hidden }: { group: RibbonGroup; hidden: string }) {
             <Fragment key={item.menu}>
               {separator}
               <MenuLabel>{item.label}</MenuLabel>
-              {item.items.map(entry)}
+              {item.items.map((id, at) => (id === SEP ? <MenuSeparator key={`sep${at}`} /> : entry(id)))}
               {index < items.length - 1 && typeof items[index + 1] === 'string' && <MenuSeparator />}
             </Fragment>
           );
@@ -162,7 +183,7 @@ function Group({ group, index, hidden, collapsed }: { group: RibbonGroup; index:
       <div className={styles.items}>
         {collapsed ? <GroupMenu group={group} hidden={hidden} /> : shownItems(group, hidden).map((item) => typeof item === 'string'
           ? <RibbonButton key={item} id={item} />
-          : <RibbonMenu key={item.menu} menu={item.menu} label={item.label} icon={item.icon} items={item.items} />)}
+          : <RibbonMenu key={item.menu} menu={item.menu} label={item.label} icon={item.icon} items={item.items} show={group.show} />)}
       </div>
       {/* A folded group's button already carries its title. */}
       <div className={styles.groupTitle}>{collapsed ? '' : group.title}</div>
@@ -223,11 +244,31 @@ const drawn = (groups: RibbonGroup[]): RibbonGroup[] => groups.map((group) => ({
   items: group.items.flatMap((item): GroupItem[] => {
     if (typeof item === 'string') return isRemoved(item) ? [] : [item];
     if (item.menu === 'export') return [item];
-    const items = item.items.filter((id) => !isRemoved(id));
+    const items = tidySeparators(item.items.filter((id) => id === SEP || !isRemoved(id)));
     return items.length ? [{ ...item, items }] : [];
   }),
 })).filter((group) => group.items.length > 0);
-const ribbonFor = (state: { workspace: Workspace; designTab: DesignTab; blender:boolean }, sketching: boolean) => drawn(ribbonLayout(state, sketching));
+const ribbonFor = (state: { workspace: Workspace; designTab: DesignTab; blender:boolean }, sketching: boolean) => withQuick(drawn(ribbonLayout(state, sketching)), commandUse(), sketching);
+
+const known = new Set(commands.map((cmd) => cmd.id));
+/**
+ * The Pinned / Recent slot, just before More (so the tool set's own buttons never shift): the commands this account
+ * pinned, then up to two it used lately from this tool set's dropdowns or More. Nothing when both are empty.
+ */
+export function quickGroup(groups: RibbonGroup[], use: CommandUse, sketching: boolean): RibbonGroup | null {
+  const top = new Set(groups.filter((group) => !group.compact).flatMap((group) => group.items.filter((item): item is string => typeof item === 'string')));
+  const inRibbon = new Set(groups.flatMap((group) => commandIds(group.items)));
+  const state = useApp.getState();
+  const quick = pickQuick({ pinned: use.pinned, recent: use.recent, top, inRibbon, sketching,
+    usable: (id) => known.has(id) && !switchedOff(command(id), state) && !isRemoved(id) });
+  return quick && { ...quick, priority: HIGH };
+}
+const withQuick = (groups: RibbonGroup[], use: CommandUse, sketching: boolean) => {
+  const quick = quickGroup(groups, use, sketching);
+  if (!quick) return groups;
+  const at = groups.findIndex((group) => group.title === 'More');
+  return at < 0 ? [...groups, quick] : [...groups.slice(0, at), quick, ...groups.slice(at)];
+};
 const ribbonLayout = (state: { workspace: Workspace; designTab: DesignTab; blender:boolean }, sketching: boolean) => {
   if (sketching) return SKETCH_RIBBON;
   if (state.workspace !== 'design') return RIBBONS[state.workspace];
@@ -242,10 +283,12 @@ export default function Ribbon() {
   const sketching = useApp((state) => !!state.sketching && !state.sketching.choosing);
   // Review mode changes what is drawn (ribbonFor reads it): re-render when it flips.
   useApp((state) => state.reviewing);
+  // Pinned and recent commands change the slot before More.
+  const used = useCommandUse((state) => `${state.pinned.join(',')}|${state.recent.join(',')}`);
   const visibility = useApp((state) => ribbonFor({ workspace: state.workspace, designTab: shownTab(state), blender:state.doc.kind==='blender' }, sketching).map((group) => (group.visible ? (group.visible(state) ? 1 : 0) : 1)).join(''));
   // Per-button visibility, one mask per group ("1" shown, "0" hidden), so the ribbon re-renders only when it changes.
   const items = useApp((state) => ribbonFor({ workspace: state.workspace, designTab: shownTab(state), blender:state.doc.kind==='blender' }, sketching).map((group) => group.items.map((item) =>
-    (group.show && typeof item === 'string' ? (group.show(item, state) ? '1' : '0') : '1')).join('')).join('|'));
+    (group.show ? (group.show(typeof item === 'string' ? item : menuKey(item), state) ? '1' : '0') : '1')).join('')).join('|'));
   const masks = items.split('|');
   const all = ribbonFor({ workspace, designTab, blender }, sketching);
   const groups = all.map((group, index) => ({ group, mask: masks[index] ?? '' })).filter(({ group, mask }, index) => visibility[index] === '1' && (!group.show || mask.includes('1')));
@@ -257,7 +300,7 @@ export default function Ribbon() {
   const ribbonRef = useRef<HTMLDivElement>(null);
   const measureRef = useRef<HTMLDivElement>(null);
   const [folded, setFolded] = useState<{ layout: string; titles: string[] }>({ layout: '', titles: [] });
-  const layout = `${context}|${visibility}|${items}`;
+  const layout = `${context}|${visibility}|${items}|${used}`;
   const titles = groups.map(({ group }) => group.title);
   const order = groups.map(({ group }, index) => ({ group, index }))
     .filter(({ group }) => !group.compact)

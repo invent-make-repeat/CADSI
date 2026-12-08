@@ -3,7 +3,7 @@
  * ribbon groups for Tools, every command for "All commands", and the view controls the desktop keeps in its viewport
  * toolbar. Nothing here defines a command, so the ribbons stay single-sourced.
  */
-import { commands, EXPORT_MENU, RIBBONS, SKETCH_RIBBON, drawingRibbon, motionRibbon, sceneRibbon, sheetMetalRibbon, surfaceRibbon, switchedOff, type Command, type RibbonGroup } from '@/commands';
+import { commands, EXPORT_MENU, menuCommandIds, menuKey, RIBBONS, SKETCH_RIBBON, drawingRibbon, motionRibbon, sceneRibbon, sheetMetalRibbon, surfaceRibbon, switchedOff, type Command, type RibbonGroup } from '@/commands';
 import { shownTab } from '@/state/designTab';
 import type { AppState } from '@/state/store';
 
@@ -28,7 +28,8 @@ export function toolGroups(state: AppState): Group[] {
       items: group.items.flatMap((item) => {
         if (typeof item === 'string') return group.show && !group.show(item, state) ? [] : [item];
         if (item.menu === 'export') return state.doc.open && state.doc.kind === 'circuit' ? CIRCUIT_EXPORTS : EXPORT_MENU;
-        return item.items;
+        if (group.show && !group.show(menuKey(item), state)) return [];
+        return menuCommandIds(item.items).filter((id) => !group.show || group.show(id, state));
       }),
     }))
     .filter((group) => group.items.length > 0);
@@ -75,3 +76,12 @@ export const VIEW_GROUPS: Group[] = [
   { title: 'Inspect', items: ['inspect.section', 'inspect.measure', 'inspect.clearance', 'inspect.mass', 'inspect.wall', 'inspect.profile', 'inspect.stackup', 'assemble.explode', 'visibility.isolate', 'visibility.showAll', 'visibility.toggle'] },
   { title: 'Show', items: ['view.present', 'view.grid', 'view.origin', 'view.shadows', 'export.image', 'app.fullscreen'] },
 ];
+
+/** The Tools sheet's Recent row: pinned commands, then the latest used, that can be listed here (state/commandUse.ts). */
+export function recentCommands(state: AppState, use: { pinned: string[]; recent: string[] }, limit = 8): string[] {
+  const known = new Map(commands.map((cmd) => [cmd.id, cmd]));
+  const sketching = !!state.sketching && !state.sketching.choosing;
+  return [...new Set([...use.pinned, ...use.recent])]
+    .filter((id) => { const cmd = known.get(id); return !!cmd && listed(cmd, state) && id.startsWith('sketch.') === sketching; })
+    .slice(0, limit);
+}

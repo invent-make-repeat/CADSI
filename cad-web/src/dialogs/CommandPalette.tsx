@@ -3,7 +3,9 @@ import { CircuitIcon } from '@/icons/cad';
 import { Command as Cmdk } from 'cmdk';
 import { motion } from 'motion/react';
 import { Dialog as RDialog } from 'radix-ui';
-import { Box, CornerDownLeft, Factory, Layers3, Search } from 'lucide-react';
+import { Box, CornerDownLeft, Factory, Layers3, Pin, Search } from 'lucide-react';
+import { togglePin, useCommandUse } from '@/state/commandUse';
+import type { Command as CadCommand } from '@/commands';
 import { Shortcut } from '@/ui';
 import { get, set, useApp } from '@/state/store';
 import { availability, commands, switchedOff } from '@/commands';
@@ -54,6 +56,35 @@ export default function CommandPalette({ open }: { open: boolean }) {
   // Put the active workspace's own commands first.
   const priority = workspace === 'simulate' ? 'Simulate' : workspace === 'manufacture' ? 'Manufacture' : 'Document';
   categories.sort((a, b) => (a === priority ? -1 : b === priority ? 1 : 0));
+  // Pinned, then recently used, commands first while nothing is typed (state/commandUse.ts).
+  const pinned = useCommandUse((use) => use.pinned);
+  const recent = useCommandUse((use) => use.recent);
+  const byId = new Map(visible.map((cmd) => [cmd.id, cmd]));
+  const pinnedCommands = pinned.map((id) => byId.get(id)).filter((cmd): cmd is CadCommand => !!cmd);
+  const recentCommands = recent.filter((id) => !pinned.includes(id)).map((id) => byId.get(id)).filter((cmd): cmd is CadCommand => !!cmd).slice(0, 6);
+  const pin = (cmd: CadCommand) => {
+    const on = pinned.includes(cmd.id);
+    return (
+      <button type="button" className={styles.palettePin} data-pinned={on || undefined} aria-pressed={on} aria-label={on ? `Unpin ${cmd.label} from the ribbon` : `Pin ${cmd.label} to the ribbon`}
+        title={on ? 'Unpin from the ribbon' : 'Pin to the ribbon'} onPointerDown={(event) => event.stopPropagation()}
+        onClick={(event) => { event.preventDefault(); event.stopPropagation(); togglePin(cmd.id); }}><Pin size={12} /></button>
+    );
+  };
+  const row = (cmd: CadCommand, value: string) => {
+    const available = availability(cmd, state);
+    const Icon = cmd.icon;
+    return (
+      <Cmdk.Item key={value} value={value} disabled={available !== true} onSelect={() => { close(); requestAnimationFrame(() => cmd.run()); }}>
+        <Icon size={16} />
+        <span>{cmd.label}</span>
+        <span className={styles.paletteMeta}>
+          {available !== true && <span>{cmd.soon ? 'Soon' : available}</span>}
+          {cmd.shortcut && available === true && <Shortcut keys={displayShortcut(cmd.shortcut)!} />}
+          {pin(cmd)}
+        </span>
+      </Cmdk.Item>
+    );
+  };
 
   return (
     <RDialog.Root open={open} onOpenChange={(value) => !value && close()}>
@@ -87,6 +118,7 @@ export default function CommandPalette({ open }: { open: boolean }) {
                                 <span className={styles.paletteMeta}>
                                   {available !== true ? <span>{cmd.soon ? 'Soon' : available}</span> : <span>{cmd.category}</span>}
                                   {cmd.shortcut && available === true && <Shortcut keys={displayShortcut(cmd.shortcut)!} />}
+                                  {pin(cmd)}
                                 </span>
                               </Cmdk.Item>
                             );
@@ -102,24 +134,17 @@ export default function CommandPalette({ open }: { open: boolean }) {
                           );
                         })}
                       </Cmdk.Group>
-                    ) : categories.map((category) => (
-                      <Cmdk.Group key={category} heading={category}>
-                        {visible.filter((cmd) => cmd.category === category).map((cmd) => {
-                          const available = availability(cmd, state);
-                          const Icon = cmd.icon;
-                          return (
-                            <Cmdk.Item key={cmd.id} value={`${cmd.label} ${cmd.category} ${cmd.description ?? ''}`} disabled={available !== true} onSelect={() => { close(); requestAnimationFrame(() => cmd.run()); }}>
-                              <Icon size={16} />
-                              <span>{cmd.label}</span>
-                              <span className={styles.paletteMeta}>
-                                {available !== true && <span>{cmd.soon ? 'Soon' : available}</span>}
-                                {cmd.shortcut && available === true && <Shortcut keys={displayShortcut(cmd.shortcut)!} />}
-                              </span>
-                            </Cmdk.Item>
-                          );
-                        })}
-                      </Cmdk.Group>
-                    ))}
+                    ) : (
+                      <>
+                        {pinnedCommands.length > 0 && <Cmdk.Group heading="Pinned">{pinnedCommands.map((cmd) => row(cmd, `pinned ${cmd.label} ${cmd.id}`))}</Cmdk.Group>}
+                        {recentCommands.length > 0 && <Cmdk.Group heading="Recent">{recentCommands.map((cmd) => row(cmd, `recent ${cmd.label} ${cmd.id}`))}</Cmdk.Group>}
+                        {categories.map((category) => (
+                          <Cmdk.Group key={category} heading={category}>
+                            {visible.filter((cmd) => cmd.category === category).map((cmd) => row(cmd, `${cmd.label} ${cmd.category} ${cmd.description ?? ''}`))}
+                          </Cmdk.Group>
+                        ))}
+                      </>
+                    )}
                     {!search.trim() && library.length > 0 && (
                       <Cmdk.Group heading="Designs">
                         {library.slice(0, 40).map((entry) => {

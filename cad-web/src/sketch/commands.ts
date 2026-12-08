@@ -1,7 +1,7 @@
 import { MousePointer2, Redo2, Trash2, Undo2, X } from 'lucide-react';
 import type { AppState } from '@/state/store';
 import type { Command, RibbonGroup } from '@/commands';
-import { KEEP, HIGH, MID } from '@/ribbonPriority';
+import { KEEP, HIGH, MID, SEP } from '@/ribbonPriority';
 import {
   Arc3Icon, ArcCenterIcon, CenterRectIcon, Circle3Icon, CircleToolIcon, CoincidentIcon, CollinearIcon, ConcentricIcon, ConstructionIcon,
   DimensionIcon, EllipseToolIcon, EqualIcon, FinishSketchIcon, FixConstraintIcon, HorizontalIcon, LineToolIcon, MidpointIcon, ParallelIcon,
@@ -70,11 +70,10 @@ export const SKETCH_RIBBON: RibbonGroup[] = [
   { title: 'Select', priority: KEEP, items: ['sketch.select'] },
   { title: 'Draw', priority: KEEP, items: ['sketch.line', { menu: 'rect', label: 'Rectangle', icon: RectToolIcon, items: ['sketch.rect', 'sketch.center_rect'] },
     { menu: 'circle', label: 'Circle', icon: CircleToolIcon, items: ['sketch.circle', 'sketch.circle_3pt'] },
-    { menu: 'arc', label: 'Arc', icon: Arc3Icon, items: ['sketch.arc_3pt', 'sketch.arc_center'] },
-    'sketch.polygon', 'sketch.slot', 'sketch.ellipse', 'sketch.spline', 'sketch.point', 'sketch.project'] },
-  { title: 'Constrain', priority: HIGH, items: ['sketch.dimension', 'sketch.c.coincident', 'sketch.c.horizontal', 'sketch.c.vertical', 'sketch.c.parallel', 'sketch.c.perpendicular',
-    'sketch.c.tangent', 'sketch.c.equal', { menu: 'more', label: 'More', icon: SymmetricIcon, items: ['sketch.c.symmetric', 'sketch.c.midpoint', 'sketch.c.concentric', 'sketch.c.collinear', 'sketch.c.fix'] }] },
-  { title: 'Edit', priority: MID, items: ['sketch.trim', 'sketch.construction', 'sketch.delete', 'sketch.undo', 'sketch.redo'] },
+    { menu: 'draw', label: 'More', icon: Arc3Icon, items: ['sketch.arc_3pt', 'sketch.arc_center', SEP, 'sketch.polygon', 'sketch.slot', 'sketch.ellipse', 'sketch.spline', 'sketch.point', SEP, 'sketch.project'] }] },
+  { title: 'Constrain', priority: HIGH, items: ['sketch.dimension', { menu: 'constrain', label: 'Constrain', icon: CoincidentIcon, items: ['sketch.c.coincident', 'sketch.c.horizontal', 'sketch.c.vertical',
+    'sketch.c.parallel', 'sketch.c.perpendicular', 'sketch.c.tangent', 'sketch.c.equal', SEP, 'sketch.c.symmetric', 'sketch.c.midpoint', 'sketch.c.concentric', 'sketch.c.collinear', 'sketch.c.fix'] }] },
+  { title: 'Edit', priority: MID, items: ['sketch.trim', { menu: 'edit', label: 'Edit', icon: ConstructionIcon, items: ['sketch.construction', 'sketch.delete', SEP, 'sketch.undo', 'sketch.redo'] }] },
   { title: 'Inspect', priority: MID, items: ['inspect.profile'] },
   { title: 'Sketch', priority: KEEP + 1, items: ['sketch.finish', 'sketch.cancel'] },
 ];

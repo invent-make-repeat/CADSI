@@ -1,5 +1,5 @@
 import type { Command, RibbonGroup } from '@/commands';
-import { KEEP, HIGH, MID } from '@/ribbonPriority';
+import { KEEP, HIGH, MID, SEP } from '@/ribbonPriority';
 import {
   DisplacementIcon, FixedIcon, ForceIcon, GravityIcon, MaterialIcon, MeshIcon, ModalIcon, MomentIcon, PinIcon,
   PressureIcon, SafetyIcon, SolveIcon, StressIcon, StudyIcon, SymmetricIcon, ThermalIcon, ContactIcon,
@@ -148,12 +148,6 @@ export const simulateCommands: Command[] = [
   { id: 'sim.results.modes', label: 'Mode shapes', short: 'Modes', icon: ModalIcon, category: 'Simulate', description: 'Show a natural vibration or buckling mode; pick which in Properties.', run: () => selectResult('displacement') },
 ];
 
-/** A ribbon group of boundary commands: shown, with only its valid buttons, when the study's physics takes any of them. */
-const boundaries = (title: string, types: StudyLoad['type'][]): RibbonGroup => ({
-  title, priority: HIGH, items: types.map((type) => `sim.load.${type}`),
-  visible: (state) => types.some((type) => shows(type)(state)),
-  show: (item, state) => shows(item.replace('sim.load.', '') as StudyLoad['type'])(state),
-});
 
 const RESULT_PHYSICS: Record<string, (study: Study | undefined) => boolean> = {
   'sim.results.stress': structural, 'sim.results.displacement': structural, 'sim.results.safety': structural,
@@ -163,16 +157,19 @@ const RESULT_PHYSICS: Record<string, (study: Study | undefined) => boolean> = {
   'sim.results.modes': (study) => study?.type === 'modal' || study?.type === 'buckling',
 };
 
+const BOUNDARY_SECTIONS: StudyLoad['type'][][] = [['fixed'], ['force', 'pressure', 'gravity'], ['temperature', 'heat_flux', 'convection'],
+  ['velocity_inlet', 'pressure_inlet', 'stagnation_inlet', 'mass_flow_inlet', 'pressure_outlet', 'ambient_outlet', 'no_slip', 'slip', 'symmetry']];
+const BOUNDARY_TYPES = BOUNDARY_SECTIONS.flat();
+
 export const simulateRibbon: RibbonGroup[] = [
   { title: 'Study', priority: KEEP, items: [{ menu: 'study', label: 'New study', icon: StudyIcon, items: NEW_STUDY_TYPES.map((type) => `sim.study.${type}`) }] },
   { title: 'Material', priority: HIGH, items: ['sim.material'], visible: (state) => !!activeStudy(state) && !['flow', 'compressible'].includes(activeStudy(state)!.type) },
-  boundaries('Supports', ['fixed']),
-  boundaries('Loads', ['force', 'pressure', 'gravity']),
-  boundaries('Thermal', ['temperature', 'heat_flux', 'convection']),
-  boundaries('Flow', ['velocity_inlet', 'pressure_inlet', 'stagnation_inlet', 'mass_flow_inlet', 'pressure_outlet', 'ambient_outlet', 'no_slip', 'slip', 'symmetry']),
+  // Supports, loads, thermal and flow boundaries in one dropdown: only those the study's physics takes.
+  { title: 'Boundaries', priority: HIGH, visible: (state) => BOUNDARY_TYPES.some((type) => shows(type)(state)),
+    items: [{ menu: 'boundaries', label: 'Boundary conditions', icon: StudyIcon, items: BOUNDARY_SECTIONS.flatMap((types, index) => [...(index ? [SEP] : []), ...types.map((type) => `sim.load.${type}`)]) }],
+    show: (item, state) => !item.startsWith('sim.load.') || shows(item.replace('sim.load.', '') as StudyLoad['type'])(state) },
   { title: 'Solve', priority: KEEP, items: ['sim.mesh', 'sim.solve'], visible: (state) => !!activeStudy(state) },
-  { title: 'Results', priority: MID, items: Object.keys(RESULT_PHYSICS), visible: (state) => !!activeStudy(state),
-    show: (item, state) => RESULT_PHYSICS[item]?.(activeStudy(state)) ?? false },
+  { title: 'Results', priority: HIGH, items: [{ menu: 'results', label: 'Results', icon: StudyIcon, items: Object.keys(RESULT_PHYSICS) }], visible: (state) => !!activeStudy(state),
+    show: (item, state) => item.startsWith('menu:') || (RESULT_PHYSICS[item]?.(activeStudy(state)) ?? false) },
   { title: 'Frame', priority: MID, items: ['sim.frame'] },
-  { title: 'Inspect', items: ['inspect.measure', 'inspect.section'] },
 ];

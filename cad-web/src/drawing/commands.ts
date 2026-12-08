@@ -5,7 +5,7 @@
  */
 import { Code2, FilePlus2, FileText, ListOrdered, Maximize, MessageSquare, Scissors, Trash2, Undo2 } from 'lucide-react';
 import type { Command, RibbonGroup } from '@/commands';
-import { KEEP, HIGH, MID, LOW } from '@/ribbonPriority';
+import { KEEP, HIGH, MID } from '@/ribbonPriority';
 import type { AppState } from '@/state/store';
 import { get } from '@/state/store';
 import { setDesignTab, drawingShown } from '@/state/designTab';
@@ -110,9 +110,9 @@ async function showTable(kind: 'parts-list' | 'cut-list') {
 }
 
 export const drawingRibbon: RibbonGroup[] = [
-  { title: 'Sheet', priority: KEEP, items: ['drawing.new', 'drawing.sheet-format', 'drawing.title-block'] },
-  { title: 'Views', priority: KEEP, items: ['drawing.base', 'drawing.projected', 'drawing.section', 'drawing.detail'] },
-  { title: 'Annotate', priority: HIGH, items: ['drawing.dimension', 'drawing.note', 'drawing.balloon', 'drawing.frame', 'drawing.datum', 'drawing.weld'] },
-  { title: 'Tables', priority: MID, items: ['drawing.parts-list', 'drawing.hole-table', 'drawing.revision', 'drawing.cut-list'] },
-  { title: 'Export', priority: LOW, items: ['export.drawing', 'export.drawings', 'export.productDrawings'] },
+  { title: 'Sheet', priority: KEEP, items: ['drawing.new', { menu: 'drawing-sheet', label: 'Sheet', icon: FileText, items: ['drawing.sheet-format', 'drawing.title-block'] }] },
+  { title: 'Views', priority: KEEP, items: ['drawing.base', 'drawing.projected', { menu: 'drawing-views', label: 'Views', icon: TOOL_ICONS.section, items: ['drawing.section', 'drawing.detail'] }] },
+  { title: 'Annotate', priority: HIGH, items: ['drawing.dimension', 'drawing.note', { menu: 'drawing-annotate', label: 'Symbols', icon: TOOL_ICONS.balloon, items: ['drawing.balloon', 'drawing.frame', 'drawing.datum', 'drawing.weld'] }] },
+  { title: 'Tables', priority: MID, items: ['drawing.parts-list', { menu: 'drawing-tables', label: 'Tables', icon: ListOrdered, items: ['drawing.hole-table', 'drawing.revision', 'drawing.cut-list'] }] },
+  { title: 'Export', priority: MID, items: [{ menu: 'drawing-export', label: 'Export', icon: FileText, items: ['export.drawing', 'export.drawings', 'export.productDrawings'] }] },
 ];

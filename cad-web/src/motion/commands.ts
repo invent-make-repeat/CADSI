@@ -5,7 +5,7 @@
  */
 import { ArrowLeftRight, Bookmark, Clapperboard, Cog, Download, Film, Gauge, Layers, Link2, Pause, Play, Radar, RotateCcw, RotateCw, Rows3, Video, Waypoints, Workflow } from 'lucide-react';
 import type { Command, RibbonGroup } from '@/commands';
-import { KEEP, HIGH, MID } from '@/ribbonPriority';
+import { KEEP, HIGH, MID, SEP, moreGroup } from '@/ribbonPriority';
 import { set, type AppState } from '@/state/store';
 import { updateModel } from '@/state/actions';
 import { openJointTool, useJointTool } from './jointTool';
@@ -108,10 +108,12 @@ export const motionCommands: Command[] = [
 ];
 
 export const motionRibbon: RibbonGroup[] = [
-  { title: 'Joints', priority: KEEP, items: ['motion.revolute', 'motion.slider', 'motion.cylindrical', 'motion.rigid'] },
-  { title: 'Gears & links', priority: MID, items: ['motion.gear', 'motion.rack', 'motion.belt', 'motion.couple'] },
-  { title: 'Drive', priority: HIGH, items: ['motion.motor', 'motion.pose'] },
-  { title: 'Animate', priority: HIGH, items: ['motion.animation', 'motion.explode', 'motion.play', 'motion.rest', 'view.present'] },
-  { title: 'Check', priority: MID, items: ['motion.check'] },
-  { title: 'Export', items: [{ menu: 'motion-export', label: 'Export', icon: Film, items: ['motion.exportGlb', 'motion.exportVideo', 'motion.exportSimulation'] }] },
+  { title: 'Joints', priority: KEEP, items: [{ menu: 'joints', label: 'Joint', icon: Link2, items: ['motion.revolute', 'motion.slider', 'motion.cylindrical', 'motion.rigid'] }] },
+  { title: 'Drive', priority: HIGH, items: ['motion.motor', 'motion.play'] },
+  { title: 'Check', priority: HIGH, items: ['motion.check'] },
+  { title: 'Animate', priority: MID, items: [{ menu: 'animate', label: 'Animate', icon: Clapperboard, items: ['motion.animation', 'motion.explode', SEP, 'motion.pose', 'motion.rest', SEP, 'view.present'] }] },
+  moreGroup([
+    { menu: 'gears', label: 'Gears & links', icon: Cog, items: ['motion.gear', 'motion.rack', 'motion.belt', 'motion.couple'] },
+    { menu: 'motion-export', label: 'Export', icon: Film, items: ['motion.exportGlb', 'motion.exportVideo', 'motion.exportSimulation'] },
+  ]),
 ];

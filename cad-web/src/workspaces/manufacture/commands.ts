@@ -1,6 +1,6 @@
 import { BookOpen, Cpu, FileCode, Library, Wrench } from 'lucide-react';
 import type { Command, RibbonGroup } from '@/commands';
-import { KEEP, HIGH, MID } from '@/ribbonPriority';
+import { KEEP, SEP, moreGroup } from '@/ribbonPriority';
 import {
   BoreIcon, ChamferOpIcon, RoughIcon, ContourIcon, DrillOpIcon, EngraveIcon, FaceMillIcon, ParallelFinishIcon, PocketIcon, PostIcon, RestIcon, SetupIcon, SimulateToolIcon, SlotIcon,
   ToolpathIcon, WaterlineIcon,
@@ -50,10 +50,10 @@ export const manufactureCommands: Command[] = [
 
 export const manufactureRibbon: RibbonGroup[] = [
   { title: 'Setup', priority: KEEP, items: ['cam.setup.milling'] },
-  // One Library button: machines, tools and posts are its tabs (the command palette opens each directly).
-  { title: 'Library', priority: HIGH, items: ['cam.tools'] },
-  { title: '2D', priority: MID, items: ['cam.op.face', 'cam.op.rough', 'cam.op.contour', 'cam.op.pocket', 'cam.op.rest', 'cam.op.slot', 'cam.op.drill', 'cam.op.bore', 'cam.op.engrave', 'cam.op.chamfer'] },
-  { title: '3D', priority: MID, items: ['cam.op.parallel', 'cam.op.waterline'] },
+  { title: 'Operations', priority: KEEP, items: [
+    { menu: 'cam-2d', label: '2D', icon: PocketIcon, items: ['cam.op.face', 'cam.op.rough', 'cam.op.contour', 'cam.op.pocket', 'cam.op.rest', SEP, 'cam.op.slot', 'cam.op.drill', 'cam.op.bore', SEP, 'cam.op.engrave', 'cam.op.chamfer'] },
+    { menu: 'cam-3d', label: '3D', icon: ParallelFinishIcon, items: ['cam.op.parallel', 'cam.op.waterline'] }] },
   { title: 'Actions', priority: KEEP, items: ['cam.generate', 'cam.simulate', 'cam.post'] },
-  { title: 'Inspect', items: ['inspect.measure', 'inspect.section'] },
+  // One Library button: machines, tools and posts are its tabs (the command palette opens each directly).
+  moreGroup(['cam.tools', 'inspect.measure', 'inspect.section']),
 ];

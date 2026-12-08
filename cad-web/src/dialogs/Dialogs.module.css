@@ -106,6 +106,10 @@
 .palette [cmdk-item][data-disabled='true'] { opacity: 0.4; }
 .palette [cmdk-empty] { padding: 28px; text-align: center; color: var(--text-3); font-size: var(--fs-sm); }
 .paletteMeta { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: var(--fs-xs); color: var(--text-3); }
+.palettePin { display: inline-grid; place-items: center; width: 22px; height: 22px; border: 0; border-radius: 6px; background: transparent; color: var(--text-3); opacity: 0; cursor: pointer; }
+[cmdk-item][data-selected='true'] .palettePin, [cmdk-item]:hover .palettePin, .palettePin[data-pinned], .palettePin:focus-visible { opacity: 1; }
+.palettePin[data-pinned] { color: var(--accent); }
+.palettePin:hover { background: var(--bg-3, rgba(127, 127, 127, 0.15)); color: var(--text-1); }
 .paletteFooter { display: flex; gap: 14px; padding: 8px 14px; border-top: 1px solid var(--line-1); font-size: var(--fs-2xs); color: var(--text-3); }
 .paletteFooter span { display: inline-flex; align-items: center; gap: 5px; }
 

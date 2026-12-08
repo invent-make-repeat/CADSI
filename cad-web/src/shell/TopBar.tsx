@@ -6,12 +6,12 @@ import { openDesktop } from '@/localDesktop';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useIsPresent } from 'motion/react';
 import { DropdownMenu } from 'radix-ui';
-import { BookOpen, Trash2, Bolt, Box, Bug, ChevronDown, CircleHelp, Copy, Download, Eye, FolderInput, Hand, Factory, FolderOpen, Import, Inbox, KeyRound, Layers3, Library, Lightbulb, Lock, LogOut, Maximize2, MessageSquare, Minimize2, Monitor, Moon, Package, Pencil, Save, Search, Settings, Shapes, ShieldCheck, Sparkles, Store, Sun, User, Users, Workflow, X } from 'lucide-react';
+import { BookOpen, Trash2, Bolt, Box, Bug, ChevronDown, CircleHelp, Copy, Download, Eye, FolderInput, Hand, Factory, FilePlus2, FolderOpen, Import, Inbox, KeyRound, Layers3, Library, Lightbulb, Lock, LogOut, Maximize2, MessageSquare, Minimize2, Monitor, Moon, Package, Pencil, Save, Search, Settings, Shapes, ShieldCheck, Sparkles, Store, Sun, User, Users, Workflow, X } from 'lucide-react';
 import { openDocs, openWhatsNew } from '@/lib/docs';
 import { usePendingRuns, watchPendingRuns } from '@/lib/pendingRuns';
 import { openRmfgOrders, ordersSummary, useRmfgOrders } from '@/lib/rmfgOrders';
 import { CircuitIcon, StudyIcon, SetupIcon } from '@/icons/cad';
-import { Badge, Button, IconButton, Menu, MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuTrigger, Tip } from '@/ui';
+import { Badge, Button, IconButton, Menu, MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuSub, MenuTrigger, Tip } from '@/ui';
 import { isDirty, set, toast, useApp, type DesignTab, type Workspace } from '@/state/store';
 import { setName } from '@/state/actions';
 import { activateTab, closeTab, type DocTab } from '@/state/tabs';
@@ -76,22 +76,29 @@ function FileMenu() {
         <button type="button" className={styles.fileMenu} id="file-menu" aria-label="File">File<ChevronDown size={13} className={styles.chevron} /></button>
       </MenuTrigger>
       <MenuContent align="start" className={styles.fileList}>
-        {!reviewing && <>
-        <MenuItem icon={<Box size={15} />} shortcut="Alt+N" onSelect={() => runCommand('doc.new.part')}>New part</MenuItem>
-        <MenuItem icon={<Layers3 size={15} />} onSelect={() => runCommand('doc.new.design')}>New design</MenuItem>
-        {isHostedWorkspace() && <MenuItem icon={<Package size={15} />} onSelect={() => useProducts.setState({ creating: true })}>New product…</MenuItem>}
-        {electronics && <MenuItem icon={<CircuitIcon size={15} />} onSelect={() => runCommand('doc.new.circuit')}>New circuit</MenuItem>}
-        {blenderInstalled && <MenuItem icon={<Shapes size={15} />} onSelect={() => runCommand('doc.new.blender')}>New Blender scene</MenuItem>}
-        </>}
+        {/* Frequent rows at the top level; the rest one level down (New ▸, Import ▸, Parts & libraries ▸, Export ▸, Access ▸). */}
+        {!reviewing && (
+          <MenuSub icon={<FilePlus2 size={15} />} label="New" id="file-new">
+            <MenuItem icon={<Box size={15} />} shortcut="Alt+N" onSelect={() => runCommand('doc.new.part')}>New part</MenuItem>
+            <MenuItem icon={<Layers3 size={15} />} onSelect={() => runCommand('doc.new.design')}>New design</MenuItem>
+            {isHostedWorkspace() && <MenuItem icon={<Package size={15} />} onSelect={() => useProducts.setState({ creating: true })}>New product…</MenuItem>}
+            {electronics && <MenuItem icon={<CircuitIcon size={15} />} onSelect={() => runCommand('doc.new.circuit')}>New circuit</MenuItem>}
+            {blenderInstalled && <MenuItem icon={<Shapes size={15} />} onSelect={() => runCommand('doc.new.blender')}>New Blender scene</MenuItem>}
+          </MenuSub>
+        )}
         <MenuItem icon={<FolderOpen size={15} />} shortcut={`${modKey}+O`} onSelect={() => runCommand('doc.open')}>Open…</MenuItem>
         {/* Mechanical imports: a circuit takes its parts from Place and JLCPCB instead. */}
         {!circuit && !blender && !reviewing && <>
-          <MenuItem icon={<Import size={15} />} onSelect={chooseStepFile}>Import…</MenuItem>
-          <MenuItem icon={<FolderOpen size={15} />} onSelect={() => runCommand('doc.importProject')}>Import project archive…</MenuItem>
-          <MenuItem icon={<Bolt size={15} />} onSelect={() => set({ dialog: 'standardParts' })}>Standard parts…</MenuItem>
-          <LibraryItems />
-          <AgentLibraryItems />
-          <MenuItem icon={<Store size={15} />} onSelect={() => set({ dialog: 'mcmaster' })}>McMaster-Carr…</MenuItem>
+          <MenuSub icon={<Import size={15} />} label="Import" id="file-import">
+            <MenuItem icon={<Import size={15} />} onSelect={chooseStepFile}>Import…</MenuItem>
+            <MenuItem icon={<FolderOpen size={15} />} onSelect={() => runCommand('doc.importProject')}>Import project archive…</MenuItem>
+          </MenuSub>
+          <MenuSub icon={<Bolt size={15} />} label="Parts & libraries" id="file-parts">
+            <MenuItem icon={<Bolt size={15} />} onSelect={() => set({ dialog: 'standardParts' })}>Standard parts…</MenuItem>
+            <MenuItem icon={<Store size={15} />} onSelect={() => set({ dialog: 'mcmaster' })}>McMaster-Carr…</MenuItem>
+            <LibraryItems />
+            <AgentLibraryItems />
+          </MenuSub>
         </>}
         {!reviewing && <>
         <MenuSeparator />
@@ -101,16 +108,20 @@ function FileMenu() {
           <MenuItem icon={<Copy size={15} />} disabled={!movable} onSelect={() => openCopyDialog(false)}>Copy to…</MenuItem>
           <MenuItem icon={<FolderInput size={15} />} disabled={!movable} onSelect={() => openCopyDialog(true)}>Move to…</MenuItem>
         </>}
+        <MenuSub icon={<Download size={15} />} label="Export" id="file-export">
+          <ExportMenuItems />
+        </MenuSub>
+        {HOSTED_SERVICES && <MenuItem icon={<Workflow size={15} />} onSelect={() => runCommand('app.runAction')}>Run an action…</MenuItem>}
         <MenuSeparator />
-        {!reviewing && <MenuItem icon={<ShieldCheck size={15} />} onSelect={() => set({ dialog: 'classify' })}>Model class…</MenuItem>}
-        {isHostedWorkspace() && savedId && <MenuItem icon={<Lock size={15} />} onSelect={() => set({ dialog: 'confidential' })}>Confidential access…</MenuItem>}
-        {/* Review | Edit (the top bar's toggle): a Reviewer can't switch to Edit; the row stays, disabled. */}
-        <MenuItem icon={<Eye size={15} />} checked={reviewing} onSelect={() => setReviewMode('review')}>Review</MenuItem>
-        <MenuItem icon={<Pencil size={15} />} checked={!reviewing && mode === 'edit'} disabled={role === 'reviewer'} reason={role === 'reviewer' ? 'You were shared this folder as a Reviewer.' : undefined} onSelect={() => setReviewMode('edit')}>Edit</MenuItem>
+        <MenuSub icon={<ShieldCheck size={15} />} label="Access & review" id="file-access">
+          {!reviewing && <MenuItem icon={<ShieldCheck size={15} />} onSelect={() => set({ dialog: 'classify' })}>Model class…</MenuItem>}
+          {isHostedWorkspace() && savedId && <MenuItem icon={<Lock size={15} />} onSelect={() => set({ dialog: 'confidential' })}>Confidential access…</MenuItem>}
+          {/* Review | Edit (the top bar's toggle): a Reviewer can't switch to Edit; the row stays, disabled. */}
+          <MenuItem icon={<Eye size={15} />} checked={reviewing} onSelect={() => setReviewMode('review')}>Review</MenuItem>
+          <MenuItem icon={<Pencil size={15} />} checked={!reviewing && mode === 'edit'} disabled={role === 'reviewer'} reason={role === 'reviewer' ? 'You were shared this folder as a Reviewer.' : undefined} onSelect={() => setReviewMode('edit')}>Edit</MenuItem>
+        </MenuSub>
         <ProductItems />
         <PageDocItems />
-        <ExportMenuItems label="Export" />
-        {HOSTED_SERVICES && <MenuItem icon={<Workflow size={15} />} onSelect={() => runCommand('app.runAction')}>Run an action…</MenuItem>}
         <MenuSeparator />
         <MenuItem icon={<X size={15} />} disabled={!on(1)} onSelect={() => runCommand('doc.close')}>Close</MenuItem>
       </MenuContent>

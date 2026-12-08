@@ -7,7 +7,7 @@ import { get, set, toast, type AppState } from '@/state/store';
 import { ensureFullBuild, updateModel } from '@/state/actions';
 import { openTab } from '@/state/tabs';
 import type { Command, RibbonGroup } from '@/commands';
-import { KEEP, HIGH, MID } from '@/ribbonPriority';
+import { KEEP, MID, moreGroup } from '@/ribbonPriority';
 import { BoardIcon, SchematicIcon, SplitViewIcon, ViewCubeIcon } from '@/icons/cad';
 import { setView, type CircuitView } from './state';
 import { startWiring, stopWiring, useSchematicTool } from './schematicEdits';
@@ -88,10 +88,11 @@ usePcbEditState.subscribe((state, previous) => { if (state.moveParts !== previou
 useRouting.subscribe((state, previous) => { if (isRunning(state.build) !== isRunning(previous.build)) set({}); });
 
 export const electronicsRibbon: RibbonGroup[] = [
-  { title: 'Circuit', priority: HIGH, items: ['doc.new.circuit', 'circuit.source', 'circuit.assistant'] },
   { title: 'View', priority: KEEP, items: ['circuit.view.schematic', 'circuit.view.pcb', 'circuit.view.3d', 'circuit.view.split'], visible: (state) => state.doc.kind === 'circuit' },
   ...placeRibbon,
   { title: 'Connect', priority: KEEP, items: ['circuit.wire'], visible: (state) => state.doc.kind === 'circuit' },
   { title: 'Build', priority: KEEP, items: ['circuit.update', 'circuit.route'], visible: (state) => state.doc.kind === 'circuit' },
-  { title: 'Order', priority: MID, items: ['circuit.readiness', 'circuit.export.fabrication', 'circuit.export.step'], visible: (state) => state.doc.kind === 'circuit' },
+  { title: 'Order', priority: MID, items: ['circuit.readiness'], visible: (state) => state.doc.kind === 'circuit' },
+  // Fabrication files and the board STEP are in the Export menu (top bar and File).
+  moreGroup(['doc.new.circuit', 'circuit.source', 'circuit.assistant']),
 ];

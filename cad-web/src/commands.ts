@@ -29,7 +29,8 @@ import { defaultSectionFlip, sectionAxisFromView } from '@/viewport/sectionCut';
 import { togglePresentation, usePresent } from '@/present/state';
 import { simulateCommands, simulateRibbon } from '@/workspaces/simulate/commands';
 import { sketchCommands, SKETCH_RIBBON } from '@/sketch/commands';
-import { HIGH, KEEP, LOW, MID } from '@/ribbonPriority';
+import { HIGH, KEEP, SEP, moreGroup } from '@/ribbonPriority';
+export { moreGroup };
 import { sheetMetalCommands, sheetMetalRibbon } from '@/workspaces/sheetmetal/commands';
 import { motionCommands, motionRibbon } from '@/motion/commands';
 import { sceneCommands, sceneRibbon } from '@/motion/sceneCommands';
@@ -46,7 +47,7 @@ import { exportMesh } from '@/state/meshExport';
 import { rememberFormat } from '@/state/exportFormat';
 import { exportPrintSet, printedRows } from '@/state/printSet';
 import { SPECS } from '@/modeling/specs';
-import { BoxIcon, CircuitIcon, FillIcon, JointIcon, SketchIcon } from '@/icons/cad';
+import { CircuitIcon, JointIcon, SketchIcon } from '@/icons/cad';
 import { openJointTool } from '@/motion/jointTool';
 import { togglePlay, useMotion } from '@/motion/state';
 import { behindLinks, updateLinks } from '@/state/linkWatch';
@@ -57,6 +58,8 @@ import { useCircuit } from '@/workspaces/electronics/state';
 import { openDocs, openWhatsNew } from '@/lib/docs';
 import { askText } from '@/ui/confirm';
 import { librariesUsable, openLibraries } from '@/state/libraries';
+import { recordUse } from '@/state/commandUse';
+import { menuCommandIds, tidySeparators } from '@/ribbonMenus';
 import { toggleInspect, useInspect, type InspectMode } from '@/inspect/state';
 
 export type IconType = ComponentType<{ size?: number; strokeWidth?: number; className?: string }>;
@@ -352,6 +355,12 @@ export const baseCommands: Command[] = [
 
 export const commands: Command[] = [...baseCommands, ...sketchCommands, ...simulateCommands, ...manufactureCommands, ...sheetMetalCommands, ...surfaceCommands, ...motionCommands, ...sceneCommands, ...drawingCommands, ...electronicsCommands];
 
+// Every way a command runs (ribbon, menus, palette, keys, phone) counts toward Recent (state/commandUse.ts).
+for (const cmd of commands) {
+  const run = cmd.run;
+  cmd.run = () => { recordUse(cmd.id); run(); };
+}
+
 export const defaultBindings = Object.fromEntries(commands.filter(c => !c.keysElsewhere).map(c => [c.id, c.keys ?? []]));
 let resolvedBindings = resolveBindings(defaultBindings, setting('keyboard.preset'), setting('keyboard.overrides'));
 // One source for dispatch, menus, ribbons, sketch controls and the shortcut reference.
@@ -412,9 +421,16 @@ export function runCommand(id: string) {
 /** Every export menu (ribbon, File, the top bar's split button) lists these; shell/ExportMenu.tsx draws them. */
 export const EXPORT_MENU = ['export.step', 'export.3mf', 'export.stl', 'export.component', 'export.printSet', 'export.drawing', 'export.drawingPdf', 'export.drawings', 'export.productDrawings', 'export.image', 'export.source', 'export.project'];
 
+export { SEP };
+/** A ribbon dropdown: its label, icon and commands, SEP between sections. */
+export interface RibbonMenuItem { menu: string; label: string; icon: IconType; items: string[] }
+export { menuCommandIds, tidySeparators };
+/** The key a group's `show` gets for a dropdown item. */
+export const menuKey = (item: RibbonMenuItem) => `menu:${item.menu}`;
+
 export interface RibbonGroup {
-  title: string; items: (string | { menu: string; label: string; icon: IconType; items: string[] })[]; visible?: (state: AppState) => boolean;
-  /** Per-button visibility inside a shown group (e.g. only the boundaries a study's physics takes). */
+  title: string; items: (string | RibbonMenuItem)[]; visible?: (state: AppState) => boolean;
+  /** Per-button visibility inside a shown group (e.g. only the boundaries a study's physics takes); a dropdown is asked as `menu:<name>`. */
   show?: (item: string, state: AppState) => boolean;
   /**
    * Desktop ribbon (fine pointer, ≥ 1024 px): when the groups don't fit, whole groups fold into one dropdown button,
@@ -427,26 +443,34 @@ export interface RibbonGroup {
   icon?: IconType;
 }
 
+
 export { SKETCH_RIBBON, sheetMetalRibbon, surfaceRibbon, motionRibbon, sceneRibbon, drawingRibbon };
 
 export const RIBBONS: Record<Workspace, RibbonGroup[]> = {
+  // Frequent tools stay on the ribbon (about 6–10 buttons); the rest are in dropdowns and More, and all in the palette.
   design: [
     // One "Design" dropdown on the desktop ribbon: Link, Circuit board, Place, Update. A part that links parts gets Update only.
     { title: 'Design', compact: true, icon: PackagePlus, items: ['design.link', 'design.linkCircuit', 'design.place', 'design.updateLinks'],
       visible: (state) => state.doc.kind === 'design' || (state.doc.kind === 'part' && Object.keys(state.doc.links).length > 0),
       show: (item, state) => (state.doc.kind === 'part' ? item === 'design.updateLinks' : item !== 'design.linkCircuit' || state.workspaces.includes('electronics')) },
     { title: 'Sketch', priority: KEEP, items: ['model.sketch'] },
-    { title: 'Create', priority: KEEP, items: ['model.extrude', 'model.revolve', 'model.sweep', 'model.loft', 'model.hole', 'model.boundary_fill',
-      { menu: 'primitive', label: 'Primitive', icon: BoxIcon, items: ['model.box', 'model.cylinder', 'model.sphere', 'model.cone', 'model.torus', 'model.text'] },
-      { menu: 'surface', label: 'Surface', icon: FillIcon, items: ['model.fill', 'model.boundary_surface', 'model.thicken', 'model.solidify'] }] },
-    { title: 'Modify', priority: HIGH, items: ['model.fillet', 'model.chamfer', 'model.shell', 'model.draft', 'model.move', 'model.material', 'model.appearance', 'model.decal', 'modify.parameters'] },
-    { title: 'Pattern', priority: LOW, items: ['model.linear_pattern', 'model.circular_pattern', 'model.point_pattern', 'model.mirror'] },
-    { title: 'Construct', items: [{ menu: 'construct', label: 'Plane', icon: OriginIcon, items: ['model.plane', 'construct.plane', 'construct.midplane', 'construct.points'] }] },
-    { title: 'Assemble', priority: MID, items: ['assemble.explode', 'motion.explode', 'assemble.openPart'], visible: (state) => state.doc.kind === 'design' },
-    // Frequent tools stay on the ribbon; the analysis tools share one dropdown.
-    { title: 'Inspect', priority: MID, items: ['inspect.measure', 'inspect.section', { menu: 'analyze', label: 'Analyze', icon: Ruler as IconType, items: ['inspect.clearance', 'inspect.mass', 'inspect.wall', 'inspect.profile', 'inspect.stackup'] }] },
-    { title: 'Visibility', priority: MID, items: ['visibility.isolate', 'visibility.showAll'], visible: (state) => state.displayed?.kind === 'design' },
-    { title: 'Parts', items: ['insert.standardPart', 'insert.library', 'insert.mcmaster'] },
+    { title: 'Create', priority: KEEP, items: ['model.extrude', 'model.hole',
+      { menu: 'create', label: 'Shapes', icon: SPECS.revolve.icon as IconType, items: ['model.revolve', 'model.sweep', 'model.loft', 'model.boundary_fill', SEP,
+        'model.box', 'model.cylinder', 'model.sphere', 'model.cone', 'model.torus', 'model.text', SEP,
+        'model.fill', 'model.boundary_surface', 'model.thicken', 'model.solidify'] }] },
+    { title: 'Modify', priority: HIGH, items: ['model.fillet',
+      { menu: 'modify', label: 'Modify', icon: SPECS.chamfer.icon as IconType, items: ['model.chamfer', 'model.shell', 'model.draft', 'model.move', SEP,
+        'model.linear_pattern', 'model.circular_pattern', 'model.point_pattern', 'model.mirror', SEP, 'modify.parameters', SEP,
+        'model.material', 'model.appearance', 'model.decal'] }] },
+    // Measure and Section cut first, then the analysis tools.
+    { title: 'Inspect', priority: HIGH, items: [{ menu: 'inspect', label: 'Inspect', icon: Ruler as IconType, items: ['inspect.measure', 'inspect.section', SEP,
+      'inspect.clearance', 'inspect.profile', 'inspect.mass', 'inspect.stackup', SEP, 'inspect.wall'] }] },
+    moreGroup([
+      { menu: 'construct', label: 'Plane', icon: OriginIcon, items: ['model.plane', 'construct.plane', 'construct.midplane', 'construct.points'] },
+      { menu: 'parts', label: 'Parts', icon: Bolt, items: ['insert.standardPart', 'insert.library', 'insert.mcmaster'] },
+      { menu: 'assemble', label: 'Assemble', icon: Layers3, items: ['assemble.explode', 'motion.explode', 'assemble.openPart'] },
+      { menu: 'visibility', label: 'Visibility', icon: Eye, items: ['visibility.isolate', 'visibility.showAll'] },
+    ], { show: (item, state) => (item === 'menu:assemble' ? state.doc.kind === 'design' : item === 'menu:visibility' ? state.displayed?.kind === 'design' : true) }),
   ],
   simulate: simulateRibbon,
   manufacture: manufactureRibbon,

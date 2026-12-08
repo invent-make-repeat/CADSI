@@ -5,11 +5,11 @@
  * sheet-metal report.
  */
 import type { Command, RibbonGroup } from '@/commands';
-import { KEEP, HIGH, MID, LOW } from '@/ribbonPriority';
+import { KEEP, HIGH, MID, SEP, moreGroup } from '@/ribbonPriority';
 import type { AppState } from '@/state/store';
 import { openFeature } from '@/modeling/dialog';
 import { set } from '@/state/store';
-import { DxfIcon, FlatPatternIcon, FormLibraryIcon, SheetRulesIcon } from '@/icons/cad';
+import { DxfIcon, FlatPatternIcon, FormLibraryIcon, MeasureIcon, SheetRulesIcon } from '@/icons/cad';
 import { SHEET_SPECS } from './specs';
 import { exportFlat, toggleFlat } from './sheet';
 
@@ -66,13 +66,10 @@ export const sheetMetalCommands: Command[] = [
 ];
 
 export const sheetMetalRibbon: RibbonGroup[] = [
-  { title: 'Rules', priority: MID, items: ['sheet.rules'] },
   { title: 'Sketch', priority: KEEP, items: ['model.sketch'] },
-  { title: 'Create', priority: KEEP, items: ['sheet.base', 'sheet.flange', 'sheet.contour', 'sheet.hem', 'sheet.jog', 'sheet.tab', 'sheet.roll'] },
-  { title: 'Modify', priority: HIGH, items: ['sheet.cut', 'sheet.relief', 'sheet.bend', 'sheet.corner', 'sheet.rip'] },
-  { title: 'Unfold', priority: HIGH, items: ['sheet.unfold', 'sheet.refold'] },
-  { title: 'Form', priority: LOW, items: ['sheet.form', 'sheet.formTools'] },
-  { title: 'Convert', items: ['sheet.convert'] },
-  { title: 'Flat pattern', priority: MID, items: ['sheet.flat', 'sheet.dxf'] },
-  { title: 'Inspect', priority: MID, items: ['inspect.measure', 'inspect.section'] },
+  { title: 'Create', priority: KEEP, items: ['sheet.base', 'sheet.flange', { menu: 'sheet-create', label: 'Flanges', icon: SHEET_SPECS.sheet_hem.icon, items: ['sheet.contour', 'sheet.hem', 'sheet.jog', 'sheet.tab', 'sheet.roll'] }] },
+  { title: 'Modify', priority: HIGH, items: ['sheet.cut', 'sheet.bend', { menu: 'sheet-modify', label: 'Modify', icon: SHEET_SPECS.sheet_relief.icon, items: ['sheet.relief', 'sheet.corner', 'sheet.rip', SEP, 'sheet.form', 'sheet.formTools', SEP, 'sheet.convert'] }] },
+  { title: 'Unfold', priority: HIGH, items: ['sheet.unfold', 'sheet.flat', { menu: 'sheet-unfold', label: 'Flat', icon: FlatPatternIcon, items: ['sheet.refold', 'sheet.dxf'] }] },
+  { title: 'Inspect', priority: MID, items: [{ menu: 'inspect', label: 'Inspect', icon: MeasureIcon, items: ['inspect.measure', 'inspect.section'] }] },
+  moreGroup(['sheet.rules']),
 ];

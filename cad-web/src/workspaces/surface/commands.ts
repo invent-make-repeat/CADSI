@@ -12,7 +12,7 @@
  */
 import { Rows3, Spline } from 'lucide-react';
 import type { Command, RibbonGroup } from '@/commands';
-import { KEEP, HIGH } from '@/ribbonPriority';
+import { KEEP, HIGH, SEP, moreGroup } from '@/ribbonPriority';
 import { SPECS } from '@/modeling/specs';
 import { readyCommands } from './ready';
 import type { AppState } from '@/state/store';
@@ -48,9 +48,10 @@ const ready = (...ids: string[]) => readyCommands(ids, (kind) => !!SPECS[kind]);
 
 export function surfaceGroups(): RibbonGroup[] {
   const groups: RibbonGroup[] = [
-    { title: 'Create', priority: KEEP, items: ['model.sketch', 'model.sweep', 'model.loft', 'model.fill', 'model.boundary_surface'] },
-    { title: 'Modify', priority: HIGH, items: ready('model.thicken', 'model.solidify') },
-    { title: 'Analyze', priority: HIGH, items: ['surface.zebra', 'surface.curvature', 'surface.draft', 'surface.continuity', 'inspect.measure', 'inspect.section'] },
+    { title: 'Create', priority: KEEP, items: ['model.sketch', 'model.sweep', 'model.loft', 'model.fill'] },
+    { title: 'Modify', priority: HIGH, items: ready('model.thicken') },
+    { title: 'Analyze', priority: HIGH, items: [{ menu: 'analyze', label: 'Analyze', icon: Rows3, items: ['surface.zebra', 'surface.curvature', 'surface.draft', 'surface.continuity', SEP, 'inspect.measure', 'inspect.section'] }] },
+    moreGroup(['model.boundary_surface', ...ready('model.solidify')]),
   ];
   return groups.filter((group) => group.items.length);
 }
