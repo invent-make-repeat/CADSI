@@ -14,6 +14,7 @@ import TreeRow from '@/shell/TreeRow';
 import JointsGroup, { ExplodesGroup } from '@/motion/JointsGroup';
 import SectionsGroup from './SectionsGroup';
 import DocsGroup from './DocsGroup';
+import ChecksGroup from '@/inspect/ChecksGroup';
 import { BrowserGroup, NodeRow, SeeThroughButton } from '@/shell/Browser';
 import { useGroupOpen, useOnChange } from '@/state/treeOpen';
 import { get, isNodeVisible, samePick, set, setHover, useApp, type AppState, type Pick, type TreeNode } from '@/state/store';
@@ -483,7 +484,7 @@ export default function ModelStructure() {
   const canonical = useApp((state) => !!state.modeling?.canonical);
   const design = useApp((state) => state.doc.kind === 'design');
   // Docs close the list; a project without a docs folder draws nothing here.
-  return <>{design ? <DesignStructure /> : canonical ? <ModelingStructure /> : <LegacyStructure />}<DocsGroup /></>;
+  return <>{design ? <DesignStructure /> : canonical ? <ModelingStructure /> : <LegacyStructure />}<DocsGroup /><ChecksGroup /></>;
 }
 
 function LegacyStructure() {

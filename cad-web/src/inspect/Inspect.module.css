@@ -4,3 +4,14 @@
 .head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
 .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
 .stale { font-size: var(--fs-xs); color: var(--text-3); margin-top: 6px; }
+/* Saved checks: blue with a tick passes, orange with a triangle fails (colour-blind safe; shape carries it too). */
+.checkMark { display: inline-flex; align-items: center; color: var(--text-3); }
+.checkMark[data-pass='yes'] { color: #4ea3e8; }
+.checkMark[data-pass='no'] { color: #f08a24; }
+.staleBadge { margin-left: 6px; font-size: 10px; padding: 0 5px; border-radius: 999px; border: 1px dashed var(--line-2); color: var(--text-3); }
+.pin { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; align-items: center; margin-top: 8px; }
+.pin input, .pin select { min-width: 0; height: 26px; font-size: var(--fs-xs); background: var(--bg-2); color: var(--text-1); border: 1px solid var(--line-2); border-radius: 6px; padding: 0 6px; }
+.pinName { grid-column: 1 / -1; }
+.verdict { font-size: var(--fs-xs); margin-top: 4px; }
+.verdict[data-pass='yes'] { color: #7fb6ea; }
+.verdict[data-pass='no'] { color: #f3a65c; }

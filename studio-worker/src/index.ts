@@ -11,11 +11,13 @@ import { COMMENT_PATH, withCommentScope, withWho } from "./comments-who";
 import { personAuthor, undoRefused, withAuthor } from "./doc-author";
 import { STUDIO_COSTS, handleRecovery, handleStudioCosts } from "./private-costs";
 import { handleStudioFeedback, isStudioFeedbackPath } from "./feedback";
+import { STUDIO_CHECKS, handleStudioChecks } from "./checks";
 import { handleOwnerSettings, isOwnerPath } from "./owner-settings";
 import { ownerOnlyCadRoute } from "./owner-routes";
 import { handleOwnership, isOwnershipPath, type TransferEnv } from "./owner-transfer";
 import { publicGuard, sweepGrants } from "./confidential";
 import type { LibraryCadEnv } from "./library-cad";
+type ShareEnvChecks = Parameters<typeof handleStudioChecks>[1];
 export { AuthStore } from "./auth";
 
 interface Env extends AuthEnv {
@@ -526,7 +528,7 @@ export default {
     // The one gate: the CAD SI session (cookie from the emailed code). Without it only the static app and the sign-in /
     // desktop-OAuth routes answer; anything that wakes CAD or reads or writes models is 401.
     const person = await webPerson(request, env);
-    if (!person && (url.pathname === "/info" || url.pathname === "/storage" || url.pathname === "/studio/ready" || isOwnLibraryPath(url.pathname) || isStudioPagesPath(url.pathname) || isStudioProductsPath(url.pathname) || isStudioFeedbackPath(url.pathname) || SHARE_PATH.test(url.pathname) || STUDIO_COSTS.test(url.pathname)
+    if (!person && (url.pathname === "/info" || url.pathname === "/storage" || url.pathname === "/studio/ready" || isOwnLibraryPath(url.pathname) || isStudioPagesPath(url.pathname) || isStudioProductsPath(url.pathname) || isStudioFeedbackPath(url.pathname) || SHARE_PATH.test(url.pathname) || STUDIO_COSTS.test(url.pathname) || STUDIO_CHECKS.test(url.pathname)
       || (CAD_PATH.test(url.pathname) && !SIGN_IN_PATH.test(url.pathname)))) return unsigned();
     if (url.pathname === "/info") {
       return Response.json({
@@ -546,6 +548,8 @@ export default {
     if (isStudioProductsPath(url.pathname)) return handleStudioProducts(request, env as unknown as PagesEnv, person!);
     // Feedback (src/feedback.ts): bug reports and enhancement suggestions; the workspace owner approves or declines. Worker + AuthStore only.
     if (isStudioFeedbackPath(url.pathname)) return handleStudioFeedback(request, env, person!);
+    // Saved checks (src/checks.ts): Inspect results pinned with a limit, per document. Worker + AuthStore; the role decides writes.
+    if (STUDIO_CHECKS.test(url.pathname)) return handleStudioChecks(request, env as unknown as ShareEnvChecks, person!);
     if (isOwnerPath(url.pathname)) return person ? handleOwnerSettings(request, env, person) : unsigned();
     // An ownership offer to this account (src/owner-transfer.ts): see, accept or decline. Only the offered account may act.
     if (isOwnershipPath(url.pathname)) return person ? handleOwnership(request, env as unknown as TransferEnv, person) : unsigned();

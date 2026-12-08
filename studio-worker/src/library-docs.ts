@@ -65,6 +65,7 @@ import { handleComments } from "./library-comments";
 import { handleDocMaterial, materialsView } from "./library-material";
 import { AGENT_COST_ACTIONS, handleAgentCosts } from "./private-costs";
 import { sweepGrants } from "./confidential";
+import { handleAgentChecks } from "./checks";
 
 const DOCS = "/api/v1/agent/library/documents";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -287,7 +288,11 @@ export async function handleAgentDocuments(request: Request, env: LibraryCadEnv,
     if (!(await owned(env, accountId, id))) return notYours();
     try { return await handleComments(request, env, accountId, id, parts.slice(2), await documentRole(env, accountId, id)); } catch (e) { return refusedByCad(e); }
   }
-  if (parts.length > 2 || (action !== undefined && !["rename", "move", "source", "revisions", "pins", "class", "metadata", "material"].includes(action))) return err(404, "not_found", "Unknown agent API path.");
+  if (parts.length > 2 || (action !== undefined && !["rename", "move", "source", "revisions", "pins", "class", "metadata", "material", "checks"].includes(action))) return err(404, "not_found", "Unknown agent API path.");
+  if (action === "checks") {   // Saved checks people pinned in the app (src/checks.ts): read only, Worker + AuthStore
+    if (!(await owned(env, accountId, id))) return notYours();
+    return handleAgentChecks(request, env as unknown as Parameters<typeof handleAgentChecks>[1], id, parts.slice(2));
+  }
   if (action === "metadata") {   // Part number and Description (src/library-meta.ts)
     if (!(await owned(env, accountId, id))) return notYours();
     try { return await handleMetadata(request, env, accountId, id, await documentRole(env, accountId, id)); } catch (e) { return refusedByCad(e); }

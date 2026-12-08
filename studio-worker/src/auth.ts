@@ -14,6 +14,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { applyOwnerPatch, domainHashAllowed, effectiveDomainHashes, normalizeOwnerSettings, MAX_DOMAIN_HASHES, OWNER_BOUNDS, SIGN_OUT_EVERYONE, type OwnerSettings } from "./owner-bounds";
 import { transferApply, transferLog, transferObjects, transferPending, transferPlan, transferSetPending, type TransferPending } from "./owner-transfer-store";
+import { checksGet, checksPut, checksTables } from "./checks-store";
 import { feedbackAdd, feedbackDecide, feedbackList, feedbackQueue, feedbackTables, feedbackTake, type FeedbackContext, type FeedbackStatus, type FeedbackType } from "./feedback-store";
 
 export interface AuthEnv {
@@ -262,6 +263,7 @@ export class AuthStore extends DurableObject {
     // value of a Public-class warning. Only HMAC hashes are kept.
     sql.exec("CREATE TABLE IF NOT EXISTS conf_confirm (hash TEXT PRIMARY KEY, account_id TEXT NOT NULL, purpose TEXT NOT NULL, secret_hash TEXT NOT NULL, expires_at INTEGER NOT NULL, attempts INTEGER NOT NULL)");
     feedbackTables(sql);   // bug reports and enhancement suggestions (src/feedback.ts)
+    checksTables(sql);     // saved checks per document (src/checks.ts)
     if (!sql.exec<{ v: string }>("SELECT v FROM meta WHERE k = 'workspace_owner'").toArray()[0]) this.chooseWorkspaceOwner();
     const row = sql.exec<{ v: string }>("SELECT v FROM meta WHERE k = 'pepper'").toArray()[0];
     if (row) this.pepper = row.v;
@@ -1175,6 +1177,10 @@ export class AuthStore extends DurableObject {
   async feedbackDecide(id: string, decision: "approved" | "declined", by: string) { return feedbackDecide(this.ctx.storage.sql, id, decision, by); }
   async feedbackQueue(limit: number) { return feedbackQueue(this.ctx.storage.sql, limit); }
   async feedbackTake(id: string, by: string) { return feedbackTake(this.ctx.storage.sql, id, by); }
+
+  // ---- Saved checks (src/checks.ts; SQL in src/checks-store.ts). The caller has already checked the document role. ----
+  async checksGet(documentId: string) { return checksGet(this.ctx.storage.sql, documentId); }
+  async checksPut(documentId: string, data: string, by: string) { return checksPut(this.ctx.storage.sql, documentId, data, by); }
 
   // ---- Workspace ownership transfer (src/owner-transfer.ts; SQL in src/owner-transfer-store.ts) ----
   async transferAccount(id: string): Promise<{ id: string; email: string } | null> { const p = this.person(id); return p ? { id: p.id, email: p.email } : null; }

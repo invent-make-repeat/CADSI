@@ -11,6 +11,7 @@ import { closeInspect, useInspect, INSPECT_TITLES, type InspectMode } from './st
 import { runInspect, targetsOf } from './run';
 import { exactClearance, exactMass } from './exact';
 import { viewer } from '@/viewport/viewer';
+import PinCheck from './PinCheck';
 
 const HINTS: Record<InspectMode, string> = {
   clearance: 'Pick two bodies or components, in the view or the tree. Shows the smallest gap, or shades where they overlap.',
@@ -62,6 +63,7 @@ export default function InspectPanel() {
           </dl>
           <p className={styles.panelHint}>{result.basisNote}</p>
           {result.version !== version && <p className={own.stale}>The model changed since this was measured.</p>}
+          {!busy && <PinCheck result={result} />}
         </div>
       ) : (
         <p className={styles.panelHint} data-tone={error ? 'warning' : undefined}>{error ?? HINTS[mode]}</p>
