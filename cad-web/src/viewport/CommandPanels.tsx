@@ -222,6 +222,7 @@ export default function CommandPanels() {
   const workspace = useApp((state) => state.workspace);
   const hasModel = useApp((state) => !!state.displayed);
   const sketchOpen = useSketch((state) => state.active);
+  const stackingUp = useInspect((state) => state.mode === 'stackup');
   const toolPart = useFromPart((state) => state.open);
   const camEditor = useCam((state) => !!state.editor);
   const analysing = useSurfaceAnalysis((state) => !!state.mode) && workspace === 'design';
@@ -237,7 +238,7 @@ export default function CommandPanels() {
         {hasModel && exploding && <ExplodePanel key="explode" />}
         {hasModel && explodeSteps && <ExplodeToolPanel key="explode-steps" />}
         {docOpen && hasModel && appearance && <AppearancePanel key="appearance" />}
-        {(hasModel || sketchOpen) && inspecting && <InspectPanel key="inspect" />}
+        {(hasModel || sketchOpen || stackingUp) && inspecting && <InspectPanel key="inspect" />}
         {hasModel && measuring && <MeasurePanel key="measure" />}
         {hasModel && section && <SectionPanel key="section" />}
         {hasModel && analysing && <AnalysisPanel key="surface-analysis" />}

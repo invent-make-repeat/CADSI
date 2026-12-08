@@ -12,6 +12,7 @@ import { currentAssignments, assignmentOf, density, materialRecord } from '@/lib
 import { bodyOfFace } from '@/modeling/bodies';
 import { clearance, combineMass, massProperties, principal, wallThickness, type MassPart, type Soup, type V3 } from './core';
 import { corners, minWall, regions, sectionProps, tongue, torsion } from '@/profile/section';
+import { stackupResult, useStackup } from './stackupState';
 import { faceSource, sketchSource, toWorld, type ProfileSource } from '@/profile/source';
 import { useInspect, INSPECT_TITLES, type InspectMode, type InspectResult, type InspectRow } from './state';
 
@@ -125,6 +126,18 @@ export function massResult(model: ModelRuntime, targets: Target[], version: numb
     rows.push({ label: 'Centroid', value: pos(props.centroid), title: 'Of the volume (no material, so no mass)' });
     point = props.centroid;
   }
+  if (combined && targets.length > 1) {
+    // Assembly breakdown: each item's mass and share, heaviest first (up to 8).
+    const each = targets.map((target) => {
+      let m = 0;
+      const groups = new Map<number | null, THREE.Mesh[]>();
+      for (const mesh of target.meshes) { const rho = densityOfMesh(model, mesh); groups.set(rho, [...(groups.get(rho) ?? []), mesh]); }
+      for (const [rho, meshes] of groups) if (rho) m += massProperties(soupOf(meshes)).volume * rho / 1000;
+      return { label: target.label, m };
+    }).sort((a, b) => b.m - a.m);
+    for (const item of each.slice(0, 8)) rows.push({ label: `· ${item.label}`, value: `${massText(item.m)} (${Math.round((item.m / combined.mass) * 100)}%)`, title: 'Share of the total mass' });
+    if (each.length > 8) rows.push({ label: '· others', value: `${each.length - 8} more` });
+  }
   if (missing > 0) rows.push({ label: 'No material', value: volumeText(missing, units(), 1), title: 'Bodies without a material (Modify › Material) are left out of the mass' });
   return { mode: 'mass', title: targets.length === 1 ? targets[0].label : `${targets.length} items`, rows, basis: 'mesh', basisNote: MESH_NOTE,
     marks: { point }, value: combined ? combined.mass : null, unit: 'g', version, targets: targets.map((t) => t.label) };
@@ -216,6 +229,7 @@ export function runInspect(): void {
   const { mode } = useInspect.getState();
   const model = viewer.model;
   if (mode === 'profile') { runProfile(); return; }
+  if (mode === 'stackup') { const r = stackupResult(useStackup.getState().rows, get().modelVersion); useInspect.setState(typeof r === 'string' ? { result: null, error: r } : { result: r, error: null }); return; }
   if (!mode || !model) return;
   const state = get();
   const picked = targetsOf(model, state.selection);

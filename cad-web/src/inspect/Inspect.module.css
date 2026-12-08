@@ -15,3 +15,13 @@
 .verdict { font-size: var(--fs-xs); margin-top: 4px; }
 .verdict[data-pass='yes'] { color: #7fb6ea; }
 .verdict[data-pass='no'] { color: #f3a65c; }
+/* Stack-up table */
+.stack { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; }
+.stackHead, .stackRow { display: grid; grid-template-columns: minmax(0, 1.6fr) 26px repeat(3, minmax(0, 1fr)) 22px; gap: 4px; align-items: center; }
+.stackHead { font-size: 10px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.04em; }
+.stackRow input { min-width: 0; height: 24px; font-size: var(--fs-xs); background: var(--bg-2); color: var(--text-1); border: 1px solid var(--line-2); border-radius: 5px; padding: 0 5px; font-variant-numeric: tabular-nums; }
+.sign { height: 24px; border-radius: 5px; border: 1px solid var(--line-2); background: var(--bg-2); font-weight: 700; cursor: pointer; }
+.sign[data-sign='1'] { color: #7fb6ea; }
+.sign[data-sign='-1'] { color: #f3a65c; }
+.rowRemove { height: 24px; display: inline-flex; align-items: center; justify-content: center; border: none; background: none; color: var(--text-3); cursor: pointer; }
+.rowRemove:hover { color: var(--text-1); }

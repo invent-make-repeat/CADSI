@@ -9,6 +9,7 @@ import own from './Inspect.module.css';
 import { isStale, type SavedCheck } from './checkMath';
 import { removeCheck, rerunChecks, useChecks } from './checks';
 import { useInspect } from './state';
+import { setRows } from './stackupState';
 
 /** A check's value in its unit, for people (mm in the display units, g as g or kg). */
 export function checkValue(value: number | null, unit: string, units: 'mm' | 'in'): string {
@@ -30,6 +31,8 @@ function Mark({ check, stale }: { check: SavedCheck; stale: boolean }) {
 }
 
 function open(check: SavedCheck) {
+  if (check.kind === 'stackup' && check.stack?.length) { setRows(check.stack); useInspect.setState({ mode: 'stackup', result: null, error: null, busy: false }); return; }
+  if (check.kind === 'profile') { useInspect.setState({ mode: 'profile', result: null, error: null, busy: false }); return; }
   if (check.kind === 'clearance' || check.kind === 'mass' || check.kind === 'wall') {
     set({ selection: check.nodes.map((node): Pick => ({ kind: 'component', node })) });
     useInspect.setState({ mode: check.kind, result: null, error: null, busy: false });

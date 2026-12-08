@@ -9,6 +9,8 @@ export interface SavedCheck {
   id: string; name: string; kind: CheckKind; metric: string; op: CheckOp; limit: number; unit: string;
   /** Tree labels it measures (shown), and the viewport nodes they were (to find them again). Empty: the whole model. */
   targets: string[]; nodes: string[]; created_at: string; last: CheckResult | null;
+  /** A stack-up check's dimension chain. */
+  stack?: import('./stackup').StackRow[];
 }
 
 export const verdict = (value: number | null, op: CheckOp, limit: number): boolean | null =>

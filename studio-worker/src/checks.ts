@@ -24,6 +24,21 @@ export interface CheckResult { value: number | null; unit: string; basis: "mesh"
 export interface Check {
   id: string; name: string; kind: (typeof CHECK_KINDS)[number]; metric: string; op: ">=" | "<="; limit: number; unit: string;
   targets: string[]; nodes: string[]; created_at: string; last: CheckResult | null;
+  /** A stack-up check's dimension chain (nominal, + and − tolerances, direction), so it can be re-run and read. */
+  stack?: StackRow[];
+}
+export interface StackRow { name: string; nominal: number; plus: number; minus: number; sign: 1 | -1 }
+
+function cleanStack(v: unknown): StackRow[] | undefined {
+  if (!Array.isArray(v)) return undefined;
+  const rows = v.slice(0, 200).flatMap((r): StackRow[] => {
+    if (!r || typeof r !== "object") return [];
+    const o = r as Json;
+    const nominal = finite(o.nominal), plus = finite(o.plus), minus = finite(o.minus);
+    if (nominal === null || plus === null || minus === null) return [];
+    return [{ name: text(o.name, 60), nominal, plus: Math.abs(plus), minus: Math.abs(minus), sign: o.sign === -1 ? -1 : 1 }];
+  }).slice(0, 30);
+  return rows.length ? rows : undefined;
 }
 
 const text = (v: unknown, max: number): string => {
@@ -53,7 +68,8 @@ export function cleanCheck(v: unknown): Check | null {
       at: iso(l.at), fingerprint: text(l.fingerprint, CHECK_LIMITS.fingerprint), revision: Number.isInteger(l.revision) ? (l.revision as number) : null };
   }
   return { id, name: text(c.name, CHECK_LIMITS.name) || "Check", kind, metric: text(c.metric, CHECK_LIMITS.metric), op, limit, unit: text(c.unit, CHECK_LIMITS.unit),
-    targets: list(c.targets, CHECK_LIMITS.targets, CHECK_LIMITS.target), nodes: list(c.nodes, CHECK_LIMITS.nodes, CHECK_LIMITS.node), created_at: iso(c.created_at), last };
+    targets: list(c.targets, CHECK_LIMITS.targets, CHECK_LIMITS.target), nodes: list(c.nodes, CHECK_LIMITS.nodes, CHECK_LIMITS.node), created_at: iso(c.created_at), last,
+    ...(kind === "stackup" && cleanStack(c.stack) ? { stack: cleanStack(c.stack) } : {}) };
 }
 
 export function parseChecks(data: string | null | undefined): Check[] {

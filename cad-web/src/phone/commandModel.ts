@@ -72,6 +72,6 @@ export function search(state: AppState, query: string): Command[] {
 export const VIEW_GROUPS: Group[] = [
   { title: 'Camera', items: ['view.fit', 'inspect.zoomSelection', 'view.iso', 'view.front', 'view.back', 'view.left', 'view.right', 'view.top', 'view.bottom', 'view.projection'] },
   { title: 'Display', items: ['view.style.shaded-edges', 'view.style.shaded', 'view.style.hidden-line', 'view.style.wireframe', 'view.style.xray'] },
-  { title: 'Inspect', items: ['inspect.section', 'inspect.measure', 'inspect.clearance', 'inspect.mass', 'inspect.wall', 'inspect.profile', 'assemble.explode', 'visibility.isolate', 'visibility.showAll', 'visibility.toggle'] },
+  { title: 'Inspect', items: ['inspect.section', 'inspect.measure', 'inspect.clearance', 'inspect.mass', 'inspect.wall', 'inspect.profile', 'inspect.stackup', 'assemble.explode', 'visibility.isolate', 'visibility.showAll', 'visibility.toggle'] },
   { title: 'Show', items: ['view.present', 'view.grid', 'view.origin', 'view.shadows', 'export.image', 'app.fullscreen'] },
 ];

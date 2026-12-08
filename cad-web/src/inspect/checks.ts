@@ -11,6 +11,7 @@ import type { ModelRuntime } from '@/viewport/model';
 import { addCheck, fingerprint, newCheckId, withResult, type CheckOp, type SavedCheck } from './checkMath';
 import { clearanceResult, massResult, soupOf, wallResult, wholeModel, type Target } from './run';
 import { soupBox } from './core';
+import { stackup, type StackRow } from './stackup';
 import type { InspectResult } from './state';
 
 interface ChecksState {
@@ -95,6 +96,11 @@ export function refreshStale() {
 /** Runs one check on the model now (fast, on the mesh): the check with its new result, or a reason it can't run. */
 export function runCheck(check: SavedCheck): SavedCheck | string {
   const model = viewer.model;
+  if (check.kind === 'stackup') {
+    if (!check.stack?.length) return 'This stack-up check has no dimensions.';
+    const r = stackup(check.stack);
+    return withResult(check, check.metric === 'rss_min' ? r.rss.min : r.worst.min, 'exact', 'stack', get().doc.saved?.revision ?? null);
+  }
   if (!model) return 'There’s no geometry yet.';
   if (check.kind !== 'clearance' && check.kind !== 'mass' && check.kind !== 'wall') return 'Re-run this check from its own tool.';
   const targets = targetsFor(model, check);
@@ -121,17 +127,18 @@ export async function rerunChecks(ids?: string[]) {
 }
 
 /** Pins an Inspect result as a check with a limit (in the result's own unit: mm or g). */
-export async function pinCheck(result: InspectResult, op: CheckOp, limit: number, name: string, nodes: string[]): Promise<boolean> {
+export async function pinCheck(result: InspectResult, op: CheckOp, limit: number, name: string, nodes: string[], stack?: StackRow[]): Promise<boolean> {
   const { checks, documentId, canWrite } = useChecks.getState();
   if (!documentId) { toast('info', 'Checks', 'Save the design first: checks are kept with a saved design.'); return false; }
   if (!canWrite) { toast('info', 'Checks', 'You’re a Reviewer here, so checks can’t be added.'); return false; }
   const model = viewer.model;
   const base: SavedCheck = {
-    id: newCheckId(), name: name.trim().slice(0, 80) || result.title, kind: result.mode, metric: result.mode === 'clearance' ? 'gap' : result.mode === 'mass' ? 'mass' : 'min_wall',
-    op, limit, unit: result.unit, targets: nodes.length ? result.targets : [], nodes, created_at: new Date().toISOString(), last: null,
+    id: newCheckId(), name: name.trim().slice(0, 80) || result.title, kind: result.mode, metric: result.mode === 'clearance' ? 'gap' : result.mode === 'mass' ? 'mass' : result.mode === 'stackup' ? 'worst_min' : 'min_wall',
+    op, limit, unit: result.unit, targets: nodes.length || result.mode === 'stackup' || result.mode === 'profile' ? result.targets : [], nodes, created_at: new Date().toISOString(), last: null,
+    ...(result.mode === 'stackup' && stack?.length ? { stack } : {}),
   };
-  const targets = model ? targetsFor(model, base) : null;
-  const pinned = withResult(base, result.value, result.basis, targets ? printOf(targets) : '', get().doc.saved?.revision ?? null);
+  const targets = model && result.mode !== 'stackup' && result.mode !== 'profile' ? targetsFor(model, base) : null;
+  const pinned = withResult(base, result.value, result.basis, result.mode === 'stackup' ? 'stack' : targets ? printOf(targets) : '', get().doc.saved?.revision ?? null);
   const next = addCheck(checks, pinned);
   if (typeof next === 'string') { toast('warning', 'Checks', next); return false; }
   const saved = await persist(next);

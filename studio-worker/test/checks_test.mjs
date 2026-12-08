@@ -115,6 +115,17 @@ const check = (over = {}) => ({ id: "chk_gap1", name: "Rail to ring gap", kind: 
   assert.equal(bad.result.isError, true);
   ok("agents read checks (units, basis, pass) through the agent API and list_checks; no write path");
 }
+// C4b. a stack-up check keeps its dimension chain (cleaned, at most 30 rows); other kinds don't carry one
+{
+  const stack = [{ name: "Housing", nominal: 30.5, plus: 0.2, minus: -0.2, sign: 1, note: "x" }, { name: "Part", nominal: 10, plus: 0.1, minus: 0.1, sign: -1 }, { name: "bad", nominal: "1" }];
+  const r = await web("PUT", `/studio/checks/${DOC}`, { body: { checks: [check({ id: "chk_stack1", kind: "stackup", metric: "worst_min", stack }), check({ id: "chk_gap2", stack })] } });
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.json.checks[0].stack, [{ name: "Housing", nominal: 30.5, plus: 0.2, minus: 0.2, sign: 1 }, { name: "Part", nominal: 10, plus: 0.1, minus: 0.1, sign: -1 }]);
+  assert.equal("stack" in r.json.checks[1], false);
+  const many = await web("PUT", `/studio/checks/${DOC}`, { body: { checks: [check({ id: "chk_stack2", kind: "stackup", stack: Array.from({ length: 50 }, () => ({ name: "d", nominal: 1, plus: 0, minus: 0, sign: 1 })) })] } });
+  assert.equal(many.json.checks[0].stack.length, 30);
+  ok("stack-up checks keep a cleaned dimension chain of at most 30 rows");
+}
 // C5. wiring: the session gate covers the route, the agent route checks the document first, no outbound call or CAD wake
 {
   const idx = fs.readFileSync(path.join(root, "src", "index.ts"), "utf8");

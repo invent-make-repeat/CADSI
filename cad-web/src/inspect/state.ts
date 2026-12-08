@@ -7,9 +7,9 @@ import { create } from 'zustand';
 import { touchCommands } from '@/commandEpoch';
 import type { Basis, V3 } from './core';
 
-export type InspectMode = 'clearance' | 'mass' | 'wall' | 'profile';
+export type InspectMode = 'clearance' | 'mass' | 'wall' | 'profile' | 'stackup';
 
-export const INSPECT_TITLES: Record<InspectMode, string> = { clearance: 'Clearance', mass: 'Mass properties', wall: 'Wall thickness', profile: 'Profile section' };
+export const INSPECT_TITLES: Record<InspectMode, string> = { clearance: 'Clearance', mass: 'Mass properties', wall: 'Wall thickness', profile: 'Profile section', stackup: 'Stack-up' };
 
 export interface InspectRow { label: string; value: string; emphasis?: boolean; title?: string }
 /** What the viewport marks: a dimension line, a point (centre of gravity), and sampled clash points (with their cell size). */

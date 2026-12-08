@@ -9,6 +9,7 @@ import { verdict, type CheckOp } from './checkMath';
 import { pinCheck, useChecks } from './checks';
 import { targetsOf } from './run';
 import type { InspectResult } from './state';
+import { useStackup } from './stackupState';
 
 /**
  * Pin an Inspect result as a saved check: a comparison and a limit (gap and wall in the display length unit, mass in kg),
@@ -19,6 +20,7 @@ export default function PinCheck({ result }: { result: InspectResult }) {
   const documentId = useApp((s) => s.doc.saved?.id ?? null);
   const canWrite = useChecks((s) => s.canWrite);
   const [op, setOp] = useState<CheckOp>(result.mode === 'mass' ? '<=' : '>=');
+  const what = result.mode === 'stackup' ? 'worst-case minimum' : result.mode === 'profile' ? 'thinnest wall' : result.mode === 'mass' ? 'mass' : result.mode === 'wall' ? 'thinnest wall' : 'gap';
   const [limit, setLimit] = useState('');
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
@@ -33,17 +35,18 @@ export default function PinCheck({ result }: { result: InspectResult }) {
   if (!canWrite) return null;
   const pin = async () => {
     setBusy(true);
-    const nodes = result.targets[0] === 'Whole model' || !viewer.model ? [] : targetsOf(viewer.model, useApp.getState().selection).map((t) => t.node);
-    const ok = await pinCheck(result, op, typed * factor, name || result.title, nodes);
+    const own = result.mode === 'stackup' || result.mode === 'profile';
+    const nodes = own || result.targets[0] === 'Whole model' || !viewer.model ? [] : targetsOf(viewer.model, useApp.getState().selection).map((t) => t.node);
+    const ok = await pinCheck(result, op, typed * factor, name || result.title, nodes, result.mode === 'stackup' ? useStackup.getState().rows : undefined);
     setBusy(false);
     if (ok) { setLimit(''); setName(''); }
   };
   return (
     <div data-pin-check>
       <div className={own.pin}>
-        <select aria-label="Comparison" value={op} onChange={(e) => setOp(e.target.value as CheckOp)}>
-          <option value=">=">at least</option>
-          <option value="<=">at most</option>
+        <select aria-label="Comparison" value={op} onChange={(e) => setOp(e.target.value as CheckOp)} title={`The ${what} must be at least or at most the limit`}>
+          <option value=">=">{what} ≥</option>
+          <option value="<=">{what} ≤</option>
         </select>
         <input aria-label={`Limit in ${unitLabel}`} inputMode="decimal" placeholder={`Limit, ${unitLabel}`} value={limit} onChange={(e) => setLimit(e.target.value)} />
         <Button size="sm" variant="secondary" disabled={!valid || busy} onClick={() => { void pin(); }} title="Keep this result as a check with a pass/fail limit. Checks re-run on every save.">

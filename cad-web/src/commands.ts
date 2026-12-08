@@ -10,7 +10,7 @@ import { setThemeChoice } from '@/state/theme';
 import { openSettings, settingsSections } from '@/settings/registry';
 import { feedbackEnabled, openBugReport, openFeatureRequest, openMyReports } from '@/feedback/feedback';
 import { openRmfgOrders } from '@/lib/rmfgOrders';
-import { Bolt, Box, Bug, Camera, CircleHelp, Code2, Download, Expand, ExternalLink, Eye, EyeOff, Factory, FileCode, FilePlus2, FileText, Focus, FolderOpen, GitBranch, GitBranchPlus, GitMerge, Grid3x3, Import, Inbox, Keyboard, Layers3, Library, Lightbulb, Maximize2, MessageSquare, Moon, Move3d, Package, PackagePlus, Palette, PanelLeft, PanelRight, PenLine, Play, Plug, Presentation, RefreshCw, Save, ScanSearch, Settings, Share2, Sparkles, Square, Store, Variable, Workflow, X, Ruler, Scale, BoxSelect, Spline } from 'lucide-react';
+import { Bolt, Box, Bug, Camera, CircleHelp, Code2, Download, Expand, ExternalLink, Eye, EyeOff, Factory, FileCode, FilePlus2, FileText, Focus, FolderOpen, GitBranch, GitBranchPlus, GitMerge, Grid3x3, Import, Inbox, Keyboard, Layers3, Library, Lightbulb, Maximize2, MessageSquare, Moon, Move3d, Package, PackagePlus, Palette, PanelLeft, PanelRight, PenLine, Play, Plug, Presentation, RefreshCw, Save, ScanSearch, Settings, Share2, Sparkles, Square, Store, Variable, Workflow, X, Ruler, Scale, BoxSelect, Spline, Sigma } from 'lucide-react';
 import {
   FitIcon, HiddenLineIcon, MaterialIcon, MeasureIcon, OrthoIcon, OriginIcon, PerspectiveIcon, SectionIcon, ShadedEdgesIcon, ShadedIcon,
   WireframeIcon, XrayIcon,
@@ -119,7 +119,7 @@ const modelable = (state: AppState) => state.doc.kind === 'part' || (state.doc.k
   ? state.doc.activeFile.startsWith('components/') || 'Choose a component to edit first (Components in the browser).'
   : 'Sketches and features belong in parts and designs.');
 
-const INSPECT_ICONS: Record<InspectMode, IconType> = { clearance: Ruler as IconType, mass: Scale as IconType, wall: BoxSelect as IconType, profile: Spline as IconType };
+const INSPECT_ICONS: Record<InspectMode, IconType> = { clearance: Ruler as IconType, mass: Scale as IconType, wall: BoxSelect as IconType, profile: Spline as IconType, stackup: Sigma as IconType };
 const inspectCommand = (mode: InspectMode, label: string, description: string): Command => ({
   id: `inspect.${mode}`, label, short: label.split(' ')[0], icon: INSPECT_ICONS[mode], category: 'Inspect', description,
   run: () => toggleInspect(mode), enabled: needsModel, active: () => useInspect.getState().mode === mode,
@@ -221,6 +221,7 @@ export const baseCommands: Command[] = [
   inspectCommand('mass', 'Mass properties', 'Mass, centre of gravity and inertia of what is selected (or the whole model) from each body’s material; Exact uses the CAD server’s solids.'),
   { ...inspectCommand('profile', 'Profile section', 'Section properties of an extrusion profile (the open sketch, or a picked flat face): area, centroid, Ixx, Iyy, J, thinnest wall, corner radii and tongue ratio, with the weakest spot marked.'),
     enabled: (state: AppState) => !!state.displayed || useSketch.getState().active || 'Open a sketch or pick a flat face.' },
+  { ...inspectCommand('stackup', 'Stack-up', 'Tolerance stack-up: a chain of dimensions with ± tolerances, worst case and RSS, savable as a check.'), enabled: () => true },
   inspectCommand('wall', 'Wall thickness', 'The thinnest wall of a body (or the whole model), marked in the view. Measured on the displayed mesh.'),
   { id: 'inspect.zoomSelection', label: 'Zoom to selection', icon: ScanSearch, category: 'View', shortcut: 'Z', keys: ['z'], run: zoomToSelection, enabled: needsModel },
 
@@ -440,7 +441,7 @@ export const RIBBONS: Record<Workspace, RibbonGroup[]> = {
     { title: 'Construct', items: [{ menu: 'construct', label: 'Plane', icon: OriginIcon, items: ['model.plane', 'construct.plane', 'construct.midplane', 'construct.points'] }] },
     { title: 'Assemble', priority: MID, items: ['assemble.explode', 'motion.explode', 'assemble.openPart'], visible: (state) => state.doc.kind === 'design' },
     // Frequent tools stay on the ribbon; the analysis tools share one dropdown.
-    { title: 'Inspect', priority: MID, items: ['inspect.measure', 'inspect.section', { menu: 'analyze', label: 'Analyze', icon: Ruler as IconType, items: ['inspect.clearance', 'inspect.mass', 'inspect.wall', 'inspect.profile'] }] },
+    { title: 'Inspect', priority: MID, items: ['inspect.measure', 'inspect.section', { menu: 'analyze', label: 'Analyze', icon: Ruler as IconType, items: ['inspect.clearance', 'inspect.mass', 'inspect.wall', 'inspect.profile', 'inspect.stackup'] }] },
     { title: 'Visibility', priority: MID, items: ['visibility.isolate', 'visibility.showAll'], visible: (state) => state.displayed?.kind === 'design' },
     { title: 'Parts', items: ['insert.standardPart', 'insert.library', 'insert.mcmaster'] },
   ],
