@@ -75,5 +75,6 @@ export const SKETCH_RIBBON: RibbonGroup[] = [
   { title: 'Constrain', priority: HIGH, items: ['sketch.dimension', 'sketch.c.coincident', 'sketch.c.horizontal', 'sketch.c.vertical', 'sketch.c.parallel', 'sketch.c.perpendicular',
     'sketch.c.tangent', 'sketch.c.equal', { menu: 'more', label: 'More', icon: SymmetricIcon, items: ['sketch.c.symmetric', 'sketch.c.midpoint', 'sketch.c.concentric', 'sketch.c.collinear', 'sketch.c.fix'] }] },
   { title: 'Edit', priority: MID, items: ['sketch.trim', 'sketch.construction', 'sketch.delete', 'sketch.undo', 'sketch.redo'] },
+  { title: 'Inspect', priority: MID, items: ['inspect.profile'] },
   { title: 'Sketch', priority: KEEP + 1, items: ['sketch.finish', 'sketch.cancel'] },
 ];

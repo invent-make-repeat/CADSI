@@ -6,7 +6,7 @@ import { viewer } from '@/viewport/viewer';
 import styles from '@/viewport/Viewport.module.css';
 import { useInspect } from './state';
 
-/** Colour-blind-safe marks: blue for a gap or a centre of gravity, orange for where parts overlap. */
+/** Colour-blind-safe marks: blue for a gap, a wall or a centre of gravity, orange for overlaps and weak spots. */
 const BLUE = '#4ea3e8', ORANGE = '#f08a24';
 
 /** The Inspect tool's marks in the view: the gap or wall as a dimension line, the centre of gravity, sampled overlap. */
@@ -47,6 +47,18 @@ export default function InspectLayer() {
         </group>
       )}
       {clash && <primitive object={clash} />}
+      {marks.outline?.map((loop, i) => (
+        <Line key={`o${i}`} points={[...loop, loop[0]]} color={BLUE} lineWidth={1.5} transparent opacity={0.7} depthTest={false} renderOrder={31} />
+      ))}
+      {marks.weak?.map((spot, i) => (
+        <group key={`w${i}`}>
+          {spot.b && <Line points={[spot.a, spot.b]} color={ORANGE} lineWidth={2.5} dashed dashSize={r * 2} gapSize={r} depthTest={false} renderOrder={33} />}
+          <mesh position={spot.a} renderOrder={34} raycast={() => {}}><sphereGeometry args={[r * 0.9, 12, 8]} /><meshBasicMaterial color={ORANGE} depthTest={false} /></mesh>
+          <Html position={spot.b ? new THREE.Vector3(...spot.a).lerp(new THREE.Vector3(...spot.b), 0.5) : spot.a} center zIndexRange={[20, 10]} style={{ pointerEvents: 'none', transform: 'translateY(-16px)' }}>
+            <div className={styles.dimension} data-tone="warning">{spot.label}</div>
+          </Html>
+        </group>
+      ))}
     </group>
   );
 }

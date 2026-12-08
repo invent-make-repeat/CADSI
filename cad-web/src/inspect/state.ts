@@ -7,13 +7,19 @@ import { create } from 'zustand';
 import { touchCommands } from '@/commandEpoch';
 import type { Basis, V3 } from './core';
 
-export type InspectMode = 'clearance' | 'mass' | 'wall';
+export type InspectMode = 'clearance' | 'mass' | 'wall' | 'profile';
 
-export const INSPECT_TITLES: Record<InspectMode, string> = { clearance: 'Clearance', mass: 'Mass properties', wall: 'Wall thickness' };
+export const INSPECT_TITLES: Record<InspectMode, string> = { clearance: 'Clearance', mass: 'Mass properties', wall: 'Wall thickness', profile: 'Profile section' };
 
 export interface InspectRow { label: string; value: string; emphasis?: boolean; title?: string }
 /** What the viewport marks: a dimension line, a point (centre of gravity), and sampled clash points (with their cell size). */
-export interface InspectMarks { line?: { a: V3; b: V3; label: string } | null; point?: V3 | null; clash?: { points: V3[]; cell: number } | null }
+export interface InspectMarks {
+  line?: { a: V3; b: V3; label: string } | null; point?: V3 | null; clash?: { points: V3[]; cell: number } | null;
+  /** Weak spots, orange: a line (a tongue's mouth) or a point (a sharp inside corner), each labelled. */
+  weak?: { a: V3; b?: V3; label: string }[];
+  /** A closed outline drawn on the sketch or face (the profile measured). */
+  outline?: V3[][];
+}
 
 export interface InspectResult {
   mode: InspectMode;

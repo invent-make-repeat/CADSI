@@ -11,6 +11,8 @@ import { lengthText, mass as massText, num, volumeText } from '@/lib/format';
 import { currentAssignments, assignmentOf, density, materialRecord } from '@/lib/materials';
 import { bodyOfFace } from '@/modeling/bodies';
 import { clearance, combineMass, massProperties, principal, wallThickness, type MassPart, type Soup, type V3 } from './core';
+import { corners, minWall, regions, sectionProps, tongue, torsion } from '@/profile/section';
+import { faceSource, sketchSource, toWorld, type ProfileSource } from '@/profile/source';
 import { useInspect, INSPECT_TITLES, type InspectMode, type InspectResult, type InspectRow } from './state';
 
 export const MESH_NOTE = 'Fast: measured on the displayed mesh, which approximates curved faces. Close, not exact.';
@@ -162,6 +164,47 @@ export function wallResult(targets: Target[], version: number): InspectResult | 
   };
 }
 
+const area = (value: number) => units() === 'in' ? `${num(value / 645.16, 5)} in²` : `${num(value, 4)} mm²`;
+const moment = (value: number) => units() === 'in' ? `${num(value / 416231.43, 5)} in⁴` : `${num(value, 5)} mm⁴`;
+const uv = (p: [number, number]) => p.map((v) => num(units() === 'in' ? v / 25.4 : v, units() === 'in' ? 4 : 3)).join(', ') + ` ${units()}`;
+
+/** Profile section of the open sketch's closed profile, or of a picked flat face. */
+export function profileResult(source: ProfileSource, version: number): InspectResult | string {
+  const rs = regions(source.loops);
+  if (!rs.length) return source.from === 'sketch' ? 'The sketch has no closed profile yet.' : 'That face has no closed outline.';
+  const props = sectionProps(rs);
+  const twist = torsion(rs);
+  const wall = minWall(rs);
+  const corner = corners(rs);
+  const worst = tongue(rs);
+  const w = (p: [number, number]) => toWorld(source, p);
+  const radius = (spot: { value: number } | null, sharp: number) => !spot ? '—' : spot.value === 0 ? `Sharp (${sharp} corner${sharp === 1 ? '' : 's'})` : len(spot.value);
+  const rows: InspectRow[] = [
+    { label: 'Area', value: area(props.area), emphasis: true },
+    { label: 'Centroid', value: uv(props.centroid), title: source.from === 'sketch' ? 'In sketch coordinates' : 'In a frame on the face (origin at a corner of its mesh)' },
+    { label: 'Ixx, Iyy', value: `${moment(props.ixx)}, ${moment(props.iyy)}`, title: 'Second moments of area about the centroid, along the sketch axes' },
+    { label: 'Ixy', value: moment(props.ixy) },
+    { label: 'Principal I₁, I₂', value: `${moment(props.i1)}, ${moment(props.i2)} at ${num(props.angle, 3)}°`, title: 'Largest and smallest, and the angle of I₁ from the x axis' },
+    { label: 'J (torsion)', value: `≈ ${moment(twist.j)}`, title: `Numerical: ${twist.method}. Saint-Venant torsion; about 1% on smooth shapes.` },
+    { label: 'Thinnest wall', value: wall ? len(wall.value) : '—', emphasis: !!wall },
+    { label: 'Inside corner radius', value: radius(corner.inside, corner.sharpInside), title: 'Smallest concave corner (where a die tongue or a tool wears)' },
+    { label: 'Outside corner radius', value: radius(corner.outside, corner.sharpOutside) },
+    { label: 'Tongue ratio', value: worst ? `${num(worst.ratio, 3)} (${area(worst.area)} ÷ ${len(worst.mouth)}²)` : 'No open cavity', title: 'Worst opening in the outline: its area ÷ its mouth width squared (mouth: the straight line across it). Extruders treat about 3 and up as hard.' },
+  ];
+  const weak: NonNullable<InspectResult['marks']['weak']> = [];
+  if (worst) weak.push({ a: w(worst.a), b: w(worst.b), label: `tongue ${num(worst.ratio, 2)}` });
+  if (corner.inside && corner.inside.value === 0) weak.push({ a: w(corner.inside.at), label: 'sharp inside corner' });
+  else if (corner.inside) weak.push({ a: w(corner.inside.at), label: `R ${len(corner.inside.value)}` });
+  return {
+    mode: 'profile', title: source.label, rows, basis: source.curved ? 'mesh' : 'exact',
+    basisNote: source.curved ? 'Curves are measured as the fine polylines drawn for them (sketch arcs in 64 segments per turn, faces as tessellated), so area and moments are very close, not exact. J is numerical either way.'
+      : 'Area, centroid and moments are exact for these straight-line profiles. J is numerical (stress function on a grid).',
+    marks: { point: w(props.centroid), line: wall?.to ? { a: w(wall.at), b: w(wall.to), label: `wall ${len(wall.value)}` } : null, weak,
+      outline: rs.flatMap((r) => [r.outer, ...r.holes]).map((loop) => loop.map(w)) },
+    value: wall?.value ?? null, unit: 'mm', version, targets: [source.label],
+  };
+}
+
 /** What the open tool needs picked, or null when it can run. */
 export function needs(mode: InspectMode, count: number): string | null {
   if (mode === 'clearance') return count === 2 ? null : count < 2 ? `Pick two bodies or components (${count} of 2).` : 'Pick exactly two bodies or components.';
@@ -172,6 +215,7 @@ export function needs(mode: InspectMode, count: number): string | null {
 export function runInspect(): void {
   const { mode } = useInspect.getState();
   const model = viewer.model;
+  if (mode === 'profile') { runProfile(); return; }
   if (!mode || !model) return;
   const state = get();
   const picked = targetsOf(model, state.selection);
@@ -184,5 +228,22 @@ export function runInspect(): void {
     else useInspect.setState({ result, error: null });
   } catch (error) {
     useInspect.setState({ result: null, error: `${INSPECT_TITLES[mode]} couldn’t be measured: ${(error as Error).message}` });
+  }
+}
+
+function runProfile() {
+  const model = viewer.model;
+  const state = get();
+  let source: ProfileSource | string | null = sketchSource();
+  if (!source) {
+    const face = state.selection.find((pick) => pick.kind === 'face');
+    source = face && face.kind === 'face' && model ? faceSource(model, face) : 'Open a sketch with a closed profile, or pick a flat face (the end of an extrusion).';
+  }
+  try {
+    const result = typeof source === 'string' ? source : profileResult(source, state.modelVersion);
+    if (typeof result === 'string') useInspect.setState({ result: null, error: result });
+    else useInspect.setState({ result, error: null });
+  } catch (error) {
+    useInspect.setState({ result: null, error: `The profile couldn’t be measured: ${(error as Error).message}` });
   }
 }

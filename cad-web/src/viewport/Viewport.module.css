@@ -365,3 +365,4 @@
 /* Electronics: the view switcher owns the top centre, so status chips sit below it. */
 /* Electronics: the view switcher and the board's own tools (route, Move parts, layers) hold the top two rows. */
 .viewport[data-electronics] .stale, .viewport[data-electronics] .busyChip { top: 98px; }
+.dimension[data-tone='warning'] { background: #f08a24; color: #1f1203; }

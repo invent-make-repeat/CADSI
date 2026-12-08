@@ -17,6 +17,7 @@ import { useDrawingTool, TOOL_TITLES } from '@/drawing/tools';
 import { ANALYSIS_TITLES, useSurfaceAnalysis } from '@/workspaces/surface/state';
 import { useAppearanceTool } from '@/materials/actions';
 import { useInspect, INSPECT_TITLES } from '@/inspect/state';
+import { useSketch } from '@/sketch/session';
 import { TOOL_ICONS } from '@/drawing/toolIcons';
 import { OP_LABEL } from '@/workspaces/manufacture/cam/program';
 import { SPECS } from '@/modeling/specs';
@@ -45,7 +46,7 @@ export function activeTools(state: AppState = get(), dialog = useFeatureDialog.g
   if (state.doc.open && state.displayed && useAppearanceTool.getState().open) tools.push({ id: 'appearance', title: 'Appearance', icon: Palette as IconType });
   // The Inspect tools (Clearance, Mass, Wall thickness): their card.
   const inspecting = useInspect.getState().mode;
-  if (state.displayed && inspecting) tools.push({ id: 'inspect', title: INSPECT_TITLES[inspecting], icon: MeasureIcon });
+  if ((state.displayed || (inspecting === 'profile' && useSketch.getState().active)) && inspecting) tools.push({ id: 'inspect', title: INSPECT_TITLES[inspecting], icon: MeasureIcon });
   if (state.displayed && state.tool === 'measure') tools.push({ id: 'measure', title: 'Measure', icon: MeasureIcon });
   // A saved section view shown from the tree is fixed: no options to show, the dock stays where it was.
   if (state.displayed && state.section.enabled && !state.section.saved) tools.push({ id: 'section', title: 'Section analysis', icon: SectionIcon });

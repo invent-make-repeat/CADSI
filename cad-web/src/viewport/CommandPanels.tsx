@@ -29,6 +29,7 @@ import { useSurfaceAnalysis } from '@/workspaces/surface/state';
 import AppearancePanel from '@/materials/AppearancePanel';
 import { useAppearanceTool } from '@/materials/actions';
 import InspectPanel from '@/inspect/InspectPanel';
+import { useSketch } from '@/sketch/session';
 import { useInspect } from '@/inspect/state';
 import styles from './Viewport.module.css';
 
@@ -220,6 +221,7 @@ export default function CommandPanels() {
   const docOpen = useApp((state) => state.doc.open);
   const workspace = useApp((state) => state.workspace);
   const hasModel = useApp((state) => !!state.displayed);
+  const sketchOpen = useSketch((state) => state.active);
   const toolPart = useFromPart((state) => state.open);
   const camEditor = useCam((state) => !!state.editor);
   const analysing = useSurfaceAnalysis((state) => !!state.mode) && workspace === 'design';
@@ -235,7 +237,7 @@ export default function CommandPanels() {
         {hasModel && exploding && <ExplodePanel key="explode" />}
         {hasModel && explodeSteps && <ExplodeToolPanel key="explode-steps" />}
         {docOpen && hasModel && appearance && <AppearancePanel key="appearance" />}
-        {hasModel && inspecting && <InspectPanel key="inspect" />}
+        {(hasModel || sketchOpen) && inspecting && <InspectPanel key="inspect" />}
         {hasModel && measuring && <MeasurePanel key="measure" />}
         {hasModel && section && <SectionPanel key="section" />}
         {hasModel && analysing && <AnalysisPanel key="surface-analysis" />}
