@@ -10,7 +10,7 @@ import { setThemeChoice } from '@/state/theme';
 import { openSettings, settingsSections } from '@/settings/registry';
 import { feedbackEnabled, openBugReport, openFeatureRequest, openMyReports } from '@/feedback/feedback';
 import { openRmfgOrders } from '@/lib/rmfgOrders';
-import { Bolt, Box, Bug, Camera, CircleHelp, Code2, Download, Expand, ExternalLink, Eye, EyeOff, Factory, FileCode, FilePlus2, FileText, Focus, FolderOpen, GitBranch, GitBranchPlus, GitMerge, Grid3x3, Import, Inbox, Keyboard, Layers3, Library, Lightbulb, Maximize2, MessageSquare, Moon, Move3d, Package, PackagePlus, Palette, PanelLeft, PanelRight, PenLine, Play, Plug, Presentation, RefreshCw, Save, ScanSearch, Settings, Share2, Sparkles, Square, Store, Variable, Workflow, X } from 'lucide-react';
+import { Bolt, Box, Bug, Camera, CircleHelp, Code2, Download, Expand, ExternalLink, Eye, EyeOff, Factory, FileCode, FilePlus2, FileText, Focus, FolderOpen, GitBranch, GitBranchPlus, GitMerge, Grid3x3, Import, Inbox, Keyboard, Layers3, Library, Lightbulb, Maximize2, MessageSquare, Moon, Move3d, Package, PackagePlus, Palette, PanelLeft, PanelRight, PenLine, Play, Plug, Presentation, RefreshCw, Save, ScanSearch, Settings, Share2, Sparkles, Square, Store, Variable, Workflow, X, Ruler, Scale, BoxSelect } from 'lucide-react';
 import {
   FitIcon, HiddenLineIcon, MaterialIcon, MeasureIcon, OrthoIcon, OriginIcon, PerspectiveIcon, SectionIcon, ShadedEdgesIcon, ShadedIcon,
   WireframeIcon, XrayIcon,
@@ -55,6 +55,7 @@ import { useCircuit } from '@/workspaces/electronics/state';
 import { openDocs, openWhatsNew } from '@/lib/docs';
 import { askText } from '@/ui/confirm';
 import { librariesUsable, openLibraries } from '@/state/libraries';
+import { toggleInspect, useInspect, type InspectMode } from '@/inspect/state';
 
 export type IconType = ComponentType<{ size?: number; strokeWidth?: number; className?: string }>;
 
@@ -116,6 +117,12 @@ const viewCommand = (view: StandardView, label: string, key: string): Command =>
 const modelable = (state: AppState) => state.doc.kind === 'part' || (state.doc.kind === 'design'
   ? state.doc.activeFile.startsWith('components/') || 'Choose a component to edit first (Components in the browser).'
   : 'Sketches and features belong in parts and designs.');
+
+const INSPECT_ICONS: Record<InspectMode, IconType> = { clearance: Ruler as IconType, mass: Scale as IconType, wall: BoxSelect as IconType };
+const inspectCommand = (mode: InspectMode, label: string, description: string): Command => ({
+  id: `inspect.${mode}`, label, short: label.split(' ')[0], icon: INSPECT_ICONS[mode], category: 'Inspect', description,
+  run: () => toggleInspect(mode), enabled: needsModel, active: () => useInspect.getState().mode === mode,
+});
 
 export const baseCommands: Command[] = [
   // Document
@@ -209,6 +216,9 @@ export const baseCommands: Command[] = [
   // Inspect
   { id: 'inspect.measure', label: 'Measure', icon: MeasureIcon, category: 'Inspect', shortcut: 'M', keys: ['m'], description: 'Distances, angles, radii and areas between faces, edges and vertices.', run: () => toggleTool('measure'), enabled: (state) => (state.doc.kind === 'circuit' && state.circuitView !== '3d' ? 'Measure the board in the 3D view (the PCB view has its own ruler).' : needsModel(state)), active: (state) => state.tool === 'measure' },
   { id: 'inspect.section', label: 'Section analysis', short: 'Section', icon: SectionIcon, category: 'Inspect', shortcut: 'X', keys: ['x'], description: 'Cut the model with a plane to see inside, with hatched caps. Opens on the plane facing your view.', run: toggleSection, enabled: needsModel, active: (state) => state.section.enabled },
+  inspectCommand('clearance', 'Clearance', 'Smallest gap between two bodies or components, or where they overlap (shaded), with Exact from the CAD server for parts of a design.'),
+  inspectCommand('mass', 'Mass properties', 'Mass, centre of gravity and inertia of what is selected (or the whole model) from each body’s material; Exact uses the CAD server’s solids.'),
+  inspectCommand('wall', 'Wall thickness', 'The thinnest wall of a body (or the whole model), marked in the view. Measured on the displayed mesh.'),
   { id: 'inspect.zoomSelection', label: 'Zoom to selection', icon: ScanSearch, category: 'View', shortcut: 'Z', keys: ['z'], run: zoomToSelection, enabled: needsModel },
 
   // Visibility
@@ -426,7 +436,8 @@ export const RIBBONS: Record<Workspace, RibbonGroup[]> = {
     { title: 'Pattern', priority: LOW, items: ['model.linear_pattern', 'model.circular_pattern', 'model.point_pattern', 'model.mirror'] },
     { title: 'Construct', items: [{ menu: 'construct', label: 'Plane', icon: OriginIcon, items: ['model.plane', 'construct.plane', 'construct.midplane', 'construct.points'] }] },
     { title: 'Assemble', priority: MID, items: ['assemble.explode', 'motion.explode', 'assemble.openPart'], visible: (state) => state.doc.kind === 'design' },
-    { title: 'Inspect', priority: MID, items: ['inspect.measure', 'inspect.section'] },
+    // Frequent tools stay on the ribbon; the analysis tools share one dropdown.
+    { title: 'Inspect', priority: MID, items: ['inspect.measure', 'inspect.section', { menu: 'analyze', label: 'Analyze', icon: Ruler as IconType, items: ['inspect.clearance', 'inspect.mass', 'inspect.wall'] }] },
     { title: 'Visibility', priority: MID, items: ['visibility.isolate', 'visibility.showAll'], visible: (state) => state.displayed?.kind === 'design' },
     { title: 'Parts', items: ['insert.standardPart', 'insert.library', 'insert.mcmaster'] },
   ],

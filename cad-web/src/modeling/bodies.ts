@@ -185,3 +185,15 @@ export function splitTuple(source: string): string[] | null {
   if (current.trim()) parts.push(current.trim());
   return parts;
 }
+
+/**
+ * The body a face mesh's face belongs to, and in a design the component (of its placed instance) whose body it is;
+ * null parts where it can't be told (a linked instance's faces, or a build without a modeling report).
+ */
+export function bodyOfFace(model: ModelRuntime, face: FaceInfo): { component: string | null; body: string | null; summary: ModelingResult | null } {
+  if (model.build.kind === 'part') { const summary = modelingOf(model.build); return { component: null, body: bodyAt(ranges(model.build), face.faceIndex), summary }; }
+  const instance = model.instanceOf(face.node);
+  if (!instance || instance.link) return { component: instance?.component ?? null, body: null, summary: null };
+  const summary = designOf(model.build)?.components[instance.component] ?? null;
+  return { component: instance.component, body: bodyAt(componentTable(summary), face.faceIndex), summary };
+}

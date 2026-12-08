@@ -1,0 +1,6 @@
+.basis { display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-xs); padding: 2px 7px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--text-2); }
+.basis[data-basis='exact'] { border-color: #3b82c4; color: #7fb6ea; }
+.basis[data-basis='mesh'] { border-color: #b8742a; color: #e0a35c; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.stale { font-size: var(--fs-xs); color: var(--text-3); margin-top: 6px; }

@@ -28,6 +28,8 @@ import AnalysisPanel from '@/workspaces/surface/AnalysisPanel';
 import { useSurfaceAnalysis } from '@/workspaces/surface/state';
 import AppearancePanel from '@/materials/AppearancePanel';
 import { useAppearanceTool } from '@/materials/actions';
+import InspectPanel from '@/inspect/InspectPanel';
+import { useInspect } from '@/inspect/state';
 import styles from './Viewport.module.css';
 
 const AXIS_COLORS: Record<Axis, string> = { x: 'var(--axis-x)', y: 'var(--axis-y)', z: 'var(--axis-z)' };
@@ -222,6 +224,7 @@ export default function CommandPanels() {
   const camEditor = useCam((state) => !!state.editor);
   const analysing = useSurfaceAnalysis((state) => !!state.mode) && workspace === 'design';
   const appearance = useAppearanceTool((state) => state.open);
+  const inspecting = useInspect((state) => !!state.mode);
   return (
     <div className={styles.commandStack}>
       <AnimatePresence>
@@ -232,6 +235,7 @@ export default function CommandPanels() {
         {hasModel && exploding && <ExplodePanel key="explode" />}
         {hasModel && explodeSteps && <ExplodeToolPanel key="explode-steps" />}
         {docOpen && hasModel && appearance && <AppearancePanel key="appearance" />}
+        {hasModel && inspecting && <InspectPanel key="inspect" />}
         {hasModel && measuring && <MeasurePanel key="measure" />}
         {hasModel && section && <SectionPanel key="section" />}
         {hasModel && analysing && <AnalysisPanel key="surface-analysis" />}

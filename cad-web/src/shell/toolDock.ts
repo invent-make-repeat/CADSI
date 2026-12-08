@@ -16,6 +16,7 @@ import { useCam } from '@/workspaces/manufacture/cam/state';
 import { useDrawingTool, TOOL_TITLES } from '@/drawing/tools';
 import { ANALYSIS_TITLES, useSurfaceAnalysis } from '@/workspaces/surface/state';
 import { useAppearanceTool } from '@/materials/actions';
+import { useInspect, INSPECT_TITLES } from '@/inspect/state';
 import { TOOL_ICONS } from '@/drawing/toolIcons';
 import { OP_LABEL } from '@/workspaces/manufacture/cam/program';
 import { SPECS } from '@/modeling/specs';
@@ -24,7 +25,7 @@ import type { IconType } from '@/commands';
 
 const ANALYSIS_ICONS: Record<string, IconType> = { zebra: Rows3 as IconType, curvature: Spline as IconType, draft: DraftIcon, continuity: TangentIcon };
 
-export type ToolId = 'sketch' | 'feature' | 'plane' | 'explode' | 'explodeSteps' | 'measure' | 'section' | 'analysis' | 'joint' | 'motion' | 'place' | 'toolpart' | 'cam' | 'drawing' | 'appearance';
+export type ToolId = 'sketch' | 'feature' | 'plane' | 'explode' | 'explodeSteps' | 'measure' | 'section' | 'analysis' | 'joint' | 'motion' | 'place' | 'toolpart' | 'cam' | 'drawing' | 'appearance' | 'inspect';
 export interface ActiveTool { id: ToolId; title: string; icon: IconType }
 
 export function activeTools(state: AppState = get(), dialog = useFeatureDialog.getState()): ActiveTool[] {
@@ -42,6 +43,9 @@ export function activeTools(state: AppState = get(), dialog = useFeatureDialog.g
   if (state.displayed && state.tool === 'explodeSteps') tools.push({ id: 'explodeSteps', title: 'Explode steps', icon: Layers });
   // Appearance (model.appearance): colour, finish, opacity of the part or some bodies, apart from their material.
   if (state.doc.open && state.displayed && useAppearanceTool.getState().open) tools.push({ id: 'appearance', title: 'Appearance', icon: Palette as IconType });
+  // The Inspect tools (Clearance, Mass, Wall thickness): their card.
+  const inspecting = useInspect.getState().mode;
+  if (state.displayed && inspecting) tools.push({ id: 'inspect', title: INSPECT_TITLES[inspecting], icon: MeasureIcon });
   if (state.displayed && state.tool === 'measure') tools.push({ id: 'measure', title: 'Measure', icon: MeasureIcon });
   // A saved section view shown from the tree is fixed: no options to show, the dock stays where it was.
   if (state.displayed && state.section.enabled && !state.section.saved) tools.push({ id: 'section', title: 'Section analysis', icon: SectionIcon });
@@ -72,7 +76,8 @@ function subscribe(callback: () => void) {
   const e = useDrawingTool.subscribe(callback);
   const f = useSurfaceAnalysis.subscribe(callback);
   const g = useAppearanceTool.subscribe(callback);
-  return () => { a(); b(); c(); d(); e(); f(); g(); };
+  const h = useInspect.subscribe(callback);
+  return () => { a(); b(); c(); d(); e(); f(); g(); h(); };
 }
 
 let snapshot: ActiveTool[] = [];
