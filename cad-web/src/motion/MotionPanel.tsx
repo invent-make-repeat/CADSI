@@ -19,6 +19,7 @@ import { openJointTool } from './jointTool';
 import { openMotionTool } from './motionTool';
 import { openExplodeTool } from './explodeTool';
 import ModeSelect from './ModeSelect';
+import NearMissSection from './NearMissSection';
 import styles from './Motion.module.css';
 
 export const JOINT_ICONS = { rigid: Link2, revolute: RotateCw, slider: ArrowLeftRight, cylindrical: Rows3 } as const;
@@ -163,6 +164,7 @@ export function MotionPlayer() {
         {movable && <button type="button" className={styles.pose} data-save-pose onClick={() => openMotionTool('pose')} title="Save where the mechanism is now as a named pose"><Plus size={11} /> Save pose</button>}
       </div>
       {kinematics.drives.filter((drive) => drive.check).map((drive) => <CollisionReport key={drive.joint} drive={drive} />)}
+      <NearMissSection />
       {kinematics.studies?.map((study) => <StudyReport key={study.name} study={study} />)}
       {kinematics.fits?.map((fit) => <FitReport key={fit.name} fit={fit} />)}
       {kinematics.cables?.cables.map((cable) => <CableCheck key={cable.name} cable={cable} />)}

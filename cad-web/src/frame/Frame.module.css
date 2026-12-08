@@ -1,0 +1,11 @@
+.grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; }
+.field { display: flex; flex-direction: column; gap: 2px; font-size: 10px; color: var(--text-3); }
+.field input, .field select, .joint select, .joint input { min-width: 0; height: 24px; background: var(--bg-2); color: var(--text-1); border: 1px solid var(--line-2); border-radius: 5px; padding: 0 5px; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+.joints { display: flex; flex-direction: column; gap: 3px; max-height: 220px; overflow: auto; margin: 6px 0; }
+.joint { display: grid; grid-template-columns: 22px 78px repeat(3, minmax(0, 1fr)); gap: 3px; align-items: center; font-size: var(--fs-xs); }
+.jointHead { display: grid; grid-template-columns: 22px 78px repeat(3, minmax(0, 1fr)); gap: 3px; font-size: 10px; color: var(--text-3); }
+.actions { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+.legend { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; align-items: center; font-size: 10px; color: var(--text-2); margin-top: 6px; }
+.bar { height: 8px; border-radius: 4px; }
+.note { font-size: var(--fs-xs); color: var(--text-3); margin: 4px 0; }
+.warn { font-size: var(--fs-xs); color: #f3a65c; margin: 4px 0; }

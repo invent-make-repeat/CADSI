@@ -194,3 +194,10 @@
   display: flex; align-items: center; padding: 0 4px; font-size: 9px; line-height: 1; color: var(--text-1); white-space: nowrap; overflow: hidden; cursor: pointer; z-index: 2; }
 .stepSpan:hover { background: color-mix(in srgb, var(--ws) 40%, transparent); }
 .stepSpan[data-current] { border-color: var(--ws); }
+.nearMiss { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line-1, var(--line-2)); }
+.nearMissRow { display: flex; align-items: center; gap: 6px; font-size: var(--fs-xs); }
+.nearMissRow input { width: 56px; height: 24px; background: var(--bg-2); color: var(--text-1); border: 1px solid var(--line-2); border-radius: 5px; padding: 0 5px; font-size: var(--fs-xs); }
+.nearMissList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: var(--fs-xs); }
+.nearMissList button { all: unset; cursor: pointer; color: #f3a65c; }
+.nearMissList button[data-overlap] { font-weight: 600; }
+.nearMissList button:hover { text-decoration: underline; }

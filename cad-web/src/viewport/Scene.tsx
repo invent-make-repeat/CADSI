@@ -7,6 +7,7 @@ import Interaction from './Interaction';
 import SectionLayer from './SectionLayer';
 import MeasureLayer from './MeasureLayer';
 import InspectLayer from '@/inspect/InspectLayer';
+import FrameLayer from '@/frame/FrameLayer';
 import CommentPins from './CommentPins';
 import WorkspaceLayer from './WorkspaceLayer';
 import SketchLayer from '@/sketch/SketchLayer';
@@ -57,7 +58,7 @@ export default function Scene() {
       <SceneCore />
       <MaterialsLayer />
       <SectionLayer />
-      {!presenting && <><MeasureLayer /><InspectLayer /><CommentPins /><AnalysisLayer /></>}
+      {!presenting && <><MeasureLayer /><InspectLayer /><FrameLayer /><CommentPins /><AnalysisLayer /></>}
       <WorkspaceLayer />
       <SketchLayer />
       <SketchesOverlay />

@@ -37,6 +37,7 @@ import { drawingCommands, drawingRibbon } from '@/drawing/commands';
 import { surfaceCommands, surfaceRibbon } from '@/workspaces/surface/commands';
 import { newSketch } from '@/sketch/actions';
 import { useSketch } from '@/sketch/session';
+import { toggleFrame, useFrame } from '@/frame/state';
 import { openFeature, openTablePattern } from '@/modeling/dialog';
 import { openAppearance, openMaterials, useAppearanceTool } from '@/materials/actions';
 import { componentOfNode } from '@/state/designRefs';
@@ -126,6 +127,8 @@ const inspectCommand = (mode: InspectMode, label: string, description: string): 
 });
 
 export const baseCommands: Command[] = [
+  { id: 'sim.frame', label: 'Frame / beam', short: 'Frame', icon: Spline as IconType, category: 'Simulate', description: 'Beam study along picked edges (rails, and rings as chords): supports and loads on joints, solved in the browser, deflection and stress with their own legend.',
+    run: () => toggleFrame(), enabled: needsModel, active: () => useFrame.getState().open },
   // Document
   { id: 'doc.new.part', label: 'New part', icon: FilePlus2, category: 'Document', shortcut: 'Alt+N', keys: ['alt+n'], description: 'Start an empty part document.', run: () => openTab({ kind: 'part' }), enabled: all(needsIdle, canNavigate) },
   { id: 'design.link', label: 'Link a design or part', short: 'Link', icon: PackagePlus, category: 'Design', description: 'Use a saved part or design here, pinned to a revision, with its parameters set per use.',

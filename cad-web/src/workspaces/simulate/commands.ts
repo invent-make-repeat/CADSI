@@ -173,5 +173,6 @@ export const simulateRibbon: RibbonGroup[] = [
   { title: 'Solve', priority: KEEP, items: ['sim.mesh', 'sim.solve'], visible: (state) => !!activeStudy(state) },
   { title: 'Results', priority: MID, items: Object.keys(RESULT_PHYSICS), visible: (state) => !!activeStudy(state),
     show: (item, state) => RESULT_PHYSICS[item]?.(activeStudy(state)) ?? false },
+  { title: 'Frame', priority: MID, items: ['sim.frame'] },
   { title: 'Inspect', items: ['inspect.measure', 'inspect.section'] },
 ];
