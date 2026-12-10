@@ -1,0 +1,62 @@
+id: replica_pushpin_model_i
+title: 'Replica: push pin (head + needle, 2 solids)'
+prompt: 'Start a new part and replace the placeholder completely. Build the head of a push pin as one body named head, by
+  revolving a closed profile about the world Z axis. Draw one sketch on the XZ plane (sketch coordinates there are world X
+  = radius and Z) made of these 9 curves, each a separate call in this order (import math first; let CX = (2.3**2 + 2.9**2
+  - 4.55**2) / (2*(2.3 - 4.55)), about 1.556111): s.line("bore_top", (0, 0.85), (0.65, 0.85)); s.line("bore_wall", (0.65,
+  0.85), (0.65, 0)); s.line("underside", (0.65, 0), (4.55, 0)); s.arc("dome", (CX, 0), 4.55 - CX, 0, math.degrees(math.atan2(2.9,
+  2.3 - CX))) (a convex dome arc from (4.55, 0) to (2.3, 2.9)); s.line("neck", (2.3, 2.9), (1.7, 9.9)); s.line("flare", (1.7,
+  9.9), (3.65, 10.8)); s.line("rim", (3.65, 10.8), (3.65, 12.3)); s.line("top", (3.65, 12.3), (0, 12.3)); s.line("axis", (0,
+  12.3), (0, 0.85)). Revolve the closed profile 360 degrees about Z (axis="Z"), body head. Volume should be 317.9618 mm3,
+  one solid, bounds X and Y -4.55 to 4.55, Z 0 to 12.3, with 3 CONE... check it has 2 CONE, 2 CYLINDER, 3 PLANE and 1 REVOLUTION
+  face; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/pushpins/pushpin-model-I.step,
+  first committed by obijuan; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 32_pushpin.step
+  sha256: 1009ea4794d734a87e01ce0f7007cd71ca6a1ffbdf5dcd4a4db2e931f6b34a6b
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/pushpins/pushpin-model-I.step
+  author: obijuan
+reference: fixtures/replica/refs/32_pushpin.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build the head of a push pin as one body named head, by
+    revolving a closed profile about the world Z axis. Draw one sketch on the XZ plane (sketch coordinates there are world
+    X = radius and Z) made of these 9 curves, each a separate call in this order (import math first; let CX = (2.3**2 + 2.9**2
+    - 4.55**2) / (2*(2.3 - 4.55)), about 1.556111): s.line("bore_top", (0, 0.85), (0.65, 0.85)); s.line("bore_wall", (0.65,
+    0.85), (0.65, 0)); s.line("underside", (0.65, 0), (4.55, 0)); s.arc("dome", (CX, 0), 4.55 - CX, 0, math.degrees(math.atan2(2.9,
+    2.3 - CX))) (a convex dome arc from (4.55, 0) to (2.3, 2.9)); s.line("neck", (2.3, 2.9), (1.7, 9.9)); s.line("flare",
+    (1.7, 9.9), (3.65, 10.8)); s.line("rim", (3.65, 10.8), (3.65, 12.3)); s.line("top", (3.65, 12.3), (0, 12.3)); s.line("axis",
+    (0, 12.3), (0, 0.85)). Revolve the closed profile 360 degrees about Z (axis="Z"), body head. Volume should be 317.9618
+    mm3, one solid, bounds X and Y -4.55 to 4.55, Z 0 to 12.3, with 3 CONE... check it has 2 CONE, 2 CYLINDER, 3 PLANE and
+    1 REVOLUTION face; read them from the build.'
+- prompt: 'Add the steel needle as a SECOND, separate body named needle (op="new", it just touches the head, do not join it):
+    revolve about Z (axis="Z") a closed polyline drawn on the XZ plane through (0, 0.85), (0.575, 0.85), (0.575, -6.6), (0.225,
+    -10.15), (0, -10.15), op="new", body needle. The part now has two solids: head 317.9618 mm3 and needle 9.6365 mm3, total
+    327.5983 mm3, bounds Z -10.15 to 12.3. Read the solid count and volumes from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build the head of a push pin as one body named head, by revolving
+    a closed profile about the world Z axis. Draw one sketch on the XZ plane (sketch coordinates there are world X = radius
+    and Z) made of these 9 curves, each a separate call in this order (import math first; let CX = (2.3**2 + 2.9**2 - 4.55**2)
+    / (2*(2.3 - 4.55)), about 1.556111): s.line("bore_top", (0, 0.85), (0.65, 0.85)); s.line("bore_wall", (0.65, 0.85), (0.65,
+    0)); s.line("underside", (0.65, 0), (4.55, 0)); s.arc("dome", (CX, 0), 4.55 - CX, 0, math.degrees(math.atan2(2.9, 2.3
+    - CX))) (a convex dome arc from (4.55, 0) to (2.3, 2.9)); s.line("neck", (2.3, 2.9), (1.7, 9.9)); s.line("flare", (1.7,
+    9.9), (3.65, 10.8)); s.line("rim", (3.65, 10.8), (3.65, 12.3)); s.line("top", (3.65, 12.3), (0, 12.3)); s.line("axis",
+    (0, 12.3), (0, 0.85)). Revolve the closed profile 360 degrees about Z (axis="Z"), body head. Volume should be 317.9618
+    mm3, one solid, bounds X and Y -4.55 to 4.55, Z 0 to 12.3, with 3 CONE... check it has 2 CONE, 2 CYLINDER, 3 PLANE and
+    1 REVOLUTION face; read them from the build.'
+  - 'Add the steel needle as a SECOND, separate body named needle (op="new", it just touches the head, do not join it): revolve
+    about Z (axis="Z") a closed polyline drawn on the XZ plane through (0, 0.85), (0.575, 0.85), (0.575, -6.6), (0.225, -10.15),
+    (0, -10.15), op="new", body needle. The part now has two solids: head 317.9618 mm3 and needle 9.6365 mm3, total 327.5983
+    mm3, bounds Z -10.15 to 12.3. Read the solid count and volumes from the build.'
