@@ -1,0 +1,17 @@
+from steve import Model
+model = Model()
+with model.sketch("plate_sk", on="XY") as s:
+    s.line("db_l1", (-1, 1.5), (1, 1.5))
+    s.line("db_l2", (1, 1.5), (1, -1.9))
+    s.line("db_l3", (1, -1.9), (-0.123158922, -5.109129794))
+    s.arc("db_a4", (-1, -6), 1.25, 119.28755223, 405.454708257)
+    s.line("db_l5", (-1.611491224, -4.909780534), (-0.511227659, -1.766068172))
+    s.arc("db_a6", (-0.7, -1.7), 0.2, -19.289465564, 90)
+    s.line("db_l7", (-0.7, -1.5), (-1, -1.5))
+    s.line("db_l8", (-1, -1.5), (-1, 1.5))
+model.extrude("plate", "plate_sk", distance=1.8, both=True, op="new", body="dirb")
+model.cylinder("peg_top", radius=0.5, height=1.7, at=(0, 0, 0.9), direction=(0, 0, 1), op="join", body="dirb")
+model.cylinder("peg_bottom", radius=0.5, height=1.7, at=(0, 0, -2.6), direction=(0, 0, 1), op="join", body="dirb")
+model.cylinder("peg_lobe", radius=0.5, height=1.7, at=(-1, -6, -2.6), direction=(0, 0, 1), op="join", body="dirb")
+model.cylinder("cross_hole", radius=0.5, height=4, at=(-2, 0, 0), direction=(1, 0, 0), op="cut", body="dirb")
+result = model.result()
