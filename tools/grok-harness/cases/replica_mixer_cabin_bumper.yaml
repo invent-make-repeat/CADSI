@@ -1,0 +1,80 @@
+id: replica_mixer_cabin_bumper
+title: Cement mixer truck cabin bumper (plate, 4 rectangular slots, 4 holes, 2 recesses)
+prompt: 'Start a new part and replace the placeholder completely. Build a cement-mixer truck cabin bumper as one solid body
+  named bumper, in world coordinates. First the 10 mm thick plate: on the XY plane draw ONE closed polyline of 8 points in
+  exactly this order, then extrude it 10 in +Z (Z 0 to 10): from steve import Model; model = Model(); with model.sketch("bumper_sk",
+  on="XY") as s:; s.polyline("bumper_outline", [(0, 0), (90, 0), (90, 30), (85, 30), (85, 40), (5, 40), (5, 30), (0, 30)]);
+  model.extrude("bumper_plate", "bumper_sk", distance=10, op="new", body="bumper") and result = model.result(). Use exactly
+  these numbers; no other features. Volume should be 35000.0000 mm3, one solid, bounds X 0.0000 to 90.0000, Y 0.0000 to 40.0000,
+  Z 0.0000 to 10.0000, with 10 PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Cement
+  mixer truck/cabin_bumper.stp, first committed by BERSERK (directory README credits Martijn Cramer); rebuilt from STEP geometry
+  only
+tags:
+- replica
+step_model:
+  path: 68_mix_cabin_bumper.step
+  sha256: cde48afa67c235222008353b0a93cecb52dee339c9305effd2a4bbe565e3ba2c
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Cement mixer truck/cabin_bumper.stp
+  author: BERSERK (directory README credits Martijn Cramer)
+reference: fixtures/replica/refs/68_mix_cabin_bumper.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a cement-mixer truck cabin bumper as one solid body
+    named bumper, in world coordinates. First the 10 mm thick plate: on the XY plane draw ONE closed polyline of 8 points
+    in exactly this order, then extrude it 10 in +Z (Z 0 to 10): from steve import Model; model = Model(); with model.sketch("bumper_sk",
+    on="XY") as s:; s.polyline("bumper_outline", [(0, 0), (90, 0), (90, 30), (85, 30), (85, 40), (5, 40), (5, 30), (0, 30)]);
+    model.extrude("bumper_plate", "bumper_sk", distance=10, op="new", body="bumper") and result = model.result(). Use exactly
+    these numbers; no other features. Volume should be 35000.0000 mm3, one solid, bounds X 0.0000 to 90.0000, Y 0.0000 to
+    40.0000, Z 0.0000 to 10.0000, with 10 PLANE faces; read them from the build.'
+- prompt: 'Cut the four 5 x 20 mm rectangular through slots: in one sketch on the XY plane draw four closed polylines (ids
+    slot_0 to slot_3, each of 4 points), then cut them through the plate with model.extrude("slots_cut", "slots_sk", distance=10,
+    op="cut", body="bumper"). Slot x ranges are 27.5 to 32.5, 37.5 to 42.5, 47.5 to 52.5 and 57.5 to 62.5, all Y 10 to 30:
+    with model.sketch("slots_sk", on="XY") as s:; for i, x in enumerate([27.5, 37.5, 47.5, 57.5]):; s.polyline(f"slot_{i}",
+    [(x, 10), (x + 5, 10), (x + 5, 30), (x, 30)]); model.extrude("slots_cut", "slots_sk", distance=10, op="cut", body="bumper").
+    Use exactly these numbers; no other features. Volume should be 31000.0000 mm3, one solid, with 26 PLANE faces; read them
+    from the build.'
+- prompt: 'Drill the four 2.5 mm diameter through holes along Z as cylinder cuts from Z -1 (height 12), feature ids hole_0
+    to hole_3, at (X, Y): (30, 5), (60, 5), (10, 35), (80, 35): for i, (x, y) in enumerate([(30, 5), (60, 5), (10, 35), (80,
+    35)]):; model.cylinder(f"hole_{i}", radius=1.25, height=12, at=(x, y, -1), direction=(0, 0, 1), op="cut", body="bumper").
+    Use exactly these numbers; no other features. Volume should be 30803.6505 mm3, one solid, with 4 CYLINDER and 26 PLANE
+    faces; read them from the build.'
+- prompt: 'Cut the two 10 mm diameter flat-bottomed recesses 2.5 mm deep in the top face (Z 7.5 to 10) as cylinder cuts from
+    Z 7.5 (height 3, so they open through the top), feature ids recess_0 and recess_1, at (X, Y) = (10, 10) and (80, 10):
+    for i, x in enumerate([10, 80]):; model.cylinder(f"recess_{i}", radius=5, height=3, at=(x, 10, 7.5), direction=(0, 0,
+    1), op="cut", body="bumper"). Use exactly these numbers; no other features. Volume should be 30410.9514 mm3, one solid,
+    with 6 CYLINDER and 28 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a cement-mixer truck cabin bumper as one solid body named
+    bumper, in world coordinates. First the 10 mm thick plate: on the XY plane draw ONE closed polyline of 8 points in exactly
+    this order, then extrude it 10 in +Z (Z 0 to 10): from steve import Model; model = Model(); with model.sketch("bumper_sk",
+    on="XY") as s:; s.polyline("bumper_outline", [(0, 0), (90, 0), (90, 30), (85, 30), (85, 40), (5, 40), (5, 30), (0, 30)]);
+    model.extrude("bumper_plate", "bumper_sk", distance=10, op="new", body="bumper") and result = model.result(). Use exactly
+    these numbers; no other features. Volume should be 35000.0000 mm3, one solid, bounds X 0.0000 to 90.0000, Y 0.0000 to
+    40.0000, Z 0.0000 to 10.0000, with 10 PLANE faces; read them from the build.'
+  - 'Cut the four 5 x 20 mm rectangular through slots: in one sketch on the XY plane draw four closed polylines (ids slot_0
+    to slot_3, each of 4 points), then cut them through the plate with model.extrude("slots_cut", "slots_sk", distance=10,
+    op="cut", body="bumper"). Slot x ranges are 27.5 to 32.5, 37.5 to 42.5, 47.5 to 52.5 and 57.5 to 62.5, all Y 10 to 30:
+    with model.sketch("slots_sk", on="XY") as s:; for i, x in enumerate([27.5, 37.5, 47.5, 57.5]):; s.polyline(f"slot_{i}",
+    [(x, 10), (x + 5, 10), (x + 5, 30), (x, 30)]); model.extrude("slots_cut", "slots_sk", distance=10, op="cut", body="bumper").
+    Use exactly these numbers; no other features. Volume should be 31000.0000 mm3, one solid, with 26 PLANE faces; read them
+    from the build.'
+  - 'Drill the four 2.5 mm diameter through holes along Z as cylinder cuts from Z -1 (height 12), feature ids hole_0 to hole_3,
+    at (X, Y): (30, 5), (60, 5), (10, 35), (80, 35): for i, (x, y) in enumerate([(30, 5), (60, 5), (10, 35), (80, 35)]):;
+    model.cylinder(f"hole_{i}", radius=1.25, height=12, at=(x, y, -1), direction=(0, 0, 1), op="cut", body="bumper"). Use
+    exactly these numbers; no other features. Volume should be 30803.6505 mm3, one solid, with 4 CYLINDER and 26 PLANE faces;
+    read them from the build.'
+  - 'Cut the two 10 mm diameter flat-bottomed recesses 2.5 mm deep in the top face (Z 7.5 to 10) as cylinder cuts from Z 7.5
+    (height 3, so they open through the top), feature ids recess_0 and recess_1, at (X, Y) = (10, 10) and (80, 10): for i,
+    x in enumerate([10, 80]):; model.cylinder(f"recess_{i}", radius=5, height=3, at=(x, 10, 7.5), direction=(0, 0, 1), op="cut",
+    body="bumper"). Use exactly these numbers; no other features. Volume should be 30410.9514 mm3, one solid, with 6 CYLINDER
+    and 28 PLANE faces; read them from the build.'
