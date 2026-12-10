@@ -1,0 +1,53 @@
+id: replica_t_plate_5_holes
+title: 'Replica: T-shaped joining plate with five chamfered holes'
+prompt: 'Start a new part and replace the placeholder completely. Make a body named plate from one closed polyline drawn on
+  the XZ plane (sketch coordinates there are world X and Z) through these 6 points in order: (-27.5, 0), (27.5, 0), (27.5,
+  20), (10, 60), (-10, 60), (-27.5, 20). Extrude it 4 mm toward -Y, so Y spans -4 to 0 (the XZ plane normal is -Y, so a plain
+  one-sided extrude of 4 goes that way). Volume should be 10400 mm3 and bounds X -27.5 to 27.5, Y -4 to 0, Z 0 to 60; read
+  both from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Mountings/Joining_plate/T_shaped_5_holes-Plate.step,
+  first committed by hasecilu; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 16_t_plate_5_holes.step
+  sha256: 2af625067f0dfa31d1b251fdf9546af8e92db33947dd4a911f231ff0bcc7fae1
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Mountings/Joining_plate/T_shaped_5_holes-Plate.step
+  author: hasecilu
+reference: fixtures/replica/refs/16_t_plate_5_holes.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Make a body named plate from one closed polyline drawn
+    on the XZ plane (sketch coordinates there are world X and Z) through these 6 points in order: (-27.5, 0), (27.5, 0), (27.5,
+    20), (10, 60), (-10, 60), (-27.5, 20). Extrude it 4 mm toward -Y, so Y spans -4 to 0 (the XZ plane normal is -Y, so a
+    plain one-sided extrude of 4 goes that way). Volume should be 10400 mm3 and bounds X -27.5 to 27.5, Y -4 to 0, Z 0 to
+    60; read both from the build.'
+- prompt: 'Cut five 5.5 mm diameter holes straight through the plate along Y, at (X, Z) = (-20, 10), (0, 10), (20, 10), (0,
+    30) and (0, 50): each a world-coordinate cylinder cut of radius 2.75, 6 mm long, starting at Y = 1 and pointing (0, -1,
+    0). Volume should drop to 9924.83 mm3; read it from the build and expect 5 cylindrical faces.'
+- prompt: 'Give each of the five holes a 0.5 mm x 45 degree chamfer at both faces as cone cuts, 0.5 mm tall, radius 3.25 at
+    the face narrowing to radius 2.75 into the plate: for each (X, Z) one cone at=(X, 0, Z), direction (0, -1, 0), radius1
+    3.25, radius2 2.75, and one at=(X, -4, Z), direction (0, 1, 0), radius1 3.25, radius2 2.75. That is ten cones. Volume
+    should drop to 9901.93 mm3; read it from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Make a body named plate from one closed polyline drawn on the
+    XZ plane (sketch coordinates there are world X and Z) through these 6 points in order: (-27.5, 0), (27.5, 0), (27.5, 20),
+    (10, 60), (-10, 60), (-27.5, 20). Extrude it 4 mm toward -Y, so Y spans -4 to 0 (the XZ plane normal is -Y, so a plain
+    one-sided extrude of 4 goes that way). Volume should be 10400 mm3 and bounds X -27.5 to 27.5, Y -4 to 0, Z 0 to 60; read
+    both from the build.'
+  - 'Cut five 5.5 mm diameter holes straight through the plate along Y, at (X, Z) = (-20, 10), (0, 10), (20, 10), (0, 30)
+    and (0, 50): each a world-coordinate cylinder cut of radius 2.75, 6 mm long, starting at Y = 1 and pointing (0, -1, 0).
+    Volume should drop to 9924.83 mm3; read it from the build and expect 5 cylindrical faces.'
+  - 'Give each of the five holes a 0.5 mm x 45 degree chamfer at both faces as cone cuts, 0.5 mm tall, radius 3.25 at the
+    face narrowing to radius 2.75 into the plate: for each (X, Z) one cone at=(X, 0, Z), direction (0, -1, 0), radius1 3.25,
+    radius2 2.75, and one at=(X, -4, Z), direction (0, 1, 0), radius1 3.25, radius2 2.75. That is ten cones. Volume should
+    drop to 9901.93 mm3; read it from the build.'
