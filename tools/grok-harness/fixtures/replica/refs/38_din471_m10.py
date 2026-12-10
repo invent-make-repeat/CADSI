@@ -1,0 +1,31 @@
+from steve import Model
+import math
+model = Model()
+XL, ZC, RO, G, RI, XC = 4.1346285, 0.430273, 6.14913, 0.8190449, 4.64833, 2.6346285
+ZC1 = -math.sqrt(6.5**2 - XC**2)
+ZA = ZC - math.sqrt(RO**2 - XL**2)
+TX, TZ = XC*8/6.5, ZC1*8/6.5
+ZB = -math.sqrt(8**2 - G**2)
+ZG = -math.sqrt(RI**2 - G**2)
+aO = math.degrees(math.atan2(ZA - ZC, XL))
+aT = math.degrees(math.atan2(TZ - ZC1, TX - XC))
+aTo = math.degrees(math.atan2(TZ, TX))
+aG = math.degrees(math.atan2(ZB, G))
+aGi = math.degrees(math.atan2(ZG, G))
+model.plane("ring_plane", on="XZ", offset=-1)
+with model.sketch("ring_sk", on="ring_plane") as s:
+    s.arc("outer", (0, ZC), RO, aO, 180 - aO)
+    s.line("left_edge", (-XL, ZA), (-XL, ZC1))
+    s.arc("left_lug", (-XC, ZC1), 1.5, 180, 180 - aT)
+    s.arc("left_r8", (0, 0), 8, 180 - aTo, 180 - aG)
+    s.line("left_gap", (-G, ZB), (-G, ZG))
+    s.arc("inner", (0, 0), RI, aGi, 540 - aGi)
+    s.line("right_gap", (G, ZG), (G, ZB))
+    s.arc("right_r8", (0, 0), 8, aG, aTo)
+    s.arc("right_lug", (XC, ZC1), 1.5, aT, 0)
+    s.line("right_edge", (XL, ZC1), (XL, ZA))
+model.extrude("ring", "ring_sk", distance=1, op="new", body="ring")
+model.cylinder("hole_right", radius=0.75, height=3, at=(2.5, -1, -5.7), direction=(0, 1, 0), op="cut", body="ring")
+model.cylinder("hole_left", radius=0.75, height=3, at=(-2.5, -1, -5.7), direction=(0, 1, 0), op="cut", body="ring")
+model.move("tilt", "ring", rotate=(((0, 0, 0), (0.061395686, -0.779317488, 0.623614322)), 1.090587318))
+result = model.result()
