@@ -52,5 +52,6 @@ Only the STEP geometry was used; no FCStd or other feature-tree files were opene
 | 47_sg90_arm_horn.step (sha256 d74e1e0e056ecc071f24daba43380b887b819eb55c300a41f2429d455180b0df) | Electrical Parts/Servos/SG-90/SG90-1-arm-horn.step | Gafeju | 2026-12-10 |
 | 48_footer_type_u_l70.step (sha256 ac5ec11e8096d998f45086076517b2649864ab5b8a4dc420835bfde450bcfb42) | Industrial Design/Connectors/Ironsmith Parts/Footer_Type_U_L70.step | BERSERK | 2026-12-10 |
 | 49_ppa100.step (sha256 58a626d8acbc4de91b2f8d582c87e08c5f41d5d0e784ae77402727328add122c) | Industrial Design/Connectors/Ironsmith Parts/PPA100.step | BERSERK | 2026-12-10 |
+| 50_concrete_canal_block_14x39x19.step (sha256 41ddcaf01c93e89e190f22ee3e249f5ac1e142b1d95982f3281e80a4f512e34f) | Architectural Parts/Construction blocks/Concrete canal block 14x39x19.step | Yorik van Havre | 2026-12-10 |
 
 Author = the account that first committed that STEP file to FreeCAD-library (GitHub commit history).

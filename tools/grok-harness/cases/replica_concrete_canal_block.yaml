@@ -1,0 +1,53 @@
+id: replica_concrete_canal_block
+title: 'Replica: concrete canal block 14x39x19'
+prompt: 'Start a new part and replace the placeholder completely. Build a concrete canal block as one solid body named canal,
+  in world coordinates, starting with the plain block: model.box("block", 390, 140, 190, at=(0, 0, 0), centered=False, op="new",
+  body="canal"). That is X 0 to 390, Y 0 to 140, Z 0 to 190, corner at the origin. Use exactly these numbers; no other features.
+  Volume should be 10374000 mm3, one solid, with 6 PLANE faces; read it from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Architectural Parts/Construction
+  blocks/Concrete canal block 14x39x19.step, first committed by Yorik van Havre; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 50_concrete_canal_block_14x39x19.step
+  sha256: 41ddcaf01c93e89e190f22ee3e249f5ac1e142b1d95982f3281e80a4f512e34f
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Architectural Parts/Construction blocks/Concrete canal
+    block 14x39x19.step
+  author: Yorik van Havre
+reference: fixtures/replica/refs/50_concrete_canal_block_14x39x19.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a concrete canal block as one solid body named canal,
+    in world coordinates, starting with the plain block: model.box("block", 390, 140, 190, at=(0, 0, 0), centered=False, op="new",
+    body="canal"). That is X 0 to 390, Y 0 to 140, Z 0 to 190, corner at the origin. Use exactly these numbers; no other features.
+    Volume should be 10374000 mm3, one solid, with 6 PLANE faces; read it from the build.'
+- prompt: 'Cut the U-shaped channel along the whole length. On the YZ plane (sketch coordinates are world Y and Z) draw one
+    closed outline of 6 curves (4 lines and 2 arcs), exactly these, each its own call, in this order, copied as written: with
+    model.sketch("channel_sk", on="YZ") as s:; s.line("c0", (30, 200), (30, 45)); s.arc("c1", (45, 45), 15, 180, 270); s.line("c2",
+    (45, 30), (95, 30)); s.arc("c3", (95, 45), 15, -90, 0); s.line("c4", (110, 45), (110, 200)); s.line("c5", (110, 200),
+    (30, 200)); then model.extrude("channel", "channel_sk", distance=390, op="cut", body="canal"). The outline reaches Z 200,
+    above the block top, so the channel is open at the top; the extrude goes along +X over the full length. Arc angles are
+    degrees counter-clockwise; do not change any number. Volume should be 5419662.6223 mm3, one solid, bounds unchanged, with
+    2 CYLINDER faces (radius 15) and 10 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a concrete canal block as one solid body named canal,
+    in world coordinates, starting with the plain block: model.box("block", 390, 140, 190, at=(0, 0, 0), centered=False, op="new",
+    body="canal"). That is X 0 to 390, Y 0 to 140, Z 0 to 190, corner at the origin. Use exactly these numbers; no other features.
+    Volume should be 10374000 mm3, one solid, with 6 PLANE faces; read it from the build.'
+  - 'Cut the U-shaped channel along the whole length. On the YZ plane (sketch coordinates are world Y and Z) draw one closed
+    outline of 6 curves (4 lines and 2 arcs), exactly these, each its own call, in this order, copied as written: with model.sketch("channel_sk",
+    on="YZ") as s:; s.line("c0", (30, 200), (30, 45)); s.arc("c1", (45, 45), 15, 180, 270); s.line("c2", (45, 30), (95, 30));
+    s.arc("c3", (95, 45), 15, -90, 0); s.line("c4", (110, 45), (110, 200)); s.line("c5", (110, 200), (30, 200)); then model.extrude("channel",
+    "channel_sk", distance=390, op="cut", body="canal"). The outline reaches Z 200, above the block top, so the channel is
+    open at the top; the extrude goes along +X over the full length. Arc angles are degrees counter-clockwise; do not change
+    any number. Volume should be 5419662.6223 mm3, one solid, bounds unchanged, with 2 CYLINDER faces (radius 15) and 10 PLANE
+    faces; read them from the build.'
