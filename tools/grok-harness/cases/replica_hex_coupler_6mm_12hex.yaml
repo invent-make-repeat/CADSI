@@ -1,0 +1,89 @@
+id: replica_hex_coupler_6mm_12hex
+title: 'Replica: 6 mm hex wheel coupler, 12 mm hex x 18 mm'
+prompt: 'Start a new part and replace the placeholder completely. Build a hex coupler as one solid body named coupler, in
+  world coordinates with its axis along Z. First the hexagon prism, 12 mm across flats (flats on +Y and -Y, corners on +X
+  and -X), Z 0 to 8: from steve import Model; import math; model = Model(); with model.sketch("hex_sk", on="XY") as s:; s.polygon("hex_p",
+  center=(0, 0), radius=12 / math.sqrt(3), sides=6, inscribed=True, rotation=0); model.extrude("hex_prism", "hex_sk", distance=8,
+  op="new", body="coupler") and result = model.result(). Use exactly these numbers; no other features. Volume should be 997.6613
+  mm3, one solid, bounds X -6.9282 to 6.9282, Y -6.0000 to 6.0000, Z 0.0000 to 8.0000, with 8 PLANE faces; read them from
+  the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Wheels/Wheel-RC-1:8-17mm-hex/hex_coupler/Hex_Coupler_6mm_12hex_18L.step,
+  first committed by Charles Fox; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 52_hex_coupler.step
+  sha256: eaf333f8ecdb9258e98d895f0d4eee72b9710c46fb1f9c19feb9ac1e5ccffa82
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Wheels/Wheel-RC-1:8-17mm-hex/hex_coupler/Hex_Coupler_6mm_12hex_18L.step
+  author: Charles Fox
+reference: fixtures/replica/refs/52_hex_coupler.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a hex coupler as one solid body named coupler, in
+    world coordinates with its axis along Z. First the hexagon prism, 12 mm across flats (flats on +Y and -Y, corners on +X
+    and -X), Z 0 to 8: from steve import Model; import math; model = Model(); with model.sketch("hex_sk", on="XY") as s:;
+    s.polygon("hex_p", center=(0, 0), radius=12 / math.sqrt(3), sides=6, inscribed=True, rotation=0); model.extrude("hex_prism",
+    "hex_sk", distance=8, op="new", body="coupler") and result = model.result(). Use exactly these numbers; no other features.
+    Volume should be 997.6613 mm3, one solid, bounds X -6.9282 to 6.9282, Y -6.0000 to 6.0000, Z 0.0000 to 8.0000, with 8
+    PLANE faces; read them from the build.'
+- prompt: 'Chamfer the bottom corners of the hex with a 45 degree cone using an intersect revolve (the nut method), a closed
+    profile on the XZ plane, axis Z, with r0 = 12 / math.sqrt(3) - 0.5 (the cone is r = r0 + z): with model.sketch("chamfer_sk",
+    on="XZ") as s:; s.polyline("chamfer_p", points=[(0, 0), (12 / math.sqrt(3) - 0.5, 0), (7.5, 7.5 - (12 / math.sqrt(3) -
+    0.5)), (7.5, 8), (0, 8)], closed=True); model.revolve("hex_chamfer", "chamfer_sk", axis="Z", op="intersect", body="coupler").
+    Use exactly these numbers; no other features. Volume should be 997.1990 mm3, one solid, with 6 CONE and 8 PLANE faces;
+    read them from the build.'
+- prompt: 'Add the round collar above the hex as a joined revolve, a closed profile on the XZ plane, axis Z, from Z 7.5 (inside
+    the hex) to Z 18 with a 45 degree 0.3 mm chamfer at the top outer edge: with model.sketch("collar_sk", on="XZ") as s:;
+    s.polyline("collar_p", points=[(0, 7.5), (5.75, 7.5), (5.75, 17.7), (5.45, 18), (0, 18)], closed=True); model.revolve("collar",
+    "collar_sk", axis="Z", op="join", body="coupler"). Use exactly these numbers; no other features. Volume should be 2034.2905
+    mm3, one solid, with 7 CONE and 1 CYLINDER and 9 PLANE faces; read them from the build.'
+- prompt: 'Drill the blind 3.3 mm diameter motor-shaft bore from the bottom, Z 0 to 7, as a cylinder cut: model.cylinder("shaft_bore",
+    radius=1.65, height=8, at=(0, 0, -1), direction=(0, 0, 1), op="cut", body="coupler"). Use exactly these numbers; no other
+    features. Volume should be 1974.4196 mm3, one solid, with 7 CONE and 2 CYLINDER and 10 PLANE faces; read them from the
+    build.'
+- prompt: 'Cut the 6 mm diameter wheel-shaft bore from the top, Z 7 to 18, as a cylinder cut: model.cylinder("top_bore", radius=3,
+    height=12, at=(0, 0, 7), direction=(0, 0, 1), op="cut", body="coupler"). Use exactly these numbers; no other features.
+    Volume should be 1663.4020 mm3, one solid, with 7 CONE and 3 CYLINDER and 10 PLANE faces; read them from the build.'
+- prompt: 'Drill the 3.3 mm diameter set-screw hole through the +X wall only, at Z 14, as a cylinder cut along +X starting
+    at the axis: model.cylinder("setscrew_hole", radius=1.65, height=7, at=(0, 0, 14), direction=(1, 0, 0), op="cut", body="coupler").
+    Use exactly these numbers; no other features. Volume should be 1639.3834 mm3, one solid, with 7 CONE and 4 CYLINDER and
+    10 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a hex coupler as one solid body named coupler, in world
+    coordinates with its axis along Z. First the hexagon prism, 12 mm across flats (flats on +Y and -Y, corners on +X and
+    -X), Z 0 to 8: from steve import Model; import math; model = Model(); with model.sketch("hex_sk", on="XY") as s:; s.polygon("hex_p",
+    center=(0, 0), radius=12 / math.sqrt(3), sides=6, inscribed=True, rotation=0); model.extrude("hex_prism", "hex_sk", distance=8,
+    op="new", body="coupler") and result = model.result(). Use exactly these numbers; no other features. Volume should be
+    997.6613 mm3, one solid, bounds X -6.9282 to 6.9282, Y -6.0000 to 6.0000, Z 0.0000 to 8.0000, with 8 PLANE faces; read
+    them from the build.'
+  - 'Chamfer the bottom corners of the hex with a 45 degree cone using an intersect revolve (the nut method), a closed profile
+    on the XZ plane, axis Z, with r0 = 12 / math.sqrt(3) - 0.5 (the cone is r = r0 + z): with model.sketch("chamfer_sk", on="XZ")
+    as s:; s.polyline("chamfer_p", points=[(0, 0), (12 / math.sqrt(3) - 0.5, 0), (7.5, 7.5 - (12 / math.sqrt(3) - 0.5)), (7.5,
+    8), (0, 8)], closed=True); model.revolve("hex_chamfer", "chamfer_sk", axis="Z", op="intersect", body="coupler"). Use exactly
+    these numbers; no other features. Volume should be 997.1990 mm3, one solid, with 6 CONE and 8 PLANE faces; read them from
+    the build.'
+  - 'Add the round collar above the hex as a joined revolve, a closed profile on the XZ plane, axis Z, from Z 7.5 (inside
+    the hex) to Z 18 with a 45 degree 0.3 mm chamfer at the top outer edge: with model.sketch("collar_sk", on="XZ") as s:;
+    s.polyline("collar_p", points=[(0, 7.5), (5.75, 7.5), (5.75, 17.7), (5.45, 18), (0, 18)], closed=True); model.revolve("collar",
+    "collar_sk", axis="Z", op="join", body="coupler"). Use exactly these numbers; no other features. Volume should be 2034.2905
+    mm3, one solid, with 7 CONE and 1 CYLINDER and 9 PLANE faces; read them from the build.'
+  - 'Drill the blind 3.3 mm diameter motor-shaft bore from the bottom, Z 0 to 7, as a cylinder cut: model.cylinder("shaft_bore",
+    radius=1.65, height=8, at=(0, 0, -1), direction=(0, 0, 1), op="cut", body="coupler"). Use exactly these numbers; no other
+    features. Volume should be 1974.4196 mm3, one solid, with 7 CONE and 2 CYLINDER and 10 PLANE faces; read them from the
+    build.'
+  - 'Cut the 6 mm diameter wheel-shaft bore from the top, Z 7 to 18, as a cylinder cut: model.cylinder("top_bore", radius=3,
+    height=12, at=(0, 0, 7), direction=(0, 0, 1), op="cut", body="coupler"). Use exactly these numbers; no other features.
+    Volume should be 1663.4020 mm3, one solid, with 7 CONE and 3 CYLINDER and 10 PLANE faces; read them from the build.'
+  - 'Drill the 3.3 mm diameter set-screw hole through the +X wall only, at Z 14, as a cylinder cut along +X starting at the
+    axis: model.cylinder("setscrew_hole", radius=1.65, height=7, at=(0, 0, 14), direction=(1, 0, 0), op="cut", body="coupler").
+    Use exactly these numbers; no other features. Volume should be 1639.3834 mm3, one solid, with 7 CONE and 4 CYLINDER and
+    10 PLANE faces; read them from the build.'
