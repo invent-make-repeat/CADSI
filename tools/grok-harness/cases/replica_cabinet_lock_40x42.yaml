@@ -1,0 +1,60 @@
+id: replica_cabinet_lock_40x42
+title: 'Replica: cabinet lock 40x42'
+prompt: 'Start a new part and replace the placeholder completely. Build a small cabinet lock as one solid body named lock,
+  in world coordinates, starting with its flat body: model.box("body", 8, 40, 42, at=(478, 60, 813), centered=True, op="new",
+  body="lock"). That is X 474 to 482, Y 40 to 80, Z 792 to 834. Use exactly these numbers; no other features. Volume should
+  be 13440 mm3, one solid, with 6 PLANE faces; read it from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Industrial Design/Locks/cabinet_lock_40x42mm.step,
+  first committed by BERSERK; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 46_cabinet_lock_40x42.step
+  sha256: 74b1cacab1a5dae6dafd3778d6f1582600b597679e218e22b933d94096737410
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Industrial Design/Locks/cabinet_lock_40x42mm.step
+  author: BERSERK
+reference: fixtures/replica/refs/46_cabinet_lock_40x42.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a small cabinet lock as one solid body named lock,
+    in world coordinates, starting with its flat body: model.box("body", 8, 40, 42, at=(478, 60, 813), centered=True, op="new",
+    body="lock"). That is X 474 to 482, Y 40 to 80, Z 792 to 834. Use exactly these numbers; no other features. Volume should
+    be 13440 mm3, one solid, with 6 PLANE faces; read it from the build.'
+- prompt: 'Round the four long edges of the body that run along X with a 1 mm radius: model.fillet("corner_rounds", "select(edges,
+    ''|X'')", 1), only those four edges, no other edges. Volume should be 13433.1327 mm3, one solid, with 4 CYLINDER faces
+    of radius 1 and 6 PLANE faces; read them from the build. If the fillet does not fit or picks other edges, say so, do not
+    shrink it.'
+- prompt: 'Add the locating tab under the body as a joined box: model.box("tab", 4, 16, 11, at=(477.25, 60, 787.5), centered=True,
+    op="join", body="lock"). That is X 475.25 to 479.25, Y 52 to 68, Z 782 to 793, so it overlaps the body slightly and sticks
+    out 10 mm below it (down to Z 782). Use exactly these numbers; no other features. Volume should be 14073.1327 mm3, one
+    solid, with 4 CYLINDER faces and 11 PLANE faces; read them from the build.'
+- prompt: 'Add the round barrel on the +X side of the body as a joined cylinder along +X: model.cylinder("barrel", radius=8.25,
+    height=23, at=(481, 60, 813), direction=(1, 0, 0), op="join", body="lock"). It starts inside the body at X = 481 and ends
+    at X = 504. Use exactly these numbers; no fillets, no chamfers, no other features. Volume should be 18777.275 mm3, one
+    solid, bounds X 474 to 504, Y 40 to 80, Z 782 to 834, with 5 CYLINDER faces and 12 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a small cabinet lock as one solid body named lock, in
+    world coordinates, starting with its flat body: model.box("body", 8, 40, 42, at=(478, 60, 813), centered=True, op="new",
+    body="lock"). That is X 474 to 482, Y 40 to 80, Z 792 to 834. Use exactly these numbers; no other features. Volume should
+    be 13440 mm3, one solid, with 6 PLANE faces; read it from the build.'
+  - 'Round the four long edges of the body that run along X with a 1 mm radius: model.fillet("corner_rounds", "select(edges,
+    ''|X'')", 1), only those four edges, no other edges. Volume should be 13433.1327 mm3, one solid, with 4 CYLINDER faces
+    of radius 1 and 6 PLANE faces; read them from the build. If the fillet does not fit or picks other edges, say so, do not
+    shrink it.'
+  - 'Add the locating tab under the body as a joined box: model.box("tab", 4, 16, 11, at=(477.25, 60, 787.5), centered=True,
+    op="join", body="lock"). That is X 475.25 to 479.25, Y 52 to 68, Z 782 to 793, so it overlaps the body slightly and sticks
+    out 10 mm below it (down to Z 782). Use exactly these numbers; no other features. Volume should be 14073.1327 mm3, one
+    solid, with 4 CYLINDER faces and 11 PLANE faces; read them from the build.'
+  - 'Add the round barrel on the +X side of the body as a joined cylinder along +X: model.cylinder("barrel", radius=8.25,
+    height=23, at=(481, 60, 813), direction=(1, 0, 0), op="join", body="lock"). It starts inside the body at X = 481 and ends
+    at X = 504. Use exactly these numbers; no fillets, no chamfers, no other features. Volume should be 18777.275 mm3, one
+    solid, bounds X 474 to 504, Y 40 to 80, Z 782 to 834, with 5 CYLINDER faces and 12 PLANE faces; read them from the build.'
