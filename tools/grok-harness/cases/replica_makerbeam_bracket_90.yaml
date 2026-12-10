@@ -1,0 +1,54 @@
+id: replica_makerbeam_bracket_90
+title: 'Replica: MakerBeam 90 degree bracket'
+prompt: 'Start a new part and replace the placeholder completely. Build a flat 90 degree MakerBeam joining bracket as one
+  solid body named bracket, in world coordinates. On the XY plane draw ONE closed polyline named outline through the 6 corners
+  of an L: (-25, -5), (5, -5), (5, 15), (-5, 15), (-5, 5), (-25, 5). Extrude it 1.5 mm in +Z (Z from 0 to 1.5) as op="new",
+  body bracket. Volume should be 600 mm3, one solid, bounds X -25 to 5, Y -5 to 15, Z 0 to 1.5, with 8 PLANE faces; read them
+  from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Profiles EN/Makerbeam/makerbeam_bracket_90degree.stp,
+  first committed by Benjamin Aigner; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 34_makerbeam_bracket_90.step
+  sha256: 0a398a7203520a3a273ffc9f66d9ceac2cb2decad124c863fb0f48e5c8ff6040
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Profiles EN/Makerbeam/makerbeam_bracket_90degree.stp
+  author: Benjamin Aigner
+reference: fixtures/replica/refs/34_makerbeam_bracket_90.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a flat 90 degree MakerBeam joining bracket as one
+    solid body named bracket, in world coordinates. On the XY plane draw ONE closed polyline named outline through the 6 corners
+    of an L: (-25, -5), (5, -5), (5, 15), (-5, 15), (-5, 5), (-25, 5). Extrude it 1.5 mm in +Z (Z from 0 to 1.5) as op="new",
+    body bracket. Volume should be 600 mm3, one solid, bounds X -25 to 5, Y -5 to 15, Z 0 to 1.5, with 8 PLANE faces; read
+    them from the build.'
+- prompt: 'Round the six vertical corners of the L with 0.5 mm radius fillets: model.fillet("corner_rounds", "select(edges,
+    ''|Z'')", 0.5) on the six edges along Z at the six outline corners (including the inside corner at (-5, 5)). Keep 0.5
+    mm, no other edges. Volume should be 599.6781 mm3, one solid; read it from the build, and expect 6 CYLINDER faces of radius
+    0.5.'
+- prompt: Drill four 3 mm diameter holes straight through the 1.5 mm plate along Z as cylinder cuts on the bracket body, one
+    cut each, radius 1.5, height 3.5, direction (0, 0, 1), starting at Z = -1, centred at (X, Y) = (0, 0), (-10, 0), (-20,
+    0) and (0, 10). No chamfers or fillets on the holes, no other features. Volume should be 557.2666 mm3, one solid, with
+    10 CYLINDER and 8 PLANE faces; read them from the build.
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a flat 90 degree MakerBeam joining bracket as one solid
+    body named bracket, in world coordinates. On the XY plane draw ONE closed polyline named outline through the 6 corners
+    of an L: (-25, -5), (5, -5), (5, 15), (-5, 15), (-5, 5), (-25, 5). Extrude it 1.5 mm in +Z (Z from 0 to 1.5) as op="new",
+    body bracket. Volume should be 600 mm3, one solid, bounds X -25 to 5, Y -5 to 15, Z 0 to 1.5, with 8 PLANE faces; read
+    them from the build.'
+  - 'Round the six vertical corners of the L with 0.5 mm radius fillets: model.fillet("corner_rounds", "select(edges, ''|Z'')",
+    0.5) on the six edges along Z at the six outline corners (including the inside corner at (-5, 5)). Keep 0.5 mm, no other
+    edges. Volume should be 599.6781 mm3, one solid; read it from the build, and expect 6 CYLINDER faces of radius 0.5.'
+  - Drill four 3 mm diameter holes straight through the 1.5 mm plate along Z as cylinder cuts on the bracket body, one cut
+    each, radius 1.5, height 3.5, direction (0, 0, 1), starting at Z = -1, centred at (X, Y) = (0, 0), (-10, 0), (-20, 0)
+    and (0, 10). No chamfers or fillets on the holes, no other features. Volume should be 557.2666 mm3, one solid, with 10
+    CYLINDER and 8 PLANE faces; read them from the build.

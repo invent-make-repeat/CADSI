@@ -39,5 +39,6 @@ Only the STEP geometry was used; no FCStd or other feature-tree files were opene
 | 31_perfil_r5852.step (sha256 80af44194a6fcb97ec0aaa8d1c305d5071cf0c1ae51cde1b8f3a6b78d9dd7e1d) | Mechanical Parts/Carpentry iron profile/Perfil_R_5852.step | disenator | 2026-12-10 |
 | 32_pushpin.step (sha256 1009ea4794d734a87e01ce0f7007cd71ca6a1ffbdf5dcd4a4db2e931f6b34a6b) | Generic objects/pushpins/pushpin-model-I.step | obijuan | 2026-12-10 |
 | 33_6803_2rs.step (sha256 5bb8e8399e72e0c72215216a11ddd07b1c2741d993429456824dc1a10f4d4551) | Mechanical Parts/Bearings/Ball Bearings/6803-2RS_Ball_Bearing.step | WaalerThomas | 2026-12-10 |
+| 34_makerbeam_bracket_90.step (sha256 0a398a7203520a3a273ffc9f66d9ceac2cb2decad124c863fb0f48e5c8ff6040) | Mechanical Parts/Profiles EN/Makerbeam/makerbeam_bracket_90degree.stp | Benjamin Aigner | 2026-12-10 |
 
 Author = the account that first committed that STEP file to FreeCAD-library (GitHub commit history).
