@@ -1,0 +1,87 @@
+id: replica_mixer_cabin_door
+title: Cement mixer truck cabin door (plate, window cut-out, 8 through holes, 1 blind hole)
+prompt: 'Start a new part and replace the placeholder completely. Build a cement-mixer truck cabin door as one solid body
+  named door, in world coordinates. First the 10 mm thick plate: on the XY plane draw ONE closed outline of 10 curves (9 lines
+  and 1 arc), exactly these, each its own call, in this order, copied as written (arc angles are degrees counter-clockwise),
+  then extrude it 10 in +Z (Z 0 to 10): from steve import Model; model = Model(); with model.sketch("door_sk", on="XY") as
+  s:; s.line("dr_l1", (0, 0), (0, 70)); s.line("dr_l2", (0, 70), (45, 70)); s.line("dr_l3", (45, 70), (50.358983849, 45));
+  s.line("dr_l4", (50.358983849, 45), (85, 40)); s.line("dr_l5", (85, 40), (85, 0)); s.line("dr_l6", (85, 0), (70, 0)); s.line("dr_l7",
+  (70, 0), (70, 7)); s.arc("dr_a8", (52.5, 7), 17.5, 0, 180); s.line("dr_l9", (35, 7), (35, 0)); s.line("dr_l10", (35, 0),
+  (0, 0)); model.extrude("door_plate", "door_sk", distance=10, op="new", body="door") and result = model.result(). Use exactly
+  these numbers; no other features. Volume should be 42043.2838 mm3, one solid, bounds X 0.0000 to 85.0000, Y 0.0000 to 70.0000,
+  Z 0.0000 to 10.0000, with 1 CYLINDER and 11 PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Cement
+  mixer truck/cabin_door.stp, first committed by BERSERK (directory README credits Martijn Cramer); rebuilt from STEP geometry
+  only
+tags:
+- replica
+step_model:
+  path: 67_mix_cabin_door.step
+  sha256: f137695f58fa37f6dc4e24b539eeec51572de66db65a6cccc75231d6c7ab1524
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Cement mixer truck/cabin_door.stp
+  author: BERSERK (directory README credits Martijn Cramer)
+reference: fixtures/replica/refs/67_mix_cabin_door.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a cement-mixer truck cabin door as one solid body
+    named door, in world coordinates. First the 10 mm thick plate: on the XY plane draw ONE closed outline of 10 curves (9
+    lines and 1 arc), exactly these, each its own call, in this order, copied as written (arc angles are degrees counter-clockwise),
+    then extrude it 10 in +Z (Z 0 to 10): from steve import Model; model = Model(); with model.sketch("door_sk", on="XY")
+    as s:; s.line("dr_l1", (0, 0), (0, 70)); s.line("dr_l2", (0, 70), (45, 70)); s.line("dr_l3", (45, 70), (50.358983849,
+    45)); s.line("dr_l4", (50.358983849, 45), (85, 40)); s.line("dr_l5", (85, 40), (85, 0)); s.line("dr_l6", (85, 0), (70,
+    0)); s.line("dr_l7", (70, 0), (70, 7)); s.arc("dr_a8", (52.5, 7), 17.5, 0, 180); s.line("dr_l9", (35, 7), (35, 0)); s.line("dr_l10",
+    (35, 0), (0, 0)); model.extrude("door_plate", "door_sk", distance=10, op="new", body="door") and result = model.result().
+    Use exactly these numbers; no other features. Volume should be 42043.2838 mm3, one solid, bounds X 0.0000 to 85.0000,
+    Y 0.0000 to 70.0000, Z 0.0000 to 10.0000, with 1 CYLINDER and 11 PLANE faces; read them from the build.'
+- prompt: 'Cut the window as a through pocket: on the XY plane draw one closed polyline of 4 points, (15, 45), (35, 45), (31.78460969,
+    60), (15, 60), and cut it through the plate with model.extrude("window_cut", "window_sk", distance=10, op="cut", body="door")
+    (sketch id window_sk, polyline id window_outline): with model.sketch("window_sk", on="XY") as s:; s.polyline("window_outline",
+    [(15, 45), (35, 45), (31.78460969, 60), (15, 60)]); model.extrude("window_cut", "window_sk", distance=10, op="cut", body="door").
+    Use exactly these numbers; no other features. Volume should be 39284.4381 mm3, one solid, with 1 CYLINDER and 15 PLANE
+    faces; read them from the build.'
+- prompt: 'Drill the eight 2.5 mm diameter through holes along Z as cylinder cuts from Z -1 (height 12), feature ids hole_0
+    to hole_7, at (X, Y): (5, 5), (5, 35), (5, 65), (40, 65), (31.5, 15), (77.5, 15), (57.067773024, 38.979854836), (76.862639396,
+    36.122711978): for i, (x, y) in enumerate([(5, 5), (5, 35), (5, 65), (40, 65), (31.5, 15), (77.5, 15), (57.067773024,
+    38.979854836), (76.862639396, 36.122711978)]):; model.cylinder(f"hole_{i}", radius=1.25, height=12, at=(x, y, -1), direction=(0,
+    0, 1), op="cut", body="door"). Use exactly these numbers; no other features. Volume should be 38891.7390 mm3, one solid,
+    with 9 CYLINDER and 15 PLANE faces; read them from the build.'
+- prompt: 'Drill the 2.5 mm diameter flat-bottomed blind hole into the X = 85 edge face, 5 mm deep along -X (X 85 down to
+    80), centred at Y = 35, Z = 5, as a cylinder cut from X = 86 along -X with height 6 (feature id edge_hole): model.cylinder("edge_hole",
+    radius=1.25, height=6, at=(86, 35, 5), direction=(-1, 0, 0), op="cut", body="door"). Use exactly these numbers; no other
+    features. Volume should be 38867.1953 mm3, one solid, with 10 CYLINDER and 16 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a cement-mixer truck cabin door as one solid body named
+    door, in world coordinates. First the 10 mm thick plate: on the XY plane draw ONE closed outline of 10 curves (9 lines
+    and 1 arc), exactly these, each its own call, in this order, copied as written (arc angles are degrees counter-clockwise),
+    then extrude it 10 in +Z (Z 0 to 10): from steve import Model; model = Model(); with model.sketch("door_sk", on="XY")
+    as s:; s.line("dr_l1", (0, 0), (0, 70)); s.line("dr_l2", (0, 70), (45, 70)); s.line("dr_l3", (45, 70), (50.358983849,
+    45)); s.line("dr_l4", (50.358983849, 45), (85, 40)); s.line("dr_l5", (85, 40), (85, 0)); s.line("dr_l6", (85, 0), (70,
+    0)); s.line("dr_l7", (70, 0), (70, 7)); s.arc("dr_a8", (52.5, 7), 17.5, 0, 180); s.line("dr_l9", (35, 7), (35, 0)); s.line("dr_l10",
+    (35, 0), (0, 0)); model.extrude("door_plate", "door_sk", distance=10, op="new", body="door") and result = model.result().
+    Use exactly these numbers; no other features. Volume should be 42043.2838 mm3, one solid, bounds X 0.0000 to 85.0000,
+    Y 0.0000 to 70.0000, Z 0.0000 to 10.0000, with 1 CYLINDER and 11 PLANE faces; read them from the build.'
+  - 'Cut the window as a through pocket: on the XY plane draw one closed polyline of 4 points, (15, 45), (35, 45), (31.78460969,
+    60), (15, 60), and cut it through the plate with model.extrude("window_cut", "window_sk", distance=10, op="cut", body="door")
+    (sketch id window_sk, polyline id window_outline): with model.sketch("window_sk", on="XY") as s:; s.polyline("window_outline",
+    [(15, 45), (35, 45), (31.78460969, 60), (15, 60)]); model.extrude("window_cut", "window_sk", distance=10, op="cut", body="door").
+    Use exactly these numbers; no other features. Volume should be 39284.4381 mm3, one solid, with 1 CYLINDER and 15 PLANE
+    faces; read them from the build.'
+  - 'Drill the eight 2.5 mm diameter through holes along Z as cylinder cuts from Z -1 (height 12), feature ids hole_0 to hole_7,
+    at (X, Y): (5, 5), (5, 35), (5, 65), (40, 65), (31.5, 15), (77.5, 15), (57.067773024, 38.979854836), (76.862639396, 36.122711978):
+    for i, (x, y) in enumerate([(5, 5), (5, 35), (5, 65), (40, 65), (31.5, 15), (77.5, 15), (57.067773024, 38.979854836),
+    (76.862639396, 36.122711978)]):; model.cylinder(f"hole_{i}", radius=1.25, height=12, at=(x, y, -1), direction=(0, 0, 1),
+    op="cut", body="door"). Use exactly these numbers; no other features. Volume should be 38891.7390 mm3, one solid, with
+    9 CYLINDER and 15 PLANE faces; read them from the build.'
+  - 'Drill the 2.5 mm diameter flat-bottomed blind hole into the X = 85 edge face, 5 mm deep along -X (X 85 down to 80), centred
+    at Y = 35, Z = 5, as a cylinder cut from X = 86 along -X with height 6 (feature id edge_hole): model.cylinder("edge_hole",
+    radius=1.25, height=6, at=(86, 35, 5), direction=(-1, 0, 0), op="cut", body="door"). Use exactly these numbers; no other
+    features. Volume should be 38867.1953 mm3, one solid, with 10 CYLINDER and 16 PLANE faces; read them from the build.'
