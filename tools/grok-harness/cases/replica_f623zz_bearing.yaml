@@ -1,0 +1,47 @@
+id: replica_f623zz_bearing
+title: 'Replica: F623ZZ flanged ball bearing'
+prompt: 'Start a new part and replace the placeholder completely. Build a flanged ball-bearing blank as one solid body named
+  bearing, by revolving a closed polyline about the world Z axis. Draw it on the XZ plane (sketch coordinates there are world
+  X = radius and Z) through these 6 points in order: (1.5, 0), (5.75, 0), (5.75, 1), (5, 1), (5, 4), (1.5, 4); revolve it
+  360 degrees with axis="Z", body bearing. Volume should be 311.214 mm3, one solid, bounds X and Y -5.75 to 5.75, Z 0 to 4;
+  read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Bearings/F623ZZ_Ball_Bearing.stp,
+  first committed by diegotrap; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 29_f623zz.step
+  sha256: 6f1627501c944b2cfbe81b243d73812d05261f57c6f0a0824d3d1ada9cc92ccd
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Bearings/F623ZZ_Ball_Bearing.stp
+  author: diegotrap
+reference: fixtures/replica/refs/29_f623zz.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a flanged ball-bearing blank as one solid body named
+    bearing, by revolving a closed polyline about the world Z axis. Draw it on the XZ plane (sketch coordinates there are
+    world X = radius and Z) through these 6 points in order: (1.5, 0), (5.75, 0), (5.75, 1), (5, 1), (5, 4), (1.5, 4); revolve
+    it 360 degrees with axis="Z", body bearing. Volume should be 311.214 mm3, one solid, bounds X and Y -5.75 to 5.75, Z 0
+    to 4; read them from the build.'
+- prompt: 'Cut the two shield recesses, as revolved cuts on the bearing body. On the XZ plane draw two rectangles in one sketch:
+    (2.75, 3.8) to (4, 4.5) and (2.75, -0.5) to (4, 0.2), and revolve both 360 degrees about Z (axis="Z") as a cut on the
+    bearing body (each leaves a 0.2 mm deep ring recess between radius 2.75 and 4 at the top and bottom faces). No other features.
+    Volume should be 300.6111 mm3, one solid, with 7 CYLINDER and 7 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a flanged ball-bearing blank as one solid body named bearing,
+    by revolving a closed polyline about the world Z axis. Draw it on the XZ plane (sketch coordinates there are world X =
+    radius and Z) through these 6 points in order: (1.5, 0), (5.75, 0), (5.75, 1), (5, 1), (5, 4), (1.5, 4); revolve it 360
+    degrees with axis="Z", body bearing. Volume should be 311.214 mm3, one solid, bounds X and Y -5.75 to 5.75, Z 0 to 4;
+    read them from the build.'
+  - 'Cut the two shield recesses, as revolved cuts on the bearing body. On the XZ plane draw two rectangles in one sketch:
+    (2.75, 3.8) to (4, 4.5) and (2.75, -0.5) to (4, 0.2), and revolve both 360 degrees about Z (axis="Z") as a cut on the
+    bearing body (each leaves a 0.2 mm deep ring recess between radius 2.75 and 4 at the top and bottom faces). No other features.
+    Volume should be 300.6111 mm3, one solid, with 7 CYLINDER and 7 PLANE faces; read them from the build.'

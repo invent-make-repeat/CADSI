@@ -34,5 +34,6 @@ Only the STEP geometry was used; no FCStd or other feature-tree files were opene
 | 26_iso4762_m8x20.step (sha256 d03ad8e23cb48bd943ad03ba7a97de50534eadd07928cdc7bbd418a15d2d8151) | Mechanical Parts/Fasteners/Bolts & Screws/Metric/ISO4762 Hexagon socket head cap screws/Screw M8x20 ISO4762 8,8 A2K.step | Peta-T | 2026-12-10 |
 | 27_iso10642_m6x12.step (sha256 65202ab87a17e93f3ed67438a010dc0ef5fab8544630ebe7cba58b492aebb4a7) | Mechanical Parts/Fasteners/Bolts & Screws/Metric/ISO10642_Hex_Socket_Countersunk_Head_Screw_M6x12.step | Normand C | 2026-12-10 |
 | 28_608zz.step (sha256 45246a4cf1bc63c8186ad8de22a74f44a63aecb450294356592c321bf281e3d3) | Mechanical Parts/Bearings/608ZZ_Ball_Bearing.step | Normand C | 2026-12-10 |
+| 29_f623zz.step (sha256 6f1627501c944b2cfbe81b243d73812d05261f57c6f0a0824d3d1ada9cc92ccd) | Mechanical Parts/Bearings/F623ZZ_Ball_Bearing.stp | diegotrap | 2026-12-10 |
 
 Author = the account that first committed that STEP file to FreeCAD-library (GitHub commit history).
