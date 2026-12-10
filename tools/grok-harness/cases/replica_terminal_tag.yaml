@@ -1,0 +1,62 @@
+id: replica_terminal_tag
+title: 'Replica: round terminal tag with arrow window'
+prompt: 'Start a new part and replace the placeholder completely. Build a round terminal tag as one solid body named terminal,
+  in world coordinates: model.cylinder("disc", radius=30, height=4, at=(30, 30, 0), direction=(0, 0, 1), op="new", body="terminal").
+  Use exactly these numbers; no chamfers or fillets, no other features. Volume should be 11309.7336 mm3, one solid, bounds
+  X 0 to 60, Y 0 to 60, Z 0 to 4, with 1 CYLINDER face and 2 PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/KeyChains/STEP/Terminal.step,
+  first committed by BERSERK; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 45_terminal_tag.step
+  sha256: ad2619b9ea7faa6436de6b4c200229fe4f2d07024facff051401109b2104b7f5
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/KeyChains/STEP/Terminal.step
+  author: BERSERK
+reference: fixtures/replica/refs/45_terminal_tag.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a round terminal tag as one solid body named terminal,
+    in world coordinates: model.cylinder("disc", radius=30, height=4, at=(30, 30, 0), direction=(0, 0, 1), op="new", body="terminal").
+    Use exactly these numbers; no chamfers or fillets, no other features. Volume should be 11309.7336 mm3, one solid, bounds
+    X 0 to 60, Y 0 to 60, Z 0 to 4, with 1 CYLINDER face and 2 PLANE faces; read them from the build.'
+- prompt: 'Cut a 8 mm diameter hanging hole straight through the disc as a cylinder cut on the terminal body: model.cylinder("hang_hole",
+    radius=4, height=6, at=(30, 54, -1), direction=(0, 0, 1), op="cut", body="terminal"). Use exactly these numbers; no other
+    features. Volume should be 11108.6716 mm3, one solid, with 2 CYLINDER faces and 2 PLANE faces; read them from the build.'
+- prompt: 'Cut a rectangular slot straight through the disc as a box cut on the terminal body: model.box("slot", 16, 4, 6,
+    at=(36, 20, 2), centered=True, op="cut", body="terminal"). That is X 28 to 44, Y 18 to 22, Z -1 to 5. Use exactly these
+    numbers; no fillets, no other features. Volume should be 10852.6716 mm3, one solid, with 2 CYLINDER faces and 6 PLANE
+    faces; read them from the build.'
+- prompt: 'Cut an arrow-shaped window straight through the disc. On the XY plane draw ONE closed polyline named arrow through
+    exactly these 7 points, in this order: (14, 38), (28, 33), (28, 29), (14, 24), (14, 28), (23, 31), (14, 34), in a sketch
+    named arrow_sk (with model.sketch("arrow_sk", on="XY") as s: s.polyline("arrow", [...])), then model.extrude("arrow_cut",
+    "arrow_sk", distance=8, both=True, op="cut", body="terminal"); both=True makes distance 8 the TOTAL, so it spans Z -4
+    to 4 and goes right through. Use exactly these numbers; no fillets, no other features. Volume should be 10456.6716 mm3,
+    one solid, with 2 CYLINDER faces and 13 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a round terminal tag as one solid body named terminal,
+    in world coordinates: model.cylinder("disc", radius=30, height=4, at=(30, 30, 0), direction=(0, 0, 1), op="new", body="terminal").
+    Use exactly these numbers; no chamfers or fillets, no other features. Volume should be 11309.7336 mm3, one solid, bounds
+    X 0 to 60, Y 0 to 60, Z 0 to 4, with 1 CYLINDER face and 2 PLANE faces; read them from the build.'
+  - 'Cut a 8 mm diameter hanging hole straight through the disc as a cylinder cut on the terminal body: model.cylinder("hang_hole",
+    radius=4, height=6, at=(30, 54, -1), direction=(0, 0, 1), op="cut", body="terminal"). Use exactly these numbers; no other
+    features. Volume should be 11108.6716 mm3, one solid, with 2 CYLINDER faces and 2 PLANE faces; read them from the build.'
+  - 'Cut a rectangular slot straight through the disc as a box cut on the terminal body: model.box("slot", 16, 4, 6, at=(36,
+    20, 2), centered=True, op="cut", body="terminal"). That is X 28 to 44, Y 18 to 22, Z -1 to 5. Use exactly these numbers;
+    no fillets, no other features. Volume should be 10852.6716 mm3, one solid, with 2 CYLINDER faces and 6 PLANE faces; read
+    them from the build.'
+  - 'Cut an arrow-shaped window straight through the disc. On the XY plane draw ONE closed polyline named arrow through exactly
+    these 7 points, in this order: (14, 38), (28, 33), (28, 29), (14, 24), (14, 28), (23, 31), (14, 34), in a sketch named
+    arrow_sk (with model.sketch("arrow_sk", on="XY") as s: s.polyline("arrow", [...])), then model.extrude("arrow_cut", "arrow_sk",
+    distance=8, both=True, op="cut", body="terminal"); both=True makes distance 8 the TOTAL, so it spans Z -4 to 4 and goes
+    right through. Use exactly these numbers; no fillets, no other features. Volume should be 10456.6716 mm3, one solid, with
+    2 CYLINDER faces and 13 PLANE faces; read them from the build.'
