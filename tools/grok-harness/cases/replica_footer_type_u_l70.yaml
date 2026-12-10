@@ -1,0 +1,73 @@
+id: replica_footer_type_u_l70
+title: 'Replica: U-channel foot bracket with rod'
+prompt: 'Start a new part and replace the placeholder completely. Build a U-shaped channel foot bracket as one solid body
+  named footer, in world coordinates. On the XZ plane (sketch coordinates are world X and Z) draw ONE closed polyline named
+  u through the 8 corners, in this order: (-42, 0), (42, 0), (42, 130), (37, 130), (37, 5), (-37, 5), (-37, 130), (-42, 130),
+  in a sketch named u_sk, then model.extrude("channel", "u_sk", distance=71, both=True, op="new", body="footer"). both=True
+  makes 71 the TOTAL, so Y runs -35.5 to 35.5. Volume should be 118570 mm3, one solid, bounds X -42 to 42, Y -35.5 to 35.5,
+  Z 0 to 130, with 10 PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Industrial Design/Connectors/Ironsmith
+  Parts/Footer_Type_U_L70.step, first committed by BERSERK; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 48_footer_type_u_l70.step
+  sha256: ac5ec11e8096d998f45086076517b2649864ab5b8a4dc420835bfde450bcfb42
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Industrial Design/Connectors/Ironsmith Parts/Footer_Type_U_L70.step
+  author: BERSERK
+reference: fixtures/replica/refs/48_footer_type_u_l70.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a U-shaped channel foot bracket as one solid body
+    named footer, in world coordinates. On the XZ plane (sketch coordinates are world X and Z) draw ONE closed polyline named
+    u through the 8 corners, in this order: (-42, 0), (42, 0), (42, 130), (37, 130), (37, 5), (-37, 5), (-37, 130), (-42,
+    130), in a sketch named u_sk, then model.extrude("channel", "u_sk", distance=71, both=True, op="new", body="footer").
+    both=True makes 71 the TOTAL, so Y runs -35.5 to 35.5. Volume should be 118570 mm3, one solid, bounds X -42 to 42, Y -35.5
+    to 35.5, Z 0 to 130, with 10 PLANE faces; read them from the build.'
+- prompt: 'Add a round rod hanging under the middle of the base as a joined cylinder: model.cylinder("rod", radius=8, height=251,
+    at=(0, 0, -250), direction=(0, 0, 1), op="join", body="footer"). It runs Z -250 up to 1, inside the base plate. Use exactly
+    these numbers; no fillets or chamfers, no other features. Volume should be 168835.4825 mm3, one solid, bounds Z -250 to
+    130, with 1 CYLINDER face and 11 PLANE faces; read them from the build.'
+- prompt: 'Cut a 13.2 mm diameter hole through both upright walls along X as one cylinder cut on the footer body: model.cylinder("big_hole",
+    radius=6.6, height=86, at=(-43, 0, 110), direction=(1, 0, 0), op="cut", body="footer"). It starts at X = -43 and ends
+    at X = 43, so it makes one cylinder face in each wall. Use exactly these numbers; no other features. Volume should be
+    167467.0047 mm3, one solid, with 3 CYLINDER faces and 11 PLANE faces; read them from the build.'
+- prompt: 'Cut a 4.2 mm diameter hole through both walls along X at mid height, same way: model.cylinder("hole_a", radius=2.1,
+    height=86, at=(-43, 0, 70), direction=(1, 0, 0), op="cut", body="footer"). Use exactly these numbers; no other features.
+    Volume should be 167328.4605 mm3, one solid, with 5 CYLINDER faces and 11 PLANE faces; read them from the build.'
+- prompt: 'Cut four more 4.2 mm diameter holes through both walls along X, one cylinder cut each, same way: for i, (y, z)
+    in enumerate([(20, 110), (-20, 110), (18.808843, 70), (-18.808843, 70)]): model.cylinder(f"hole_b{i}", radius=2.1, height=86,
+    at=(-43, y, z), direction=(1, 0, 0), op="cut", body="footer"). Feature ids are lowercase. Use exactly these numbers; no
+    other features. Volume should be 166774.2835 mm3, one solid, with 13 CYLINDER faces and 11 PLANE faces; read them from
+    the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a U-shaped channel foot bracket as one solid body named
+    footer, in world coordinates. On the XZ plane (sketch coordinates are world X and Z) draw ONE closed polyline named u
+    through the 8 corners, in this order: (-42, 0), (42, 0), (42, 130), (37, 130), (37, 5), (-37, 5), (-37, 130), (-42, 130),
+    in a sketch named u_sk, then model.extrude("channel", "u_sk", distance=71, both=True, op="new", body="footer"). both=True
+    makes 71 the TOTAL, so Y runs -35.5 to 35.5. Volume should be 118570 mm3, one solid, bounds X -42 to 42, Y -35.5 to 35.5,
+    Z 0 to 130, with 10 PLANE faces; read them from the build.'
+  - 'Add a round rod hanging under the middle of the base as a joined cylinder: model.cylinder("rod", radius=8, height=251,
+    at=(0, 0, -250), direction=(0, 0, 1), op="join", body="footer"). It runs Z -250 up to 1, inside the base plate. Use exactly
+    these numbers; no fillets or chamfers, no other features. Volume should be 168835.4825 mm3, one solid, bounds Z -250 to
+    130, with 1 CYLINDER face and 11 PLANE faces; read them from the build.'
+  - 'Cut a 13.2 mm diameter hole through both upright walls along X as one cylinder cut on the footer body: model.cylinder("big_hole",
+    radius=6.6, height=86, at=(-43, 0, 110), direction=(1, 0, 0), op="cut", body="footer"). It starts at X = -43 and ends
+    at X = 43, so it makes one cylinder face in each wall. Use exactly these numbers; no other features. Volume should be
+    167467.0047 mm3, one solid, with 3 CYLINDER faces and 11 PLANE faces; read them from the build.'
+  - 'Cut a 4.2 mm diameter hole through both walls along X at mid height, same way: model.cylinder("hole_a", radius=2.1, height=86,
+    at=(-43, 0, 70), direction=(1, 0, 0), op="cut", body="footer"). Use exactly these numbers; no other features. Volume should
+    be 167328.4605 mm3, one solid, with 5 CYLINDER faces and 11 PLANE faces; read them from the build.'
+  - 'Cut four more 4.2 mm diameter holes through both walls along X, one cylinder cut each, same way: for i, (y, z) in enumerate([(20,
+    110), (-20, 110), (18.808843, 70), (-18.808843, 70)]): model.cylinder(f"hole_b{i}", radius=2.1, height=86, at=(-43, y,
+    z), direction=(1, 0, 0), op="cut", body="footer"). Feature ids are lowercase. Use exactly these numbers; no other features.
+    Volume should be 166774.2835 mm3, one solid, with 13 CYLINDER faces and 11 PLANE faces; read them from the build.'

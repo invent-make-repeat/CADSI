@@ -50,5 +50,6 @@ Only the STEP geometry was used; no FCStd or other feature-tree files were opene
 | 44_dowel_pin_4mm_setscrew.step (sha256 c17e4a9984badea304ea692fba0e15970c958addc27a78c92df62f3abd5677ce) | Mechanical Parts/Fasteners/Shaft Couplers & Dowel Pins/DowelPin_4mm_L4mm_setscrew_M3.step | 18turbo | 2026-12-10 |
 | 45_terminal_tag.step (sha256 ad2619b9ea7faa6436de6b4c200229fe4f2d07024facff051401109b2104b7f5) | Generic objects/KeyChains/STEP/Terminal.step | BERSERK | 2026-12-10 |
 | 47_sg90_arm_horn.step (sha256 d74e1e0e056ecc071f24daba43380b887b819eb55c300a41f2429d455180b0df) | Electrical Parts/Servos/SG-90/SG90-1-arm-horn.step | Gafeju | 2026-12-10 |
+| 48_footer_type_u_l70.step (sha256 ac5ec11e8096d998f45086076517b2649864ab5b8a4dc420835bfde450bcfb42) | Industrial Design/Connectors/Ironsmith Parts/Footer_Type_U_L70.step | BERSERK | 2026-12-10 |
 
 Author = the account that first committed that STEP file to FreeCAD-library (GitHub commit history).
