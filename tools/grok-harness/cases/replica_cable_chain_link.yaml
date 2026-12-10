@@ -1,0 +1,85 @@
+id: replica_cable_chain_link
+title: 'Replica: cable-chain link 25.5x16x12.5'
+prompt: 'Start a new part and replace the placeholder completely. Build the two side plates of a cable-chain link as one body
+  named link, all in world coordinates (a box is centred on its at point, a cylinder has its bottom centre on at and rises
+  along its direction). Plate A (Y from 5 to 6.5): a box 10.025 x 1.5 x 12.5 (X, Y, Z) centred at (5.3375, 5.75, 0), joined
+  with a cylinder of radius 6.25 and height 1.5 at (0.325, 5, 0) pointing (0, 1, 0), which rounds its left end. Plate B (Y
+  from -6.5 to -5): a box 10.025 x 1.5 x 12.5 centred at (5.3375, -5.75, 0), joined with a cylinder of radius 6.25 and height
+  1.5 at (0.325, -6.5, 0) pointing (0, 1, 0). The plates do not touch yet, so the body has two solids of 280.0076 mm3 each;
+  bounds X -5.925 to 10.35, Y -6.5 to 6.5, Z -6.25 to 6.25. Read these from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/cable-chain-links/cable-chain-link-25_5x16x12_5mm.step,
+  first committed by obijuan; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 18_cable_chain_link.step
+  sha256: 67794f37286e4ed2b7af09c7350f3ff6a24cd83fc7901d88b2da29a8c799bf29
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/cable-chain-links/cable-chain-link-25_5x16x12_5mm.step
+  author: obijuan
+reference: fixtures/replica/refs/18_cable_chain_link.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build the two side plates of a cable-chain link as one
+    body named link, all in world coordinates (a box is centred on its at point, a cylinder has its bottom centre on at and
+    rises along its direction). Plate A (Y from 5 to 6.5): a box 10.025 x 1.5 x 12.5 (X, Y, Z) centred at (5.3375, 5.75, 0),
+    joined with a cylinder of radius 6.25 and height 1.5 at (0.325, 5, 0) pointing (0, 1, 0), which rounds its left end. Plate
+    B (Y from -6.5 to -5): a box 10.025 x 1.5 x 12.5 centred at (5.3375, -5.75, 0), joined with a cylinder of radius 6.25
+    and height 1.5 at (0.325, -6.5, 0) pointing (0, 1, 0). The plates do not touch yet, so the body has two solids of 280.0076
+    mm3 each; bounds X -5.925 to 10.35, Y -6.5 to 6.5, Z -6.25 to 6.25. Read these from the build.'
+- prompt: 'Join the plates with two cross bars, both in the link body: a box 7.5 x 10 x 1.1 (X, Y, Z) centred at (6.6, 0,
+    5.7) and another centred at (6.6, 0, -5.7). The link is then one solid of 725.0152 mm3; read it from the build.'
+- prompt: 'Cut the concave scallop at the right end: a cylinder cut on the link body of radius 6.45 and height 20, at (13,
+    -10, 0), pointing (0, 1, 0), so it passes through both plates and both bars. Volume should drop to 618.7872 mm3, one solid;
+    read it from the build.'
+- prompt: 'Add the two outer tabs, joined to the link body: tab A (Y from 6.5 to 8): a box 6.225 x 1.5 x 12.5 centred at (9.5625,
+    7.25, 0) joined with a cylinder of radius 6.25 and height 1.5 at (12.675, 6.5, 0) pointing (0, 1, 0); tab B (Y from -8
+    to -6.5): a box 6.225 x 1.5 x 12.5 centred at (9.5625, -7.25, 0) joined with a cylinder of radius 6.25 and height 1.5
+    at (12.675, -8, 0) pointing (0, 1, 0). The end cylinders poke 0.025 mm left of the tab''s flat face at X = 6.45, so trim
+    that off with two box cuts on the link body: a box 0.45 x 2 x 13 centred at (6.225, 7.5, 0) and another centred at (6.225,
+    -7.5, 0) (they only touch Y 6.5 to 8.5 and -8.5 to -6.5, never the plates). The tab left faces must be flat, one plane
+    each at X = 6.45. Volume should be 1036.3024 mm3, one solid; read it from the build.'
+- prompt: 'Cut the pivot hole through each tab: a cylinder cut on the link body of radius 2.325 and height 1.5 at (13, 6.5,
+    0) pointing (0, 1, 0), and another at (13, -8, 0) pointing (0, 1, 0). Volume should drop to 985.3556 mm3; read it from
+    the build.'
+- prompt: 'Add the two pivot pins on the outer faces of the plates, joined to the link body: a cylinder of radius 2.25 and
+    height 1.5 at (0, 6.5, 0) pointing (0, 1, 0), and another at (0, -8, 0) pointing (0, 1, 0). Volume should be 1033.0685
+    mm3 and bounds X -5.925 to 18.925, Y -8 to 8, Z -6.25 to 6.25; expect 9 CYLINDER and 20 PLANE faces, one solid. Read all
+    of it from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build the two side plates of a cable-chain link as one body
+    named link, all in world coordinates (a box is centred on its at point, a cylinder has its bottom centre on at and rises
+    along its direction). Plate A (Y from 5 to 6.5): a box 10.025 x 1.5 x 12.5 (X, Y, Z) centred at (5.3375, 5.75, 0), joined
+    with a cylinder of radius 6.25 and height 1.5 at (0.325, 5, 0) pointing (0, 1, 0), which rounds its left end. Plate B
+    (Y from -6.5 to -5): a box 10.025 x 1.5 x 12.5 centred at (5.3375, -5.75, 0), joined with a cylinder of radius 6.25 and
+    height 1.5 at (0.325, -6.5, 0) pointing (0, 1, 0). The plates do not touch yet, so the body has two solids of 280.0076
+    mm3 each; bounds X -5.925 to 10.35, Y -6.5 to 6.5, Z -6.25 to 6.25. Read these from the build.'
+  - 'Join the plates with two cross bars, both in the link body: a box 7.5 x 10 x 1.1 (X, Y, Z) centred at (6.6, 0, 5.7) and
+    another centred at (6.6, 0, -5.7). The link is then one solid of 725.0152 mm3; read it from the build.'
+  - 'Cut the concave scallop at the right end: a cylinder cut on the link body of radius 6.45 and height 20, at (13, -10,
+    0), pointing (0, 1, 0), so it passes through both plates and both bars. Volume should drop to 618.7872 mm3, one solid;
+    read it from the build.'
+  - 'Add the two outer tabs, joined to the link body: tab A (Y from 6.5 to 8): a box 6.225 x 1.5 x 12.5 centred at (9.5625,
+    7.25, 0) joined with a cylinder of radius 6.25 and height 1.5 at (12.675, 6.5, 0) pointing (0, 1, 0); tab B (Y from -8
+    to -6.5): a box 6.225 x 1.5 x 12.5 centred at (9.5625, -7.25, 0) joined with a cylinder of radius 6.25 and height 1.5
+    at (12.675, -8, 0) pointing (0, 1, 0). The end cylinders poke 0.025 mm left of the tab''s flat face at X = 6.45, so trim
+    that off with two box cuts on the link body: a box 0.45 x 2 x 13 centred at (6.225, 7.5, 0) and another centred at (6.225,
+    -7.5, 0) (they only touch Y 6.5 to 8.5 and -8.5 to -6.5, never the plates). The tab left faces must be flat, one plane
+    each at X = 6.45. Volume should be 1036.3024 mm3, one solid; read it from the build.'
+  - 'Cut the pivot hole through each tab: a cylinder cut on the link body of radius 2.325 and height 1.5 at (13, 6.5, 0) pointing
+    (0, 1, 0), and another at (13, -8, 0) pointing (0, 1, 0). Volume should drop to 985.3556 mm3; read it from the build.'
+  - 'Add the two pivot pins on the outer faces of the plates, joined to the link body: a cylinder of radius 2.25 and height
+    1.5 at (0, 6.5, 0) pointing (0, 1, 0), and another at (0, -8, 0) pointing (0, 1, 0). Volume should be 1033.0685 mm3 and
+    bounds X -5.925 to 18.925, Y -8 to 8, Z -6.25 to 6.25; expect 9 CYLINDER and 20 PLANE faces, one solid. Read all of it
+    from the build.'
+  - 'Replace the whole source with exactly this, then build and tell me the volume and faces. It is a cable-chain link; do
+    not add fillets or change anything. Keep every feature as written (all in body link, op as shown, world coordinates, a
+    box is centred on its at point, cylinders rise along direction (0,1,0)):'
