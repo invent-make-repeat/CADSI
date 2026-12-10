@@ -35,5 +35,6 @@ Only the STEP geometry was used; no FCStd or other feature-tree files were opene
 | 27_iso10642_m6x12.step (sha256 65202ab87a17e93f3ed67438a010dc0ef5fab8544630ebe7cba58b492aebb4a7) | Mechanical Parts/Fasteners/Bolts & Screws/Metric/ISO10642_Hex_Socket_Countersunk_Head_Screw_M6x12.step | Normand C | 2026-12-10 |
 | 28_608zz.step (sha256 45246a4cf1bc63c8186ad8de22a74f44a63aecb450294356592c321bf281e3d3) | Mechanical Parts/Bearings/608ZZ_Ball_Bearing.step | Normand C | 2026-12-10 |
 | 29_f623zz.step (sha256 6f1627501c944b2cfbe81b243d73812d05261f57c6f0a0824d3d1ada9cc92ccd) | Mechanical Parts/Bearings/F623ZZ_Ball_Bearing.stp | diegotrap | 2026-12-10 |
+| 30_6201_2rs.step (sha256 7b08a4e32a85f4fa91931b86c2649df99a8ff32a63788565e185883397525298) | Mechanical Parts/Bearings/Ball Bearings/6201-2RS_Ball_Bearing.step | WaalerThomas | 2026-12-10 |
 
 Author = the account that first committed that STEP file to FreeCAD-library (GitHub commit history).
