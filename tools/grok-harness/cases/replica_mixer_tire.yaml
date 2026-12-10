@@ -8,7 +8,7 @@ prompt: 'Start a new part and replace the placeholder completely. Build a cement
   1 CYLINDER and 2 PLANE faces; read them from the build.'
 fixture: replica_starter
 origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Cement
-  mixer truck/tire.stp, first committed by BERSERK (directory README credits Martijn Cramer); rebuilt from STEP geometry only
+  mixer truck/tire.stp, first committed by BERSERK (commit author) and Martijn Cramer (directory README credit); rebuilt from STEP geometry only
 tags:
 - replica
 step_model:
@@ -16,7 +16,7 @@ step_model:
   sha256: 97eaf4ef7ccd0fa52385e6940bd723abb802fdb87fd02e45fad87336911ac843
   license: CC-BY-3.0
   source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Cement mixer truck/tire.stp
-  author: BERSERK (directory README credits Martijn Cramer)
+  author: BERSERK (commit author) and Martijn Cramer (directory README credit)
 reference: fixtures/replica/refs/78_mix_tire.py
 steps:
 - prompt: 'Start a new part and replace the placeholder completely. Build a cement-mixer truck tyre as one solid body named

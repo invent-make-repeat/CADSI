@@ -13,7 +13,7 @@ prompt: 'Start a new part and replace the placeholder completely. Build a cement
   3 CYLINDER and 4 PLANE faces; read them from the build.'
 fixture: replica_starter
 origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Cement
-  mixer truck/drum.stp, first committed by BERSERK (directory README credits Martijn Cramer); rebuilt from STEP geometry only
+  mixer truck/drum.stp, first committed by BERSERK (commit author) and Martijn Cramer (directory README credit); rebuilt from STEP geometry only
 tags:
 - replica
 step_model:
@@ -21,7 +21,7 @@ step_model:
   sha256: e1c98dd0469e37ef8107299e92f20fc7e9a84a12c33fe622ed40495443588814
   license: CC-BY-3.0
   source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Cement mixer truck/drum.stp
-  author: BERSERK (directory README credits Martijn Cramer)
+  author: BERSERK (commit author) and Martijn Cramer (directory README credit)
 reference: fixtures/replica/refs/79_mix_drum.py
 steps:
 - prompt: 'Start a new part and replace the placeholder completely. Build a cement-mixer truck mixing drum as one solid body

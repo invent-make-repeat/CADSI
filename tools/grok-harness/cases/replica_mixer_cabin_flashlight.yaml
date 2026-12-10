@@ -11,7 +11,7 @@ prompt: 'Start a new part and replace the placeholder completely. Build a cement
   PLANE faces; read them from the build.'
 fixture: replica_starter
 origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Cement
-  mixer truck/cabin_flashlight.stp, first committed by BERSERK (directory README credits Martijn Cramer); rebuilt from STEP
+  mixer truck/cabin_flashlight.stp, first committed by BERSERK (commit author) and Martijn Cramer (directory README credit); rebuilt from STEP
   geometry only
 tags:
 - replica
@@ -20,7 +20,7 @@ step_model:
   sha256: 9ad9efd4086472cff284000b03c391531e225427ccc2c01b01430a584661f5d5
   license: CC-BY-3.0
   source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Cement mixer truck/cabin_flashlight.stp
-  author: BERSERK (directory README credits Martijn Cramer)
+  author: BERSERK (commit author) and Martijn Cramer (directory README credit)
 reference: fixtures/replica/refs/72_mix_cabin_flashlight.py
 steps:
 - prompt: 'Start a new part and replace the placeholder completely. Build a cement-mixer truck cabin flashlight bar as one

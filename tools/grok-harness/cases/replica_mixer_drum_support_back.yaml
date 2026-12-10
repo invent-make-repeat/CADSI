@@ -11,7 +11,7 @@ prompt: 'Start a new part and replace the placeholder completely. Build a cement
   the build.'
 fixture: replica_starter
 origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Cement
-  mixer truck/drum_support_back.stp, first committed by BERSERK (directory README credits Martijn Cramer); rebuilt from STEP
+  mixer truck/drum_support_back.stp, first committed by BERSERK (commit author) and Martijn Cramer (directory README credit); rebuilt from STEP
   geometry only
 tags:
 - replica
@@ -20,7 +20,7 @@ step_model:
   sha256: 98809a57180f0b942320f64bf20bb93037a1e17b96b845f2014eb051d239a6d2
   license: CC-BY-3.0
   source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Cement mixer truck/drum_support_back.stp
-  author: BERSERK (directory README credits Martijn Cramer)
+  author: BERSERK (commit author) and Martijn Cramer (directory README credit)
 reference: fixtures/replica/refs/77_mix_drum_support_back.py
 steps:
 - prompt: 'Start a new part and replace the placeholder completely. Build a cement-mixer truck drum support (back) as one

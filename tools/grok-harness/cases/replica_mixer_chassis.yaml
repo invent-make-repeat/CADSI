@@ -10,7 +10,7 @@ prompt: 'Start a new part and replace the placeholder completely. Build a cement
   from the build.'
 fixture: replica_starter
 origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Cement
-  mixer truck/chassis.stp, first committed by BERSERK (directory README credits Martijn Cramer); rebuilt from STEP geometry
+  mixer truck/chassis.stp, first committed by BERSERK (commit author) and Martijn Cramer (directory README credit); rebuilt from STEP geometry
   only
 tags:
 - replica
@@ -19,7 +19,7 @@ step_model:
   sha256: c6af7a5421efac7b7db9fa1c0bf663458449921f4b13946cd5593c1e3e7790f2
   license: CC-BY-3.0
   source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Cement mixer truck/chassis.stp
-  author: BERSERK (directory README credits Martijn Cramer)
+  author: BERSERK (commit author) and Martijn Cramer (directory README credit)
 reference: fixtures/replica/refs/69_mix_chassis.py
 steps:
 - prompt: 'Start a new part and replace the placeholder completely. Build a cement-mixer truck chassis frame as one solid
