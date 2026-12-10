@@ -1,0 +1,66 @@
+id: replica_mixer_wheel_arch
+title: Cement mixer truck wheel arch (9-curve plate with 2 concentric arcs, 2 through holes)
+prompt: 'Start a new part and replace the placeholder completely. Build a cement-mixer truck wheel arch as one solid body
+  named arch, in world coordinates. First the 5 mm thick plate: on the XY plane draw ONE closed outline of 9 curves (7 lines
+  and 2 arcs), exactly these, each its own call, in this order, copied as written (arc angles are degrees counter-clockwise;
+  both arcs share the centre (32.5, 7), the first one is the inner wheel opening, the second the outer edge), then extrude
+  it 5 in +Z (Z 0 to 5): from steve import Model; model = Model(); with model.sketch("arch_sk", on="XY") as s:; s.line("wa_l1",
+  (0, 0), (15, 0)); s.line("wa_l2", (15, 0), (15, 7)); s.arc("wa_a3", (32.5, 7), 17.5, 0, 180); s.line("wa_l4", (50, 7), (50,
+  0)); s.line("wa_l5", (50, 0), (60, 0)); s.line("wa_l6", (60, 0), (60, 7)); s.arc("wa_a7", (32.5, 7), 27.5, 0, 98.398185902);
+  s.line("wa_l8", (28.483578081, 34.205116185), (0, 30)); s.line("wa_l9", (0, 30), (0, 0)); model.extrude("arch_plate", "arch_sk",
+  distance=5, op="new", body="arch") and result = model.result(). Use exactly these numbers; no other features. Volume should
+  be 5564.8466 mm3, one solid, bounds X 0.0000 to 60.0000, Y 0.0000 to 34.5000, Z 0.0000 to 5.0000, with 2 CYLINDER and 9
+  PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Cement
+  mixer truck/wheel_arch.stp, first committed by BERSERK (directory README credits Martijn Cramer); rebuilt from STEP geometry
+  only
+tags:
+- replica
+step_model:
+  path: 74_mix_wheel_arch.step
+  sha256: dc0fc0c8c4db7f7ba7104d6cca9eae10d5c7705a92ab604bff04b2a6d927bb31
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Cement mixer truck/wheel_arch.stp
+  author: BERSERK (directory README credits Martijn Cramer)
+reference: fixtures/replica/refs/74_mix_wheel_arch.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a cement-mixer truck wheel arch as one solid body
+    named arch, in world coordinates. First the 5 mm thick plate: on the XY plane draw ONE closed outline of 9 curves (7 lines
+    and 2 arcs), exactly these, each its own call, in this order, copied as written (arc angles are degrees counter-clockwise;
+    both arcs share the centre (32.5, 7), the first one is the inner wheel opening, the second the outer edge), then extrude
+    it 5 in +Z (Z 0 to 5): from steve import Model; model = Model(); with model.sketch("arch_sk", on="XY") as s:; s.line("wa_l1",
+    (0, 0), (15, 0)); s.line("wa_l2", (15, 0), (15, 7)); s.arc("wa_a3", (32.5, 7), 17.5, 0, 180); s.line("wa_l4", (50, 7),
+    (50, 0)); s.line("wa_l5", (50, 0), (60, 0)); s.line("wa_l6", (60, 0), (60, 7)); s.arc("wa_a7", (32.5, 7), 27.5, 0, 98.398185902);
+    s.line("wa_l8", (28.483578081, 34.205116185), (0, 30)); s.line("wa_l9", (0, 30), (0, 0)); model.extrude("arch_plate",
+    "arch_sk", distance=5, op="new", body="arch") and result = model.result(). Use exactly these numbers; no other features.
+    Volume should be 5564.8466 mm3, one solid, bounds X 0.0000 to 60.0000, Y 0.0000 to 34.5000, Z 0.0000 to 5.0000, with 2
+    CYLINDER and 9 PLANE faces; read them from the build.'
+- prompt: 'Drill the two 2.5 mm diameter through holes along Z at (X, Y) = (7.5, 15) and (53.5, 15) as cylinder cuts from
+    Z = -1, height 7 (feature ids hole_0 and hole_1): for i, x in enumerate([7.5, 53.5]):; model.cylinder(f"hole_{i}", radius=1.25,
+    height=7, at=(x, 15, -1), direction=(0, 0, 1), op="cut", body="arch"). Use exactly these numbers; no other features. Volume
+    should be 5515.7592 mm3, one solid, with 4 CYLINDER and 9 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a cement-mixer truck wheel arch as one solid body named
+    arch, in world coordinates. First the 5 mm thick plate: on the XY plane draw ONE closed outline of 9 curves (7 lines and
+    2 arcs), exactly these, each its own call, in this order, copied as written (arc angles are degrees counter-clockwise;
+    both arcs share the centre (32.5, 7), the first one is the inner wheel opening, the second the outer edge), then extrude
+    it 5 in +Z (Z 0 to 5): from steve import Model; model = Model(); with model.sketch("arch_sk", on="XY") as s:; s.line("wa_l1",
+    (0, 0), (15, 0)); s.line("wa_l2", (15, 0), (15, 7)); s.arc("wa_a3", (32.5, 7), 17.5, 0, 180); s.line("wa_l4", (50, 7),
+    (50, 0)); s.line("wa_l5", (50, 0), (60, 0)); s.line("wa_l6", (60, 0), (60, 7)); s.arc("wa_a7", (32.5, 7), 27.5, 0, 98.398185902);
+    s.line("wa_l8", (28.483578081, 34.205116185), (0, 30)); s.line("wa_l9", (0, 30), (0, 0)); model.extrude("arch_plate",
+    "arch_sk", distance=5, op="new", body="arch") and result = model.result(). Use exactly these numbers; no other features.
+    Volume should be 5564.8466 mm3, one solid, bounds X 0.0000 to 60.0000, Y 0.0000 to 34.5000, Z 0.0000 to 5.0000, with 2
+    CYLINDER and 9 PLANE faces; read them from the build.'
+  - 'Drill the two 2.5 mm diameter through holes along Z at (X, Y) = (7.5, 15) and (53.5, 15) as cylinder cuts from Z = -1,
+    height 7 (feature ids hole_0 and hole_1): for i, x in enumerate([7.5, 53.5]):; model.cylinder(f"hole_{i}", radius=1.25,
+    height=7, at=(x, 15, -1), direction=(0, 0, 1), op="cut", body="arch"). Use exactly these numbers; no other features. Volume
+    should be 5515.7592 mm3, one solid, with 4 CYLINDER and 9 PLANE faces; read them from the build.'
