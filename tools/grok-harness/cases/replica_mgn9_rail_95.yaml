@@ -1,0 +1,147 @@
+id: replica_mgn9_rail_95
+title: 'Replica: MGN9 linear-guide rail 95 mm'
+prompt: 'Start a new part and replace the placeholder completely. Build a 95 mm long MGN9 miniature linear-guide rail as one
+  solid body named rail, in world coordinates, running along -Y (Y 0 down to -95). The cross-section is ONE closed polyline
+  of 20 points (X, Z) drawn on the XZ plane (sketch coordinates are world X and Z; the XZ plane extrudes toward -Y), in exactly
+  this order, then extruded 95: from steve import Model; import math; model = Model(); with model.sketch("rail_sk", on="XZ")
+  as s:; s.polyline("rail_profile", [(4.5, 6.5), (4.5, 5.05), (4.1, 271/60), (3.7, 271/60), (3.7, 239/60), (4.1, 239/60),
+  (4.5, 3.45), (4.5, 0.5), (4, 0), (-4, 0), (-4.5, 0.5), (-4.5, 3.45), (-4.1, 239/60), (-3.7, 239/60), (-3.7, 271/60), (-4.1,
+  271/60), (-4.2, 4.65), (-4.5, 5.55), (-4.5, 6), (-4, 6.5)]); model.extrude("rail_body", "rail_sk", distance=95, op="new",
+  body="rail") and result = model.result(). Use exactly these numbers; no other features. Volume should be 5393.1500 mm3,
+  one solid, bounds X -4.5000 to 4.5000, Y -95.0000 to 0.0000, Z 0.0000 to 6.5000, with 22 PLANE faces; read them from the
+  build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Bearings/linear_bearings/LinearSlide-MGN9-Rail.step,
+  first committed by Adrian McEwen; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 57_mgn9_rail.step
+  sha256: c33e31cbbc6fbf6b16464e6e2cd0bbc006961cbfd1ce7b96587fb1bc42d00c88
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Bearings/linear_bearings/LinearSlide-MGN9-Rail.step
+  author: Adrian McEwen
+reference: fixtures/replica/refs/57_mgn9_rail.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a 95 mm long MGN9 miniature linear-guide rail as
+    one solid body named rail, in world coordinates, running along -Y (Y 0 down to -95). The cross-section is ONE closed polyline
+    of 20 points (X, Z) drawn on the XZ plane (sketch coordinates are world X and Z; the XZ plane extrudes toward -Y), in
+    exactly this order, then extruded 95: from steve import Model; import math; model = Model(); with model.sketch("rail_sk",
+    on="XZ") as s:; s.polyline("rail_profile", [(4.5, 6.5), (4.5, 5.05), (4.1, 271/60), (3.7, 271/60), (3.7, 239/60), (4.1,
+    239/60), (4.5, 3.45), (4.5, 0.5), (4, 0), (-4, 0), (-4.5, 0.5), (-4.5, 3.45), (-4.1, 239/60), (-3.7, 239/60), (-3.7, 271/60),
+    (-4.1, 271/60), (-4.2, 4.65), (-4.5, 5.55), (-4.5, 6), (-4, 6.5)]); model.extrude("rail_body", "rail_sk", distance=95,
+    op="new", body="rail") and result = model.result(). Use exactly these numbers; no other features. Volume should be 5393.1500
+    mm3, one solid, bounds X -4.5000 to 4.5000, Y -95.0000 to 0.0000, Z 0.0000 to 6.5000, with 22 PLANE faces; read them from
+    the build.'
+- prompt: 'Cut the two 45 degree bottom end bevels (0.5 mm) as triangle prisms through the full width. For each end draw one
+    closed triangle on a YZ plane placed at X = -5 (model.plane on="YZ", offset=-5; sketch coordinates are world Y and Z)
+    and extrude it 10 in +X as a cut on the rail body. The first removes the corner at Y = 0 (the bevel runs from (Y, Z) =
+    (0, 0.5) to (-0.5, 0)); the second removes the corner at Y = -95 (from (-95, 0.5) to (-94.5, 0)): model.plane("end_plane",
+    on="YZ", offset=-5); with model.sketch("bevel_a", on="end_plane") as s:; s.polyline("bevel_a_tri", [(-1, -0.5), (0.5,
+    1), (0.5, -0.5)]); model.extrude("bevel_a_cut", "bevel_a", distance=10, op="cut", body="rail"); with model.sketch("bevel_b",
+    on="end_plane") as s:; s.polyline("bevel_b_tri", [(-94, -0.5), (-95.5, 1), (-95.5, -0.5)]); model.extrude("bevel_b_cut",
+    "bevel_b", distance=10, op="cut", body="rail"). Use exactly these numbers; no other features. Volume should be 5391.0667
+    mm3, one solid, with 24 PLANE faces; read them from the build.'
+- prompt: 'Cut the two sloped end corners at the top-left (the -X side) as oblique prisms: the cutting plane at the Y = 0
+    end is -0.5 x + 0.70710678 y + 0.5 z = 4.89644661 and mirrored at the Y = -95 end, so each cut is a triangle drawn on
+    the same YZ plane at X = -5 and extruded along the 45 degree direction (1, 0, 1) for 15 mm as a cut on the rail body (the
+    prism direction lies in the cutting plane). Triangle one (Y = 0 end): (0.1, 4.651471863), (0.1, 9), (-2.974873734, 9).
+    Triangle two (Y = -95 end): (-95.1, 4.651471863), (-95.1, 9), (-92.025126266, 9): with model.sketch("corner_a", on="end_plane")
+    as s:; s.polyline("corner_a_tri", [(0.1, 4.651471863), (0.1, 9), (-2.974873734, 9)]); model.extrude("corner_a_cut", "corner_a",
+    distance=15, direction=(1, 0, 1), op="cut", body="rail"); with model.sketch("corner_b", on="end_plane") as s:; s.polyline("corner_b_tri",
+    [(-95.1, 4.651471863), (-95.1, 9), (-92.025126266, 9)]); model.extrude("corner_b_cut", "corner_b", distance=15, direction=(1,
+    0, 1), op="cut", body="rail"). Use exactly these numbers; no other features. Volume should be 5390.8076 mm3, one solid,
+    with 26 PLANE faces; read them from the build.'
+- prompt: 'Cut the five 6 mm diameter counterbores from the top (Z 3 to 6.5), centred on X = 0 at Y = -7.5, -27.5, -47.5,
+    -67.5, -87.5, as cylinder cuts with feature ids cb_0 to cb_4: for i, y in enumerate([-7.5, -27.5, -47.5, -67.5, -87.5]):;
+    model.cylinder(f"cb_{i}", radius=3, height=4, at=(0, y, 3), direction=(0, 0, 1), op="cut", body="rail"). Use exactly these
+    numbers; no other features. Volume should be 4896.0067 mm3, one solid, with 5 CYLINDER and 31 PLANE faces; read them from
+    the build.'
+- prompt: 'Cut the five 3.5 mm diameter through holes in the same positions, from the bottom up into the counterbores (Z -1
+    to 3.5), as cylinder cuts with feature ids sh_0 to sh_4: for i, y in enumerate([-7.5, -27.5, -47.5, -67.5, -87.5]):; model.cylinder(f"sh_{i}",
+    radius=1.75, height=4.5, at=(0, y, -1), direction=(0, 0, 1), op="cut", body="rail"). Use exactly these numbers; no other
+    features. Volume should be 4751.6898 mm3, one solid, with 10 CYLINDER and 31 PLANE faces; read them from the build.'
+- prompt: 'The model is wrong: the sloped top-left end corner cuts differ from the source (they must be oblique extrudes with
+    direction=(1, 0, 1), distance=15, taken exactly as written). Replace the whole model source with exactly this, and build
+    it: from steve import Model; import math; model = Model(); with model.sketch("rail_sk", on="XZ") as s:; s.polyline("rail_profile",
+    [(4.5, 6.5), (4.5, 5.05), (4.1, 271/60), (3.7, 271/60), (3.7, 239/60), (4.1, 239/60), (4.5, 3.45), (4.5, 0.5), (4, 0),
+    (-4, 0), (-4.5, 0.5), (-4.5, 3.45), (-4.1, 239/60), (-3.7, 239/60), (-3.7, 271/60), (-4.1, 271/60), (-4.2, 4.65), (-4.5,
+    5.55), (-4.5, 6), (-4, 6.5)]); model.extrude("rail_body", "rail_sk", distance=95, op="new", body="rail"); model.plane("end_plane",
+    on="YZ", offset=-5); with model.sketch("bevel_a", on="end_plane") as s:; s.polyline("bevel_a_tri", [(-1, -0.5), (0.5,
+    1), (0.5, -0.5)]); model.extrude("bevel_a_cut", "bevel_a", distance=10, op="cut", body="rail"); with model.sketch("bevel_b",
+    on="end_plane") as s:; s.polyline("bevel_b_tri", [(-94, -0.5), (-95.5, 1), (-95.5, -0.5)]); model.extrude("bevel_b_cut",
+    "bevel_b", distance=10, op="cut", body="rail"); with model.sketch("corner_a", on="end_plane") as s:; s.polyline("corner_a_tri",
+    [(0.1, 4.651471863), (0.1, 9), (-2.974873734, 9)]); model.extrude("corner_a_cut", "corner_a", distance=15, direction=(1,
+    0, 1), op="cut", body="rail"); with model.sketch("corner_b", on="end_plane") as s:; s.polyline("corner_b_tri", [(-95.1,
+    4.651471863), (-95.1, 9), (-92.025126266, 9)]); model.extrude("corner_b_cut", "corner_b", distance=15, direction=(1, 0,
+    1), op="cut", body="rail"); for i, y in enumerate([-7.5, -27.5, -47.5, -67.5, -87.5]):; model.cylinder(f"cb_{i}", radius=3,
+    height=4, at=(0, y, 3), direction=(0, 0, 1), op="cut", body="rail"); for i, y in enumerate([-7.5, -27.5, -47.5, -67.5,
+    -87.5]):; model.cylinder(f"sh_{i}", radius=1.75, height=4.5, at=(0, y, -1), direction=(0, 0, 1), op="cut", body="rail");
+    result = model.result(). Feature ids are lowercase. Use exactly these numbers; no other features, no fillets. Volume should
+    be 4751.6898 mm3, one solid, bounds X -4.5000 to 4.5000, Y -95.0000 to 0.0000, Z -0.0000 to 6.5000, with 10 CYLINDER and
+    31 PLANE faces; read them from the build, and fix the source if they differ.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a 95 mm long MGN9 miniature linear-guide rail as one solid
+    body named rail, in world coordinates, running along -Y (Y 0 down to -95). The cross-section is ONE closed polyline of
+    20 points (X, Z) drawn on the XZ plane (sketch coordinates are world X and Z; the XZ plane extrudes toward -Y), in exactly
+    this order, then extruded 95: from steve import Model; import math; model = Model(); with model.sketch("rail_sk", on="XZ")
+    as s:; s.polyline("rail_profile", [(4.5, 6.5), (4.5, 5.05), (4.1, 271/60), (3.7, 271/60), (3.7, 239/60), (4.1, 239/60),
+    (4.5, 3.45), (4.5, 0.5), (4, 0), (-4, 0), (-4.5, 0.5), (-4.5, 3.45), (-4.1, 239/60), (-3.7, 239/60), (-3.7, 271/60), (-4.1,
+    271/60), (-4.2, 4.65), (-4.5, 5.55), (-4.5, 6), (-4, 6.5)]); model.extrude("rail_body", "rail_sk", distance=95, op="new",
+    body="rail") and result = model.result(). Use exactly these numbers; no other features. Volume should be 5393.1500 mm3,
+    one solid, bounds X -4.5000 to 4.5000, Y -95.0000 to 0.0000, Z 0.0000 to 6.5000, with 22 PLANE faces; read them from the
+    build.'
+  - 'Cut the two 45 degree bottom end bevels (0.5 mm) as triangle prisms through the full width. For each end draw one closed
+    triangle on a YZ plane placed at X = -5 (model.plane on="YZ", offset=-5; sketch coordinates are world Y and Z) and extrude
+    it 10 in +X as a cut on the rail body. The first removes the corner at Y = 0 (the bevel runs from (Y, Z) = (0, 0.5) to
+    (-0.5, 0)); the second removes the corner at Y = -95 (from (-95, 0.5) to (-94.5, 0)): model.plane("end_plane", on="YZ",
+    offset=-5); with model.sketch("bevel_a", on="end_plane") as s:; s.polyline("bevel_a_tri", [(-1, -0.5), (0.5, 1), (0.5,
+    -0.5)]); model.extrude("bevel_a_cut", "bevel_a", distance=10, op="cut", body="rail"); with model.sketch("bevel_b", on="end_plane")
+    as s:; s.polyline("bevel_b_tri", [(-94, -0.5), (-95.5, 1), (-95.5, -0.5)]); model.extrude("bevel_b_cut", "bevel_b", distance=10,
+    op="cut", body="rail"). Use exactly these numbers; no other features. Volume should be 5391.0667 mm3, one solid, with
+    24 PLANE faces; read them from the build.'
+  - 'Cut the two sloped end corners at the top-left (the -X side) as oblique prisms: the cutting plane at the Y = 0 end is
+    -0.5 x + 0.70710678 y + 0.5 z = 4.89644661 and mirrored at the Y = -95 end, so each cut is a triangle drawn on the same
+    YZ plane at X = -5 and extruded along the 45 degree direction (1, 0, 1) for 15 mm as a cut on the rail body (the prism
+    direction lies in the cutting plane). Triangle one (Y = 0 end): (0.1, 4.651471863), (0.1, 9), (-2.974873734, 9). Triangle
+    two (Y = -95 end): (-95.1, 4.651471863), (-95.1, 9), (-92.025126266, 9): with model.sketch("corner_a", on="end_plane")
+    as s:; s.polyline("corner_a_tri", [(0.1, 4.651471863), (0.1, 9), (-2.974873734, 9)]); model.extrude("corner_a_cut", "corner_a",
+    distance=15, direction=(1, 0, 1), op="cut", body="rail"); with model.sketch("corner_b", on="end_plane") as s:; s.polyline("corner_b_tri",
+    [(-95.1, 4.651471863), (-95.1, 9), (-92.025126266, 9)]); model.extrude("corner_b_cut", "corner_b", distance=15, direction=(1,
+    0, 1), op="cut", body="rail"). Use exactly these numbers; no other features. Volume should be 5390.8076 mm3, one solid,
+    with 26 PLANE faces; read them from the build.'
+  - 'Cut the five 6 mm diameter counterbores from the top (Z 3 to 6.5), centred on X = 0 at Y = -7.5, -27.5, -47.5, -67.5,
+    -87.5, as cylinder cuts with feature ids cb_0 to cb_4: for i, y in enumerate([-7.5, -27.5, -47.5, -67.5, -87.5]):; model.cylinder(f"cb_{i}",
+    radius=3, height=4, at=(0, y, 3), direction=(0, 0, 1), op="cut", body="rail"). Use exactly these numbers; no other features.
+    Volume should be 4896.0067 mm3, one solid, with 5 CYLINDER and 31 PLANE faces; read them from the build.'
+  - 'Cut the five 3.5 mm diameter through holes in the same positions, from the bottom up into the counterbores (Z -1 to 3.5),
+    as cylinder cuts with feature ids sh_0 to sh_4: for i, y in enumerate([-7.5, -27.5, -47.5, -67.5, -87.5]):; model.cylinder(f"sh_{i}",
+    radius=1.75, height=4.5, at=(0, y, -1), direction=(0, 0, 1), op="cut", body="rail"). Use exactly these numbers; no other
+    features. Volume should be 4751.6898 mm3, one solid, with 10 CYLINDER and 31 PLANE faces; read them from the build.'
+  - 'The model is wrong: the sloped top-left end corner cuts differ from the source (they must be oblique extrudes with direction=(1,
+    0, 1), distance=15, taken exactly as written). Replace the whole model source with exactly this, and build it: from steve
+    import Model; import math; model = Model(); with model.sketch("rail_sk", on="XZ") as s:; s.polyline("rail_profile", [(4.5,
+    6.5), (4.5, 5.05), (4.1, 271/60), (3.7, 271/60), (3.7, 239/60), (4.1, 239/60), (4.5, 3.45), (4.5, 0.5), (4, 0), (-4, 0),
+    (-4.5, 0.5), (-4.5, 3.45), (-4.1, 239/60), (-3.7, 239/60), (-3.7, 271/60), (-4.1, 271/60), (-4.2, 4.65), (-4.5, 5.55),
+    (-4.5, 6), (-4, 6.5)]); model.extrude("rail_body", "rail_sk", distance=95, op="new", body="rail"); model.plane("end_plane",
+    on="YZ", offset=-5); with model.sketch("bevel_a", on="end_plane") as s:; s.polyline("bevel_a_tri", [(-1, -0.5), (0.5,
+    1), (0.5, -0.5)]); model.extrude("bevel_a_cut", "bevel_a", distance=10, op="cut", body="rail"); with model.sketch("bevel_b",
+    on="end_plane") as s:; s.polyline("bevel_b_tri", [(-94, -0.5), (-95.5, 1), (-95.5, -0.5)]); model.extrude("bevel_b_cut",
+    "bevel_b", distance=10, op="cut", body="rail"); with model.sketch("corner_a", on="end_plane") as s:; s.polyline("corner_a_tri",
+    [(0.1, 4.651471863), (0.1, 9), (-2.974873734, 9)]); model.extrude("corner_a_cut", "corner_a", distance=15, direction=(1,
+    0, 1), op="cut", body="rail"); with model.sketch("corner_b", on="end_plane") as s:; s.polyline("corner_b_tri", [(-95.1,
+    4.651471863), (-95.1, 9), (-92.025126266, 9)]); model.extrude("corner_b_cut", "corner_b", distance=15, direction=(1, 0,
+    1), op="cut", body="rail"); for i, y in enumerate([-7.5, -27.5, -47.5, -67.5, -87.5]):; model.cylinder(f"cb_{i}", radius=3,
+    height=4, at=(0, y, 3), direction=(0, 0, 1), op="cut", body="rail"); for i, y in enumerate([-7.5, -27.5, -47.5, -67.5,
+    -87.5]):; model.cylinder(f"sh_{i}", radius=1.75, height=4.5, at=(0, y, -1), direction=(0, 0, 1), op="cut", body="rail");
+    result = model.result(). Feature ids are lowercase. Use exactly these numbers; no other features, no fillets. Volume should
+    be 4751.6898 mm3, one solid, bounds X -4.5000 to 4.5000, Y -95.0000 to 0.0000, Z -0.0000 to 6.5000, with 10 CYLINDER and
+    31 PLANE faces; read them from the build, and fix the source if they differ.'
