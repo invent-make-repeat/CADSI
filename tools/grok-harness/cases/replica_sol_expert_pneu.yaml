@@ -1,0 +1,63 @@
+id: replica_sol_expert_pneu
+title: 'Replica: Sol Expert Pneu 1:87 tyre (revolved arc profile)'
+prompt: 'Start a new part and replace the placeholder completely. Build a small 1:87 scale tyre as one solid body named pneu,
+  in world coordinates, with its axis along X. On the XZ plane (sketch coordinates are world X and Z, so Z is the radius)
+  draw ONE closed outline of 16 curves (14 lines and 2 arcs), exactly these, each its own call, in this order, copied as written
+  (arc angles are degrees counter-clockwise), then revolve it 360 degrees about the X axis with model.revolve("tyre", "tyre_sk",
+  axis="X", body="pneu"): from steve import Model; model = Model(); with model.sketch("tyre_sk", on="XZ") as s:; s.line("py_l1",
+  (1.65, 3.7), (1.15, 3.7)); s.line("py_l2", (1.15, 3.7), (1.15, 3.45)); s.line("py_l3", (1.15, 3.45), (0.2, 3.45)); s.line("py_l4",
+  (0.2, 3.45), (0.2, 3.7)); s.line("py_l5", (0.2, 3.7), (-0.2, 3.7)); s.line("py_l6", (-0.2, 3.7), (-0.2, 3.45)); s.line("py_l7",
+  (-0.2, 3.45), (-1.15, 3.45)); s.line("py_l8", (-1.15, 3.45), (-1.15, 3.7)); s.line("py_l9", (-1.15, 3.7), (-1.65, 3.7));
+  s.line("py_l10", (-1.65, 3.7), (-1.65, 5.6)); s.arc("py_a11", (-1.25, 5.6), 0.4, 90, 180); s.line("py_l12", (-1.25, 6),
+  (1.25, 6)); s.arc("py_a13", (1.25, 5.6), 0.4, 0, 90); s.line("py_l14", (1.65, 5.6), (1.65, 3.7)); model.revolve("tyre",
+  "tyre_sk", axis="X", body="pneu") and result = model.result(). Use exactly these numbers; no other features. Volume should
+  be 239.4128 mm3, one solid, bounds X -1.6500 to 1.6500, Y -6.0000 to 6.0000, Z -6.0000 to 6.0000, with 6 CYLINDER and 2
+  TORUS and 6 PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Sol
+  Expert/1_87/Pneu.step, first committed by BERSERK; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 66_sol_pneu.step
+  sha256: f63b99ae8b7601e196d377e9c4867bce485c7c9e14f9221cc3acf3b79aad2d44
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Sol Expert/1_87/Pneu.step
+  author: BERSERK
+reference: fixtures/replica/refs/66_sol_pneu.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a small 1:87 scale tyre as one solid body named
+    pneu, in world coordinates, with its axis along X. On the XZ plane (sketch coordinates are world X and Z, so Z is the
+    radius) draw ONE closed outline of 16 curves (14 lines and 2 arcs), exactly these, each its own call, in this order, copied
+    as written (arc angles are degrees counter-clockwise), then revolve it 360 degrees about the X axis with model.revolve("tyre",
+    "tyre_sk", axis="X", body="pneu"): from steve import Model; model = Model(); with model.sketch("tyre_sk", on="XZ") as
+    s:; s.line("py_l1", (1.65, 3.7), (1.15, 3.7)); s.line("py_l2", (1.15, 3.7), (1.15, 3.45)); s.line("py_l3", (1.15, 3.45),
+    (0.2, 3.45)); s.line("py_l4", (0.2, 3.45), (0.2, 3.7)); s.line("py_l5", (0.2, 3.7), (-0.2, 3.7)); s.line("py_l6", (-0.2,
+    3.7), (-0.2, 3.45)); s.line("py_l7", (-0.2, 3.45), (-1.15, 3.45)); s.line("py_l8", (-1.15, 3.45), (-1.15, 3.7)); s.line("py_l9",
+    (-1.15, 3.7), (-1.65, 3.7)); s.line("py_l10", (-1.65, 3.7), (-1.65, 5.6)); s.arc("py_a11", (-1.25, 5.6), 0.4, 90, 180);
+    s.line("py_l12", (-1.25, 6), (1.25, 6)); s.arc("py_a13", (1.25, 5.6), 0.4, 0, 90); s.line("py_l14", (1.65, 5.6), (1.65,
+    3.7)); model.revolve("tyre", "tyre_sk", axis="X", body="pneu") and result = model.result(). Use exactly these numbers;
+    no other features. Volume should be 239.4128 mm3, one solid, bounds X -1.6500 to 1.6500, Y -6.0000 to 6.0000, Z -6.0000
+    to 6.0000, with 6 CYLINDER and 2 TORUS and 6 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a small 1:87 scale tyre as one solid body named pneu,
+    in world coordinates, with its axis along X. On the XZ plane (sketch coordinates are world X and Z, so Z is the radius)
+    draw ONE closed outline of 16 curves (14 lines and 2 arcs), exactly these, each its own call, in this order, copied as
+    written (arc angles are degrees counter-clockwise), then revolve it 360 degrees about the X axis with model.revolve("tyre",
+    "tyre_sk", axis="X", body="pneu"): from steve import Model; model = Model(); with model.sketch("tyre_sk", on="XZ") as
+    s:; s.line("py_l1", (1.65, 3.7), (1.15, 3.7)); s.line("py_l2", (1.15, 3.7), (1.15, 3.45)); s.line("py_l3", (1.15, 3.45),
+    (0.2, 3.45)); s.line("py_l4", (0.2, 3.45), (0.2, 3.7)); s.line("py_l5", (0.2, 3.7), (-0.2, 3.7)); s.line("py_l6", (-0.2,
+    3.7), (-0.2, 3.45)); s.line("py_l7", (-0.2, 3.45), (-1.15, 3.45)); s.line("py_l8", (-1.15, 3.45), (-1.15, 3.7)); s.line("py_l9",
+    (-1.15, 3.7), (-1.65, 3.7)); s.line("py_l10", (-1.65, 3.7), (-1.65, 5.6)); s.arc("py_a11", (-1.25, 5.6), 0.4, 90, 180);
+    s.line("py_l12", (-1.25, 6), (1.25, 6)); s.arc("py_a13", (1.25, 5.6), 0.4, 0, 90); s.line("py_l14", (1.65, 5.6), (1.65,
+    3.7)); model.revolve("tyre", "tyre_sk", axis="X", body="pneu") and result = model.result(). Use exactly these numbers;
+    no other features. Volume should be 239.4128 mm3, one solid, bounds X -1.6500 to 1.6500, Y -6.0000 to 6.0000, Z -6.0000
+    to 6.0000, with 6 CYLINDER and 2 TORUS and 6 PLANE faces; read them from the build.'
