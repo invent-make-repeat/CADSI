@@ -1,0 +1,65 @@
+id: replica_mixer_drum_support_front
+title: Cement mixer truck drum support front (block, 15 mm centre hole, 4 blind side holes)
+prompt: 'Start a new part and replace the placeholder completely. Build a cement-mixer truck drum support (front) as one solid
+  body named front, in world coordinates. First the plate as a box, 50 mm in X, 30 mm in Y and 10 mm in Z, with centered=False
+  so the given point is the minimum corner at the origin (X 0 to 50, Y 0 to 30, Z 0 to 10): from steve import Model; model
+  = Model(); model.box("front_plate", 50, 30, 10, at=(0, 0, 0), centered=False, op="new", body="front") and result = model.result().
+  Use exactly these numbers; no other features. Volume should be 15000.0000 mm3, one solid, bounds X 0.0000 to 50.0000, Y
+  0.0000 to 30.0000, Z 0.0000 to 10.0000, with 6 PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Cement
+  mixer truck/drum_support_front.stp, first committed by BERSERK (directory README credits Martijn Cramer); rebuilt from STEP
+  geometry only
+tags:
+- replica
+step_model:
+  path: 73_mix_drum_support_front.step
+  sha256: b66deb8e01783ef0cc94de6e319c75703525bcaad1eace3b0be18cdc3c5e2d30
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Cement mixer truck/drum_support_front.stp
+  author: BERSERK (directory README credits Martijn Cramer)
+reference: fixtures/replica/refs/73_mix_drum_support_front.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a cement-mixer truck drum support (front) as one
+    solid body named front, in world coordinates. First the plate as a box, 50 mm in X, 30 mm in Y and 10 mm in Z, with centered=False
+    so the given point is the minimum corner at the origin (X 0 to 50, Y 0 to 30, Z 0 to 10): from steve import Model; model
+    = Model(); model.box("front_plate", 50, 30, 10, at=(0, 0, 0), centered=False, op="new", body="front") and result = model.result().
+    Use exactly these numbers; no other features. Volume should be 15000.0000 mm3, one solid, bounds X 0.0000 to 50.0000,
+    Y 0.0000 to 30.0000, Z 0.0000 to 10.0000, with 6 PLANE faces; read them from the build.'
+- prompt: 'Cut the 15 mm diameter through hole as a cylinder cut along Z centred at (X, Y) = (25, 17.5) from Z = -1, height
+    12 (feature id centre_hole): model.cylinder("centre_hole", radius=7.5, height=12, at=(25, 17.5, -1), direction=(0, 0,
+    1), op="cut", body="front"). Use exactly these numbers; no other features. Volume should be 13232.8541 mm3, one solid,
+    with 1 CYLINDER and 6 PLANE faces; read them from the build.'
+- prompt: 'Drill the four 2.5 mm diameter flat-bottomed blind holes 10 mm deep into the two side faces at Z = 5, as cylinder
+    cuts that start 1 mm outside the face (height 11), feature ids hole_0 to hole_3. From the X = 0 face toward +X (from X
+    = -1) at Y = 5 and Y = 25; from the X = 50 face toward -X (from X = 51) at Y = 5 and Y = 25: for i, y in enumerate([5,
+    25]):; model.cylinder(f"hole_{i}", radius=1.25, height=11, at=(-1, y, 5), direction=(1, 0, 0), op="cut", body="front");
+    model.cylinder(f"hole_{i + 2}", radius=1.25, height=11, at=(51, y, 5), direction=(-1, 0, 0), op="cut", body="front").
+    Use exactly these numbers; no other features. Volume should be 13036.5046 mm3, one solid, with 5 CYLINDER and 10 PLANE
+    faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a cement-mixer truck drum support (front) as one solid
+    body named front, in world coordinates. First the plate as a box, 50 mm in X, 30 mm in Y and 10 mm in Z, with centered=False
+    so the given point is the minimum corner at the origin (X 0 to 50, Y 0 to 30, Z 0 to 10): from steve import Model; model
+    = Model(); model.box("front_plate", 50, 30, 10, at=(0, 0, 0), centered=False, op="new", body="front") and result = model.result().
+    Use exactly these numbers; no other features. Volume should be 15000.0000 mm3, one solid, bounds X 0.0000 to 50.0000,
+    Y 0.0000 to 30.0000, Z 0.0000 to 10.0000, with 6 PLANE faces; read them from the build.'
+  - 'Cut the 15 mm diameter through hole as a cylinder cut along Z centred at (X, Y) = (25, 17.5) from Z = -1, height 12 (feature
+    id centre_hole): model.cylinder("centre_hole", radius=7.5, height=12, at=(25, 17.5, -1), direction=(0, 0, 1), op="cut",
+    body="front"). Use exactly these numbers; no other features. Volume should be 13232.8541 mm3, one solid, with 1 CYLINDER
+    and 6 PLANE faces; read them from the build.'
+  - 'Drill the four 2.5 mm diameter flat-bottomed blind holes 10 mm deep into the two side faces at Z = 5, as cylinder cuts
+    that start 1 mm outside the face (height 11), feature ids hole_0 to hole_3. From the X = 0 face toward +X (from X = -1)
+    at Y = 5 and Y = 25; from the X = 50 face toward -X (from X = 51) at Y = 5 and Y = 25: for i, y in enumerate([5, 25]):;
+    model.cylinder(f"hole_{i}", radius=1.25, height=11, at=(-1, y, 5), direction=(1, 0, 0), op="cut", body="front"); model.cylinder(f"hole_{i
+    + 2}", radius=1.25, height=11, at=(51, y, 5), direction=(-1, 0, 0), op="cut", body="front"). Use exactly these numbers;
+    no other features. Volume should be 13036.5046 mm3, one solid, with 5 CYLINDER and 10 PLANE faces; read them from the
+    build.'

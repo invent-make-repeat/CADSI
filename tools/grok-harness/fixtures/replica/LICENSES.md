@@ -68,5 +68,6 @@ Only the STEP geometry was used; no FCStd or other feature-tree files were opene
 | 70_mix_cabin_hood.step (sha256 176e217ea63fdebca029ef687e86df1017c78248d93b2a8fcd38aeca740e1f28) | Generic objects/Scale Models/Cement mixer truck/cabin_hood.stp | BERSERK (directory README credits Martijn Cramer) | 2026-12-10 |
 | 71_mix_cabin_back.step (sha256 f84f51e170ac8e013a69ade4ac2aa32f3cc552a0a8aa43adb2c6525211bdc231) | Generic objects/Scale Models/Cement mixer truck/cabin_back.stp | BERSERK (directory README credits Martijn Cramer) | 2026-12-10 |
 | 72_mix_cabin_flashlight.step (sha256 9ad9efd4086472cff284000b03c391531e225427ccc2c01b01430a584661f5d5) | Generic objects/Scale Models/Cement mixer truck/cabin_flashlight.stp | BERSERK (directory README credits Martijn Cramer) | 2026-12-10 |
+| 73_mix_drum_support_front.step (sha256 b66deb8e01783ef0cc94de6e319c75703525bcaad1eace3b0be18cdc3c5e2d30) | Generic objects/Scale Models/Cement mixer truck/drum_support_front.stp | BERSERK (directory README credits Martijn Cramer) | 2026-12-10 |
 
 Author = the account that first committed that STEP file to FreeCAD-library (GitHub commit history).
