@@ -1,0 +1,77 @@
+id: replica_tslot_joint_2020
+title: 'Replica: T-slot 20x20 90 degree joint'
+prompt: Start a new part and replace the placeholder completely. Build a 20x20 T-slot 90 degree corner joint as one solid
+  body named joint, in world coordinates. On the XY plane draw ONE closed polyline named outline through the 5 points (0,
+  0), (20, 0), (20, 3), (3, 20), (0, 20). Extrude it 17 mm in +Z as op="new", body joint. Volume should be 4343.5 mm3, one
+  solid, bounds X and Y 0 to 20, Z 0 to 17, with 7 PLANE faces; read them from the build.
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Profiles EN/Generic/T-slot_20x20_90_joint.step,
+  first committed by mathis; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 36_tslot_joint.step
+  sha256: 7a9ea7120cb1ceba3a00527753feec32ade498cca5cda89c7dc5d7c6e9c4ac87
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Profiles EN/Generic/T-slot_20x20_90_joint.step
+  author: mathis
+reference: fixtures/replica/refs/36_tslot_joint.py
+steps:
+- prompt: Start a new part and replace the placeholder completely. Build a 20x20 T-slot 90 degree corner joint as one solid
+    body named joint, in world coordinates. On the XY plane draw ONE closed polyline named outline through the 5 points (0,
+    0), (20, 0), (20, 3), (3, 20), (0, 20). Extrude it 17 mm in +Z as op="new", body joint. Volume should be 4343.5 mm3, one
+    solid, bounds X and Y 0 to 20, Z 0 to 17, with 7 PLANE faces; read them from the build.
+- prompt: 'Hollow the web between the two 3 mm walls and leave a 2 mm flange top and bottom, with one box cut on the joint
+    body: model.box("web_pocket", 27, 27, 13, at=(3, 3, 2), centered=False, op="cut", body="joint") (corner at (3, 3, 2),
+    size 27 x 27 x 13, so it removes X and Y from 3 and Z 2 to 15). Volume should be 2465.0 mm3, one solid; read it from the
+    build.'
+- prompt: 'Cut an obround slot through the wall on the X = 0 side. Sketch on the YZ plane (sketch coordinates there are world
+    Y and Z): s.slot("slot_a", (8.5, 8.5), (11, 8.5), 3) (arc centres at Y 8.5 and 11, Z 8.5, radius 3), then model.extrude("slot_a_cut",
+    "slot_a_sk", distance=8, both=True, op="cut", body="joint"). Volume should be 2335.177 mm3, one solid; read it from the
+    build.'
+- prompt: 'Cut the matching obround slot through the wall on the Y = 0 side. Sketch on the XZ plane (sketch coordinates there
+    are world X and Z): s.slot("slot_b", (9, 8.5), (11.5, 8.5), 3), then model.extrude("slot_b_cut", "slot_b_sk", distance=8,
+    both=True, op="cut", body="joint"). Volume should be 2205.354 mm3, one solid; read it from the build.'
+- prompt: 'Add two small obround locating nubs on the outside of the X = 0 wall, each sticking out 0.75 mm (X from -0.75 to
+    0), joined to the joint body. Make a plane model.plane("nub_plane_a", on="YZ", offset=-0.75) (that is X = -0.75), sketch
+    on it with two slots (sketch coordinates are world Y and Z): s.slot("nub_a1", (2.875, 7.495), (2.875, 9.5), 0.875) and
+    s.slot("nub_a2", (17.875, 7.495), (17.875, 9.5), 0.875), then model.extrude("nubs_a", "nubs_a_sk", distance=0.75, op="join",
+    body="joint"). Volume should be 2214.225 mm3, one solid, bounds X -0.75 to 20; read it from the build.'
+- prompt: 'Add the same kind of two nubs on the outside of the Y = 0 wall, each 0.75 mm out (Y from 0 to -0.75), joined: sketch
+    on the XZ plane (sketch coordinates are world X and Z, and an XZ extrude goes toward -Y): s.slot("nub_b1", (2.875, 7.495),
+    (2.875, 9.5), 0.875) and s.slot("nub_b2", (17.875, 7.495), (17.875, 9.5), 0.875), then model.extrude("nubs_b", "nubs_b_sk",
+    distance=0.75, op="join", body="joint"). No other features. Volume should be 2223.0961 mm3, one solid, bounds X and Y
+    -0.75 to 20, Z 0 to 17, with 12 CYLINDER and 28 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - Start a new part and replace the placeholder completely. Build a 20x20 T-slot 90 degree corner joint as one solid body
+    named joint, in world coordinates. On the XY plane draw ONE closed polyline named outline through the 5 points (0, 0),
+    (20, 0), (20, 3), (3, 20), (0, 20). Extrude it 17 mm in +Z as op="new", body joint. Volume should be 4343.5 mm3, one solid,
+    bounds X and Y 0 to 20, Z 0 to 17, with 7 PLANE faces; read them from the build.
+  - 'Hollow the web between the two 3 mm walls and leave a 2 mm flange top and bottom, with one box cut on the joint body:
+    model.box("web_pocket", 27, 27, 13, at=(3, 3, 2), centered=False, op="cut", body="joint") (corner at (3, 3, 2), size 27
+    x 27 x 13, so it removes X and Y from 3 and Z 2 to 15). Volume should be 2465.0 mm3, one solid; read it from the build.'
+  - 'Cut an obround slot through the wall on the X = 0 side. Sketch on the YZ plane (sketch coordinates there are world Y
+    and Z): s.slot("slot_a", (8.5, 8.5), (11, 8.5), 3) (arc centres at Y 8.5 and 11, Z 8.5, radius 3), then model.extrude("slot_a_cut",
+    "slot_a_sk", distance=8, both=True, op="cut", body="joint"). Volume should be 2335.177 mm3, one solid; read it from the
+    build.'
+  - 'Cut the matching obround slot through the wall on the Y = 0 side. Sketch on the XZ plane (sketch coordinates there are
+    world X and Z): s.slot("slot_b", (9, 8.5), (11.5, 8.5), 3), then model.extrude("slot_b_cut", "slot_b_sk", distance=8,
+    both=True, op="cut", body="joint"). Volume should be 2205.354 mm3, one solid; read it from the build.'
+  - 'Add two small obround locating nubs on the outside of the X = 0 wall, each sticking out 0.75 mm (X from -0.75 to 0),
+    joined to the joint body. Make a plane model.plane("nub_plane_a", on="YZ", offset=-0.75) (that is X = -0.75), sketch on
+    it with two slots (sketch coordinates are world Y and Z): s.slot("nub_a1", (2.875, 7.495), (2.875, 9.5), 0.875) and s.slot("nub_a2",
+    (17.875, 7.495), (17.875, 9.5), 0.875), then model.extrude("nubs_a", "nubs_a_sk", distance=0.75, op="join", body="joint").
+    Volume should be 2214.225 mm3, one solid, bounds X -0.75 to 20; read it from the build.'
+  - 'Add the same kind of two nubs on the outside of the Y = 0 wall, each 0.75 mm out (Y from 0 to -0.75), joined: sketch
+    on the XZ plane (sketch coordinates are world X and Z, and an XZ extrude goes toward -Y): s.slot("nub_b1", (2.875, 7.495),
+    (2.875, 9.5), 0.875) and s.slot("nub_b2", (17.875, 7.495), (17.875, 9.5), 0.875), then model.extrude("nubs_b", "nubs_b_sk",
+    distance=0.75, op="join", body="joint"). No other features. Volume should be 2223.0961 mm3, one solid, bounds X and Y
+    -0.75 to 20, Z 0 to 17, with 12 CYLINDER and 28 PLANE faces; read them from the build.'
