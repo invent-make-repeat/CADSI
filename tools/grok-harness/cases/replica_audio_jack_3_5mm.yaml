@@ -1,0 +1,82 @@
+id: replica_audio_jack_3_5mm
+title: 'Replica: 3.5 mm audio jack'
+prompt: 'Start a new part and replace the placeholder completely. Build a 3.5 mm audio jack as one solid body named jack,
+  in world coordinates. First the main housing, a box with its corner at the origin side: 12 mm long in X, 6.5 mm in Y and
+  5 mm tall in Z, spanning X 0 to 12, Y -6.5 to 0, Z 0 to 5: from steve import Model; import math; model = Model(); model.box("housing",
+  12, 6.5, 5, at=(0, -6.5, 0), centered=False, op="new", body="jack") and result = model.result(). Use exactly these numbers;
+  no other features. Volume should be 390.0000 mm3, one solid, bounds X 0.0000 to 12.0000, Y -6.5000 to 0.0000, Z 0.0000 to
+  5.0000, with 6 PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Electronics Parts/Connectors/Audio-connectors/3-5mm-audio-jack.step,
+  first committed by hasecilu; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 56_audio_jack.step
+  sha256: c25a576b1eb1800c7ac8cace53b5e6781f91cde1e873a923ccaca5dca0c8edd0
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Electronics Parts/Connectors/Audio-connectors/3-5mm-audio-jack.step
+  author: hasecilu
+reference: fixtures/replica/refs/56_audio_jack.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a 3.5 mm audio jack as one solid body named jack,
+    in world coordinates. First the main housing, a box with its corner at the origin side: 12 mm long in X, 6.5 mm in Y and
+    5 mm tall in Z, spanning X 0 to 12, Y -6.5 to 0, Z 0 to 5: from steve import Model; import math; model = Model(); model.box("housing",
+    12, 6.5, 5, at=(0, -6.5, 0), centered=False, op="new", body="jack") and result = model.result(). Use exactly these numbers;
+    no other features. Volume should be 390.0000 mm3, one solid, bounds X 0.0000 to 12.0000, Y -6.5000 to 0.0000, Z 0.0000
+    to 5.0000, with 6 PLANE faces; read them from the build.'
+- prompt: 'Add the three solder tabs on the +Y side as joined boxes, each 0.2 mm thick (Z 0 to 0.2), 1.25 mm in Y (Y 0 to
+    1.25) and 1.4 mm long in X, with corners at X = 0, 6.1 and 9.7, using centered=False so the given point is the minimum
+    corner: for i, x in enumerate([0, 6.1, 9.7]):; model.box(f"tab_pos_{i}", 1.4, 1.25, 0.2, at=(x, 0, 0), centered=False,
+    op="join", body="jack"). Use exactly these numbers; no other features. Volume should be 391.0500 mm3, one solid, with
+    17 PLANE faces; read them from the build.'
+- prompt: 'Add the two solder tabs on the -Y side as joined boxes, each 0.2 mm thick (Z 0 to 0.2), 1.25 mm in Y (Y -7.75 to
+    -6.5) and 1.4 mm long in X, with corners at X = 1.7 and 8.7, using centered=False so the given point is the minimum corner:
+    for i, x in enumerate([1.7, 8.7]):; model.box(f"tab_neg_{i}", 1.4, 1.25, 0.2, at=(x, -7.75, 0), centered=False, op="join",
+    body="jack"). Use exactly these numbers; no other features. Volume should be 391.7500 mm3, one solid, with 25 PLANE faces;
+    read them from the build.'
+- prompt: 'Add the round barrel on the front face as a joined cylinder, radius 2.5, axis along +X from X 12 to 14, centred
+    at (Y, Z) = (-3.25, 2.5): model.cylinder("barrel", radius=2.5, height=2, at=(12, -3.25, 2.5), direction=(1, 0, 0), op="join",
+    body="jack"). Use exactly these numbers; no other features. Volume should be 431.0199 mm3, one solid, with 1 CYLINDER
+    and 27 PLANE faces; read them from the build.'
+- prompt: 'Cut the tapered plug bore all the way through the housing and barrel as a cone cut along +X from X -1 to 15 centred
+    at (Y, Z) = (-3.25, 2.5), a 1.5 degree half-angle taper whose radius is 1.8 at X = 14: radius1 at X = -1 is 1.8 - 15 *
+    math.tan(math.radians(1.5)) and radius2 at X = 15 is 1.8 + math.tan(math.radians(1.5)): model.cone("plug_bore", radius1=1.8
+    - 15 * math.tan(math.radians(1.5)), radius2=1.8 + math.tan(math.radians(1.5)), height=16, at=(-1, -3.25, 2.5), direction=(1,
+    0, 0), op="cut", body="jack"). Use exactly these numbers; no other features. Volume should be 315.5702 mm3, one solid,
+    with 1 CONE and 1 CYLINDER and 27 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a 3.5 mm audio jack as one solid body named jack, in world
+    coordinates. First the main housing, a box with its corner at the origin side: 12 mm long in X, 6.5 mm in Y and 5 mm tall
+    in Z, spanning X 0 to 12, Y -6.5 to 0, Z 0 to 5: from steve import Model; import math; model = Model(); model.box("housing",
+    12, 6.5, 5, at=(0, -6.5, 0), centered=False, op="new", body="jack") and result = model.result(). Use exactly these numbers;
+    no other features. Volume should be 390.0000 mm3, one solid, bounds X 0.0000 to 12.0000, Y -6.5000 to 0.0000, Z 0.0000
+    to 5.0000, with 6 PLANE faces; read them from the build.'
+  - 'Add the three solder tabs on the +Y side as joined boxes, each 0.2 mm thick (Z 0 to 0.2), 1.25 mm in Y (Y 0 to 1.25)
+    and 1.4 mm long in X, with corners at X = 0, 6.1 and 9.7, using centered=False so the given point is the minimum corner:
+    for i, x in enumerate([0, 6.1, 9.7]):; model.box(f"tab_pos_{i}", 1.4, 1.25, 0.2, at=(x, 0, 0), centered=False, op="join",
+    body="jack"). Use exactly these numbers; no other features. Volume should be 391.0500 mm3, one solid, with 17 PLANE faces;
+    read them from the build.'
+  - 'Add the two solder tabs on the -Y side as joined boxes, each 0.2 mm thick (Z 0 to 0.2), 1.25 mm in Y (Y -7.75 to -6.5)
+    and 1.4 mm long in X, with corners at X = 1.7 and 8.7, using centered=False so the given point is the minimum corner:
+    for i, x in enumerate([1.7, 8.7]):; model.box(f"tab_neg_{i}", 1.4, 1.25, 0.2, at=(x, -7.75, 0), centered=False, op="join",
+    body="jack"). Use exactly these numbers; no other features. Volume should be 391.7500 mm3, one solid, with 25 PLANE faces;
+    read them from the build.'
+  - 'Add the round barrel on the front face as a joined cylinder, radius 2.5, axis along +X from X 12 to 14, centred at (Y,
+    Z) = (-3.25, 2.5): model.cylinder("barrel", radius=2.5, height=2, at=(12, -3.25, 2.5), direction=(1, 0, 0), op="join",
+    body="jack"). Use exactly these numbers; no other features. Volume should be 431.0199 mm3, one solid, with 1 CYLINDER
+    and 27 PLANE faces; read them from the build.'
+  - 'Cut the tapered plug bore all the way through the housing and barrel as a cone cut along +X from X -1 to 15 centred at
+    (Y, Z) = (-3.25, 2.5), a 1.5 degree half-angle taper whose radius is 1.8 at X = 14: radius1 at X = -1 is 1.8 - 15 * math.tan(math.radians(1.5))
+    and radius2 at X = 15 is 1.8 + math.tan(math.radians(1.5)): model.cone("plug_bore", radius1=1.8 - 15 * math.tan(math.radians(1.5)),
+    radius2=1.8 + math.tan(math.radians(1.5)), height=16, at=(-1, -3.25, 2.5), direction=(1, 0, 0), op="cut", body="jack").
+    Use exactly these numbers; no other features. Volume should be 315.5702 mm3, one solid, with 1 CONE and 1 CYLINDER and
+    27 PLANE faces; read them from the build.'
