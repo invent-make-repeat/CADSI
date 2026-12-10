@@ -114,5 +114,268 @@ class CheckerShapes(unittest.TestCase):
         self.assertNotIn('freeform_area', rc.compare_shapes(ref, ref)['checks'])
 
 
+class FaceNormalisation(unittest.TestCase):
+    """Faces on the same surface that touch count once, in the reference and the rebuild alike (ruling: seam-split
+    cones/cylinders, coplanar faces left by a join, holes drawn from two arcs); torus and surface-of-revolution labels
+    of the same geometry are equal. Volume, area, symdiff and Hausdorff limits are not loosened."""
+
+    @staticmethod
+    def raw_and_norm(shape):
+        norm, raw = rc.face_types(shape)
+        return norm, raw
+
+    def test_coplanar_faces_left_by_an_unclean_join_count_once(self):
+        import cadquery as cq
+        a = cq.Workplane().box(10, 10, 10)
+        joined = a.union(cq.Workplane().box(10, 10, 10).translate((10, 0, 0)), clean=False).val()
+        one = cq.Workplane().box(20, 10, 10).translate((5, 0, 0)).val()
+        norm, raw = self.raw_and_norm(joined)
+        self.assertGreater(raw['PLANE'], 6)
+        self.assertEqual(norm, {'PLANE': 6})
+        r = rc.compare_shapes(joined, one)
+        self.assertTrue(r['replica'], r['checks'])
+        self.assertTrue(r['checks']['face_types'])
+
+    def test_seam_split_cylinder_and_cone_count_once(self):
+        import cadquery as cq
+        z = cq.Vector(0, 0, 1)
+        for make in (lambda ang, rot: cq.Solid.makeCylinder(5, 8, cq.Vector(0, 0, 0), z, ang).rotate(cq.Vector(0, 0, 0), z, rot),
+                     lambda ang, rot: cq.Solid.makeCone(6, 3, 8, cq.Vector(0, 0, 0), z, ang).rotate(cq.Vector(0, 0, 0), z, rot)):
+            halves = cq.Workplane().add(make(180, 0)).union(cq.Workplane().add(make(180, 180)), clean=False).val()
+            whole = make(360, 0)
+            nh, rh = self.raw_and_norm(halves)
+            nw, rw = self.raw_and_norm(whole)
+            kind = 'CYLINDER' if 'CYLINDER' in nw else 'CONE'
+            self.assertGreater(rh[kind], rw[kind], 'the halves really are split')
+            self.assertEqual(nh, nw)
+            r = rc.compare_shapes(halves, whole)
+            self.assertTrue(r['replica'], r['checks'])
+
+    def test_different_surfaces_and_disjoint_coplanar_faces_still_count_apart(self):
+        import cadquery as cq
+        # a groove across the top: the two top faces are coplanar but do not touch, so they stay two faces
+        grooved = cq.Workplane().box(30, 10, 10).cut(cq.Workplane().box(4, 10, 6).translate((0, 0, 2))).val()
+        norm, raw = self.raw_and_norm(grooved)
+        self.assertEqual(norm, raw)
+        self.assertEqual(norm['PLANE'], 10)
+        # a step: touching faces on different planes do not merge
+        step = cq.Workplane().box(10, 10, 10).union(cq.Workplane().box(10, 10, 6).translate((10, 0, -2)), clean=False).val()
+        n2, r2 = self.raw_and_norm(step)
+        self.assertEqual((r2['PLANE'], n2['PLANE']), (11, 8))   # bottom and both sides merge (3 merges); the two different-height tops do not
+        # coaxial cylinders of different radius never merge
+        tube = cq.Solid.makeCylinder(5, 8).cut(cq.Solid.makeCylinder(3, 8))
+        self.assertEqual(self.raw_and_norm(tube)[0]['CYLINDER'], 2)
+
+    def test_normalisation_does_not_loosen_geometry_limits(self):
+        import cadquery as cq
+        joined = cq.Workplane().box(10, 10, 10).union(cq.Workplane().box(10, 10, 10).translate((10, 0, 0)), clean=False).val()
+        longer = cq.Workplane().box(20.01, 10, 10).translate((5.005, 0, 0)).val()
+        r = rc.compare_shapes(joined, longer)
+        self.assertTrue(r['checks']['face_types'])
+        self.assertFalse(r['replica'])
+        self.assertFalse(r['checks']['volume'])
+        self.assertFalse(r['checks']['bounds'])
+        # extra material on one end: the same face counts but the geometry differs
+        taller = cq.Workplane().box(20, 10, 10.5).translate((5, 0, 0.25)).val()
+        self.assertFalse(rc.compare_shapes(taller, joined)['replica'])
+
+    def test_surface_of_revolution_of_a_circle_is_a_torus(self):
+        import cadquery as cq
+        ref = rc.load_step(rc.REPLICA_DIR / '66_sol_pneu.step')
+        norm, raw = self.raw_and_norm(ref)
+        self.assertIn('REVOLUTION', raw)
+        self.assertEqual(norm.get('TORUS'), raw['REVOLUTION'])
+        self.assertNotIn('REVOLUTION', norm)
+        self.assertEqual(rc.props(ref)['freeform_area'], 0)
+        # a real torus compares equal to a torus stored as a surface of revolution only if the geometry matches
+        torus = cq.Solid.makeTorus(10, 2)
+        self.assertEqual(self.raw_and_norm(torus)[0], {'TORUS': 1})
+        self.assertFalse(rc.compare_shapes(torus, ref)['replica'])
+
+    def test_unmerged_reference_and_merged_rebuild_in_either_direction(self):
+        import cadquery as cq
+        joined = cq.Workplane().box(10, 10, 10).union(cq.Workplane().box(10, 10, 10).translate((10, 0, 0)), clean=False).val()
+        one = cq.Workplane().box(20, 10, 10).translate((5, 0, 0)).val()
+        self.assertTrue(rc.compare_shapes(one, joined)['replica'])
+        self.assertTrue(rc.compare_shapes(joined, one)['replica'])
+
+
+class CompoundBounds(unittest.TestCase):
+    """Bounds come from the real solids; stray infinite edges in a STEP compound make Shape.BoundingBox() read +-1e100
+    (model 35's reference)."""
+
+    @staticmethod
+    def with_infinite_edge():
+        import cadquery as cq
+        from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeEdge
+        from OCP.gp import gp_Dir, gp_Lin, gp_Pnt
+        line = cq.Shape.cast(BRepBuilderAPI_MakeEdge(gp_Lin(gp_Pnt(0, 0, 0), gp_Dir(1, 0, 0))).Edge())
+        box = cq.Solid.makeBox(10, 20, 30)
+        return cq.Compound.makeCompound([box, line]), box
+
+    def test_infinite_edge_does_not_blow_up_the_bounds(self):
+        comp, box = self.with_infinite_edge()
+        bb = comp.BoundingBox()
+        self.assertGreater(bb.xmax, 1e50, 'the plain bounding box really is infinite here')
+        self.assertEqual(rc.real_bounds(comp), [0.0, 0.0, 0.0, 10.0, 20.0, 30.0])
+        self.assertEqual(rc.props(comp)['bounds'], [0.0, 0.0, 0.0, 10.0, 20.0, 30.0])
+
+    def test_bounds_are_the_union_of_all_solids(self):
+        import cadquery as cq
+        comp = cq.Compound.makeCompound([cq.Solid.makeBox(5, 5, 5), cq.Solid.makeBox(5, 5, 5).moved(cq.Location(cq.Vector(20, -3, 1)))])
+        self.assertEqual(rc.real_bounds(comp), [0.0, -3.0, 0.0, 25.0, 5.0, 6.0])
+
+    def test_compare_uses_real_bounds_when_the_reference_compound_is_infinite(self):
+        comp, box = self.with_infinite_edge()
+        r = rc.compare_shapes(box, comp)
+        self.assertTrue(r['checks']['bounds'])
+        self.assertEqual(r['ref']['bounds'], [0.0, 0.0, 0.0, 10.0, 20.0, 30.0])
+
+
+class IntermediateSymdiff(unittest.TestCase):
+    """symdiff is None ('n/a') while a step is not comparable yet; the check still fails and the final check is unchanged."""
+
+    def test_different_solid_counts_report_na_not_inf(self):
+        import cadquery as cq
+        two = CheckerShapes.two_bodies()
+        r = rc.compare_shapes(cq.Solid.makeBox(10, 10, 10), two)
+        self.assertIsNone(r['symdiff'])
+        self.assertIsNone(r['symdiff_pct'])
+        self.assertEqual(rc.fmt_symdiff(r), 'n/a')
+        self.assertFalse(r['checks']['symdiff'])
+        self.assertFalse(r['replica'])
+        import json
+        self.assertNotIn('Infinity', json.dumps(r, default=str))
+
+    def test_comparable_steps_keep_a_number_and_the_final_check(self):
+        r = rc.compare_shapes(CheckerShapes.two_bodies(), CheckerShapes.two_bodies(order=-1))
+        self.assertEqual(r['symdiff'], 0)
+        self.assertTrue(r['checks']['symdiff'] and r['replica'])
+        self.assertNotEqual(rc.fmt_symdiff(r), 'n/a')
+        import cadquery as cq
+        one = rc.compare_shapes(cq.Solid.makeBox(10, 10, 10), cq.Solid.makeBox(10, 10, 10.5))
+        self.assertIsNotNone(one['symdiff'])
+        self.assertFalse(one['replica'])
+
+    def test_a_missing_solid_in_the_rebuild_is_na(self):
+        import cadquery as cq
+        r = rc.compare_shapes(CheckerShapes.two_bodies(), cq.Solid.makeBox(10, 10, 10))
+        self.assertIsNone(r['symdiff'])
+        self.assertFalse(r['replica'])
+
+
+class TransportGuard(unittest.TestCase):
+    """A prompt that hits a transport drop or a non-2xx stops the run instead of moving on with the step unapplied."""
+
+    def test_transport_errors_stop_the_run(self):
+        import http.client
+        import json
+        import socket
+        import ssl
+        import urllib.error
+        import replica_guard as rg
+        errors = [urllib.error.URLError(ssl.SSLEOFError(8, 'EOF occurred in violation of protocol')), ConnectionResetError('reset'),
+                  TimeoutError('timed out'), socket.timeout('timed out'), http.client.IncompleteRead(b'x'), json.JSONDecodeError('bad', '{', 1)]
+        for exc in errors:
+            def ask(doc, prompt, conv, exc=exc):
+                raise exc
+            with self.assertRaises(rg.TransportDrop, msg=repr(exc)) as cm:
+                rg.guarded_ask(ask, 'doc', 'p')
+            self.assertIn('may not be applied', str(cm.exception))
+
+    def test_non_2xx_statuses_stop_the_run(self):
+        import replica_guard as rg
+        for status, body in ((409, {'detail': {'code': 'conflict'}}), (409, {}), (429, {}), (500, {}), (502, {}), (504, {}), (0, {})):
+            with self.assertRaises(rg.TransportDrop, msg=str(status)) as cm:
+                rg.guarded_ask(lambda d, p, c, s=status, b=body: (s, b), 'doc', 'p')
+            self.assertIn(f'HTTP {status}', str(cm.exception))
+
+    def test_success_passes_through_and_programming_errors_are_not_swallowed(self):
+        import replica_guard as rg
+        self.assertEqual(rg.guarded_ask(lambda d, p, c: (200, {'reply': 'ok'}), 'doc', 'p', 'conv'), (200, {'reply': 'ok'}))
+        seen = []
+        rg.guarded_ask(lambda d, p, c: seen.append((d, p, c)) or (200, {}), 'doc', 'prompt', 'conv')
+        self.assertEqual(seen, [('doc', 'prompt', 'conv')])
+        def broken(d, p, c):
+            raise KeyError('bug')
+        with self.assertRaises(KeyError):
+            rg.guarded_ask(broken, 'doc', 'p')
+
+
+class FreshChecks(unittest.TestCase):
+    """A check is recorded against the build it just fetched: source and geometry must be the same revision."""
+
+    @staticmethod
+    def feed(*pairs):
+        """source/geometry fakes serving (source_rev, geo_rev, built) triples in order; the last one repeats."""
+        calls = {'i': 0}
+        seq = list(pairs)
+        def current():
+            return seq[min(calls['i'], len(seq) - 1)]
+        def source(doc):
+            return {'revision': current()[0], 'source': {'code': 'x'}}
+        def geometry(doc):
+            c = current()
+            calls['i'] += 1
+            return {'revision': c[1], 'built': c[2], 'build_id': 'b%s' % c[1]}
+        return source, geometry
+
+    def test_matching_revision_is_accepted_and_recorded(self):
+        import replica_guard as rg
+        src, geo = self.feed((7, 7, True))
+        got = rg.fetch_fresh(src, geo, 'doc', sleep=lambda s: None)
+        self.assertEqual((got['revision'], got['build_id']), (7, 'b7'))
+        self.assertTrue(got['fetched_at'])
+
+    def test_a_previous_build_is_not_accepted_until_it_catches_up(self):
+        import replica_guard as rg
+        waits = []
+        src, geo = self.feed((8, 7, True), (8, 7, True), (8, 8, False), (8, 8, True))
+        got = rg.fetch_fresh(src, geo, 'doc', sleep=waits.append)
+        self.assertEqual(got['revision'], 8)
+        self.assertEqual(got['build_id'], 'b8')
+        self.assertEqual(len(waits), 3)
+
+    def test_a_build_that_never_catches_up_is_stale(self):
+        import replica_guard as rg
+        src, geo = self.feed((9, 8, True))
+        with self.assertRaises(rg.StaleBuild) as cm:
+            rg.fetch_fresh(src, geo, 'doc', tries=3, sleep=lambda s: None)
+        self.assertIn('build does not match', str(cm.exception))
+
+    def test_unbuilt_geometry_is_stale(self):
+        import replica_guard as rg
+        src, geo = self.feed((4, 4, False))
+        with self.assertRaises(rg.StaleBuild):
+            rg.fetch_fresh(src, geo, 'doc', tries=2, sleep=lambda s: None)
+
+    def test_the_source_moving_during_the_read_is_retried(self):
+        import replica_guard as rg
+        state = {'n': 0}
+        def source(doc):
+            state['n'] += 1
+            return {'revision': 5 if state['n'] == 1 else 6}
+        got = rg.fetch_fresh(source, lambda doc: {'revision': 6, 'built': True, 'build_id': 'b6'}, 'doc', sleep=lambda s: None)
+        self.assertEqual(got['revision'], 6)
+
+    def test_a_dropped_read_is_retried_then_reported(self):
+        import ssl
+        import urllib.error
+        import replica_guard as rg
+        n = {'i': 0}
+        def source(doc):
+            n['i'] += 1
+            if n['i'] == 1:
+                raise urllib.error.URLError(ssl.SSLEOFError(8, 'EOF'))
+            return {'revision': 3}
+        got = rg.fetch_fresh(source, lambda doc: {'revision': 3, 'built': True}, 'doc', sleep=lambda s: None)
+        self.assertEqual(got['revision'], 3)
+        def dead(doc):
+            raise ConnectionResetError('reset')
+        with self.assertRaises(rg.StaleBuild) as cm:
+            rg.fetch_fresh(dead, dead, 'doc', tries=2, sleep=lambda s: None)
+        self.assertIn('read dropped', str(cm.exception))
+
+
 if __name__ == '__main__':
     unittest.main()
