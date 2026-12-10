@@ -1,0 +1,49 @@
+id: replica_mixer_wood_screw
+title: Cement mixer truck wood screw (plain head and shank, no thread)
+prompt: 'Start a new part and replace the placeholder completely. Build a cement-mixer truck wood screw (plain, no thread)
+  as one solid body named screw, in world coordinates, axis along Z. First the head: a cylinder of radius 2 from Z = 0 to
+  Z = 1 on the Z axis: from steve import Model; model = Model(); model.cylinder("screw_head", radius=2, height=1, at=(0, 0,
+  0), direction=(0, 0, 1), op="join", body="screw") and result = model.result(). Use exactly these numbers; no other features.
+  Volume should be 12.5664 mm3, one solid, bounds X -2.0000 to 2.0000, Y -2.0000 to 2.0000, Z 0.0000 to 1.0000, with 1 CYLINDER
+  and 2 PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Cement
+  mixer truck/wood_screw.stp, first committed by BERSERK (directory README credits Martijn Cramer); rebuilt from STEP geometry
+  only
+tags:
+- replica
+step_model:
+  path: 81_mix_wood_screw.step
+  sha256: 6601ca27670720c23950c9966d9ee81d543704d2bf9ac8596951c98c2edb7851
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Cement mixer truck/wood_screw.stp
+  author: BERSERK (directory README credits Martijn Cramer)
+reference: fixtures/replica/refs/81_mix_wood_screw.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a cement-mixer truck wood screw (plain, no thread)
+    as one solid body named screw, in world coordinates, axis along Z. First the head: a cylinder of radius 2 from Z = 0 to
+    Z = 1 on the Z axis: from steve import Model; model = Model(); model.cylinder("screw_head", radius=2, height=1, at=(0,
+    0, 0), direction=(0, 0, 1), op="join", body="screw") and result = model.result(). Use exactly these numbers; no other
+    features. Volume should be 12.5664 mm3, one solid, bounds X -2.0000 to 2.0000, Y -2.0000 to 2.0000, Z 0.0000 to 1.0000,
+    with 1 CYLINDER and 2 PLANE faces; read them from the build.'
+- prompt: 'Add the shank on top of the head, a cylinder of radius 1.25 from Z = 1 to Z = 14, joined to the head: model.cylinder("screw_shank",
+    radius=1.25, height=13, at=(0, 0, 1), direction=(0, 0, 1), op="join", body="screw"). Use exactly these numbers; no other
+    features. Volume should be 76.3800 mm3, one solid, with 2 CYLINDER and 3 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a cement-mixer truck wood screw (plain, no thread) as
+    one solid body named screw, in world coordinates, axis along Z. First the head: a cylinder of radius 2 from Z = 0 to Z
+    = 1 on the Z axis: from steve import Model; model = Model(); model.cylinder("screw_head", radius=2, height=1, at=(0, 0,
+    0), direction=(0, 0, 1), op="join", body="screw") and result = model.result(). Use exactly these numbers; no other features.
+    Volume should be 12.5664 mm3, one solid, bounds X -2.0000 to 2.0000, Y -2.0000 to 2.0000, Z 0.0000 to 1.0000, with 1 CYLINDER
+    and 2 PLANE faces; read them from the build.'
+  - 'Add the shank on top of the head, a cylinder of radius 1.25 from Z = 1 to Z = 14, joined to the head: model.cylinder("screw_shank",
+    radius=1.25, height=13, at=(0, 0, 1), direction=(0, 0, 1), op="join", body="screw"). Use exactly these numbers; no other
+    features. Volume should be 76.3800 mm3, one solid, with 2 CYLINDER and 3 PLANE faces; read them from the build.'
