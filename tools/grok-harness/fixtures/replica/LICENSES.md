@@ -71,5 +71,6 @@ Only the STEP geometry was used; no FCStd or other feature-tree files were opene
 | 73_mix_drum_support_front.step (sha256 b66deb8e01783ef0cc94de6e319c75703525bcaad1eace3b0be18cdc3c5e2d30) | Generic objects/Scale Models/Cement mixer truck/drum_support_front.stp | BERSERK (directory README credits Martijn Cramer) | 2026-12-10 |
 | 74_mix_wheel_arch.step (sha256 dc0fc0c8c4db7f7ba7104d6cca9eae10d5c7705a92ab604bff04b2a6d927bb31) | Generic objects/Scale Models/Cement mixer truck/wheel_arch.stp | BERSERK (directory README credits Martijn Cramer) | 2026-12-10 |
 | 75_mix_cabin_roof.step (sha256 7b2b7c102b3ae537d40a9dca97c04c1d71f8866806d6b31cb369c054fa719969) | Generic objects/Scale Models/Cement mixer truck/cabin_roof.stp | BERSERK (directory README credits Martijn Cramer) | 2026-12-10 |
+| 77_mix_drum_support_back.step (sha256 98809a57180f0b942320f64bf20bb93037a1e17b96b845f2014eb051d239a6d2) | Generic objects/Scale Models/Cement mixer truck/drum_support_back.stp | BERSERK (directory README credits Martijn Cramer) | 2026-12-10 |
 
 Author = the account that first committed that STEP file to FreeCAD-library (GitHub commit history).

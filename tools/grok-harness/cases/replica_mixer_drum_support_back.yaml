@@ -1,0 +1,74 @@
+id: replica_mixer_drum_support_back
+title: Cement mixer truck drum support back (6-line plate, 15 mm centre hole, 4 blind side holes)
+prompt: 'Start a new part and replace the placeholder completely. Build a cement-mixer truck drum support (back) as one solid
+  body named back, in world coordinates. First the 10 mm thick plate: on the XY plane draw ONE closed outline of 6 lines,
+  exactly these, each its own call, in this order, copied as written, then extrude it 10 in +Z (Z 0 to 10): from steve import
+  Model; model = Model(); with model.sketch("back_sk", on="XY") as s:; s.line("bk_l1", (0, 0), (0, 25)); s.line("bk_l2", (0,
+  25), (16.642794824, 35)); s.line("bk_l3", (16.642794824, 35), (33.357205176, 35)); s.line("bk_l4", (33.357205176, 35), (50,
+  25)); s.line("bk_l5", (50, 25), (50, 0)); s.line("bk_l6", (50, 0), (0, 0)); model.extrude("back_plate", "back_sk", distance=10,
+  op="new", body="back") and result = model.result(). Use exactly these numbers; no other features. Volume should be 15835.7205
+  mm3, one solid, bounds X 0.0000 to 50.0000, Y 0.0000 to 35.0000, Z 0.0000 to 10.0000, with 8 PLANE faces; read them from
+  the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Cement
+  mixer truck/drum_support_back.stp, first committed by BERSERK (directory README credits Martijn Cramer); rebuilt from STEP
+  geometry only
+tags:
+- replica
+step_model:
+  path: 77_mix_drum_support_back.step
+  sha256: 98809a57180f0b942320f64bf20bb93037a1e17b96b845f2014eb051d239a6d2
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Cement mixer truck/drum_support_back.stp
+  author: BERSERK (directory README credits Martijn Cramer)
+reference: fixtures/replica/refs/77_mix_drum_support_back.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a cement-mixer truck drum support (back) as one
+    solid body named back, in world coordinates. First the 10 mm thick plate: on the XY plane draw ONE closed outline of 6
+    lines, exactly these, each its own call, in this order, copied as written, then extrude it 10 in +Z (Z 0 to 10): from
+    steve import Model; model = Model(); with model.sketch("back_sk", on="XY") as s:; s.line("bk_l1", (0, 0), (0, 25)); s.line("bk_l2",
+    (0, 25), (16.642794824, 35)); s.line("bk_l3", (16.642794824, 35), (33.357205176, 35)); s.line("bk_l4", (33.357205176,
+    35), (50, 25)); s.line("bk_l5", (50, 25), (50, 0)); s.line("bk_l6", (50, 0), (0, 0)); model.extrude("back_plate", "back_sk",
+    distance=10, op="new", body="back") and result = model.result(). Use exactly these numbers; no other features. Volume
+    should be 15835.7205 mm3, one solid, bounds X 0.0000 to 50.0000, Y 0.0000 to 35.0000, Z 0.0000 to 10.0000, with 8 PLANE
+    faces; read them from the build.'
+- prompt: 'Cut the 15 mm diameter through hole as a cylinder cut along Z centred at (X, Y) = (25, 12.5) from Z = -1, height
+    12 (feature id centre_hole): model.cylinder("centre_hole", radius=7.5, height=12, at=(25, 12.5, -1), direction=(0, 0,
+    1), op="cut", body="back"). Use exactly these numbers; no other features. Volume should be 14068.5746 mm3, one solid,
+    with 1 CYLINDER and 8 PLANE faces; read them from the build.'
+- prompt: 'Drill the four 2.5 mm diameter flat-bottomed blind holes 10 mm deep into the two side faces at Z = 5, as cylinder
+    cuts that start 1 mm outside the face (height 11), feature ids hole_0 to hole_3. From the X = 0 face toward +X (from X
+    = -1) at Y = 5 and Y = 20; from the X = 50 face toward -X (from X = 51) at Y = 5 and Y = 20: for i, y in enumerate([5,
+    20]):; model.cylinder(f"hole_{i}", radius=1.25, height=11, at=(-1, y, 5), direction=(1, 0, 0), op="cut", body="back");
+    model.cylinder(f"hole_{i + 2}", radius=1.25, height=11, at=(51, y, 5), direction=(-1, 0, 0), op="cut", body="back"). Use
+    exactly these numbers; no other features. Volume should be 13872.2251 mm3, one solid, with 5 CYLINDER and 12 PLANE faces;
+    read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a cement-mixer truck drum support (back) as one solid
+    body named back, in world coordinates. First the 10 mm thick plate: on the XY plane draw ONE closed outline of 6 lines,
+    exactly these, each its own call, in this order, copied as written, then extrude it 10 in +Z (Z 0 to 10): from steve import
+    Model; model = Model(); with model.sketch("back_sk", on="XY") as s:; s.line("bk_l1", (0, 0), (0, 25)); s.line("bk_l2",
+    (0, 25), (16.642794824, 35)); s.line("bk_l3", (16.642794824, 35), (33.357205176, 35)); s.line("bk_l4", (33.357205176,
+    35), (50, 25)); s.line("bk_l5", (50, 25), (50, 0)); s.line("bk_l6", (50, 0), (0, 0)); model.extrude("back_plate", "back_sk",
+    distance=10, op="new", body="back") and result = model.result(). Use exactly these numbers; no other features. Volume
+    should be 15835.7205 mm3, one solid, bounds X 0.0000 to 50.0000, Y 0.0000 to 35.0000, Z 0.0000 to 10.0000, with 8 PLANE
+    faces; read them from the build.'
+  - 'Cut the 15 mm diameter through hole as a cylinder cut along Z centred at (X, Y) = (25, 12.5) from Z = -1, height 12 (feature
+    id centre_hole): model.cylinder("centre_hole", radius=7.5, height=12, at=(25, 12.5, -1), direction=(0, 0, 1), op="cut",
+    body="back"). Use exactly these numbers; no other features. Volume should be 14068.5746 mm3, one solid, with 1 CYLINDER
+    and 8 PLANE faces; read them from the build.'
+  - 'Drill the four 2.5 mm diameter flat-bottomed blind holes 10 mm deep into the two side faces at Z = 5, as cylinder cuts
+    that start 1 mm outside the face (height 11), feature ids hole_0 to hole_3. From the X = 0 face toward +X (from X = -1)
+    at Y = 5 and Y = 20; from the X = 50 face toward -X (from X = 51) at Y = 5 and Y = 20: for i, y in enumerate([5, 20]):;
+    model.cylinder(f"hole_{i}", radius=1.25, height=11, at=(-1, y, 5), direction=(1, 0, 0), op="cut", body="back"); model.cylinder(f"hole_{i
+    + 2}", radius=1.25, height=11, at=(51, y, 5), direction=(-1, 0, 0), op="cut", body="back"). Use exactly these numbers;
+    no other features. Volume should be 13872.2251 mm3, one solid, with 5 CYLINDER and 12 PLANE faces; read them from the
+    build.'
