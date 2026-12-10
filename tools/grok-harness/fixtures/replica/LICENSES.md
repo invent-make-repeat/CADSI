@@ -57,5 +57,6 @@ Only the STEP geometry was used; no FCStd or other feature-tree files were opene
 | 54_heat_sink_8x6x5.step (sha256 505f80e8b48b64a4aca728da6ede876083a68ca8982100f735d722968140115b) | Electronics Parts/Heatsinks/heat-sink-8x6x5.step | berserkdesign | 2026-12-10 |
 | 55_ppa150.step (sha256 5d5d7dbe6dd813eb377804122b95faea7c3bbbf828ad9892ed5cdf2c169db80a) | Industrial Design/Connectors/Ironsmith Parts/PPA150.step | BERSERK | 2026-12-10 |
 | 57_mgn9_rail.step (sha256 c33e31cbbc6fbf6b16464e6e2cd0bbc006961cbfd1ce7b96587fb1bc42d00c88) | Mechanical Parts/Bearings/linear_bearings/LinearSlide-MGN9-Rail.step | Adrian McEwen | 2026-12-10 |
+| 61_mgn9c_block.step (sha256 55b08cef12cda6706c5d42564a3fc5eee49754534d9fa5fc7aaf04f115fb3da6) | Mechanical Parts/Bearings/linear_bearings/LinearSlide-MGN9C.step | Adrian McEwen | 2026-12-10 |
 
 Author = the account that first committed that STEP file to FreeCAD-library (GitHub commit history).

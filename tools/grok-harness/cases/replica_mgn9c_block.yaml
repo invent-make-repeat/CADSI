@@ -1,0 +1,90 @@
+id: replica_mgn9c_block
+title: 'Replica: MGN9C linear-guide carriage block'
+prompt: 'Start a new part and replace the placeholder completely. Build an MGN9C linear-guide carriage block as one solid
+  body named blk, in world coordinates, running along -Y (Y 0 down to -28.9). The cross-section is ONE closed polyline of
+  14 points (X, Z) drawn on the XZ plane (sketch coordinates are world X and Z; the XZ plane extrudes toward -Y), in exactly
+  this order, then extruded 28.9: from steve import Model; import math; model = Model(); with model.sketch("blk_sk", on="XZ")
+  as s:; s.polyline("blk_profile", [(-9.5, 2), (-5, 2), (-4.5, 2.5), (-4.5, 6.5), (4.5, 6.5), (4.5, 2.5), (5, 2), (9.5, 2),
+  (10, 2.5), (10, 9.5), (9.5, 10), (-9.5, 10), (-10, 9.5), (-10, 2.5)]); model.extrude("blk_body", "blk_sk", distance=28.9,
+  op="new", body="blk") and result = model.result(). Use exactly these numbers; no other features. Volume should be 3431.8750
+  mm3, one solid, bounds X -10.0000 to 10.0000, Y -28.9000 to 0.0000, Z 2.0000 to 10.0000, with 16 PLANE faces; read them
+  from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Bearings/linear_bearings/LinearSlide-MGN9C.step,
+  first committed by Adrian McEwen; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 61_mgn9c_block.step
+  sha256: 55b08cef12cda6706c5d42564a3fc5eee49754534d9fa5fc7aaf04f115fb3da6
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Bearings/linear_bearings/LinearSlide-MGN9C.step
+  author: Adrian McEwen
+reference: fixtures/replica/refs/61_mgn9c_block.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build an MGN9C linear-guide carriage block as one solid
+    body named blk, in world coordinates, running along -Y (Y 0 down to -28.9). The cross-section is ONE closed polyline of
+    14 points (X, Z) drawn on the XZ plane (sketch coordinates are world X and Z; the XZ plane extrudes toward -Y), in exactly
+    this order, then extruded 28.9: from steve import Model; import math; model = Model(); with model.sketch("blk_sk", on="XZ")
+    as s:; s.polyline("blk_profile", [(-9.5, 2), (-5, 2), (-4.5, 2.5), (-4.5, 6.5), (4.5, 6.5), (4.5, 2.5), (5, 2), (9.5,
+    2), (10, 2.5), (10, 9.5), (9.5, 10), (-9.5, 10), (-10, 9.5), (-10, 2.5)]); model.extrude("blk_body", "blk_sk", distance=28.9,
+    op="new", body="blk") and result = model.result(). Use exactly these numbers; no other features. Volume should be 3431.8750
+    mm3, one solid, bounds X -10.0000 to 10.0000, Y -28.9000 to 0.0000, Z 2.0000 to 10.0000, with 16 PLANE faces; read them
+    from the build.'
+- prompt: 'Add the two half-round ridges on the channel walls: join two cylinders of radius 0.75 mm running along -Y for 28.9
+    mm (from Y 0 to Y -28.9), with axes at X = -4.5, Z = 4.25 and at X = 4.5, Z = 4.25 (feature ids ridge_0 and ridge_1).
+    Half of each sits inside the wall, the other half sticks into the channel: for i, x in enumerate([-4.5, 4.5]):; model.cylinder(f"ridge_{i}",
+    radius=0.75, height=28.9, at=(x, 0, 4.25), direction=(0, -1, 0), op="join", body="blk"). Use exactly these numbers; no
+    other features. Volume should be 3482.9455 mm3, one solid, with 2 CYLINDER and 18 PLANE faces; read them from the build.'
+- prompt: 'Cut the four 3 mm diameter blind holes from the top face (Z 10) down 3.5 mm to Z 6.5, as cylinder cuts along +Z
+    starting at Z 6.5 (height 4, so they open through the top), with feature ids bh_0 to bh_3 and centres (X, Y) = (-7.5,
+    -9.45), (7.5, -9.45), (-7.5, -19.45), (7.5, -19.45): for i, (x, y) in enumerate([(-7.5, -9.45), (7.5, -9.45), (-7.5, -19.45),
+    (7.5, -19.45)]):; model.cylinder(f"bh_{i}", radius=1.5, height=4, at=(x, y, 6.5), direction=(0, 0, 1), op="cut", body="blk").
+    Use exactly these numbers; no other features. Volume should be 3383.9853 mm3, one solid, with 6 CYLINDER and 22 PLANE
+    faces; read them from the build.'
+- prompt: 'Correction: the current model is wrong. The extrude distance was changed to -28.9 and the block now sits at Y 0
+    to +28.9; the XZ plane extrudes toward -Y with a POSITIVE distance, so it must stay distance=28.9 and the bounds must
+    read Y -28.9 to 0. Replace the whole model source with exactly this, and build it: from steve import Model; import math;
+    model = Model(); with model.sketch("blk_sk", on="XZ") as s:; s.polyline("blk_profile", [(-9.5, 2), (-5, 2), (-4.5, 2.5),
+    (-4.5, 6.5), (4.5, 6.5), (4.5, 2.5), (5, 2), (9.5, 2), (10, 2.5), (10, 9.5), (9.5, 10), (-9.5, 10), (-10, 9.5), (-10,
+    2.5)]); model.extrude("blk_body", "blk_sk", distance=28.9, op="new", body="blk"); for i, x in enumerate([-4.5, 4.5]):;
+    model.cylinder(f"ridge_{i}", radius=0.75, height=28.9, at=(x, 0, 4.25), direction=(0, -1, 0), op="join", body="blk");
+    for i, (x, y) in enumerate([(-7.5, -9.45), (7.5, -9.45), (-7.5, -19.45), (7.5, -19.45)]):; model.cylinder(f"bh_{i}", radius=1.5,
+    height=4, at=(x, y, 6.5), direction=(0, 0, 1), op="cut", body="blk"); result = model.result(). Feature ids are lowercase.
+    Use exactly these numbers; no other features, no fillets. Volume should be 3383.9853 mm3, one solid, bounds X -10.0000
+    to 10.0000, Y -28.9000 to 0.0000, Z 2.0000 to 10.0000, with 6 CYLINDER and 22 PLANE faces; read them from the build, and
+    fix the source if they differ.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build an MGN9C linear-guide carriage block as one solid body
+    named blk, in world coordinates, running along -Y (Y 0 down to -28.9). The cross-section is ONE closed polyline of 14
+    points (X, Z) drawn on the XZ plane (sketch coordinates are world X and Z; the XZ plane extrudes toward -Y), in exactly
+    this order, then extruded 28.9: from steve import Model; import math; model = Model(); with model.sketch("blk_sk", on="XZ")
+    as s:; s.polyline("blk_profile", [(-9.5, 2), (-5, 2), (-4.5, 2.5), (-4.5, 6.5), (4.5, 6.5), (4.5, 2.5), (5, 2), (9.5,
+    2), (10, 2.5), (10, 9.5), (9.5, 10), (-9.5, 10), (-10, 9.5), (-10, 2.5)]); model.extrude("blk_body", "blk_sk", distance=28.9,
+    op="new", body="blk") and result = model.result(). Use exactly these numbers; no other features. Volume should be 3431.8750
+    mm3, one solid, bounds X -10.0000 to 10.0000, Y -28.9000 to 0.0000, Z 2.0000 to 10.0000, with 16 PLANE faces; read them
+    from the build.'
+  - 'Add the two half-round ridges on the channel walls: join two cylinders of radius 0.75 mm running along -Y for 28.9 mm
+    (from Y 0 to Y -28.9), with axes at X = -4.5, Z = 4.25 and at X = 4.5, Z = 4.25 (feature ids ridge_0 and ridge_1). Half
+    of each sits inside the wall, the other half sticks into the channel: for i, x in enumerate([-4.5, 4.5]):; model.cylinder(f"ridge_{i}",
+    radius=0.75, height=28.9, at=(x, 0, 4.25), direction=(0, -1, 0), op="join", body="blk"). Use exactly these numbers; no
+    other features. Volume should be 3482.9455 mm3, one solid, with 2 CYLINDER and 18 PLANE faces; read them from the build.'
+  - 'Correction: the current model is wrong. The extrude distance was changed to -28.9 and the block now sits at Y 0 to +28.9;
+    the XZ plane extrudes toward -Y with a POSITIVE distance, so it must stay distance=28.9 and the bounds must read Y -28.9
+    to 0. Replace the whole model source with exactly this, and build it: from steve import Model; import math; model = Model();
+    with model.sketch("blk_sk", on="XZ") as s:; s.polyline("blk_profile", [(-9.5, 2), (-5, 2), (-4.5, 2.5), (-4.5, 6.5), (4.5,
+    6.5), (4.5, 2.5), (5, 2), (9.5, 2), (10, 2.5), (10, 9.5), (9.5, 10), (-9.5, 10), (-10, 9.5), (-10, 2.5)]); model.extrude("blk_body",
+    "blk_sk", distance=28.9, op="new", body="blk"); for i, x in enumerate([-4.5, 4.5]):; model.cylinder(f"ridge_{i}", radius=0.75,
+    height=28.9, at=(x, 0, 4.25), direction=(0, -1, 0), op="join", body="blk"); for i, (x, y) in enumerate([(-7.5, -9.45),
+    (7.5, -9.45), (-7.5, -19.45), (7.5, -19.45)]):; model.cylinder(f"bh_{i}", radius=1.5, height=4, at=(x, y, 6.5), direction=(0,
+    0, 1), op="cut", body="blk"); result = model.result(). Feature ids are lowercase. Use exactly these numbers; no other
+    features, no fillets. Volume should be 3383.9853 mm3, one solid, bounds X -10.0000 to 10.0000, Y -28.9000 to 0.0000, Z
+    2.0000 to 10.0000, with 6 CYLINDER and 22 PLANE faces; read them from the build, and fix the source if they differ.'
