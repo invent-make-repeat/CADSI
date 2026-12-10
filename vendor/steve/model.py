@@ -216,6 +216,7 @@ class Model(SheetMetalMixin):
         self.planes: dict[str, cq.Plane] = {}
         self.axes: dict[str, tuple] = {}
         self.points: dict[str, cq.Vector] = {}
+        self.curves: dict[str, cq.Wire] = {}  # Helices and 3D curves (model.helix, model.curve): paths, no body.
         self._tools: dict[str, tuple] = {}
         self._edge_ops: dict[str, tuple] = {}  # Fillets and chamfers: (kind, [(edge, measured face's normal)], sizes, names).
         self._ids: set[str] = set()
@@ -1567,6 +1568,9 @@ class Model(SheetMetalMixin):
         if isinstance(path, str) and path in self.sketches:
             tagged = self.sketches[path].all_edges()
             edges = [edge for _, edge in tagged]
+        elif isinstance(path, str) and path in self.curves:  # A helix or 3D curve: one segment, named after it.
+            edges = self.curves[path].Edges()
+            tagged = [(path if len(edges) == 1 else f"{path}[{i}]", edge) for i, edge in enumerate(edges)]
         else:
             edges = self.edges(path)
             tagged = [(str(i), edge) for i, edge in enumerate(edges)]
@@ -1597,6 +1601,8 @@ class Model(SheetMetalMixin):
             if len(modes) > 1:
                 raise FeatureError(f"Sweep {modes[0]}= and {modes[1]}= both set how the profile turns: give one of them.")
             orientation = modes[0] if modes else None
+            # Along a helix the Frenet frame is exact (it turns with the helix about its axis), so it is the default.
+            helix_path = isinstance(path, str) and self.__dict__.get("curve_kinds", {}).get(path) == "helix"
             if transition not in ("right", "round", "transformed"):
                 raise FeatureError(f"transition= is {transition!r}: use \"right\", \"round\" or \"transformed\".")
             profiles = [profile, *(sections or [])]
@@ -1670,7 +1676,7 @@ class Model(SheetMetalMixin):
                 else:
                     maker.SetMode(guide_wire.wrapped, False, BRepFill_TypeOfContact.BRepFill_NoContact)
             else:
-                maker.SetMode(bool(frenet))
+                maker.SetMode(bool(frenet) or helix_path)
             maker.SetTransitionMode({"right": BRepBuilderAPI_TransitionMode.BRepBuilderAPI_RightCorner,
                                      "round": BRepBuilderAPI_TransitionMode.BRepBuilderAPI_RoundCorner,
                                      "transformed": BRepBuilderAPI_TransitionMode.BRepBuilderAPI_Transformed}[transition])
@@ -1712,6 +1718,264 @@ class Model(SheetMetalMixin):
                                   **({"guide": "scales" if touching else "steers"} if guide else {})}
             self._record_tool(feature, solid, names, op, body)
 
+    # ───────── helices, 3D curves and threads ─────────
+
+    def _keep_curve(self, id, kind, wire, frames, detail=None):
+        self.curves[id] = wire
+        self.__dict__.setdefault("curve_kinds", {})[id] = kind
+        for key, plane in frames.items():
+            self.planes[f"{id}.{key}"] = plane
+        if detail:
+            self.__dict__.setdefault("curve_details", {})[id] = detail
+
+    def helix(self, id, pitch, height=None, turns=None, radius=None, diameter=None, at=(0, 0, 0), direction=(0, 0, 1),
+              lefthand=False, taper=0.0, start_angle=0.0, x_dir=None, name=None, suppressed=False):
+        """A helix: a construction curve (no body) to sweep a profile along, `model.sweep("coil", "wire_sk", "helix_1")`.
+        It winds around the axis through `at` along `direction`, `pitch` mm per turn, for `height` mm or `turns` turns
+        (give one), at `radius` (or `diameter`) from the axis; right-handed (counter-clockwise seen from the tip of
+        `direction`) unless `lefthand=True`. It starts at `radius` along the axis frame's x (+X for a Z axis, or `x_dir=`
+        across the axis), turned `start_angle` degrees about the axis. `taper` (degrees, -60 to 60) makes it conical:
+        positive widens as it rises.
+
+        It names planes for profiles: "<id>.start" and "<id>.end" across the curve at its ends (x points away from the
+        axis), and "<id>.section", the plane through the axis at the start (x outward from the axis, y along it) where a
+        thread-like profile is drawn. A sweep along a helix keeps the Frenet frame (exact for a helix) unless told
+        otherwise.
+
+            model.helix("coil", pitch=0.9, height=1.6, radius=8.95)
+            with model.sketch("wire_sk", on="coil.start") as s:
+                s.circle("c", (0, 0), 0.45)
+            model.sweep("ring", "wire_sk", "coil")
+        """
+        from .helix import ThreadError, frame, helix_wire, start_frames
+        with self._feature(id, "helix", name, suppressed) as feature:
+            if feature is None:
+                return
+            pitch = _positive(pitch, "pitch")
+            if (height is None) == (turns is None):
+                raise FeatureError("Give the helix's height= (mm along the axis) or turns=, one of them.")
+            height = _positive(height, "height") if height is not None else _positive(turns, "turns") * pitch
+            if (radius is None) == (diameter is None):
+                raise FeatureError("Give the helix's radius= or diameter=, one of them.")
+            radius = _positive(radius, "radius") if radius is not None else _positive(diameter, "diameter") / 2
+            try:
+                taper = float(taper or 0.0)
+            except (TypeError, ValueError):
+                raise FeatureError("taper= is an angle in degrees, like 5.") from None
+            if abs(taper) > 60:
+                raise FeatureError("taper= is the cone's half-angle: from -60 to 60 degrees.")
+            if taper < 0 and radius + height * math.tan(math.radians(taper)) <= 0:
+                raise FeatureError("That taper narrows the helix to its axis before it ends: use a smaller taper or height.")
+            try:
+                plane = frame(at, direction, x_dir, start_angle)
+            except (ThreadError, TypeError, ValueError) as error:
+                raise FeatureError(str(error) if isinstance(error, ThreadError) else
+                                   "at= is a point (x, y, z) and direction= a vector (dx, dy, dz).") from None
+            wire = helix_wire(pitch, height, radius, plane, lefthand, taper)
+            self._keep_curve(id, "helix", wire, start_frames(wire, plane.origin, plane.zDir),
+                             {"axis": [list(plane.origin.toTuple()), list(plane.zDir.toTuple())]})
+            feature.detail = {"pitch": round(pitch, 6), "height": round(height, 6), "turns": round(height / pitch, 6),
+                              "radius": round(radius, 6), "length": round(wire.Length(), 4),
+                              "hand": "left" if lefthand else "right", **({"taper": taper} if taper else {})}
+
+    def curve(self, id, points, kind="spline", closed=False, tangents=None, name=None, suppressed=False):
+        """A 3D construction curve (no body) through `points` [(x, y, z), …] mm, to sweep along or build surfaces from:
+        `kind="spline"` (smooth through every point; `tangents=[start, end]` directions set its ends) or "polyline"
+        (straight segments). `closed=True` joins the last point back to the first. It names "<id>.start" and
+        "<id>.end", planes across the curve at its ends, for a profile's sketch.
+
+            model.curve("route", [(0, 0, 0), (20, 0, 10), (40, 15, 10)])
+            with model.sketch("tube_sk", on="route.start") as s:
+                s.circle("c", (0, 0), 2)
+            model.sweep("tube", "tube_sk", "route")
+        """
+        from .helix import start_frames
+        with self._feature(id, "curve", name, suppressed) as feature:
+            if feature is None:
+                return
+            try:
+                if any(len(tuple(p)) != 3 for p in points):
+                    raise ValueError
+                pts = [cq.Vector(*(float(v) for v in p)) for p in points]
+            except (TypeError, ValueError):
+                raise FeatureError("points= are (x, y, z) positions in mm.") from None
+            if len(pts) < 2:
+                raise FeatureError("A curve needs two points or more.")
+            if any((a - b).Length < 1e-6 for a, b in zip(pts, pts[1:])):
+                raise FeatureError("Two points in a row are the same: a curve's points must differ.")
+            if kind == "polyline":
+                wire = cq.Wire.makePolygon(pts, close=bool(closed))
+            elif kind == "spline":
+                ends = None
+                if tangents is not None:
+                    try:
+                        ends = [cq.Vector(*(float(v) for v in t)) for t in tangents]
+                    except (TypeError, ValueError):
+                        raise FeatureError("tangents= is [start direction, end direction], each (dx, dy, dz).") from None
+                    if len(ends) != 2 or any(t.Length < 1e-9 for t in ends):
+                        raise FeatureError("tangents= is [start direction, end direction], each (dx, dy, dz).")
+                wire = cq.Wire.assembleEdges([cq.Edge.makeSpline(pts, tangents=ends, periodic=bool(closed))])
+            else:
+                raise FeatureError(f"kind= is {kind!r}: use \"spline\" or \"polyline\".")
+            self._keep_curve(id, kind, wire, start_frames(wire))
+            feature.detail = {"kind": kind, "points": len(pts), "length": round(wire.Length(), 4), **({"closed": True} if closed else {})}
+
+    def thread(self, id, size=None, on=None, length=None, at=None, direction=None, internal=None, modeled=True,
+               pitch=None, lefthand=False, start_angle=0.0, body=None, name=None, suppressed=False):
+        """An ISO metric thread (ISO 68-1 basic profile, 60°, flat roots: P/8 at an internal thread's root, P/4 at an
+        external one's). `size` "M5" (coarse pitch) or "M8x1" / `pitch=` (fine). `on=` one cylindrical face sets the
+        axis, the start and the length (the whole face) and whether it is internal (a hole's wall: its diameter is the
+        minor diameter, the tap drill, D − 1.0825·P) or external (a shaft at the major diameter); `size` is then
+        optional, read from the diameter. Without `on=`, give `at=` (the point on the axis where the thread starts),
+        `direction=` (along the axis, default +Z), `length=` and `internal=`.
+
+        `modeled=True` (the default) cuts the real helical groove into the body (`body=`, else the face's or the active
+        body), swept along a helix; `modeled=False` is a cosmetic thread: no geometry, its size, pitch, length and
+        diameters are kept for drawings and the summary's "threads". The groove's centre line spans `length` from
+        `at`; right-handed unless `lefthand=True`; `start_angle` (degrees) turns where it starts. Faces:
+        "<id>.root", "<id>.flank_a" (facing the start), "<id>.flank_b", "<id>.start" and "<id>.end".
+
+            model.cylinder("bore", radius=2.067, height=6, at=(0, 0, -5), op="cut")
+            model.thread("m5", "M5", at=(0, 0, -4.1), length=3.7, internal=True)
+            model.thread("shaft_thread", on="shaft.side")   # an M8 shaft: size, axis and length from the face
+        """
+        from .helix import ThreadError, frame, groove_probes, groove_tools, inside, minor_diameter, parse_size, size_for
+        from OCP.BRepAdaptor import BRepAdaptor_Surface
+        from OCP.GeomAbs import GeomAbs_Cylinder
+        with self._feature(id, "thread", name, suppressed) as feature:
+            if feature is None:
+                return
+            face_diameter, face_body = None, None
+            try:
+                if on is not None:
+                    faces = self.faces(on)
+                    if len(faces) != 1:
+                        raise FeatureError(f"on= names {len(faces)} faces: give one cylindrical face (a hole's wall or a shaft).")
+                    face = faces[0]
+                    surface = BRepAdaptor_Surface(face.wrapped)
+                    if surface.GetType() != GeomAbs_Cylinder:
+                        raise FeatureError("on= must be a cylindrical face: a hole's wall or a shaft.")
+                    cylinder = surface.Cylinder()
+                    ax = cylinder.Axis()
+                    origin = cq.Vector(ax.Location().X(), ax.Location().Y(), ax.Location().Z())
+                    axis_dir = cq.Vector(ax.Direction().X(), ax.Direction().Y(), ax.Direction().Z()).normalized()
+                    if direction is not None:
+                        given = cq.Vector(*(float(v) for v in direction))
+                        if given.Length < 1e-9 or abs(given.normalized().dot(axis_dir)) < 0.999:
+                            raise FeatureError("direction= must run along the face's axis.")
+                        if given.dot(axis_dir) < 0:
+                            axis_dir = -axis_dir
+                    face_diameter = 2 * cylinder.Radius()
+                    center = face.Center()
+                    # Center() of a full cylinder lies on its axis: take a point on the wall instead.
+                    on_wall = face.positionAt(0.5, 0.5) if hasattr(face, "positionAt") else center
+                    radial = on_wall - origin - axis_dir * (on_wall - origin).dot(axis_dir)
+                    faces_axis = face.normalAt(on_wall).dot(radial) < 0  # The wall's outside points at the axis: a hole.
+                    if internal is None:
+                        internal = faces_axis
+                    elif bool(internal) != faces_axis:
+                        raise FeatureError("internal= doesn't match the face: a hole's wall takes an internal thread, a shaft an external one.")
+                    spans = [(cq.Vector(*v.toTuple()) - origin).dot(axis_dir) for v in face.Vertices()]
+                    bb = face.BoundingBox()
+                    spans += [(cq.Vector(x, y, z) - origin).dot(axis_dir) for x in (bb.xmin, bb.xmax)
+                              for y in (bb.ymin, bb.ymax) for z in (bb.zmin, bb.zmax)] if not face.Vertices() else []
+                    lo, hi = min(spans), max(spans)
+                    if at is None:
+                        axis_point = origin + axis_dir * lo
+                        if length is None:
+                            length = hi - lo
+                    else:
+                        point = cq.Vector(*(float(v) for v in at))
+                        axis_point = origin + axis_dir * (point - origin).dot(axis_dir)
+                        if length is None:
+                            length = hi - (point - origin).dot(axis_dir)
+                    try:
+                        face_body = self.body_of([face])
+                    except FeatureError:
+                        face_body = None
+                else:
+                    if internal is None:
+                        raise FeatureError("Say internal=True (a tapped hole) or internal=False (a bolt or shaft), or pick the face with on=.")
+                    axis_point = cq.Vector(*(float(v) for v in (at if at is not None else (0, 0, 0))))
+                    axis_dir = cq.Vector(*(float(v) for v in (direction if direction is not None else (0, 0, 1))))
+                    if axis_dir.Length < 1e-9:
+                        raise FeatureError("direction= is a zero vector: give (dx, dy, dz).")
+                    axis_dir = axis_dir.normalized()
+                    if length is None:
+                        raise FeatureError("Give the thread's length= (mm along the axis), or pick the face with on=.")
+            except (TypeError, ValueError):
+                raise FeatureError("at= is a point (x, y, z) and direction= a vector (dx, dy, dz).") from None
+            internal = bool(internal)
+            try:
+                if size is None:
+                    if face_diameter is None:
+                        raise ThreadError("Give the thread's size, like \"M5\".")
+                    found = size_for(face_diameter, internal)
+                    if found is None:
+                        raise ThreadError(f"No ISO coarse thread fits a {face_diameter:.3f} mm "
+                                          + ("hole (a tapped hole's diameter is the tap drill, the minor diameter)." if internal
+                                             else "shaft (its diameter is the major diameter).")
+                                          + " Give the size, like \"M5\" or \"M8x1\".")
+                    major, step, label = parse_size(f"M{found[0]:g}", pitch)
+                else:
+                    major, step, label = parse_size(size, pitch)
+            except ThreadError as error:
+                raise FeatureError(str(error)) from None
+            length = _positive(length, "length")
+            minor = minor_diameter(major, step)
+            if face_diameter is not None:
+                expected = minor if internal else major
+                if abs(face_diameter - expected) > max(0.04 * expected, 0.05):
+                    feature.warning = (f"The thread {id!r} is {label} but its face is {face_diameter:.3f} mm across, not "
+                                       f"{expected:.3f} mm ({'the minor diameter, the tap drill' if internal else 'the major diameter'}).")
+            info = {"size": label, "pitch": step, "internal": internal, "modeled": bool(modeled), "major": round(major, 4),
+                    "minor": round(minor, 4), "length": round(length, 4), "hand": "left" if lefthand else "right"}
+            feature.detail = dict(info)
+            self.__dict__.setdefault("threads", {})[id] = {
+                **info, "axis": [[round(v, 6) for v in axis_point.toTuple()], [round(v, 6) for v in axis_dir.toTuple()]]}
+            if not modeled:
+                return
+            try:
+                plane = frame(axis_point, axis_dir, None, start_angle)
+            except ThreadError as error:
+                raise FeatureError(str(error)) from None
+            target = body or face_body or (self._solid_target() if self.bodies else None)
+            if target is None or target not in self.bodies:
+                raise FeatureError("There is no body to cut the thread into yet." if target is None else f"Body {target!r} doesn't exist.")
+            probes = groove_probes(major, step, length, plane, internal, lefthand)
+            before_body = self.bodies[target]
+            material = [(g, b, inside(before_body, b)) for g, b in probes if inside(before_body, g)]
+            if not material:
+                raise FeatureError(f"The thread {id!r} doesn't reach any material of {target!r}: check its axis, start and length "
+                                   + ("(an internal thread goes in a hole at the minor diameter)." if internal else "(an external thread goes on a shaft at the major diameter)."))
+            snapshot = (dict(self.bodies), {n: list(f) for n, f in self.names.faces.items()}, self.active)
+            for pieces in (1, 4, 8, 16):
+                self.bodies, self.names.faces, self.active = dict(snapshot[0]), {n: list(f) for n, f in snapshot[1].items()}, snapshot[2]
+                try:
+                    tools = groove_tools(major, step, length, plane, internal, lefthand, pieces)
+                except ThreadError as error:
+                    raise FeatureError(str(error)) from None
+                try:
+                    for tool, faces in tools:
+                        names = Names()
+                        for key, found in faces.items():
+                            if found:
+                                names.add(f"{id}.{key}", found)
+                        self._apply(feature, tool, names, "cut", target)
+                except FeatureError:
+                    continue
+                result = self.bodies.get(target)
+                if result is not None and result.isValid() and all(not inside(result, g) and (not was or inside(result, b))
+                                                                   for g, b, was in material):
+                    whole = tools[0][0] if len(tools) == 1 else cq.Compound.makeCompound([t for t, _ in tools])
+                    self._tools[feature.id] = (whole, Names(), "cut", target)
+                    if pieces > 1:
+                        feature.detail["pieces"] = pieces
+                    return
+            self.bodies, self.names.faces, self.active = snapshot
+            raise FeatureError(f"The thread {id!r} couldn't be cut cleanly into {target!r} (the kernel's boolean missed parts of "
+                               "the groove). Try the thread before countersinks or chamfers at its ends, or a cosmetic thread (modeled=False).")
+
     # ───────── surfaces ─────────
 
     def _curves(self, item) -> list[cq.Edge]:
@@ -1725,6 +1989,8 @@ class Model(SheetMetalMixin):
             return [item]
         if isinstance(item, cq.Workplane):
             return [edge for value in item.vals() if isinstance(value, cq.Shape) for edge in value.Edges()]
+        if isinstance(item, str) and item in self.curves:
+            return self.curves[item].Edges()
         if isinstance(item, str) and item in self.sketches:
             curves = [edge for edge in self.sketches[item].world_edges() if isinstance(edge, cq.Edge)]
             if not curves:
@@ -2894,6 +3160,10 @@ class Model(SheetMetalMixin):
             "planes": {pid: plane(p) for pid, p in self.planes.items()},
             "axes": {k: list(v) for k, v in self.axes.items()},
             "points": {k: list(v.toTuple()) for k, v in self.points.items()},
+            "curves": {cid: _brep(wire) for cid, wire in self.curves.items()},
+            "curve_kinds": dict(self.__dict__.get("curve_kinds", {})),
+            "curve_details": dict(self.__dict__.get("curve_details", {})),
+            "threads": dict(self.__dict__.get("threads", {})),
             "sheet_metal": {key: {**sheet.record(), "valid": sheet.owner_shape is not None and
                              key in self.bodies and self.bodies[key].isSame(sheet.owner_shape)}
                             for key, sheet in self.__dict__.get("_sheet_metal", {}).items()},
@@ -2935,6 +3205,10 @@ class Model(SheetMetalMixin):
         self.planes = {pid: to_plane(r) for pid, r in record["planes"].items()}
         self.axes = {k: tuple(v) for k, v in record["axes"].items()}
         self.points = {k: cq.Vector(*v) for k, v in record["points"].items()}
+        self.curves = {cid: cq.Shape.importBrep(io.BytesIO(base64.b64decode(data))) for cid, data in record.get("curves", {}).items()}
+        for key in ("curve_kinds", "curve_details", "threads"):
+            if record.get(key):
+                self.__dict__[key] = dict(record[key])
         if record.get("sheet_metal"):
             from .sheetmetal.geometry import Sheet
             self._sheet_metal = {key: Sheet.restore(item, self.bodies[key]) for key, item in record["sheet_metal"].items()}
@@ -3155,6 +3429,10 @@ class Model(SheetMetalMixin):
                                    "regions": [{"name": r.name, "area": round(surface_area(r.face), 4), "depth": r.depth} for r in _safe_regions(s)],
                                    **({"projections": s.projections} if s.projections else {})}
                              for sid, s in self.sketches.items()},
+                # Helices and 3D curves (paths, no body) as points along them, to show; threads, modelled or cosmetic.
+                **({"curves": {cid: {"kind": self.__dict__.get("curve_kinds", {}).get(cid, "curve"), "length": round(wire.Length(), 4),
+                                     "points": _curve_points(wire)} for cid, wire in self.curves.items()}} if self.curves else {}),
+                **({"threads": list(self.__dict__["threads"].values())} if self.__dict__.get("threads") else {}),
                 **({"materials": assigned.report(solids, surfaces)} if assigned else {}),
                 **({"appearances": {"default": looks.default, "problems": looks.problems(self.bodies) + face_problems}} if looks else {}),
                 **({"sheet_metal": self.sheet_metal_summary()} if self.__dict__.get("_sheet_metal") else {})}
@@ -3931,3 +4209,25 @@ def _extent(shape: cq.Shape) -> list[float] | None:
     except Exception:  # noqa: BLE001 - a summary never fails a build
         return None
     return values if all(math.isfinite(v) for v in values) else None
+
+
+def _positive(value, what: str) -> float:
+    """A positive number argument, or the feature error saying which one."""
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        raise FeatureError(f"{what}= must be a number.") from None
+    if not math.isfinite(number) or number <= 0:
+        raise FeatureError(f"{what}= must be more than 0.")
+    return number
+
+
+def _brep(shape: cq.Shape) -> str:
+    buffer = io.BytesIO()
+    shape.exportBrep(buffer)
+    return base64.b64encode(buffer.getvalue()).decode()
+
+
+def _curve_points(wire: cq.Wire) -> list:
+    from .helix import sample
+    return sample(wire)
