@@ -1,0 +1,81 @@
+id: replica_mixer_cabin_back
+title: Cement mixer truck cabin back (block, window cut-out, 4 side holes, 1 blind hole)
+prompt: 'Start a new part and replace the placeholder completely. Build a cement-mixer truck cabin back panel as one solid
+  body named back, in world coordinates. First the plate as a box, 60 mm in X, 50 mm in Y and 10 mm in Z, with centered=False
+  so the given point is the minimum corner at the origin (X 0 to 60, Y 0 to 50, Z 0 to 10): from steve import Model; model
+  = Model(); model.box("back_plate", 60, 50, 10, at=(0, 0, 0), centered=False, op="new", body="back") and result = model.result().
+  Use exactly these numbers; no other features. Volume should be 30000.0000 mm3, one solid, bounds X 0.0000 to 60.0000, Y
+  0.0000 to 50.0000, Z 0.0000 to 10.0000, with 6 PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Cement
+  mixer truck/cabin_back.stp, first committed by BERSERK (directory README credits Martijn Cramer); rebuilt from STEP geometry
+  only
+tags:
+- replica
+step_model:
+  path: 71_mix_cabin_back.step
+  sha256: f84f51e170ac8e013a69ade4ac2aa32f3cc552a0a8aa43adb2c6525211bdc231
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Cement mixer truck/cabin_back.stp
+  author: BERSERK (directory README credits Martijn Cramer)
+reference: fixtures/replica/refs/71_mix_cabin_back.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a cement-mixer truck cabin back panel as one solid
+    body named back, in world coordinates. First the plate as a box, 60 mm in X, 50 mm in Y and 10 mm in Z, with centered=False
+    so the given point is the minimum corner at the origin (X 0 to 60, Y 0 to 50, Z 0 to 10): from steve import Model; model
+    = Model(); model.box("back_plate", 60, 50, 10, at=(0, 0, 0), centered=False, op="new", body="back") and result = model.result().
+    Use exactly these numbers; no other features. Volume should be 30000.0000 mm3, one solid, bounds X 0.0000 to 60.0000,
+    Y 0.0000 to 50.0000, Z 0.0000 to 10.0000, with 6 PLANE faces; read them from the build.'
+- prompt: 'Cut the rectangular through window: on the XY plane draw one closed polyline of 4 points, (5, 31.75), (55, 31.75),
+    (55, 41.75), (5, 41.75), and cut it through the plate with model.extrude("window_cut", "window_sk", distance=10, op="cut",
+    body="back") (sketch id window_sk, polyline id window_outline): with model.sketch("window_sk", on="XY") as s:; s.polyline("window_outline",
+    [(5, 31.75), (55, 31.75), (55, 41.75), (5, 41.75)]); model.extrude("window_cut", "window_sk", distance=10, op="cut", body="back").
+    Use exactly these numbers; no other features. Volume should be 25000.0000 mm3, one solid, with 10 PLANE faces; read them
+    from the build.'
+- prompt: 'Drill the five flat-bottomed blind holes 10 mm deep at Z = 5 as cylinder cuts that start 1 mm outside the face,
+    feature ids hole_0 to hole_4. Two 2.5 mm diameter holes into the Y = 0 face toward +Y (from Y = -1, height 11) at X =
+    15 and X = 45; one 2.5 mm diameter hole into the X = 60 face toward -X (from X = 61, height 11) at Y = 25; one hole of
+    radius 1.519442 into the X = 0 face toward +X (from X = -1, height 11) at Y = 25: model.cylinder("hole_0", radius=1.25,
+    height=11, at=(15, -1, 5), direction=(0, 1, 0), op="cut", body="back"); model.cylinder("hole_1", radius=1.25, height=11,
+    at=(45, -1, 5), direction=(0, 1, 0), op="cut", body="back"); model.cylinder("hole_2", radius=1.25, height=11, at=(61,
+    25, 5), direction=(-1, 0, 0), op="cut", body="back"); model.cylinder("hole_3", radius=1.519442, height=11, at=(-1, 25,
+    5), direction=(1, 0, 0), op="cut", body="back"). Use exactly these numbers; no other features. Volume should be 24780.2078
+    mm3, one solid, with 4 CYLINDER and 14 PLANE faces; read them from the build.'
+- prompt: 'Drill the 2.5 mm diameter hole from the Y = 50 face down into the window at X = 30, Z = 5: a cylinder cut from
+    Y = 51 toward -Y with height 9.25 (it ends at the window edge, Y 41.75), feature id hole_4: model.cylinder("hole_4", radius=1.25,
+    height=9.25, at=(30, 51, 5), direction=(0, -1, 0), op="cut", body="back"). Use exactly these numbers; no other features.
+    Volume should be 24739.7107 mm3, one solid, with 5 CYLINDER and 14 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a cement-mixer truck cabin back panel as one solid body
+    named back, in world coordinates. First the plate as a box, 60 mm in X, 50 mm in Y and 10 mm in Z, with centered=False
+    so the given point is the minimum corner at the origin (X 0 to 60, Y 0 to 50, Z 0 to 10): from steve import Model; model
+    = Model(); model.box("back_plate", 60, 50, 10, at=(0, 0, 0), centered=False, op="new", body="back") and result = model.result().
+    Use exactly these numbers; no other features. Volume should be 30000.0000 mm3, one solid, bounds X 0.0000 to 60.0000,
+    Y 0.0000 to 50.0000, Z 0.0000 to 10.0000, with 6 PLANE faces; read them from the build.'
+  - 'Cut the rectangular through window: on the XY plane draw one closed polyline of 4 points, (5, 31.75), (55, 31.75), (55,
+    41.75), (5, 41.75), and cut it through the plate with model.extrude("window_cut", "window_sk", distance=10, op="cut",
+    body="back") (sketch id window_sk, polyline id window_outline): with model.sketch("window_sk", on="XY") as s:; s.polyline("window_outline",
+    [(5, 31.75), (55, 31.75), (55, 41.75), (5, 41.75)]); model.extrude("window_cut", "window_sk", distance=10, op="cut", body="back").
+    Use exactly these numbers; no other features. Volume should be 25000.0000 mm3, one solid, with 10 PLANE faces; read them
+    from the build.'
+  - 'Drill the five flat-bottomed blind holes 10 mm deep at Z = 5 as cylinder cuts that start 1 mm outside the face, feature
+    ids hole_0 to hole_4. Two 2.5 mm diameter holes into the Y = 0 face toward +Y (from Y = -1, height 11) at X = 15 and X
+    = 45; one 2.5 mm diameter hole into the X = 60 face toward -X (from X = 61, height 11) at Y = 25; one hole of radius 1.519442
+    into the X = 0 face toward +X (from X = -1, height 11) at Y = 25: model.cylinder("hole_0", radius=1.25, height=11, at=(15,
+    -1, 5), direction=(0, 1, 0), op="cut", body="back"); model.cylinder("hole_1", radius=1.25, height=11, at=(45, -1, 5),
+    direction=(0, 1, 0), op="cut", body="back"); model.cylinder("hole_2", radius=1.25, height=11, at=(61, 25, 5), direction=(-1,
+    0, 0), op="cut", body="back"); model.cylinder("hole_3", radius=1.519442, height=11, at=(-1, 25, 5), direction=(1, 0, 0),
+    op="cut", body="back"). Use exactly these numbers; no other features. Volume should be 24780.2078 mm3, one solid, with
+    4 CYLINDER and 14 PLANE faces; read them from the build.'
+  - 'Drill the 2.5 mm diameter hole from the Y = 50 face down into the window at X = 30, Z = 5: a cylinder cut from Y = 51
+    toward -Y with height 9.25 (it ends at the window edge, Y 41.75), feature id hole_4: model.cylinder("hole_4", radius=1.25,
+    height=9.25, at=(30, 51, 5), direction=(0, -1, 0), op="cut", body="back"). Use exactly these numbers; no other features.
+    Volume should be 24739.7107 mm3, one solid, with 5 CYLINDER and 14 PLANE faces; read them from the build.'
