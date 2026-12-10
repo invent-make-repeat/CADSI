@@ -36,5 +36,6 @@ Only the STEP geometry was used; no FCStd or other feature-tree files were opene
 | 28_608zz.step (sha256 45246a4cf1bc63c8186ad8de22a74f44a63aecb450294356592c321bf281e3d3) | Mechanical Parts/Bearings/608ZZ_Ball_Bearing.step | Normand C | 2026-12-10 |
 | 29_f623zz.step (sha256 6f1627501c944b2cfbe81b243d73812d05261f57c6f0a0824d3d1ada9cc92ccd) | Mechanical Parts/Bearings/F623ZZ_Ball_Bearing.stp | diegotrap | 2026-12-10 |
 | 30_6201_2rs.step (sha256 7b08a4e32a85f4fa91931b86c2649df99a8ff32a63788565e185883397525298) | Mechanical Parts/Bearings/Ball Bearings/6201-2RS_Ball_Bearing.step | WaalerThomas | 2026-12-10 |
+| 31_perfil_r5852.step (sha256 80af44194a6fcb97ec0aaa8d1c305d5071cf0c1ae51cde1b8f3a6b78d9dd7e1d) | Mechanical Parts/Carpentry iron profile/Perfil_R_5852.step | disenator | 2026-12-10 |
 
 Author = the account that first committed that STEP file to FreeCAD-library (GitHub commit history).

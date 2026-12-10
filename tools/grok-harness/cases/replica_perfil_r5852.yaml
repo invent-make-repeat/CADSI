@@ -1,0 +1,48 @@
+id: replica_perfil_r5852
+title: 'Replica: iron frame profile R5852'
+prompt: 'Start a new part and replace the placeholder completely. Build a flat iron frame profile as one body named profile,
+  in world coordinates. Draw one closed polyline on the XY plane (sketch coordinates there are world X and Y) through these
+  8 points in order: (2, 50), (60, 50), (60, 4), (78, 4), (78, 0), (20, 0), (20, 46), (2, 46). Extrude it 10 mm in +Z (Z 0
+  to 10), body profile. Volume should be 21440.0000 mm3, bounds X 2 to 78, Y 0 to 50, Z 0 to 10; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Carpentry iron
+  profile/Perfil_R_5852.step, first committed by disenator; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 31_perfil_r5852.step
+  sha256: 80af44194a6fcb97ec0aaa8d1c305d5071cf0c1ae51cde1b8f3a6b78d9dd7e1d
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Carpentry iron profile/Perfil_R_5852.step
+  author: disenator
+reference: fixtures/replica/refs/31_perfil_r5852.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a flat iron frame profile as one body named profile,
+    in world coordinates. Draw one closed polyline on the XY plane (sketch coordinates there are world X and Y) through these
+    8 points in order: (2, 50), (60, 50), (60, 4), (78, 4), (78, 0), (20, 0), (20, 46), (2, 46). Extrude it 10 mm in +Z (Z
+    0 to 10), body profile. Volume should be 21440.0000 mm3, bounds X 2 to 78, Y 0 to 50, Z 0 to 10; read them from the build.'
+- prompt: 'Round the two free ends: join two cylinders of radius 2 and height 10 to the profile body, direction (0, 0, 1),
+    at (78, 2, 0) and at (2, 48, 0) (each is a full circle whose inner half lies inside the plate, leaving a half-round end).
+    Volume should be 21565.6637 mm3, bounds X 0 to 80; read them from the build.'
+- prompt: 'Cut a rectangular window through the profile: on the XY plane sketch a rectangle from (22, 2) to (58, 48) and extrude
+    it 10 mm in +Z as a cut on the profile body. No fillets or chamfers. Volume should be 5005.6637 mm3, one solid, with 2
+    CYLINDER and 12 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a flat iron frame profile as one body named profile, in
+    world coordinates. Draw one closed polyline on the XY plane (sketch coordinates there are world X and Y) through these
+    8 points in order: (2, 50), (60, 50), (60, 4), (78, 4), (78, 0), (20, 0), (20, 46), (2, 46). Extrude it 10 mm in +Z (Z
+    0 to 10), body profile. Volume should be 21440.0000 mm3, bounds X 2 to 78, Y 0 to 50, Z 0 to 10; read them from the build.'
+  - 'Round the two free ends: join two cylinders of radius 2 and height 10 to the profile body, direction (0, 0, 1), at (78,
+    2, 0) and at (2, 48, 0) (each is a full circle whose inner half lies inside the plate, leaving a half-round end). Volume
+    should be 21565.6637 mm3, bounds X 0 to 80; read them from the build.'
+  - 'Cut a rectangular window through the profile: on the XY plane sketch a rectangle from (22, 2) to (58, 48) and extrude
+    it 10 mm in +Z as a cut on the profile body. No fillets or chamfers. Volume should be 5005.6637 mm3, one solid, with 2
+    CYLINDER and 12 PLANE faces; read them from the build.'
