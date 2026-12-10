@@ -1,0 +1,72 @@
+id: replica_lmk10luu
+title: 'Replica: LMK10LUU flanged linear bearing'
+prompt: 'Start a new part and replace the placeholder completely. Build a flanged linear bearing housing as one body named
+  bearing, all in world coordinates (a box is centred on its at point; a cylinder has its bottom centre on at and rises along
+  its direction). 1) A box 30 x 30 x 6 (X, Y, Z) centred at (0, 0, -24.5), so Z runs -27.5 to -21.5. 2) Join a cylinder of
+  radius 9.5 and height 55 at (0, 0, -27.5), direction (0, 0, 1). 3) Chamfer the four vertical corners of the square flange
+  3 mm: for each corner (sx, sy) in (1,1), (-1,1), (-1,-1), (1,-1) draw a closed triangle on the XY plane with points (sx*12,
+  sy*15), (sx*15, sy*15), (sx*15, sy*12) (sketch coordinates on XY are world X and Y) and extrude it as a cut on the bearing
+  body with through_all=True. Do not use the chamfer feature. Volume should be 19184.9081 mm3, one solid, bounds X -15 to
+  15, Y -15 to 15, Z -27.5 to 27.5; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Bearings/linear_bearings/LMK10luu.step,
+  first committed by diegotrap; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 19_lmk10luu.step
+  sha256: 73e43b90a56cfae2608a29d2398ba03b6f81d3b2650b3821038639666aa63dc2
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Bearings/linear_bearings/LMK10luu.step
+  author: diegotrap
+reference: fixtures/replica/refs/19_lmk10luu.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a flanged linear bearing housing as one body named
+    bearing, all in world coordinates (a box is centred on its at point; a cylinder has its bottom centre on at and rises
+    along its direction). 1) A box 30 x 30 x 6 (X, Y, Z) centred at (0, 0, -24.5), so Z runs -27.5 to -21.5. 2) Join a cylinder
+    of radius 9.5 and height 55 at (0, 0, -27.5), direction (0, 0, 1). 3) Chamfer the four vertical corners of the square
+    flange 3 mm: for each corner (sx, sy) in (1,1), (-1,1), (-1,-1), (1,-1) draw a closed triangle on the XY plane with points
+    (sx*12, sy*15), (sx*15, sy*15), (sx*15, sy*12) (sketch coordinates on XY are world X and Y) and extrude it as a cut on
+    the bearing body with through_all=True. Do not use the chamfer feature. Volume should be 19184.9081 mm3, one solid, bounds
+    X -15 to 15, Y -15 to 15, Z -27.5 to 27.5; read them from the build.'
+- prompt: 'Now machine the two ends and the bore, all cuts and joins on the bearing body. Each end gets a shallow recess with
+    a standing ring in it. Bottom end: a cylinder cut of radius 8.2 and height 1.4 at (0, 0, -27.5), direction (0, 0, 1);
+    then join a ring-base cylinder of radius 5.6 and height 0.7 at (0, 0, -26.8), direction (0, 0, 1) (it stands on the recess
+    floor at Z = -26.1 and reaches Z = -26.8). Top end: a cylinder cut of radius 8.2 and height 1.4 at (0, 0, 27.5), direction
+    (0, 0, -1); then join a cylinder of radius 5.6 and height 0.7 at (0, 0, 26.8), direction (0, 0, -1). Then cut the bore:
+    a cylinder of radius 5 and height 60 at (0, 0, -30), direction (0, 0, 1), cut on the bearing body, so it goes through
+    both rings. Volume should be 14521.6285 mm3, one solid; read it from the build.'
+- prompt: 'Finally add four counterbored mounting holes in the flange, at (X, Y) = (10.253, 10.253), (-10.253, 10.253), (-10.253,
+    -10.253) and (10.253, -10.253). For each: a cylinder cut of radius 2.25 and height 6 at (X, Y, -27.5) direction (0, 0,
+    1) (through the flange), and a counterbore cylinder cut of radius 4 and height 4.4 at (X, Y, -27.5) direction (0, 0, 1)
+    (open on the bottom face). Eight cuts in all, on the bearing body, no fillets or chamfers. Volume should be 13535.1684
+    mm3, one solid, with 14 CYLINDER and 19 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a flanged linear bearing housing as one body named bearing,
+    all in world coordinates (a box is centred on its at point; a cylinder has its bottom centre on at and rises along its
+    direction). 1) A box 30 x 30 x 6 (X, Y, Z) centred at (0, 0, -24.5), so Z runs -27.5 to -21.5. 2) Join a cylinder of radius
+    9.5 and height 55 at (0, 0, -27.5), direction (0, 0, 1). 3) Chamfer the four vertical corners of the square flange 3 mm:
+    for each corner (sx, sy) in (1,1), (-1,1), (-1,-1), (1,-1) draw a closed triangle on the XY plane with points (sx*12,
+    sy*15), (sx*15, sy*15), (sx*15, sy*12) (sketch coordinates on XY are world X and Y) and extrude it as a cut on the bearing
+    body with through_all=True. Do not use the chamfer feature. Volume should be 19184.9081 mm3, one solid, bounds X -15 to
+    15, Y -15 to 15, Z -27.5 to 27.5; read them from the build.'
+  - 'Now machine the two ends and the bore, all cuts and joins on the bearing body. Each end gets a shallow recess with a
+    standing ring in it. Bottom end: a cylinder cut of radius 8.2 and height 1.4 at (0, 0, -27.5), direction (0, 0, 1); then
+    join a ring-base cylinder of radius 5.6 and height 0.7 at (0, 0, -26.8), direction (0, 0, 1) (it stands on the recess
+    floor at Z = -26.1 and reaches Z = -26.8). Top end: a cylinder cut of radius 8.2 and height 1.4 at (0, 0, 27.5), direction
+    (0, 0, -1); then join a cylinder of radius 5.6 and height 0.7 at (0, 0, 26.8), direction (0, 0, -1). Then cut the bore:
+    a cylinder of radius 5 and height 60 at (0, 0, -30), direction (0, 0, 1), cut on the bearing body, so it goes through
+    both rings. Volume should be 14521.6285 mm3, one solid; read it from the build.'
+  - 'Finally add four counterbored mounting holes in the flange, at (X, Y) = (10.253, 10.253), (-10.253, 10.253), (-10.253,
+    -10.253) and (10.253, -10.253). For each: a cylinder cut of radius 2.25 and height 6 at (X, Y, -27.5) direction (0, 0,
+    1) (through the flange), and a counterbore cylinder cut of radius 4 and height 4.4 at (X, Y, -27.5) direction (0, 0, 1)
+    (open on the bottom face). Eight cuts in all, on the bearing body, no fillets or chamfers. Volume should be 13535.1684
+    mm3, one solid, with 14 CYLINDER and 19 PLANE faces; read them from the build.'
