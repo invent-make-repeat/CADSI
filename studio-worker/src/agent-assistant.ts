@@ -20,12 +20,17 @@ import { store, scopeHasTest, type AuthEnv } from "./auth";
 import type { LibraryCadEnv } from "./library-cad";
 import { cadClassOf } from "./doc-class";
 import { DEFAULT_PROMPT, XAI_CAD_NOTE } from "./assistant-prompt";
+import { buildCheck, compactMessages, lintSource, shrinkGeometry, type BuildCheck } from "./assistant-checks";
 
 export const TEST_PREFIX = "zz-harness-";
 const MAX_ROUNDS = 32;          // model requests per prompt (the desktop assistant allows 32 requests and 40 tool calls for Grok)
 const MAX_TOOL_CALLS = 40;
 const GUIDANCE_MAX = 30_000;
 const RUN_MS = 8 * 60 * 1000;
+const TOTAL_PROMPT_MAX = 450_000;   // prompt tokens summed over one prompt's requests: a turn once reached ~900k with an empty reply
+const CONTEXT_SOFT = 80_000;        // a request this big makes the next one compact older tool output harder
+const TOOL_RESULT_MAX = 20_000;     // characters of one tool result sent to the model
+const SAME_ERROR_STOP = 5;          // the same build error this many times in a row ends the run (a hint comes at 3)
 const LEASE_MS = RUN_MS + 60 * 1000;
 const PROMPT_MAX = 20_000;
 const XAI_URL = "https://api.x.ai/v1/chat/completions";
@@ -44,9 +49,10 @@ const DOCS = "/api/v1/agent/library/documents/";
 
 export const isAssistantPath = (path: string) => /^\/api\/v1\/agent\/library\/documents\/[0-9a-f-]{36}\/(assistant|geometry)$/.test(path);
 
-const HOSTED_NOTE = "You are CAD SI, the CAD assistant on cadsi.studio. The active document is available via CAD tools. Read cad_read and cad_api_reference before modeling; use the upstream steve API, inspect actual geometry after every build, and never claim a model built without tool evidence. Source files use Studio-compatible Python (main.py, params.py, components/*.py). Exports are turned off here. Do not call other services. A cad_build saves a new revision of this document only when it succeeds; if updated is false the source was identical and nothing changed.";
+const HOSTED_NOTE = "You are CAD SI, the CAD assistant on cadsi.studio. The active document is available via CAD tools. Read cad_read and cad_api_reference before modeling; use the upstream steve API, inspect actual geometry after every build, and never claim a model built without tool evidence. Build rules: say Done only when your latest cad_build succeeded with no feature_problems and its build_check has no warning you have not dealt with; check sizes and volumes against the build result, never against your own code. Do not add fillets, chamfers or rim treatments that were not asked for. Every feature id is new and unique (lowercase letters, digits and underscores, starting with a letter; no minus signs, no bare numbers). Identical bodies in the same place cannot be built: build one and say so. If a build failed or something asked for is missing, say that plainly instead of Done. Source files use Studio-compatible Python (main.py, params.py, components/*.py). Exports are turned off here. Do not call other services. A cad_build saves a new revision of this document only when it succeeds; if updated is false the source was identical and nothing changed.";
 const BUILD_ERROR_HINT = "Do not guess. If the error names an API call or argument, look up its exact signature with cad_api_reference (class_name and method) before the next cad_build.";
 const BUILD_INTENT = /\b(build|make|create|add|model|design|draw|extrude|revolve|cut|hole|fillet|chamfer|follow|tutorial|part|append|put|insert|countersink|counterbore|pattern)\b/i;
+const FLIP_INTENT = /\b(flip|reverse|opposite|other side|other way|invert|mirror|downward|upward|toward the (front|back)|negative)\b/i;
 const CHANGE_INTENT = /\b(remove|delete|drop|get rid|erase|eliminate|without|fill in|fill up|move|shift|relocate|reposition|resize|enlarge|shrink|replace|swap|instead|change|modify|widen|narrow|bigger|smaller|larger|reduce|increase|decrease|scale|rebuild|redo|start over|from scratch)\b/i;
 
 const systemPrompt = (guidance: string | null) => [DEFAULT_PROMPT, HOSTED_NOTE, XAI_CAD_NOTE, ...(guidance ? ["\nExtra guidance for this run:\n" + guidance] : [])].join("\n");
@@ -178,16 +184,22 @@ async function runLoop(env: AssistantEnv, forward: Forward, origin: string, auth
   let lastFeatureProblems = 0, featureNudged = false;
   const guardOn = !CHANGE_INTENT.test(prompt);
   let before: Json | null = null, beforeTaken = false;
-  let lastRead: { revision: number; files: Json } | null = null;
+  let lastRead: { revision: number; files: Json; code: string | null } | null = null;
+  let prevGeo: Json | null = null, prevGeoTaken = false;       // the geometry before each build (the last good one)
+  let lastCheck = null as BuildCheck | null, checkNudged = false;
+  let sameErr = "", sameErrN = 0, stuck = false;
   const builds: Json[] = [];
   const usage = { requests: 0, prompt_tokens: 0, completion_tokens: 0 };
   const buildErrors: string[] = [];
   const toolsUsed: string[] = [];
-  let reply = "", status: "done" | "round_limit" | "time_limit" | "model_error" = "done", modelError: string | null = null;
+  let reply = "", status: "done" | "round_limit" | "time_limit" | "token_limit" | "stuck" | "model_error" = "done", modelError: string | null = null;
 
+  /** A build that failed: the same error again and again ends the run (one run once burned 800k tokens on one polyline error). */
+  let lastProblem = "";
+  const noteFailure = (sig: string) => { lastProblem = sig; sameErrN = sig === sameErr ? sameErrN + 1 : 1; sameErr = sig; if (sameErrN >= SAME_ERROR_STOP) stuck = true; };
   const readSource = async () => {
     const r = await apiJson(forward, origin, "GET", DOCS + id + "/source");
-    if (r.status === 200) lastRead = { revision: Number(r.body.revision), files: ((r.body.source as Json)?.files ?? {}) as Json };
+    if (r.status === 200) { const src = (r.body.source ?? {}) as Json; lastRead = { revision: Number(r.body.revision), files: (src.files ?? {}) as Json, code: typeof src.code === "string" ? src.code : null }; }
     return r;
   };
   const tool = async (name: string, args: Json): Promise<unknown> => {
@@ -201,12 +213,15 @@ async function runLoop(env: AssistantEnv, forward: Forward, origin: string, auth
     if (name === "cad_inspect") {
       const g = await geometryOf(env, id, null, true);
       if (g.status !== 200) return { error: "No built geometry to inspect." };
-      if (typeof args.entity === "string" && args.entity) {
+      const want = typeof args.entity === "string" ? args.entity.trim() : typeof args.entity === "number" ? String(args.entity) : "";
+      if (want) {
         const all = [...((g.body.faces ?? []) as Json[]), ...((g.body.edges ?? []) as Json[])];
-        const hit = all.find((x) => x.id === args.entity || x.reference === args.entity);
+        // A bare or signed number (3, -1) is read as face:N, then edge:N, instead of an error.
+        const alts = /^-?\d+$/.test(want) ? [want, "face:" + want, "edge:" + want] : [want];
+        const hit = all.find((x) => alts.includes(String(x.id)) || alts.includes(String(x.reference)));
         return hit ? { revision: g.body.revision, units: "mm", ...hit } : { error: "Unknown topology id." };
       }
-      return g.body;
+      return shrinkGeometry(g.body, TOOL_RESULT_MAX - 2000);
     }
     if (name === "cad_api_reference") {
       const q = new URLSearchParams({ class_name: typeof args.class_name === "string" ? args.class_name : "Model" });
@@ -215,20 +230,35 @@ async function runLoop(env: AssistantEnv, forward: Forward, origin: string, auth
       try { return await r.json(); } catch { return { error: "The API reference is not available." }; }
     }
     if (name === "cad_build") {
-      if (guardOn && !beforeTaken) { beforeTaken = true; const g0 = await geometryOf(env, id, null, true); before = g0.status === 200 ? g0.body : null; }
+      if (!prevGeoTaken) { prevGeoTaken = true; const g0 = await geometryOf(env, id, null, guardOn); prevGeo = g0.status === 200 && g0.body.built !== false ? g0.body : null; if (guardOn) before = prevGeo; }
       if (typeof args.code !== "string" || !args.code.trim()) return { error: "\"code\" (the complete main.py) is required." };
       if (!lastRead) { const r = await readSource(); if (r.status !== 200) return { error: "Could not read the document before building." }; }
+      // Before the build: ids made valid and unique, identical coincident bodies refused with the reason (not 20 failing builds).
+      const lint = lintSource(args.code);
+      if (lint.errors.length) {
+        builds.push({ ok: false, status: "preflight" });
+        buildErrors.push(JSON.stringify({ code: "preflight", problems: lint.errors }).slice(0, 1200));
+        noteFailure(lint.errors.join(" ").slice(0, 200));
+        return { error: "Nothing was built: " + lint.errors.join(" "), preflight: true, ...(lint.known_limit ? { known_limit: lint.known_limit } : {}), last_good_model_preserved: true };
+      }
+      const code = lint.code;
+      const prevCode = lastRead!.code;
       const files = args.files && typeof args.files === "object" && !Array.isArray(args.files) ? args.files : lastRead!.files;
       const message = typeof args.message === "string" && args.message.trim() ? args.message.trim().slice(0, 200) : "Grok test run";
-      const r = await apiJson(forward, origin, "POST", DOCS + id + "/revisions", { expected_revision: lastRead!.revision, source: { code: args.code, files }, message });
+      const r = await apiJson(forward, origin, "POST", DOCS + id + "/revisions", { expected_revision: lastRead!.revision, source: { code, files }, message });
       const ok = r.status >= 200 && r.status < 300;
       builds.push({ ok, status: r.status });
       if (!ok) buildErrors.push(JSON.stringify(r.body.detail ?? r.body).slice(0, 1200));
-      if (!ok) return { error: "Build refused; nothing changed.", status: r.status, detail: r.body.detail ?? r.body, last_good_model_preserved: true, hint: BUILD_ERROR_HINT };
+      if (!ok) {
+        { const d = (r.body.detail ?? r.body) as Json; const p0 = (Array.isArray(d.problems) ? d.problems[0] : null) as Json | null; noteFailure(String(p0?.why ?? (d.build as Json | undefined)?.error ?? d.message ?? JSON.stringify(d)).slice(0, 240)); }
+        return { error: "Build refused; nothing changed.", status: r.status, detail: r.body.detail ?? r.body, last_good_model_preserved: true, hint: BUILD_ERROR_HINT, ...(sameErrN >= 3 ? { repeated_error: sameErrN, stop: "This is the same error " + sameErrN + " times in a row. Do not retry the same thing: change the approach, or stop and tell the user plainly what cannot be built." } : {}) };
+      }
       if (r.body.updated === false) return { built: true, updated: false, revision: lastRead!.revision, note: "The source is identical to the current revision, so nothing changed. Change the source to make an edit." };
+      sameErr = ""; sameErrN = 0;
       await readSource();
       const g = await geometryOf(env, id, null, false);
       const out: Json = { built: true, updated: true, revision: lastRead!.revision, geometry: g.body };
+      if (lint.renamed.length) out.ids_changed = { note: "Feature ids were changed before building so they are valid and unique; the saved source uses these ids (cad_read shows them).", changes: lint.renamed.slice(0, 20) };
       const fp = (g.body.feature_problems ?? []) as Json[];
       lastFeatureProblems = fp.length;
       if (fp.length) {
@@ -236,8 +266,16 @@ async function runLoop(env: AssistantEnv, forward: Forward, origin: string, auth
         builds[builds.length - 1]!.ok = false;
         builds[builds.length - 1]!.feature_errors = fp.length;
         buildErrors.push(JSON.stringify({ code: "feature_errors", problems: fp.slice(0, 5) }).slice(0, 1200));
+        noteFailure(fp.slice(0, 2).map((p) => String(p.id ?? "?") + ": " + String(p.error ?? p.message ?? p.status ?? "failed")).join("; ").slice(0, 240));
+        lastCheck = null;
         return { built: false, error: `BUILD FAILED: ${fp.length} feature(s) did not apply and changed nothing. The source was saved as revision ${String(lastRead!.revision)}, but the part is NOT what it says. Fix every problem below (usually a wrong face, edge or feature name), rebuild, and do not reply until a build has no feature_problems.`, feature_problems: fp.slice(0, 20), revision: lastRead!.revision, geometry: g.body, hint: BUILD_ERROR_HINT };
       }
+      sameErr = ""; sameErrN = 0;
+      // The check after every build: solids, volume and size against the previous build, features that vanished, extrude flips.
+      const check = buildCheck(prevGeo, g.body, prevCode, code, { change: CHANGE_INTENT.test(prompt), flip: FLIP_INTENT.test(prompt) });
+      lastCheck = check;
+      out.build_check = { ...check, instruction: check.warnings.length ? "Read every warning. Fix what the request did not ask for and rebuild, or say plainly in your reply what changed. Do not just say Done." : "Compare these numbers with what the user asked for before you reply." };
+      prevGeo = g.body;
       if (guardOn) {
         const warning = editWarning(before, g.body);
         if (warning) out.edit_warning = warning;
@@ -247,25 +285,39 @@ async function runLoop(env: AssistantEnv, forward: Forward, origin: string, auth
     return { error: `Unknown tool ${name.slice(0, 40)}.` };
   };
 
-  for (let round = 0; ; round++) {
-    if (round >= MAX_ROUNDS) { status = "round_limit"; break; }
-    const left = RUN_MS - (now() - started);
-    if (left <= 0) { status = "time_limit"; break; }
+  type ModelOut = { usage?: { prompt_tokens?: number; completion_tokens?: number }; choices?: { message?: { content?: string | null; tool_calls?: { id: string; function: { name: string; arguments: string } }[] } }[] };
+  /** One model request. Usage is counted here; a failure comes back as text, never as a throw. */
+  const ask = async (withTools: boolean, timeoutMs: number): Promise<{ out?: ModelOut; error?: string }> => {
     let res: Response;
     try {
       res = await fetch(XAI_URL, { method: "POST", headers: { authorization: "Bearer " + env.XAI_API_KEY_TESTS, "content-type": "application/json" },
-        body: JSON.stringify({ model, messages, tools: TOOLS, tool_choice: "auto" }), signal: AbortSignal.timeout(Math.min(left, 180_000)) });
-    } catch (e) { status = "model_error"; modelError = e instanceof Error && e.name === "TimeoutError" ? "The model did not answer in time." : "The model could not be reached."; break; }
-    void priorLen;
+        body: JSON.stringify({ model, messages, ...(withTools ? { tools: TOOLS, tool_choice: "auto" } : {}) }), signal: AbortSignal.timeout(timeoutMs) });
+    } catch (e) { return { error: e instanceof Error && e.name === "TimeoutError" ? "The model did not answer in time." : "The model could not be reached." }; }
     if (!res.ok) {
       await res.body?.cancel();
-      status = "model_error"; modelError = res.status === 401 || res.status === 403 ? "The server's xAI key was refused (check XAI_API_KEY_TESTS)." : `The model answered ${res.status}.`;
-      break;
+      return { error: res.status === 401 || res.status === 403 ? "The server's xAI key was refused (check XAI_API_KEY_TESTS)." : `The model answered ${res.status}.` };
     }
-    let outRaw: unknown;
-    try { outRaw = await res.json(); } catch { status = "model_error"; modelError = "The model's answer was not readable."; break; }
-    const out = outRaw as { usage?: { prompt_tokens?: number; completion_tokens?: number }; choices?: { message?: { content?: string | null; tool_calls?: { id: string; function: { name: string; arguments: string } }[] } }[] };
+    let out: ModelOut;
+    try { out = (await res.json()) as ModelOut; } catch { return { error: "The model's answer was not readable." }; }
     usage.requests++; usage.prompt_tokens += out.usage?.prompt_tokens ?? 0; usage.completion_tokens += out.usage?.completion_tokens ?? 0;
+    lastPromptTokens = out.usage?.prompt_tokens ?? 0;
+    return { out };
+  };
+  let lastPromptTokens = 0, failNudged = false, ended = "";
+  const lastOk = () => (builds.length ? builds[builds.length - 1]!.ok === true : null);
+
+  for (let round = 0; ; round++) {
+    if (round >= MAX_ROUNDS) { status = "round_limit"; break; }
+    if (stuck) { status = "stuck"; break; }
+    if (usage.prompt_tokens >= TOTAL_PROMPT_MAX) { status = "token_limit"; break; }
+    const left = RUN_MS - (now() - started);
+    if (left <= 0) { status = "time_limit"; break; }
+    // Context control: older tool output and old build code shrink as the conversation grows (harder once a request is big).
+    if (lastPromptTokens > CONTEXT_SOFT) compactMessages(messages, 4, 600); else compactMessages(messages, 10, 3000);
+    const got = await ask(true, Math.min(left, 180_000));
+    if (!got.out) { status = "model_error"; modelError = got.error ?? "The model could not be reached."; break; }
+    void priorLen;
+    const out = got.out;
     const msg = out.choices?.[0]?.message ?? {};
     const calls = msg.tool_calls ?? [];
     messages.push({ role: "assistant", content: msg.content ?? "", ...(calls.length ? { tool_calls: calls } : {}) });
@@ -276,9 +328,21 @@ async function runLoop(env: AssistantEnv, forward: Forward, origin: string, auth
         messages.push({ role: "user", content: `The last build still has ${lastFeatureProblems} feature(s) that did not apply (feature_problems). Do not say it is done: fix them and rebuild, or say plainly which features are missing.` });
         continue;
       }
+      // The build check flagged something the request did not ask for (features gone, an extrude that flipped, a feature that changed nothing): once.
+      if (!checkNudged && lastCheck && lastCheck.unresolved.length && lastOk()) {
+        checkNudged = true;
+        messages.push({ role: "user", content: "The build check on your last build flagged: " + lastCheck.unresolved.join(" ") + " Do not say it is done. Fix it and rebuild (keep every earlier feature), or tell the user plainly what is different from the request." });
+        continue;
+      }
       if (nudges < 2 && !builds.some((b) => b.ok) && (CHANGE_INTENT.test(prompt) || BUILD_INTENT.test(prompt))) {
         nudges++;
         messages.push({ role: "user", content: "You have not run a successful cad_build in this conversation turn, so the document has not changed. Do not say it is done. Read the document, build the change with cad_build, check the result with cad_inspect, then reply." });
+        continue;
+      }
+      // The latest build failed after an earlier one worked: the earlier success is not a reason to say Done.
+      if (!failNudged && !featureNudged && lastOk() === false && builds.some((b) => b.ok)) {
+        failNudged = true;
+        messages.push({ role: "user", content: "Your latest build did not succeed, so the document is not in the state you describe. Do not say it is done: fix the error and rebuild, or say plainly that it failed and why." });
         continue;
       }
       reply = msg.content ?? ""; break;
@@ -288,9 +352,29 @@ async function runLoop(env: AssistantEnv, forward: Forward, origin: string, auth
       try { args = JSON.parse(c.function.arguments || "{}"); } catch { /* bad args */ }
       let result: unknown;
       try { result = await tool(c.function.name, args); } catch { result = { error: "The tool failed. Try again." }; }
-      messages.push({ role: "tool", tool_call_id: c.id, content: clip(JSON.stringify(result)) });
+      messages.push({ role: "tool", tool_call_id: c.id, content: clip(JSON.stringify(result), TOOL_RESULT_MAX) });
     }
   }
+
+  // A limit or a failed model call never ends with an empty reply: one last request without tools asks for an honest summary,
+  // and if that cannot be had the server writes one from what it saw.
+  const why: Record<string, string> = { round_limit: "the limit of " + MAX_ROUNDS + " model requests", time_limit: "the time limit", token_limit: "the limit on total context used", stuck: "the same build error " + SAME_ERROR_STOP + " times in a row" };
+  if (status in why) {
+    ended = why[status]!;
+    compactMessages(messages, 4, 600);
+    messages.push({ role: "user", content: `Stop now: this run hit ${ended}. Reply in plain text only, with no tool calls. Say what the document contains now according to your last build result, what is still not done or failed and why. Do not say it is done unless your last build succeeded and matched the request.` });
+    const got = await ask(false, Math.max(15_000, Math.min(60_000, LEASE_MS - (now() - started) - 5_000)));
+    reply = (got.out?.choices?.[0]?.message?.content ?? "").trim();
+  }
+  const modelReply = reply;
+  const notes: string[] = [];
+  if (ended) notes.push("The run stopped early: it hit " + ended + ".");
+  if (modelError) notes.push("The model call failed: " + modelError);
+  if (lastOk() === false) notes.push("The last build did not succeed" + (lastFeatureProblems ? " (" + lastFeatureProblems + " feature(s) did not apply)" : "") + ", so the document is NOT in the state that was asked for." + (lastProblem ? " Last problem: " + lastProblem.replace(/\s+/g, " ") : ""));
+  else if (!builds.some((b) => b.ok) && (CHANGE_INTENT.test(prompt) || BUILD_INTENT.test(prompt))) notes.push("No successful build was made in this run, so the document has not changed.");
+  if (lastCheck && lastCheck.unresolved.length) for (const w of lastCheck.unresolved) notes.push("Build check: " + w);
+  if (notes.length) reply = (reply ? reply.trim() + "\n\n" : "") + "CAD SI check (added by the server, not by Grok): " + notes.join(" ");
+  if (!reply.trim()) reply = "The run ended without an answer. " + (ended ? "It hit " + ended + ". " : "") + "Check the document before relying on it.";
 
   // Keep the conversation like the desktop does (tool calls and results included), with long results shortened.
   let kept = messages.slice(1).map((m) => (m.role === "tool" && typeof m.content === "string" && m.content.length > 1500 ? { ...m, content: (m.content as string).slice(0, 1500) + "…(shortened)" } : m));
@@ -301,11 +385,12 @@ async function runLoop(env: AssistantEnv, forward: Forward, origin: string, auth
   const g = await geometryOf(env, id, null, false).catch(() => ({ status: 0, body: {} as Json }));
   console.log(JSON.stringify({ kind: "assistant-test-run", status, rounds: toolsUsed.length, builds: builds.length }));
   return json({
-    conversation_id: convId, status, ...(modelError ? { error: modelError } : {}), reply, model,
+    conversation_id: convId, status, ...(modelError ? { error: modelError } : {}), reply, ...(modelReply !== reply ? { model_reply: modelReply, check_notes: notes } : {}), model,
     document_id: id, revision: ((finalDoc.body.document ?? {}) as Json).revision ?? null,
     usage,
     build_errors: buildErrors.slice(-4),
     feature_problems_at_end: lastFeatureProblems,
+    build_check: lastCheck,
     build: { attempts: builds.length, succeeded: builds.filter((b) => b.ok).length, last_ok: builds.length ? builds[builds.length - 1]!.ok : null },
     geometry: g.status === 200 ? g.body : null, tools_used: toolsUsed, elapsed_ms: now() - started, author: "bot",
   });

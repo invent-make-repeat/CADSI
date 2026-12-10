@@ -233,7 +233,8 @@ function fakeXai(script) {
     xaiCalls.push({ auth: init.headers.authorization, body: JSON.parse(init.body) });
     const step = script[Math.min(i++, script.length - 1)];
     if (step.status) return new Response("no", { status: step.status });
-    return Response.json({ choices: [{ message: step }] });
+    const { __usage, ...message } = step;
+    return Response.json({ choices: [{ message }], ...(__usage ? { usage: __usage } : {}) });
   };
 }
 const tc = (name, args = {}) => ({ content: "", tool_calls: [{ id: "c" + Math.random(), type: "function", function: { name, arguments: JSON.stringify(args) } }] });
@@ -340,7 +341,7 @@ const tc = (name, args = {}) => ({ content: "", tool_calls: [{ id: "c" + Math.ra
   const buildMsg = xaiCalls[2].body.messages.find((m) => m.role === "tool" && /BUILD FAILED/.test(m.content));
   assert.ok(buildMsg, "the tool result says BUILD FAILED"); assert.match(buildMsg.content, /Unknown face reference/);
   assert.equal(rfp.json.build.succeeded, 0); assert.equal(rfp.json.feature_problems_at_end, 1);
-  assert.match(JSON.stringify(xaiCalls[3].body.messages.at(-1)), /did not apply/); assert.equal(rfp.json.reply, "Sorry, the hole is missing.");
+  assert.match(JSON.stringify(xaiCalls[3].body.messages.at(-1)), /did not apply/); assert.match(rfp.json.reply, /^Sorry, the hole is missing\./); assert.match(rfp.json.reply, /CAD SI check \(added by the server/); assert.match(rfp.json.reply, /Unknown face reference/); assert.equal(rfp.json.model_reply, "Sorry, the hole is missing.");
   ok("Grok run builds through the agent API as the Bot and returns reply, revision and geometry");
 }
 // ---- round cap and model errors ----
@@ -353,6 +354,93 @@ const tc = (name, args = {}) => ({ content: "", tool_calls: [{ id: "c" + Math.ra
   r = await callAs(w, TOK_T, "POST", AP(), { prompt: "x" });
   assert.equal(r.json.status, "model_error"); assert.match(r.json.error, /XAI_API_KEY_TESTS/);
   ok("32-request cap and a refused key are reported, the lease is released");
+}
+// ---- build reliability: honest replies, vanished features, limits that still answer, context control, ids ----
+{
+  const lastTool = (calls, i = -1) => calls.at(i).body.messages.filter((m) => m.role === "tool").at(-1)?.content ?? "";
+  // (a) a good build carries a build_check; ids are made unique and the source saved with them
+  let w = await testWorld();
+  xaiCalls = [];
+  fakeXai([tc("cad_read"), tc("cad_build", { code: 'model = Model()\nmodel.box("body", 10, 10, 4)\nmodel.cylinder("body", radius=2, op="cut")\nresult = model\n' }), { content: "Done." }]);
+  let r = await callAs(w, TOK_T, "POST", AP(), { prompt: "Build a plate with a hole" });
+  assert.equal(r.json.status, "done"); assert.equal(r.json.reply, "Done.", "a clean build adds nothing to the reply");
+  assert.ok(r.json.build_check && r.json.build_check.warnings.length === 0);
+  assert.match(w.cad.docs.get(ZZ).code, /model\.cylinder\("body_2"/, "the later duplicate id is renamed in the saved source");
+  assert.match(JSON.stringify(xaiCalls[2].body.messages.at(-1)), /ids_changed/);
+  // (b) a build that fails after a good one: no "Done" gets through, once sent back, then added to the reply
+  w = await testWorld();
+  xaiCalls = []; fakeXai([tc("cad_read"), tc("cad_build", { code: 'model.box("a", 1, 1, 1)\n' }), tc("cad_build", { code: "# BUILD_FAIL_SYNTAX\n" }), { content: "Done." }, { content: "Done, as asked." }]);
+  r = await callAs(w, TOK_T, "POST", AP(), { prompt: "Make it 5 mm wide" });
+  assert.match(JSON.stringify(xaiCalls[4].body.messages.at(-1)), /latest build did not succeed/);
+  assert.match(r.json.reply, /^Done, as asked\./); assert.match(r.json.reply, /last build did not succeed/); assert.equal(r.json.build.last_ok, false);
+  // (c) features from the previous build vanish on a build that succeeds (model 76): sent back, then told in the reply
+  w = await testWorld();
+  const two = 'model = Model()\nmodel.box("base", 20, 20, 5)\nmodel.hole("top_0", on="base.top", points=[(1, 1)])\nmodel.hole("top_1", on="base.top", points=[(2, 2)])\nresult = model\n';
+  const lost = 'model = Model()\nmodel.box("base", 20, 20, 5)\nmodel.hole("side_0", on="base.side", points=[(1, 1)])\nresult = model\n';
+  xaiCalls = []; fakeXai([tc("cad_read"), tc("cad_build", { code: two }), tc("cad_build", { code: lost }), { content: "Done." }, { content: "Done, the side holes are in." }]);
+  r = await callAs(w, TOK_T, "POST", AP(), { prompt: "Add four blind holes on the side" });
+  assert.match(lastTool(xaiCalls, 3), /dropped_features/); assert.match(lastTool(xaiCalls, 3), /top_0/);
+  assert.match(JSON.stringify(xaiCalls[4].body.messages.at(-1)), /build check on your last build flagged/);
+  assert.match(r.json.reply, /Build check: Feature\(s\) from the previous build are gone: top_0, top_1/);
+  assert.deepEqual(r.json.build_check.dropped_features, ["top_0", "top_1"]);
+  // an explicit removal request is not nagged
+  w = await testWorld(); xaiCalls = [];
+  fakeXai([tc("cad_read"), tc("cad_build", { code: two }), tc("cad_build", { code: lost }), { content: "Removed the two holes." }]);
+  r = await callAs(w, TOK_T, "POST", AP(), { prompt: "Remove the top holes and drop a side hole in" });
+  assert.equal(r.json.reply, "Removed the two holes.", "the user asked to remove: expected, nothing added");
+  // (d) an extrude that flips direction
+  w = await testWorld(); xaiCalls = [];
+  fakeXai([tc("cad_read"), tc("cad_build", { code: 'model.extrude("e", "sk", distance=5, op="new")\n' }), tc("cad_build", { code: 'model.extrude("e", "sk", distance=-5, op="new")\n' }), { content: "Done." }, { content: "Done." }]);
+  r = await callAs(w, TOK_T, "POST", AP(), { prompt: "Make the plate thicker" });
+  assert.match(r.json.reply, /changed direction/); assert.deepEqual(r.json.build_check.extrude_sign_flips, ["e"]);
+  // (e) identical coincident bodies: refused before the build with the reason, nothing saved
+  w = await testWorld(); xaiCalls = [];
+  const rev0 = w.cad.docs.get(ZZ).revision;
+  fakeXai([tc("cad_read"), tc("cad_build", { code: 'model.extrude("r1", "sk", distance=9, op="new", body="a")\nmodel.extrude("r2", "sk", distance=9, op="new", body="b")\n' }), { content: "It can't be built: identical bodies in one place." }]);
+  r = await callAs(w, TOK_T, "POST", AP(), { prompt: "Make three identical rails in the same place" });
+  assert.match(lastTool(xaiCalls, 2), /"preflight":true/); assert.match(lastTool(xaiCalls, 2), /coincident_solids/);
+  assert.equal(w.cad.docs.get(ZZ).revision, rev0, "nothing was saved"); assert.equal(r.json.build.succeeded, 0);
+  assert.match(r.json.reply, /last build did not succeed/);
+  // (f) cad_inspect takes a bare or negative number instead of an error
+  w = await testWorld(); xaiCalls = [];
+  fakeXai([tc("cad_inspect", { entity: 0 }), tc("cad_inspect", { entity: "-1" }), { content: "ok" }]);
+  await callAs(w, TOK_T, "POST", AP(), { prompt: "What is face 0?" });
+  assert.match(lastTool(xaiCalls, 1), /face:0/); assert.match(lastTool(xaiCalls, 2), /Unknown topology id/);
+  // (g) the round limit still answers: a last request without tools, and its text is the reply
+  w = await testWorld(); xaiCalls = [];
+  fakeXai([...Array.from({ length: 32 }, () => tc("cad_read")), { content: "I did not build anything: I only read the document." }]);
+  r = await callAs(w, TOK_T, "POST", AP(), { prompt: "loop" });
+  assert.equal(r.json.status, "round_limit"); assert.equal(xaiCalls.length, 33); assert.equal(xaiCalls.at(-1).body.tools, undefined, "the wrap-up request has no tools");
+  assert.match(r.json.reply, /I did not build anything/); assert.match(r.json.reply, /stopped early: it hit the limit of 32 model requests/);
+  // ... and when that last request fails too, the server still writes an honest reply
+  fakeXai([...Array.from({ length: 32 }, () => tc("cad_read")), { status: 500 }]);
+  r = await callAs(w, TOK_T, "POST", AP(), { prompt: "Make a part" });
+  assert.equal(r.json.status, "round_limit"); assert.ok(r.json.reply.length > 20); assert.match(r.json.reply, /stopped early/); assert.match(r.json.reply, /No successful build/);
+  // a model error is not an empty reply either
+  fakeXai([{ status: 401 }]);
+  r = await callAs(w, TOK_T, "POST", AP(), { prompt: "x" });
+  assert.equal(r.json.status, "model_error"); assert.match(r.json.reply, /model call failed/);
+  // (h) a run that has used up its context budget stops (900k tokens once), with a reply
+  w = await testWorld(); xaiCalls = [];
+  fakeXai([{ ...tc("cad_read"), __usage: { prompt_tokens: 200_000, completion_tokens: 10 } }, { ...tc("cad_read"), __usage: { prompt_tokens: 200_000, completion_tokens: 10 } }, { ...tc("cad_read"), __usage: { prompt_tokens: 100_000, completion_tokens: 10 } }, { content: "Stopped: nothing was changed." }]);
+  r = await callAs(w, TOK_T, "POST", AP(), { prompt: "Make a part" });
+  assert.equal(r.json.status, "token_limit"); assert.equal(xaiCalls.length, 4); assert.match(r.json.reply, /Stopped: nothing was changed\./); assert.match(r.json.reply, /limit on total context/);
+  // (i) the same build error five times in a row ends the run; the third carries a stop hint
+  w = await testWorld(); xaiCalls = [];
+  fakeXai([tc("cad_read"), ...Array.from({ length: 5 }, (_, i) => tc("cad_build", { code: "# BUILD_FAIL_SYNTAX " + i + "\n" })), { content: "I could not get it to build: a syntax error." }]);
+  r = await callAs(w, TOK_T, "POST", AP(), { prompt: "Make a part" });
+  assert.equal(r.json.status, "stuck"); assert.equal(r.json.build.attempts, 5); assert.match(r.json.reply, /could not get it to build/); assert.match(r.json.reply, /same build error 5 times/);
+  assert.match(xaiCalls[4].body.messages.filter((m) => m.role === "tool").at(-1).content, /same error 3 times in a row/);
+  // (j) context growth: older tool results are shortened, so a long read-heavy turn stays small
+  w = await testWorld(); xaiCalls = [];
+  w.cad.docs.get(ZZ).code = "# " + "x".repeat(40_000) + "\nmodel.box('a', 1, 1, 1)\n";
+  fakeXai([...Array.from({ length: 14 }, () => tc("cad_read")), { content: "Read it." }]);
+  r = await callAs(w, TOK_T, "POST", AP(), { prompt: "What does it look like?" });
+  const lastBody = xaiCalls.at(-1).body.messages;
+  const sizes = lastBody.filter((m) => m.role === "tool").map((m) => m.content.length);
+  assert.ok(sizes.filter((n) => n > 3500).length <= 5, "only the recent reads stay whole: " + sizes.join(","));
+  assert.ok(Math.max(...sizes) <= 20_000 + 20, "no single result over the cap");
+  ok("honest replies, vanished features, extrude flips, coincident bodies, unique and negative ids, limits that still answer, context control");
 }
 // ---- geometry summary: any token, own docs only, GET only ----
 {

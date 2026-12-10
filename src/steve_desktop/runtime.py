@@ -186,6 +186,8 @@ XAI_CAD_NOTE = (
     'Verify the position and size of the new feature in cad_inspect (CIRCLE edges give x, y, z and radius) before saying it is done. In a plain CadQuery chain append e.g. .faces(">Z").workplane(centerOption="CenterOfMass").center(0, -3).cskHole(6, 12, 90) '
     '(cskHole(diameter, cskDiameter, cskAngle): shank first, then countersink diameter). '
     'Directions: top=+Z, front=-Y (toward a viewer looking along +Y), back=+Y, right=+X, left=-X, so "offset 3 mm toward the front" means y=-3 and "5 mm toward the back" means y=+5 (never -Y). '
+    'Do not add fillets, chamfers, rounded rims or other edge treatments the user did not ask for (a hole, slot or boss gets none unless the user says so); if a build shows extra ones you added, remove them. '
+    'On the XZ plane a sketch\'s x is world X and its y is world Z, its normal is -Y, so a positive extrude distance grows toward -Y and an offset of +N from XZ puts a plane at Y=-N; give the distance as a positive number and say which way the part must go (use a negative distance only when the part must grow toward +Y), then read the Y bounds from the build. '
     'An explicit user request to remove, move, resize or replace features OVERRIDES the keep-everything rule: do exactly that (and only that), do not refuse '
     'and do not restore them, then say in your reply what was removed or changed. If a build result contains edit_warning it is advisory: when the user asked for '
     'the removal/move/resize it is expected, otherwise features vanished and you must restore the original source and append only the addition. '
