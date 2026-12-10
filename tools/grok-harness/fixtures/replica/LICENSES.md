@@ -21,5 +21,6 @@ Only the STEP geometry was used; no FCStd or other feature-tree files were opene
 | 11_lm8uu.step (sha256 1e2fb3226e6df8be982b76e1101e0a8bd2bf2db09a29ea3842beca4c3d29a1a0) | Mechanical Parts/Mountings/LM8UU/LM8UU.step | hasecilu | 2026-12-07 |
 | 12_sk8_shaft_support.step (sha256 d441ac5bc47f800feef476fc2c4f8030a9ae510164f353f653299101c62af99b) | Mechanical Parts/Fasteners/Rod/SK8 SC8UU 8mm Linear Rail Shaft Support.step | Márcio Pessoa | 2026-12-07 |
 | 13_sc8uu.step (sha256 5d436ba0ef1777f9b7b7381fbcc5983304b56408f0aecc22a8b6c0ae139e9123) | Mechanical Parts/Mountings/SC8UU/SC8UU.step | hasecilu | 2026-12-07 |
+| 15_soporte_spinner.step (sha256 9ab8be3409da12c8233abfa5c3854a57342386a1f5c911f80641a364f63c8c86) | Mechanical Parts/Soporte Spinner/Archivos/Soporte Spinner.step | altenife | 2026-12-07 |
 
 Author = the account that first committed that STEP file to FreeCAD-library (GitHub commit history).

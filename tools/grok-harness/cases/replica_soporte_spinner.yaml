@@ -1,0 +1,70 @@
+id: replica_soporte_spinner
+title: 'Replica: Soporte Spinner (rounded block, filleted boss and pin)'
+prompt: 'Start a new part and replace the placeholder completely. Make a body named base: a box 30 mm in X, 30 mm in Y and
+  20 mm in Z, made with centered=True and at=(15, 15, 10), so it spans X 0 to 30, Y 0 to 30 and Z 0 to 20. Volume should be
+  18000 mm3; read it and the bounds from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Soporte Spinner/Archivos/Soporte
+  Spinner.step, first committed by altenife; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 15_soporte_spinner.step
+  sha256: 9ab8be3409da12c8233abfa5c3854a57342386a1f5c911f80641a364f63c8c86
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Soporte Spinner/Archivos/Soporte Spinner.step
+  author: altenife
+reference: fixtures/replica/refs/15_soporte_spinner.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Make a body named base: a box 30 mm in X, 30 mm in Y and
+    20 mm in Z, made with centered=True and at=(15, 15, 10), so it spans X 0 to 30, Y 0 to 30 and Z 0 to 20. Volume should
+    be 18000 mm3; read it and the bounds from the build.'
+- prompt: Round the four vertical edges of the box with 2 mm radius fillets, picked as edge(base.x_max|base.y_max), edge(base.x_max|base.y_min),
+    edge(base.x_min|base.y_max) and edge(base.x_min|base.y_min). Volume should drop to 17931.33 mm3; read it from the build
+    and expect 4 cylindrical faces.
+- prompt: 'Round all the edges of the top face with one 2 mm fillet, using the face reference alone: model.fillet("top_round",
+    "base.top", 2). That picks the four straight edges and the four corner arcs together; do not shrink the radius. Expect
+    4 more cylindrical faces and 4 SPHERE faces; volume should drop to 17833.68 mm3. Read it from the build.'
+- prompt: 'Add a round boss on the top face: model.cylinder("boss", radius=11, height=3, at=(15, 15, 20), direction=(0, 0,
+    1), op="join", body="base"), then round its root with a 1 mm fillet on the concave circular edge where the boss meets
+    the top face: model.fillet("boss_root", ["edge(boss.side|base.top)"], 1). Expect one TORUS face. Volume should be 18989.21
+    mm3; read it from the build.'
+- prompt: 'Add a pin on top of the boss: model.cylinder("pin", radius=4, height=4, at=(15, 15, 23), direction=(0, 0, 1), op="join",
+    body="base"). Volume should be 19190.27 mm3 and bounds Z 0 to 27; read both from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Make a body named base: a box 30 mm in X, 30 mm in Y and 20
+    mm in Z, spanning X 0 to 30, Y 0 to 30 and Z 0 to 20 (centred at (15, 15, 10)). Volume should be 18000 mm3; read it and
+    the bounds from the build.'
+  - Round the four vertical edges of the box (the edges along Z at (X, Y) = (0, 0), (30, 0), (0, 30) and (30, 30)) with 2
+    mm radius fillets. Volume should drop to 17931.33 mm3; read it from the build and expect 4 cylindrical faces.
+  - Round all the edges of the top face (Z = 20), the four straight edges and the four arcs left by the corner rounds, with
+    one 2 mm radius fillet. Expect 4 new cylindrical faces along the top edges and 4 SPHERE faces at the corners. Volume should
+    drop to 17833.68 mm3; read it from the build.
+  - 'Add a round boss on the top face: a cylinder of radius 11 and height 3, centred at X = 15, Y = 15, from Z = 20 to Z =
+    23, joined to the base. Then round its root: a 1 mm radius fillet on the circular edge where the boss side meets the top
+    face at Z = 20 (pick that one edge by its two faces; it is a concave fillet). Expect one TORUS face. Volume should be
+    18989.21 mm3; read it from the build.'
+  - 'Add a pin on top of the boss: a cylinder of radius 4 and height 4, centred at X = 15, Y = 15, from Z = 23 to Z = 27,
+    joined to the base. Volume should be 19190.27 mm3 and the bounds Z 0 to 27; read both from the build.'
+  - 'Correction: the base box is in the wrong place and the first fillet is on the wrong edges. The box uses centered=False
+    with at=(15, 15, 10), which puts its corner there (X 15 to 45); use centered=True so it spans X 0 to 30, Y 0 to 30, Z
+    0 to 20. The fillet named rounds rounds the four TOP edges, but the 2 mm round belongs on the four VERTICAL edges: replace
+    it with a 2 mm fillet on edge(base.x_max|base.y_max), edge(base.x_max|base.y_min), edge(base.x_min|base.y_max) and edge(base.x_min|base.y_min).
+    Also delete the suppressed top_fillet feature and the boss and pin features for now (they are redone in later steps).
+    Read from the build: bounds X 0..30, Y 0..30, Z 0..20, volume 17931.3274 mm3, 4 cylindrical faces.'
+  - 'Round all the edges of the top face of the base with one 2 mm fillet, using the face reference alone: model.fillet("top_round",
+    "base.top", 2). That picks the four straight edges and the four corner arcs together. Do not shrink the radius. Expect
+    4 more cylindrical faces and 4 SPHERE faces; volume should drop to 17833.6755 mm3. Read it from the build.'
+  - 'Add the boss and pin on top of the base, keeping all existing features: (1) model.cylinder("boss", radius=11, height=3,
+    at=(15, 15, 20), direction=(0, 0, 1), op="join", body="base"); (2) a 1 mm fillet on the concave circular edge where the
+    boss meets the top face: model.fillet("boss_root", ["edge(boss.side|base.top)"], 1), which should add one TORUS face;
+    (3) model.cylinder("pin", radius=4, height=4, at=(15, 15, 23), direction=(0, 0, 1), op="join", body="base"). Read from
+    the build: volume 19190.2689 mm3, bounds Z 0 to 27, faces 10 CYLINDER, 8 PLANE, 4 SPHERE and 1 TORUS.'
