@@ -98,14 +98,14 @@ function splitTop(text: string): string[] {
 
 function SketchChoice({ field, value, doc, multi }: { field: Field; value: string; doc: ModelDoc | null; multi?: boolean }) {
   // Only a list that says so (a loft's sections) also offers construction points, as its first or last section.
-  const sketches = (doc?.features ?? []).filter((f) => (f.kind === 'sketch' || (multi && field.points && f.kind === 'point')) && f.id);
+  const sketches = (doc?.features ?? []).filter((f) => (f.kind === 'sketch' || (multi && field.points && f.kind === 'point') || (field.curves && (f.kind === 'helix' || f.kind === 'curve'))) && f.id);
   const chosen = multi ? parseList(value) : value ? [unquote(value)] : [];
   const toggle = (id: string) => {
     if (!multi) { setValue(field.key, JSON.stringify(id)); return; }
     const next = chosen.includes(id) ? chosen.filter((c) => c !== id) : [...chosen, id];
     setValue(field.key, next.length ? `[${next.map((c) => JSON.stringify(c)).join(', ')}]` : '');
   };
-  if (!sketches.length) return <span className={styles.empty}>Draw a sketch first.</span>;
+  if (!sketches.length) return <span className={styles.empty}>{field.curves ? 'Draw a sketch or add a helix first.' : 'Draw a sketch first.'}</span>;
   return (
     <span className={styles.options}>
       {sketches.map((sketch) => (
@@ -118,7 +118,7 @@ function SketchChoice({ field, value, doc, multi }: { field: Field; value: strin
 }
 
 function FeatureChoice({ field, value, doc }: { field: Field; value: string; doc: ModelDoc | null }) {
-  const solids = (doc?.features ?? []).filter((f) => f.id && !['sketch', 'plane', 'axis', 'point', 'code'].includes(f.kind));
+  const solids = (doc?.features ?? []).filter((f) => f.id && !['sketch', 'plane', 'axis', 'point', 'code', 'helix', 'curve'].includes(f.kind));
   const chosen = parseList(value);
   const toggle = (id: string) => {
     const next = chosen.includes(id) ? chosen.filter((c) => c !== id) : [...chosen, id];
@@ -134,7 +134,10 @@ function FeatureChoice({ field, value, doc }: { field: Field; value: string; doc
 
 function Datum({ field, value, doc, kind }: { field: Field; value: string; doc: ModelDoc | null; kind: 'plane' | 'axis' }) {
   const base = kind === 'plane' ? PLANES : AXES;
-  const planes = kind === 'plane' ? (doc?.features ?? []).filter((f) => f.kind === 'plane' && f.id).map((f) => ({ value: JSON.stringify(f.id), label: f.name })) : [];
+  const planes = kind === 'plane' ? (doc?.features ?? []).flatMap((f) => !f.id ? [] : f.kind === 'plane' ? [{ value: JSON.stringify(f.id), label: f.name }]
+    // A helix's or 3D curve's own planes: across it at its start, and (a helix) through its axis.
+    : f.kind === 'helix' || f.kind === 'curve' ? [{ value: JSON.stringify(f.id + '.start'), label: f.name + ' start' }, ...(f.kind === 'helix' ? [{ value: JSON.stringify(f.id + '.section'), label: f.name + ' section' }] : [])]
+    : []) : [];
   const options = [...base, ...planes];
   const known = options.some((o) => o.value === value);
   // An axis takes a straight edge of the model or a line of a sketch shown in the view ("sketch_1.l3").

@@ -64,7 +64,7 @@ function context(doc: ModelDoc | null): Context {
   const active = app().activeFeature;
   const activeFeature = features.find((f) => f.id === active);
   const lastSketch = activeFeature?.kind === 'sketch' ? activeFeature.id : [...features].reverse().find((f) => f.kind === 'sketch')?.id ?? null;
-  const solid = new Set(['extrude', 'revolve', 'sweep', 'loft', 'hole', 'box', 'cylinder', 'sphere', 'cone', 'torus', 'text']);
+  const solid = new Set(['extrude', 'revolve', 'sweep', 'loft', 'hole', 'thread', 'box', 'cylinder', 'sphere', 'cone', 'torus', 'text']);
   const lastSolid = activeFeature && solid.has(activeFeature.kind) ? activeFeature.id : [...features].reverse().find((f) => solid.has(f.kind))?.id ?? null;
   return { doc, faces, edges, lastSketch, lastSolid };
 }
@@ -156,7 +156,7 @@ export async function editFeature(featureId: string) {
   else schedulePreview();
 }
 
-const MAKES_NO_MATERIAL = ['sketch', 'plane', 'axis', 'point'];
+const MAKES_NO_MATERIAL = ['sketch', 'plane', 'axis', 'point', 'helix', 'curve'];
 let measurement = 0;
 
 /**

@@ -462,7 +462,7 @@ export const RIBBONS: Record<Workspace, RibbonGroup[]> = {
     { title: 'Sketch', priority: KEEP, items: ['model.sketch'] },
     // Each dropdown's tools come out onto the strip as one-click buttons, in this order, as the window widens.
     { title: 'Create', priority: KEEP, items: ['model.extrude', 'model.hole',
-      { menu: 'create', label: 'Shapes', icon: SPECS.revolve.icon as IconType, items: ['model.revolve', 'model.sweep', 'model.loft', 'model.boundary_fill', SEP,
+      { menu: 'create', label: 'Shapes', icon: SPECS.revolve.icon as IconType, items: ['model.revolve', 'model.sweep', 'model.helix', 'model.loft', 'model.boundary_fill', 'model.thread', SEP,
         'model.box', 'model.cylinder', 'model.sphere', 'model.cone', 'model.torus', 'model.text', SEP,
         'model.fill', 'model.boundary_surface', 'model.thicken', 'model.solidify'] }] },
     { title: 'Modify', priority: HIGH, items: ['model.fillet',

@@ -52,7 +52,7 @@ export async function buildCode(code: string): Promise<string | null> {
   return empty ? null : rolled;
 }
 
-const NO_SOLID = ['sketch', 'plane', 'axis', 'point', 'code'];
+const NO_SOLID = ['sketch', 'plane', 'axis', 'point', 'code', 'helix', 'curve'];
 
 /** Whether anything up to the marker makes a solid (sketches, planes and axes alone have nothing to build). */
 function solidBy(doc: ModelDoc, after: string | null): boolean {

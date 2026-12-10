@@ -13,7 +13,7 @@ const BY_OPERATION: Record<string, Icon> = {
   hLine: PenLine, vLine: PenLine, moveTo: PenLine, close: PenLine, spline: Spline, threePointArc: Spline, radiusArc: Spline,
   sagittaArc: Spline, tangentArcPoint: Spline, slot2D: Square, offset2D: SquareDashed, sketch: PenLine, text: Type,
   extrusion: Layers2, extrude: Layers2, twistExtrude: Layers2, cutBlind: PocketIcon as Icon, cutThruAll: PocketIcon as Icon,
-  revolve: Rotate3d, loft: Blend, sweep: Route, shell: SquareDashed, fillet: Blend, chamfer: Blend,
+  revolve: Rotate3d, loft: Blend, sweep: Route, helix: Spline, curve: Spline, thread: CircleDot, shell: SquareDashed, fillet: Blend, chamfer: Blend,
   holes: CircleDot, hole: CircleDot, cboreHole: CircleDot, cskHole: CircleDot,
   union: Combine, cut: Combine, intersect: Combine, combine: Combine, mirror: FlipHorizontal2, mirrorX: FlipHorizontal2, mirrorY: FlipHorizontal2,
   translate: Move3d, rotate: Rotate3d, rotateAboutCenter: Rotate3d,

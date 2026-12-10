@@ -7,7 +7,7 @@ import type { ComponentType } from 'react';
 import { Image as ImageIcon } from 'lucide-react';
 import {
   BoundaryFillIcon, BoundarySurfaceIcon, BoxIcon, SolidifyIcon, ThickenIcon, ChamferIcon, CircularPatternIcon, ConeIcon, CylinderIcon, DraftIcon, ExtrudeIcon, FillIcon, FilletIcon, HoleIcon, LinearPatternIcon,
-  LoftIcon, MirrorIcon, MoveIcon, OriginIcon, RevolveIcon, ShellIcon, SphereIcon, SweepIcon, TablePatternIcon, TextToolIcon, TorusIcon,
+  HelixIcon, LoftIcon, MirrorIcon, MoveIcon, OriginIcon, RevolveIcon, ShellIcon, SphereIcon, SweepIcon, TablePatternIcon, TextToolIcon, ThreadIcon, TorusIcon,
 } from '@/icons/cad';
 import type { ModelDoc } from '@/lib/modeling';
 import { selectedBodies, splitTuple } from './bodies';
@@ -37,6 +37,8 @@ export interface Field {
   points?: boolean;
   /** An edge list that can also take whole sketches, such as a fill boundary. */
   sketches?: boolean;
+  /** A sketch choice that also offers helices and 3D curves (a sweep's path or guide). */
+  curves?: boolean;
 }
 
 export type Values = Record<string, string>;
@@ -116,12 +118,12 @@ export const SPECS: Record<string, FeatureSpec> = {
     description: 'Sweep a closed profile along a path.',
     fields: [
       { key: 'profile', label: 'Profile', type: 'sketch', positional: true, required: true },
-      { key: 'path', label: 'Path', type: 'sketch', positional: true, required: true, hint: 'A sketch whose curves form the path (construction lines count).' },
+      { key: 'path', label: 'Path', type: 'sketch', positional: true, required: true, curves: true, hint: 'A sketch whose curves form the path (construction lines count), a helix or a 3D curve. Along a helix, sketch the profile on the helix’s start plane.' },
       { key: 'orientation', label: 'Orientation', type: 'choice', virtual: true, initial: 'default',
         options: [{ value: 'default', label: 'Default' }, { value: 'frenet', label: 'Keep twist (Frenet)' }, { value: 'binormal', label: 'Fixed direction' }, { value: 'guide', label: 'Guide curve' }],
         hint: 'Fixed direction keeps the profile from twisting, like a U-shaped path in one plane. A guide curve steers the profile, and scales it when it starts on the profile’s outline.' },
       { key: 'binormal', label: 'Direction', type: 'vector', initial: '(0, 0, 1)', when: (v) => v.orientation === 'binormal', hint: 'Across the path: for a path in one plane, that plane’s normal.' },
-      { key: 'guide', label: 'Guide curve', type: 'sketch', required: true, when: (v) => v.orientation === 'guide', hint: 'A sketch whose curves run beside the path from its start to its end.' },
+      { key: 'guide', label: 'Guide curve', type: 'sketch', required: true, curves: true, when: (v) => v.orientation === 'guide', hint: 'A sketch whose curves run beside the path from its start to its end.' },
       { key: 'sections', label: 'More sections', type: 'sketches', initial: '', omit: '', hint: 'Closed profiles after the first, in order along the path: the section changes between them.' },
       { key: 'transition', label: 'Corners', type: 'choice', initial: '"right"', omit: '"right"', options: [{ value: '"right"', label: 'Sharp' }, { value: '"round"', label: 'Round' }, { value: '"transformed"', label: 'Transformed' }] },
       OP,
@@ -130,6 +132,39 @@ export const SPECS: Record<string, FeatureSpec> = {
     // positions= (where each section sits along the path) has no field: kept as written when the sweep is edited.
     emit: (v) => ({ frenet: v.orientation === 'frenet' ? 'True' : undefined, positions: v.sections && v.positions ? v.positions : undefined }),
     read: (k) => ({ orientation: k.frenet === 'True' ? 'frenet' : k.binormal ? 'binormal' : k.guide ? 'guide' : 'default', positions: k.positions ?? '' }),
+  },
+  helix: {
+    kind: 'helix', label: 'Helix', prefix: 'helix', icon: HelixIcon,
+    description: 'A helical path (no body) to sweep a profile along: springs, coils, split rings.',
+    guidance: 'Then sketch the wire’s section on the helix’s start plane and sweep it along the helix.',
+    fields: [
+      { key: 'pitch', label: 'Pitch', type: 'length', required: true, initial: '2', hint: 'Rise per turn.' },
+      { key: 'extent', label: 'Extent', type: 'choice', virtual: true, initial: 'height', options: [{ value: 'height', label: 'Height' }, { value: 'turns', label: 'Turns' }] },
+      { key: 'height', label: 'Height', type: 'length', initial: '10', when: (v) => v.extent !== 'turns', hint: 'Along the axis.' },
+      { key: 'turns', label: 'Turns', type: 'number', initial: '5', when: (v) => v.extent === 'turns' },
+      { key: 'radius', label: 'Radius', type: 'length', required: true, initial: '5', hint: 'From the axis to the path.' },
+      { key: 'at', label: 'Axis point', type: 'vector', initial: '(0, 0, 0)', omit: '(0, 0, 0)', hint: 'Where the axis starts (X, Y, Z).' },
+      { key: 'direction', label: 'Axis direction', type: 'vector', initial: '(0, 0, 1)', omit: '(0, 0, 1)' },
+      { key: 'lefthand', label: 'Left-handed', type: 'boolean', initial: 'False', omit: 'False' },
+      { key: 'taper', label: 'Taper', type: 'angle', initial: '0', omit: '0', hint: 'A conical helix: positive widens as it rises (−60° to 60°).' },
+      { key: 'start_angle', label: 'Start angle', type: 'angle', initial: '0', omit: '0', hint: 'Turns where it starts about the axis.' },
+    ],
+    emit: (v) => ({ height: v.extent === 'turns' ? undefined : v.height, turns: v.extent === 'turns' ? v.turns : undefined }),
+    read: (k) => ({ extent: k.turns ? 'turns' : 'height' }),
+  },
+  thread: {
+    kind: 'thread', label: 'Thread', prefix: 'thread', icon: ThreadIcon,
+    description: 'A real ISO metric thread on a hole or shaft, or a cosmetic one: pick its cylindrical face.',
+    guidance: 'Draw a tapped hole at the tap drill (minor) diameter and a bolt or shaft at the major diameter. An empty size is read from the face.',
+    fields: [
+      { key: 'on', label: 'Face', type: 'face', required: true, hint: 'A hole’s wall or a shaft: sets the axis, the start, the length and internal or external.' },
+      { key: 'size', label: 'Size', type: 'text', initial: '', omit: '', hint: 'Like M5 (coarse) or M8x1 (fine). Empty reads the size from the face’s diameter.' },
+      { key: 'modeled', label: 'Modeled', type: 'boolean', initial: 'True', omit: 'True', hint: 'Off is a cosmetic thread: no geometry, the size is kept for drawings.' },
+      { key: 'length', label: 'Length', type: 'length', initial: '', omit: '', hint: 'Empty threads the whole face.' },
+      { key: 'lefthand', label: 'Left-handed', type: 'boolean', initial: 'False', omit: 'False' },
+      { key: 'start_angle', label: 'Start angle', type: 'angle', initial: '0', omit: '0' },
+    ],
+    preselect: (ctx) => (ctx.faces.length ? { on: JSON.stringify(ctx.faces[0]) } : {}),
   },
   loft: {
     kind: 'loft', label: 'Loft', prefix: 'loft', icon: LoftIcon,

@@ -135,6 +135,8 @@ export const FinishSketchIcon = make(<><path d="M5 20h14" opacity={0.35} /><path
 export const ExtrudeIcon = make(<><path d="M5 17 12 21l7-4-7-4Z" /><path d="M5 17V9l7-4 7 4v8" opacity={0.55} /><path d="M12 13V3M9.5 5.5 12 3l2.5 2.5" /></>, 'Extrude');
 export const RevolveIcon = make(<><path d="M12 3v18" strokeDasharray="2 2" opacity={0.6} /><path d="M12 6h4v12h-4" /><path d="M5 8.5A6.5 3 0 0 1 12 5.5" /><path d="m5.4 6.2-.4 2.3 2.2.6" /></>, 'Revolve');
 export const SweepIcon = make(<><path d="M4 19c4 0 5-4 8-8s5-6 8-6" strokeDasharray="2 2" opacity={0.6} /><path d="M2.5 15.5h4v7h-4z" transform="rotate(-10 4.5 19)" /><path d="M17.5 3h4v5h-4z" /></>, 'Sweep');
+export const HelixIcon = make(<><path d="M6 4c0 2 12 1 12 3s-12 1-12 3 12 1 12 3-12 1-12 3 12 1 12 3" /><path d="M12 2v20" opacity={0.35} strokeDasharray="1.6 1.6" /></>, 'Helix');
+export const ThreadIcon = make(<><path d="M8 3h8v18H8z" opacity={0.45} /><path d="M6 6l12-2M6 10l12-2M6 14l12-2M6 18l12-2" /></>, 'Thread');
 export const LoftIcon = make(<><rect x="4" y="16" width="16" height="4" rx="0.5" /><ellipse cx="12" cy="5" rx="4" ry="1.5" /><path d="M4 16 8 5M20 16 16 5" /></>, 'Loft');
 export const FillIcon = make(<><path d="M4 16c2-6 6-9 8-9s6 3 8 9" opacity={0.55} /><path d="M4 16c3 2 13 2 16 0" /><path d="M8 12.5c2.5 1 5.5 1 8 0" opacity={0.55} /><path d="M4 16 4 20M20 16v4" opacity={0.35} /></>, 'Fill');
 export const BoundarySurfaceIcon = make(<><path d="M4 18c3-2 5-2 8 0s5 2 8 0" /><path d="M4 6c3-2 5-2 8 0s5 2 8 0" /><path d="M4 6v12M20 6v12" opacity={0.55} /><path d="M12 6v12" opacity={0.35} strokeDasharray="1.6 1.6" /></>, 'BoundarySurface');
