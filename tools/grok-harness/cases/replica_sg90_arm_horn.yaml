@@ -1,0 +1,93 @@
+id: replica_sg90_arm_horn
+title: 'Replica: SG90 servo arm horn'
+prompt: 'Start a new part and replace the placeholder completely. Build a servo arm horn as one solid body named horn, in
+  world coordinates. First the flat arm, 2 mm thick, one closed outline of 4 curves (3 lines and 1 arc), exactly these, each
+  its own call, in this order, copied as written, on a plane offset to Z = 25.672171: from steve import Model; model = Model();
+  model.plane("base", on="XY", offset=25.672171); with model.sketch("arm_sk", on="base") as s:; s.line("l0", (27.557947294,
+  40.292710993), (44.190300235, 37.819891622)); s.arc("a1", (43.969712, 36.3362), 1.5, -81.543480665, 81.543480665); s.line("l2",
+  (44.190300235, 34.852508378), (27.557947294, 32.379689007)); s.line("l3", (27.557947294, 32.379689007), (27.557947294, 40.292710993));
+  then model.extrude("arm", "arm_sk", distance=2, op="new", body="horn") and result = model.result(). Arc angles are degrees
+  counter-clockwise; do not change any number. Volume should be 186.7166 mm3, one solid, Z 25.6722 to 27.6722, with 1 CYLINDER
+  face and 5 PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Electrical Parts/Servos/SG-90/SG90-1-arm-horn.step,
+  first committed by Gafeju; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 47_sg90_arm_horn.step
+  sha256: d74e1e0e056ecc071f24daba43380b887b819eb55c300a41f2429d455180b0df
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Electrical Parts/Servos/SG-90/SG90-1-arm-horn.step
+  author: Gafeju
+reference: fixtures/replica/refs/47_sg90_arm_horn.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a servo arm horn as one solid body named horn, in
+    world coordinates. First the flat arm, 2 mm thick, one closed outline of 4 curves (3 lines and 1 arc), exactly these,
+    each its own call, in this order, copied as written, on a plane offset to Z = 25.672171: from steve import Model; model
+    = Model(); model.plane("base", on="XY", offset=25.672171); with model.sketch("arm_sk", on="base") as s:; s.line("l0",
+    (27.557947294, 40.292710993), (44.190300235, 37.819891622)); s.arc("a1", (43.969712, 36.3362), 1.5, -81.543480665, 81.543480665);
+    s.line("l2", (44.190300235, 34.852508378), (27.557947294, 32.379689007)); s.line("l3", (27.557947294, 32.379689007), (27.557947294,
+    40.292710993)); then model.extrude("arm", "arm_sk", distance=2, op="new", body="horn") and result = model.result(). Arc
+    angles are degrees counter-clockwise; do not change any number. Volume should be 186.7166 mm3, one solid, Z 25.6722 to
+    27.6722, with 1 CYLINDER face and 5 PLANE faces; read them from the build.'
+- prompt: 'Add the round hub as a joined cylinder: model.cylinder("hub", radius=4, height=5, at=(26.969712, 36.3362, 25.672171),
+    direction=(0, 0, 1), op="join", body="horn"). The straight edge l3 of the arm lies inside the hub, so the hub wall must
+    come out as one cylinder face. Use exactly these numbers; no fillets, no other features. Volume should be 397.1562 mm3,
+    one solid, bounds X 22.9697 to 45.4697, Y 32.3362 to 40.3362, Z 25.6722 to 30.6722, with 2 CYLINDER faces and 5 PLANE
+    faces; read them from the build.'
+- prompt: 'Cut a 6 mm diameter counterbore from the top of the hub, 3 mm deep: model.cylinder("hub_cbore", radius=3, height=4,
+    at=(26.969712, 36.3362, 27.672171), direction=(0, 0, 1), op="cut", body="horn"). It starts at Z = 27.672171 and runs up
+    past the top. Use exactly these numbers; no other features. Volume should be 312.3332 mm3, one solid, with 3 CYLINDER
+    faces and 6 PLANE faces; read them from the build.'
+- prompt: 'Drill a 2 mm diameter hole straight through the hub centre: model.cylinder("hub_bore", radius=1, height=7, at=(26.969712,
+    36.3362, 24.672171), direction=(0, 0, 1), op="cut", body="horn"). Use exactly these numbers; no other features. Volume
+    should be 306.0501 mm3, one solid, with 4 CYLINDER faces and 6 PLANE faces; read them from the build.'
+- prompt: 'Cut a 5 mm diameter round recess, 1 mm deep, into the underside of the hub: model.cylinder("hub_recess", radius=2.5,
+    height=2, at=(26.969712, 36.3362, 24.672171), direction=(0, 0, 1), op="cut", body="horn"). It spans Z 24.672171 to 26.672171,
+    so it removes material from Z 25.672171 to 26.672171 only. Use exactly these numbers; no other features. Volume should
+    be 289.5567 mm3, one solid, with 5 CYLINDER faces and 7 PLANE faces; read them from the build.'
+- prompt: 'Drill seven 1.4 mm diameter holes straight through the arm along its centreline, one cylinder cut each: for i in
+    range(7): model.cylinder(f"hole_{i}", radius=0.7, height=4, at=(26.969712 + 5 + 2*i, 36.3362, 24.672171), direction=(0,
+    0, 1), op="cut", body="horn"). So the hole centres are at X = 31.969712, 33.969712, 35.969712, 37.969712, 39.969712, 41.969712
+    and 43.969712. The last one is concentric with the tip arc. Feature ids are lowercase. Use exactly these numbers; no other
+    features. Volume should be 268.0054 mm3, one solid, with 12 CYLINDER faces and 7 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a servo arm horn as one solid body named horn, in world
+    coordinates. First the flat arm, 2 mm thick, one closed outline of 4 curves (3 lines and 1 arc), exactly these, each its
+    own call, in this order, copied as written, on a plane offset to Z = 25.672171: from steve import Model; model = Model();
+    model.plane("base", on="XY", offset=25.672171); with model.sketch("arm_sk", on="base") as s:; s.line("l0", (27.557947294,
+    40.292710993), (44.190300235, 37.819891622)); s.arc("a1", (43.969712, 36.3362), 1.5, -81.543480665, 81.543480665); s.line("l2",
+    (44.190300235, 34.852508378), (27.557947294, 32.379689007)); s.line("l3", (27.557947294, 32.379689007), (27.557947294,
+    40.292710993)); then model.extrude("arm", "arm_sk", distance=2, op="new", body="horn") and result = model.result(). Arc
+    angles are degrees counter-clockwise; do not change any number. Volume should be 186.7166 mm3, one solid, Z 25.6722 to
+    27.6722, with 1 CYLINDER face and 5 PLANE faces; read them from the build.'
+  - 'Add the round hub as a joined cylinder: model.cylinder("hub", radius=4, height=5, at=(26.969712, 36.3362, 25.672171),
+    direction=(0, 0, 1), op="join", body="horn"). The straight edge l3 of the arm lies inside the hub, so the hub wall must
+    come out as one cylinder face. Use exactly these numbers; no fillets, no other features. Volume should be 397.1562 mm3,
+    one solid, bounds X 22.9697 to 45.4697, Y 32.3362 to 40.3362, Z 25.6722 to 30.6722, with 2 CYLINDER faces and 5 PLANE
+    faces; read them from the build.'
+  - 'Cut a 6 mm diameter counterbore from the top of the hub, 3 mm deep: model.cylinder("hub_cbore", radius=3, height=4, at=(26.969712,
+    36.3362, 27.672171), direction=(0, 0, 1), op="cut", body="horn"). It starts at Z = 27.672171 and runs up past the top.
+    Use exactly these numbers; no other features. Volume should be 312.3332 mm3, one solid, with 3 CYLINDER faces and 6 PLANE
+    faces; read them from the build.'
+  - 'Drill a 2 mm diameter hole straight through the hub centre: model.cylinder("hub_bore", radius=1, height=7, at=(26.969712,
+    36.3362, 24.672171), direction=(0, 0, 1), op="cut", body="horn"). Use exactly these numbers; no other features. Volume
+    should be 306.0501 mm3, one solid, with 4 CYLINDER faces and 6 PLANE faces; read them from the build.'
+  - 'Cut a 5 mm diameter round recess, 1 mm deep, into the underside of the hub: model.cylinder("hub_recess", radius=2.5,
+    height=2, at=(26.969712, 36.3362, 24.672171), direction=(0, 0, 1), op="cut", body="horn"). It spans Z 24.672171 to 26.672171,
+    so it removes material from Z 25.672171 to 26.672171 only. Use exactly these numbers; no other features. Volume should
+    be 289.5567 mm3, one solid, with 5 CYLINDER faces and 7 PLANE faces; read them from the build.'
+  - 'Drill seven 1.4 mm diameter holes straight through the arm along its centreline, one cylinder cut each: for i in range(7):
+    model.cylinder(f"hole_{i}", radius=0.7, height=4, at=(26.969712 + 5 + 2*i, 36.3362, 24.672171), direction=(0, 0, 1), op="cut",
+    body="horn"). So the hole centres are at X = 31.969712, 33.969712, 35.969712, 37.969712, 39.969712, 41.969712 and 43.969712.
+    The last one is concentric with the tip arc. Feature ids are lowercase. Use exactly these numbers; no other features.
+    Volume should be 268.0054 mm3, one solid, with 12 CYLINDER faces and 7 PLANE faces; read them from the build.'
