@@ -1,0 +1,91 @@
+id: replica_mixer_chassis
+title: Cement mixer truck chassis (stepped plate, 4 through holes, 6 side holes, 4 blind holes)
+prompt: 'Start a new part and replace the placeholder completely. Build a cement-mixer truck chassis frame as one solid body
+  named chassis, in world coordinates. First the 10 mm thick plate: on the XY plane draw ONE closed polyline of 12 points
+  in exactly this order, then extrude it 10 in +Z (Z 0 to 10): from steve import Model; model = Model(); with model.sketch("chassis_sk",
+  on="XY") as s:; s.polyline("chassis_outline", [(30, -190), (30, -107), (40, -107), (40, -85), (30, -85), (30, 0), (-30,
+  0), (-30, -85), (-40, -85), (-40, -107), (-30, -107), (-30, -190)]); model.extrude("chassis_plate", "chassis_sk", distance=10,
+  op="new", body="chassis") and result = model.result(). Use exactly these numbers; no other features. Volume should be 118400.0000
+  mm3, one solid, bounds X -40.0000 to 40.0000, Y -190.0000 to 0.0000, Z 0.0000 to 10.0000, with 14 PLANE faces; read them
+  from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Cement
+  mixer truck/chassis.stp, first committed by BERSERK (directory README credits Martijn Cramer); rebuilt from STEP geometry
+  only
+tags:
+- replica
+step_model:
+  path: 69_mix_chassis.step
+  sha256: c6af7a5421efac7b7db9fa1c0bf663458449921f4b13946cd5593c1e3e7790f2
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Cement mixer truck/chassis.stp
+  author: BERSERK (directory README credits Martijn Cramer)
+reference: fixtures/replica/refs/69_mix_chassis.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a cement-mixer truck chassis frame as one solid
+    body named chassis, in world coordinates. First the 10 mm thick plate: on the XY plane draw ONE closed polyline of 12
+    points in exactly this order, then extrude it 10 in +Z (Z 0 to 10): from steve import Model; model = Model(); with model.sketch("chassis_sk",
+    on="XY") as s:; s.polyline("chassis_outline", [(30, -190), (30, -107), (40, -107), (40, -85), (30, -85), (30, 0), (-30,
+    0), (-30, -85), (-40, -85), (-40, -107), (-30, -107), (-30, -190)]); model.extrude("chassis_plate", "chassis_sk", distance=10,
+    op="new", body="chassis") and result = model.result(). Use exactly these numbers; no other features. Volume should be
+    118400.0000 mm3, one solid, bounds X -40.0000 to 40.0000, Y -190.0000 to 0.0000, Z 0.0000 to 10.0000, with 14 PLANE faces;
+    read them from the build.'
+- prompt: 'Drill the four 2.5 mm diameter through holes along Z as cylinder cuts from Z -1 (height 12), feature ids vhole_0
+    to vhole_3, at (X, Y): (0, -157), (0, -122), (15, -80), (-15, -80): for i, (x, y) in enumerate([(0, -157), (0, -122),
+    (15, -80), (-15, -80)]):; model.cylinder(f"vhole_{i}", radius=1.25, height=12, at=(x, y, -1), direction=(0, 0, 1), op="cut",
+    body="chassis"). Use exactly these numbers; no other features. Volume should be 118203.6505 mm3, one solid, with 4 CYLINDER
+    and 14 PLANE faces; read them from the build.'
+- prompt: 'Drill the six 5 mm diameter flat-bottomed blind holes into the two long side walls, each 10 mm deep (X 30 down
+    to 20 from the +X wall, X -30 up to -20 from the -X wall), all at Z = 5, as cylinder cuts that start 1 mm outside the
+    wall (height 11), feature ids sidehole_0 to sidehole_5. +X wall at Y -127, -170, -32.5 (direction -X from X = 31) and
+    -X wall at Y -127, -170, -32.5 (direction +X from X = -31): for i, y in enumerate([-127, -170, -32.5]):; model.cylinder(f"sidehole_{i}",
+    radius=2.5, height=11, at=(31, y, 5), direction=(-1, 0, 0), op="cut", body="chassis"); model.cylinder(f"sidehole_{i +
+    3}", radius=2.5, height=11, at=(-31, y, 5), direction=(1, 0, 0), op="cut", body="chassis"). Use exactly these numbers;
+    no other features. Volume should be 117025.5532 mm3, one solid, with 10 CYLINDER and 20 PLANE faces; read them from the
+    build.'
+- prompt: 'Drill four 2.5 mm diameter flat-bottomed blind holes 10 mm deep at Z = 5, as cylinder cuts that start 1 mm outside
+    the face (height 11): two into the side walls at Y = -80 (feature ids axle_0 from X = 31 toward -X, axle_1 from X = -31
+    toward +X) and two into the rear end face at Y = 0, at X = -15 and X = 15, going toward -Y from Y = 1 (feature ids rear_0
+    and rear_1): model.cylinder("axle_0", radius=1.25, height=11, at=(31, -80, 5), direction=(-1, 0, 0), op="cut", body="chassis");
+    model.cylinder("axle_1", radius=1.25, height=11, at=(-31, -80, 5), direction=(1, 0, 0), op="cut", body="chassis"); for
+    i, x in enumerate([-15, 15]):; model.cylinder(f"rear_{i}", radius=1.25, height=11, at=(x, 1, 5), direction=(0, -1, 0),
+    op="cut", body="chassis"). Use exactly these numbers; no other features. Volume should be 116829.2037 mm3, one solid,
+    with 14 CYLINDER and 24 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a cement-mixer truck chassis frame as one solid body named
+    chassis, in world coordinates. First the 10 mm thick plate: on the XY plane draw ONE closed polyline of 12 points in exactly
+    this order, then extrude it 10 in +Z (Z 0 to 10): from steve import Model; model = Model(); with model.sketch("chassis_sk",
+    on="XY") as s:; s.polyline("chassis_outline", [(30, -190), (30, -107), (40, -107), (40, -85), (30, -85), (30, 0), (-30,
+    0), (-30, -85), (-40, -85), (-40, -107), (-30, -107), (-30, -190)]); model.extrude("chassis_plate", "chassis_sk", distance=10,
+    op="new", body="chassis") and result = model.result(). Use exactly these numbers; no other features. Volume should be
+    118400.0000 mm3, one solid, bounds X -40.0000 to 40.0000, Y -190.0000 to 0.0000, Z 0.0000 to 10.0000, with 14 PLANE faces;
+    read them from the build.'
+  - 'Drill the four 2.5 mm diameter through holes along Z as cylinder cuts from Z -1 (height 12), feature ids vhole_0 to vhole_3,
+    at (X, Y): (0, -157), (0, -122), (15, -80), (-15, -80): for i, (x, y) in enumerate([(0, -157), (0, -122), (15, -80), (-15,
+    -80)]):; model.cylinder(f"vhole_{i}", radius=1.25, height=12, at=(x, y, -1), direction=(0, 0, 1), op="cut", body="chassis").
+    Use exactly these numbers; no other features. Volume should be 118203.6505 mm3, one solid, with 4 CYLINDER and 14 PLANE
+    faces; read them from the build.'
+  - 'Drill the six 5 mm diameter flat-bottomed blind holes into the two long side walls, each 10 mm deep (X 30 down to 20
+    from the +X wall, X -30 up to -20 from the -X wall), all at Z = 5, as cylinder cuts that start 1 mm outside the wall (height
+    11), feature ids sidehole_0 to sidehole_5. +X wall at Y -127, -170, -32.5 (direction -X from X = 31) and -X wall at Y
+    -127, -170, -32.5 (direction +X from X = -31): for i, y in enumerate([-127, -170, -32.5]):; model.cylinder(f"sidehole_{i}",
+    radius=2.5, height=11, at=(31, y, 5), direction=(-1, 0, 0), op="cut", body="chassis"); model.cylinder(f"sidehole_{i +
+    3}", radius=2.5, height=11, at=(-31, y, 5), direction=(1, 0, 0), op="cut", body="chassis"). Use exactly these numbers;
+    no other features. Volume should be 117025.5532 mm3, one solid, with 10 CYLINDER and 20 PLANE faces; read them from the
+    build.'
+  - 'Drill four 2.5 mm diameter flat-bottomed blind holes 10 mm deep at Z = 5, as cylinder cuts that start 1 mm outside the
+    face (height 11): two into the side walls at Y = -80 (feature ids axle_0 from X = 31 toward -X, axle_1 from X = -31 toward
+    +X) and two into the rear end face at Y = 0, at X = -15 and X = 15, going toward -Y from Y = 1 (feature ids rear_0 and
+    rear_1): model.cylinder("axle_0", radius=1.25, height=11, at=(31, -80, 5), direction=(-1, 0, 0), op="cut", body="chassis");
+    model.cylinder("axle_1", radius=1.25, height=11, at=(-31, -80, 5), direction=(1, 0, 0), op="cut", body="chassis"); for
+    i, x in enumerate([-15, 15]):; model.cylinder(f"rear_{i}", radius=1.25, height=11, at=(x, 1, 5), direction=(0, -1, 0),
+    op="cut", body="chassis"). Use exactly these numbers; no other features. Volume should be 116829.2037 mm3, one solid,
+    with 14 CYLINDER and 24 PLANE faces; read them from the build.'
