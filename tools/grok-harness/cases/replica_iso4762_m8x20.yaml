@@ -1,0 +1,57 @@
+id: replica_iso4762_m8x20
+title: 'Replica: ISO 4762 M8x20 socket head cap screw'
+prompt: 'Start a new part and replace the placeholder completely. Build a socket-head cap screw M8x20 as one body named screw,
+  by revolving one closed polyline about the world Z axis. Draw it on the XZ plane (sketch coordinates there are world X =
+  radius and Z), closed, through these 8 points in order: (0, -20), (2.75, -20), (4, -18.75), (4, -0.2), (3.999, 0), (6.5,
+  0), (6.5, 8), (0, 8). Revolve it 360 degrees with axis="Z", body screw (head Z 0 to 8, shank Z -20 to 0). Then round the
+  top outer edge of the head (the circle at Z = 8, radius 6.5) with a fillet of radius 0.0277 mm, using the fillet feature
+  with edges "select(edges, ''%CIRCLE and >Z'')". Volume should be 2049.5691 mm3, one solid, bounds X and Y -6.5 to 6.5, Z
+  -20 to 8; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Fasteners/Bolts
+  & Screws/Metric/ISO4762 Hexagon socket head cap screws/Screw M8x20 ISO4762 8,8 A2K.step, first committed by Peta-T; rebuilt
+  from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 26_iso4762_m8x20.step
+  sha256: d03ad8e23cb48bd943ad03ba7a97de50534eadd07928cdc7bbd418a15d2d8151
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Fasteners/Bolts & Screws/Metric/ISO4762
+    Hexagon socket head cap screws/Screw M8x20 ISO4762 8,8 A2K.step
+  author: Peta-T
+reference: fixtures/replica/refs/26_iso4762_m8x20.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a socket-head cap screw M8x20 as one body named
+    screw, by revolving one closed polyline about the world Z axis. Draw it on the XZ plane (sketch coordinates there are
+    world X = radius and Z), closed, through these 8 points in order: (0, -20), (2.75, -20), (4, -18.75), (4, -0.2), (3.999,
+    0), (6.5, 0), (6.5, 8), (0, 8). Revolve it 360 degrees with axis="Z", body screw (head Z 0 to 8, shank Z -20 to 0). Then
+    round the top outer edge of the head (the circle at Z = 8, radius 6.5) with a fillet of radius 0.0277 mm, using the fillet
+    feature with edges "select(edges, ''%CIRCLE and >Z'')". Volume should be 2049.5691 mm3, one solid, bounds X and Y -6.5
+    to 6.5, Z -20 to 8; read them from the build.'
+- prompt: Cut the hex socket in the head, cut on the screw body. First add a construction plane named socket_plane on XY offset
+    1.94 (so it sits at Z = 1.94). Then on that plane sketch a regular hexagon centred on (0, 0) with its corners on a circle
+    of radius 3.4987 (first corner on the +X axis, so flats are at Y = +-3.03), and extrude it 6.2 mm in +Z as a cut on the
+    screw body (it opens through the top face at Z = 8; the socket bottom is flat at Z = 1.94). No other features. Volume
+    should be 1856.8441 mm3, one solid, with 2 CONE, 2 CYLINDER, 10 PLANE and 1 TORUS face; read them from the build.
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a socket-head cap screw M8x20 as one body named screw,
+    by revolving one closed polyline about the world Z axis. Draw it on the XZ plane (sketch coordinates there are world X
+    = radius and Z), closed, through these 8 points in order: (0, -20), (2.75, -20), (4, -18.75), (4, -0.2), (3.999, 0), (6.5,
+    0), (6.5, 8), (0, 8). Revolve it 360 degrees with axis="Z", body screw (head Z 0 to 8, shank Z -20 to 0). Then round the
+    top outer edge of the head (the circle at Z = 8, radius 6.5) with a fillet of radius 0.0277 mm, using the fillet feature
+    with edges "select(edges, ''%CIRCLE and >Z'')". Volume should be 2049.5691 mm3, one solid, bounds X and Y -6.5 to 6.5,
+    Z -20 to 8; read them from the build.'
+  - Cut the hex socket in the head, cut on the screw body. First add a construction plane named socket_plane on XY offset
+    1.94 (so it sits at Z = 1.94). Then on that plane sketch a regular hexagon centred on (0, 0) with its corners on a circle
+    of radius 3.4987 (first corner on the +X axis, so flats are at Y = +-3.03), and extrude it 6.2 mm in +Z as a cut on the
+    screw body (it opens through the top face at Z = 8; the socket bottom is flat at Z = 1.94). No other features. Volume
+    should be 1856.8441 mm3, one solid, with 2 CONE, 2 CYLINDER, 10 PLANE and 1 TORUS face; read them from the build.

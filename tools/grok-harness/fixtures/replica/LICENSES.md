@@ -31,5 +31,6 @@ Only the STEP geometry was used; no FCStd or other feature-tree files were opene
 | 22_gt2_pulley.step (sha256 f20d8de6ffe013061edd3d13e7f8e34df40ead68a5ac9c8b292decc1ae528d86) | Mechanical Parts/Pulleys/GT2_20T_Smooth_5mm_Bore.step | Márcio Pessoa | 2026-12-10 |
 | 23_l_plate_5_holes.step (sha256 c38dd6fc5132cee0d660daad78eda3a7928cc4ea2c5b04bbd97443312de6a90b) | Mechanical Parts/Mountings/Joining_plate/L_shaped_5_holes-Plate.step | hasecilu | 2026-12-10 |
 | 24_t8_housing_bracket.step (sha256 a40963b851c4d64dae6d251461883a02c3650b4467e4087b9250a65bb99f1b74) | Mechanical Parts/Mountings/T8_housing_bracket/T8_housing_bracket.step | hasecilu | 2026-12-10 |
+| 26_iso4762_m8x20.step (sha256 d03ad8e23cb48bd943ad03ba7a97de50534eadd07928cdc7bbd418a15d2d8151) | Mechanical Parts/Fasteners/Bolts & Screws/Metric/ISO4762 Hexagon socket head cap screws/Screw M8x20 ISO4762 8,8 A2K.step | Peta-T | 2026-12-10 |
 
 Author = the account that first committed that STEP file to FreeCAD-library (GitHub commit history).
