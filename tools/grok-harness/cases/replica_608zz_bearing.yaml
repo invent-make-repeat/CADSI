@@ -1,0 +1,63 @@
+id: replica_608zz_bearing
+title: 'Replica: 608ZZ ball bearing'
+prompt: 'Start a new part and replace the placeholder completely. Build a 608 ball-bearing as one solid body named bearing,
+  in world coordinates, by revolving a rectangle about the world Z axis: draw it on the XZ plane (sketch coordinates there
+  are world X = radius and Z) as a rectangle from (4, -3.5) to (11, 3.5) and revolve it 360 degrees with axis="Z", body bearing.
+  Volume should be 2309.0706 mm3, one solid, bounds X and Y -11 to 11, Z -3.5 to 3.5; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Bearings/608ZZ_Ball_Bearing.step,
+  first committed by Normand C; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 28_608zz.step
+  sha256: 45246a4cf1bc63c8186ad8de22a74f44a63aecb450294356592c321bf281e3d3
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Bearings/608ZZ_Ball_Bearing.step
+  author: Normand C
+reference: fixtures/replica/refs/28_608zz.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a 608 ball-bearing as one solid body named bearing,
+    in world coordinates, by revolving a rectangle about the world Z axis: draw it on the XZ plane (sketch coordinates there
+    are world X = radius and Z) as a rectangle from (4, -3.5) to (11, 3.5) and revolve it 360 degrees with axis="Z", body
+    bearing. Volume should be 2309.0706 mm3, one solid, bounds X and Y -11 to 11, Z -3.5 to 3.5; read them from the build.'
+- prompt: 'Chamfer the two outer corners 0.25 mm x 45 degrees as revolved cuts on the bearing body. On the XZ plane (X = radius,
+    Z) draw two closed polylines in one sketch: (10.75, 3.5), (11.25, 3.5), (11.25, 3), (11, 3.25) and (10.75, -3.5), (11.25,
+    -3.5), (11.25, -3), (11, -3.25), and revolve both 360 degrees about Z (axis="Z") as a cut on the bearing body. Volume
+    should be 2304.7836 mm3, one solid; read it from the build.'
+- prompt: 'Cut the two shield recesses, each a 45 degree sided annular groove 0.25 mm deep, as revolved cuts on the bearing
+    body. On the XZ plane draw two closed polylines in one sketch: (6.25, 3.75), (6.75, 3.25), (9, 3.25), (9.5, 3.75) and
+    (6.25, -3.75), (6.75, -3.25), (9, -3.25), (9.5, -3.75), and revolve both 360 degrees about Z (axis="Z") as a cut on the
+    bearing body. No other features. Volume should be 2242.9335 mm3, one solid, with 6 CONE, 2 CYLINDER and 6 PLANE faces;
+    read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a 608 ball-bearing as one solid body named bearing, in
+    world coordinates, by revolving a rectangle about the world Z axis: draw it on the XZ plane (sketch coordinates there
+    are world X = radius and Z) as a rectangle from (4, -3.5) to (11, 3.5) and revolve it 360 degrees with axis="Z", body
+    bearing. Volume should be 2309.0706 mm3, one solid, bounds X and Y -11 to 11, Z -3.5 to 3.5; read them from the build.'
+  - 'Chamfer the two outer corners 0.25 mm x 45 degrees as revolved cuts on the bearing body. On the XZ plane (X = radius,
+    Z) draw two closed polylines in one sketch: (10.75, 3.5), (11.25, 3.5), (11.25, 3), (11, 3.25) and (10.75, -3.5), (11.25,
+    -3.5), (11.25, -3), (11, -3.25), and revolve both 360 degrees about Z (axis="Z") as a cut on the bearing body. Volume
+    should be 2304.7836 mm3, one solid; read it from the build.'
+  - 'Cut the two shield recesses, each a 45 degree sided annular groove 0.25 mm deep, as revolved cuts on the bearing body.
+    On the XZ plane draw two closed polylines in one sketch: (6.25, 3.75), (6.75, 3.25), (9, 3.25), (9.5, 3.75) and (6.25,
+    -3.75), (6.75, -3.25), (9, -3.25), (9.5, -3.75), and revolve both 360 degrees about Z (axis="Z") as a cut on the bearing
+    body. No other features. Volume should be 2242.9335 mm3, one solid, with 6 CONE, 2 CYLINDER and 6 PLANE faces; read them
+    from the build.'
+  - 'Replace the whole source with exactly this and build it; do not change anything else, no fillets or chamfer features.
+    Imports: from steve import Model. model = Model(). Sketch ring_sk on XZ with s.rect("ring", (4, -3.5), (11, 3.5)); model.revolve("bearing",
+    "ring_sk", axis="Z", body="bearing"). Sketch outer_chamfer_sk on XZ with two closed polylines: s.polyline("top_chamfer",
+    [(10.75, 3.5), (11.25, 3.5), (11.25, 3), (11, 3.25)], closed=True) and s.polyline("bottom_chamfer", [(10.75, -3.5), (11.25,
+    -3.5), (11.25, -3), (11, -3.25)], closed=True); model.revolve("outer_chamfers", "outer_chamfer_sk", axis="Z", op="cut",
+    body="bearing"). Sketch shield_sk on XZ with s.polyline("shield_top", [(6.25, 3.75), (6.75, 3.25), (9, 3.25), (9.5, 3.75)],
+    closed=True) and s.polyline("shield_bottom", [(6.25, -3.75), (6.75, -3.25), (9, -3.25), (9.5, -3.75)], closed=True); model.revolve("shield_recesses",
+    "shield_sk", axis="Z", op="cut", body="bearing"). result = model.result(). Expected volume 2242.9335 mm3, one solid, 6
+    CONE, 2 CYLINDER and 6 PLANE faces.'
