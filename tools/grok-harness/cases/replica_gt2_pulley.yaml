@@ -1,0 +1,50 @@
+id: replica_gt2_pulley
+title: 'Replica: GT2 20T smooth pulley blank'
+prompt: 'Start a new part and replace the placeholder completely. Build a 20-tooth smooth belt pulley blank as one body named
+  pulley, by revolving one closed polyline about the world Z axis. Draw it on the XZ plane (sketch coordinates there are world
+  X = radius and Z), closed, through these 12 points in order: (2.5, 0), (8.9, 0), (9, 0.1), (9, 0.9), (8.9, 1), (6.125, 1),
+  (6.125, 7.5), (8.9, 7.5), (9, 7.6), (9, 8.4), (8.9, 8.5), (2.5, 8.5). Revolve it 360 degrees about Z with axis="Z", body
+  pulley (the 2.5 mm radius hole is the bore). Volume should be 1106.9964 mm3, one solid, bounds X and Y -9 to 9, Z 0 to 8.5;
+  read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Pulleys/GT2_20T_Smooth_5mm_Bore.step,
+  first committed by Márcio Pessoa; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 22_gt2_pulley.step
+  sha256: f20d8de6ffe013061edd3d13e7f8e34df40ead68a5ac9c8b292decc1ae528d86
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Pulleys/GT2_20T_Smooth_5mm_Bore.step
+  author: Márcio Pessoa
+reference: fixtures/replica/refs/22_gt2_pulley.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a 20-tooth smooth belt pulley blank as one body
+    named pulley, by revolving one closed polyline about the world Z axis. Draw it on the XZ plane (sketch coordinates there
+    are world X = radius and Z), closed, through these 12 points in order: (2.5, 0), (8.9, 0), (9, 0.1), (9, 0.9), (8.9, 1),
+    (6.125, 1), (6.125, 7.5), (8.9, 7.5), (9, 7.6), (9, 8.4), (8.9, 8.5), (2.5, 8.5). Revolve it 360 degrees about Z with
+    axis="Z", body pulley (the 2.5 mm radius hole is the bore). Volume should be 1106.9964 mm3, one solid, bounds X and Y
+    -9 to 9, Z 0 to 8.5; read them from the build.'
+- prompt: 'Add four thin locating rings, joined to the pulley body. Draw four rectangles on the XZ plane (X = radius, Z):
+    (2.5, -0.125) to (3, 0); (4, -0.125) to (4.5, 0); (2.5, 8.5) to (3, 8.625); (4, 8.5) to (4.5, 8.625). Revolve all four
+    360 degrees about Z as a join on the pulley body. Volume should be 1112.4942 mm3, one solid, bounds Z -0.125 to 8.625,
+    with 4 CONE, 10 CYLINDER and 10 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a 20-tooth smooth belt pulley blank as one body named
+    pulley, by revolving one closed polyline about the world Z axis. Draw it on the XZ plane (sketch coordinates there are
+    world X = radius and Z), closed, through these 12 points in order: (2.5, 0), (8.9, 0), (9, 0.1), (9, 0.9), (8.9, 1), (6.125,
+    1), (6.125, 7.5), (8.9, 7.5), (9, 7.6), (9, 8.4), (8.9, 8.5), (2.5, 8.5). Revolve it 360 degrees about Z with axis="Z",
+    body pulley (the 2.5 mm radius hole is the bore). Volume should be 1106.9964 mm3, one solid, bounds X and Y -9 to 9, Z
+    0 to 8.5; read them from the build.'
+  - 'Add four thin locating rings, joined to the pulley body. Draw four rectangles on the XZ plane (X = radius, Z): (2.5,
+    -0.125) to (3, 0); (4, -0.125) to (4.5, 0); (2.5, 8.5) to (3, 8.625); (4, 8.5) to (4.5, 8.625). Revolve all four 360 degrees
+    about Z as a join on the pulley body. Volume should be 1112.4942 mm3, one solid, bounds Z -0.125 to 8.625, with 4 CONE,
+    10 CYLINDER and 10 PLANE faces; read them from the build.'
