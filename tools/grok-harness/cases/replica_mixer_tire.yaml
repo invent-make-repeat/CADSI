@@ -1,0 +1,57 @@
+id: replica_mixer_tire
+title: Cement mixer truck tyre (cylinder body, axle pin, top recess)
+prompt: 'Start a new part and replace the placeholder completely. Build a cement-mixer truck tyre as one solid body named
+  tire, in world coordinates, axis along Z. First the tyre body: a cylinder of radius 16.5 from Z = 0 to Z = 20 centred on
+  the Z axis: from steve import Model; model = Model(); model.cylinder("tire_body", radius=16.5, height=20, at=(0, 0, 0),
+  direction=(0, 0, 1), op="join", body="tire") and result = model.result(). Use exactly these numbers; no other features.
+  Volume should be 17105.9720 mm3, one solid, bounds X -16.5000 to 16.5000, Y -16.5000 to 16.5000, Z 0.0000 to 20.0000, with
+  1 CYLINDER and 2 PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Cement
+  mixer truck/tire.stp, first committed by BERSERK (directory README credits Martijn Cramer); rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 78_mix_tire.step
+  sha256: 97eaf4ef7ccd0fa52385e6940bd723abb802fdb87fd02e45fad87336911ac843
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Cement mixer truck/tire.stp
+  author: BERSERK (directory README credits Martijn Cramer)
+reference: fixtures/replica/refs/78_mix_tire.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a cement-mixer truck tyre as one solid body named
+    tire, in world coordinates, axis along Z. First the tyre body: a cylinder of radius 16.5 from Z = 0 to Z = 20 centred
+    on the Z axis: from steve import Model; model = Model(); model.cylinder("tire_body", radius=16.5, height=20, at=(0, 0,
+    0), direction=(0, 0, 1), op="join", body="tire") and result = model.result(). Use exactly these numbers; no other features.
+    Volume should be 17105.9720 mm3, one solid, bounds X -16.5000 to 16.5000, Y -16.5000 to 16.5000, Z 0.0000 to 20.0000,
+    with 1 CYLINDER and 2 PLANE faces; read them from the build.'
+- prompt: 'Add the 5 mm diameter axle pin below it, a cylinder of radius 2.5 from Z = -12 to Z = 0 on the Z axis, joined to
+    the tyre: model.cylinder("axle_pin", radius=2.5, height=12, at=(0, 0, -12), direction=(0, 0, 1), op="join", body="tire").
+    Use exactly these numbers; no other features. Volume should be 17341.5914 mm3, one solid, with 2 CYLINDER and 3 PLANE
+    faces; read them from the build.'
+- prompt: 'Cut the round recess in the top: a cylinder cut of radius 10 from Z = 17.5 to Z = 21 (height 3.5) on the Z axis:
+    model.cylinder("top_recess", radius=10, height=3.5, at=(0, 0, 17.5), direction=(0, 0, 1), op="cut", body="tire"). Use
+    exactly these numbers; no other features. Volume should be 16556.1933 mm3, one solid, with 3 CYLINDER and 4 PLANE faces;
+    read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a cement-mixer truck tyre as one solid body named tire,
+    in world coordinates, axis along Z. First the tyre body: a cylinder of radius 16.5 from Z = 0 to Z = 20 centred on the
+    Z axis: from steve import Model; model = Model(); model.cylinder("tire_body", radius=16.5, height=20, at=(0, 0, 0), direction=(0,
+    0, 1), op="join", body="tire") and result = model.result(). Use exactly these numbers; no other features. Volume should
+    be 17105.9720 mm3, one solid, bounds X -16.5000 to 16.5000, Y -16.5000 to 16.5000, Z 0.0000 to 20.0000, with 1 CYLINDER
+    and 2 PLANE faces; read them from the build.'
+  - 'Add the 5 mm diameter axle pin below it, a cylinder of radius 2.5 from Z = -12 to Z = 0 on the Z axis, joined to the
+    tyre: model.cylinder("axle_pin", radius=2.5, height=12, at=(0, 0, -12), direction=(0, 0, 1), op="join", body="tire").
+    Use exactly these numbers; no other features. Volume should be 17341.5914 mm3, one solid, with 2 CYLINDER and 3 PLANE
+    faces; read them from the build.'
+  - 'Cut the round recess in the top: a cylinder cut of radius 10 from Z = 17.5 to Z = 21 (height 3.5) on the Z axis: model.cylinder("top_recess",
+    radius=10, height=3.5, at=(0, 0, 17.5), direction=(0, 0, 1), op="cut", body="tire"). Use exactly these numbers; no other
+    features. Volume should be 16556.1933 mm3, one solid, with 3 CYLINDER and 4 PLANE faces; read them from the build.'
