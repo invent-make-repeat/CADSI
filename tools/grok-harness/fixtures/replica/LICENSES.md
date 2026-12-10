@@ -42,5 +42,6 @@ Only the STEP geometry was used; no FCStd or other feature-tree files were opene
 | 34_makerbeam_bracket_90.step (sha256 0a398a7203520a3a273ffc9f66d9ceac2cb2decad124c863fb0f48e5c8ff6040) | Mechanical Parts/Profiles EN/Makerbeam/makerbeam_bracket_90degree.stp | Benjamin Aigner | 2026-12-10 |
 | 36_tslot_joint.step (sha256 7a9ea7120cb1ceba3a00527753feec32ade498cca5cda89c7dc5d7c6e9c4ac87) | Mechanical Parts/Profiles EN/Generic/T-slot_20x20_90_joint.step | mathis | 2026-12-10 |
 | 38_din471_m10.step (sha256 33cbdfc2e7884233c66b9d792b4e9a9dc4985966d7551c71d86f45d522ff3e8d) | Mechanical Parts/Fasteners/RetainingRings/Metric/DIN471_CLASS_A_M10RetainingRings.step | nachotineo | 2026-12-10 |
+| 39_makerbeam_bracket_t.step (sha256 c9832792699617de8006a13cee40fc409da9ae61c69a3d03fae81d98a60f9c17) | Mechanical Parts/Profiles EN/Makerbeam/makerbeam_bracket_T.stp | Benjamin Aigner | 2026-12-10 |
 
 Author = the account that first committed that STEP file to FreeCAD-library (GitHub commit history).

@@ -1,0 +1,53 @@
+id: replica_makerbeam_bracket_t
+title: 'Replica: MakerBeam T bracket'
+prompt: 'Start a new part and replace the placeholder completely. Build a flat T-shaped MakerBeam joining bracket as one solid
+  body named bracket, in world coordinates. On the XY plane draw ONE closed polyline named outline through the 8 corners of
+  a T: (-25, -5), (25, -5), (25, 5), (5, 5), (5, 35), (-5, 35), (-5, 5), (-25, 5). Extrude it 1.5 mm in +Z (Z from 0 to 1.5)
+  as op="new", body bracket. Volume should be 1200 mm3, one solid, bounds X -25 to 25, Y -5 to 35, Z 0 to 1.5, with 10 PLANE
+  faces.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Profiles EN/Makerbeam/makerbeam_bracket_T.stp,
+  first committed by Benjamin Aigner; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 39_makerbeam_bracket_t.step
+  sha256: c9832792699617de8006a13cee40fc409da9ae61c69a3d03fae81d98a60f9c17
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Profiles EN/Makerbeam/makerbeam_bracket_T.stp
+  author: Benjamin Aigner
+reference: fixtures/replica/refs/39_makerbeam_bracket_t.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a flat T-shaped MakerBeam joining bracket as one
+    solid body named bracket, in world coordinates. On the XY plane draw ONE closed polyline named outline through the 8 corners
+    of a T: (-25, -5), (25, -5), (25, 5), (5, 5), (5, 35), (-5, 35), (-5, 5), (-25, 5). Extrude it 1.5 mm in +Z (Z from 0
+    to 1.5) as op="new", body bracket. Volume should be 1200 mm3, one solid, bounds X -25 to 25, Y -5 to 35, Z 0 to 1.5, with
+    10 PLANE faces.'
+- prompt: 'Round the eight vertical corners of the T (including the two inside corners at (5, 5) and (-5, 5)) with 0.5 mm
+    radius fillets: model.fillet("corner_rounds", "select(edges, ''|Z'')", 0.5), only those eight edges. Volume should be
+    1199.6781 mm3, one solid; read it from the build, and expect 8 CYLINDER faces of radius 0.5.'
+- prompt: Drill eight 3 mm diameter holes straight through the plate along Z as cylinder cuts on the bracket body, one cut
+    each, radius 1.5, height 3.5, direction (0, 0, 1), starting at Z = -1, centred at (X, Y) = (0, 0), (10, 0), (20, 0), (-10,
+    0), (-20, 0), (0, 10), (0, 20) and (0, 30). No chamfers or fillets on the holes, no other features. Volume should be 1114.8551
+    mm3, one solid, with 16 CYLINDER and 10 PLANE faces; read them from the build.
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a flat T-shaped MakerBeam joining bracket as one solid
+    body named bracket, in world coordinates. On the XY plane draw ONE closed polyline named outline through the 8 corners
+    of a T: (-25, -5), (25, -5), (25, 5), (5, 5), (5, 35), (-5, 35), (-5, 5), (-25, 5). Extrude it 1.5 mm in +Z (Z from 0
+    to 1.5) as op="new", body bracket. Volume should be 1200 mm3, one solid, bounds X -25 to 25, Y -5 to 35, Z 0 to 1.5, with
+    10 PLANE faces.'
+  - 'Round the eight vertical corners of the T (including the two inside corners at (5, 5) and (-5, 5)) with 0.5 mm radius
+    fillets: model.fillet("corner_rounds", "select(edges, ''|Z'')", 0.5), only those eight edges. Volume should be 1199.6781
+    mm3, one solid; read it from the build, and expect 8 CYLINDER faces of radius 0.5.'
+  - Drill eight 3 mm diameter holes straight through the plate along Z as cylinder cuts on the bracket body, one cut each,
+    radius 1.5, height 3.5, direction (0, 0, 1), starting at Z = -1, centred at (X, Y) = (0, 0), (10, 0), (20, 0), (-10, 0),
+    (-20, 0), (0, 10), (0, 20) and (0, 30). No chamfers or fillets on the holes, no other features. Volume should be 1114.8551
+    mm3, one solid, with 16 CYLINDER and 10 PLANE faces; read them from the build.
