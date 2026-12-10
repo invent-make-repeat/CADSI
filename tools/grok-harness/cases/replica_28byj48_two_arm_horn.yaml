@@ -1,0 +1,70 @@
+id: replica_28byj48_two_arm_horn
+title: 'Replica: 28BYJ-48 two-arm horn'
+prompt: 'Start a new part and replace the placeholder completely. Build a two-arm stepper motor horn as one solid body named
+  horn, in world coordinates. First the flat arm plate, 2 mm thick, a slot shape: from steve import Model; model = Model();
+  with model.sketch("arm_sk", on="XY") as s:; s.slot("arm", (-15, 0), (15, 0), 5); then model.extrude("arm_plate", "arm_sk",
+  distance=2, op="new", body="horn") and result = model.result(). The slot has arc centres at (-15, 0) and (15, 0) and radius
+  5. Use exactly these numbers; no other features. Volume should be 757.0796 mm3, one solid, bounds X -20 to 20, Y -5 to 5,
+  Z 0 to 2, with 2 CYLINDER faces and 4 PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Electrical Parts/Motors/Stepper/28BYJ-48/28BYJ-48_2_arms_horn.step,
+  first committed by Charles Fox; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 51_28byj48_two_arm_horn.step
+  sha256: aaaa758692d360952824c4eef35e6bf083cb5e8c536940bd919893a8760912df
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Electrical Parts/Motors/Stepper/28BYJ-48/28BYJ-48_2_arms_horn.step
+  author: Charles Fox
+reference: fixtures/replica/refs/51_28byj48_two_arm_horn.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a two-arm stepper motor horn as one solid body named
+    horn, in world coordinates. First the flat arm plate, 2 mm thick, a slot shape: from steve import Model; model = Model();
+    with model.sketch("arm_sk", on="XY") as s:; s.slot("arm", (-15, 0), (15, 0), 5); then model.extrude("arm_plate", "arm_sk",
+    distance=2, op="new", body="horn") and result = model.result(). The slot has arc centres at (-15, 0) and (15, 0) and radius
+    5. Use exactly these numbers; no other features. Volume should be 757.0796 mm3, one solid, bounds X -20 to 20, Y -5 to
+    5, Z 0 to 2, with 2 CYLINDER faces and 4 PLANE faces; read them from the build.'
+- prompt: 'Add the round hub on top as a joined cylinder: model.cylinder("hub", radius=4, height=5, at=(0, 0, 2), direction=(0,
+    0, 1), op="join", body="horn"). It runs Z 2 to 7. Use exactly these numbers; no other features. Volume should be 1008.407
+    mm3, one solid, bounds Z 0 to 7, with 3 CYLINDER faces and 5 PLANE faces; read them from the build.'
+- prompt: 'Drill the two 2 mm diameter arm holes straight through the plate, concentric with the slot ends: for i, x in enumerate([-15,
+    15]): model.cylinder(f"arm_hole_{i}", radius=1, height=4, at=(x, 0, -1), direction=(0, 0, 1), op="cut", body="horn").
+    Feature ids are lowercase. Use exactly these numbers; no other features. Volume should be 995.8407 mm3, one solid, with
+    5 CYLINDER faces and 5 PLANE faces; read them from the build.'
+- prompt: 'Cut the blind double-D shaft bore from the top of the hub down to Z = 1. First model.plane("shaft_plane", on="XY",
+    offset=1). Then on that plane draw one closed outline of 4 curves (2 arcs and 2 lines), exactly these, each its own call,
+    in this order, copied as written: with model.sketch("dd_sk", on="shaft_plane") as s:; s.arc("dd_a0", (0, 0), 2.5, -36.869897646,
+    36.869897646); s.line("dd_l1", (2, 1.5), (-2, 1.5)); s.arc("dd_a2", (0, 0), 2.5, 143.130102354, 216.869897646); s.line("dd_l3",
+    (-2, -1.5), (2, -1.5)); then model.extrude("shaft_bore", "dd_sk", distance=7, op="cut", body="horn"). It spans Z 1 to
+    8, so it is open at the top (Z 7) and blind at the bottom. Arc angles are degrees counter-clockwise; do not change any
+    number. Volume should be 911.5781 mm3, one solid, with 7 CYLINDER faces and 8 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a two-arm stepper motor horn as one solid body named horn,
+    in world coordinates. First the flat arm plate, 2 mm thick, a slot shape: from steve import Model; model = Model(); with
+    model.sketch("arm_sk", on="XY") as s:; s.slot("arm", (-15, 0), (15, 0), 5); then model.extrude("arm_plate", "arm_sk",
+    distance=2, op="new", body="horn") and result = model.result(). The slot has arc centres at (-15, 0) and (15, 0) and radius
+    5. Use exactly these numbers; no other features. Volume should be 757.0796 mm3, one solid, bounds X -20 to 20, Y -5 to
+    5, Z 0 to 2, with 2 CYLINDER faces and 4 PLANE faces; read them from the build.'
+  - 'Add the round hub on top as a joined cylinder: model.cylinder("hub", radius=4, height=5, at=(0, 0, 2), direction=(0,
+    0, 1), op="join", body="horn"). It runs Z 2 to 7. Use exactly these numbers; no other features. Volume should be 1008.407
+    mm3, one solid, bounds Z 0 to 7, with 3 CYLINDER faces and 5 PLANE faces; read them from the build.'
+  - 'Drill the two 2 mm diameter arm holes straight through the plate, concentric with the slot ends: for i, x in enumerate([-15,
+    15]): model.cylinder(f"arm_hole_{i}", radius=1, height=4, at=(x, 0, -1), direction=(0, 0, 1), op="cut", body="horn").
+    Feature ids are lowercase. Use exactly these numbers; no other features. Volume should be 995.8407 mm3, one solid, with
+    5 CYLINDER faces and 5 PLANE faces; read them from the build.'
+  - 'Cut the blind double-D shaft bore from the top of the hub down to Z = 1. First model.plane("shaft_plane", on="XY", offset=1).
+    Then on that plane draw one closed outline of 4 curves (2 arcs and 2 lines), exactly these, each its own call, in this
+    order, copied as written: with model.sketch("dd_sk", on="shaft_plane") as s:; s.arc("dd_a0", (0, 0), 2.5, -36.869897646,
+    36.869897646); s.line("dd_l1", (2, 1.5), (-2, 1.5)); s.arc("dd_a2", (0, 0), 2.5, 143.130102354, 216.869897646); s.line("dd_l3",
+    (-2, -1.5), (2, -1.5)); then model.extrude("shaft_bore", "dd_sk", distance=7, op="cut", body="horn"). It spans Z 1 to
+    8, so it is open at the top (Z 7) and blind at the bottom. Arc angles are degrees counter-clockwise; do not change any
+    number. Volume should be 911.5781 mm3, one solid, with 7 CYLINDER faces and 8 PLANE faces; read them from the build.'
