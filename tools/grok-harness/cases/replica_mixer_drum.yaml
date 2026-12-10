@@ -1,0 +1,57 @@
+id: replica_mixer_drum
+title: 'Cement mixer truck mixing drum (revolved 10-line profile: shaft, cone, barrel, cone, shaft)'
+prompt: 'Start a new part and replace the placeholder completely. Build a cement-mixer truck mixing drum as one solid body
+  named drum, in world coordinates, with its axis along X. On the XY plane (sketch coordinates are world X and Y, so Y is
+  the radius) draw ONE closed outline of 10 lines that runs along the axis and back, exactly these, each its own call, in
+  this order, copied as written, then revolve it 360 degrees about the X axis with model.revolve("drum_rev", "drum_sk", axis="X",
+  body="drum"): from steve import Model; model = Model(); with model.sketch("drum_sk", on="XY") as s:; s.line("dr_l1", (0,
+  0), (0, 7.5)); s.line("dr_l2", (0, 7.5), (10, 7.5)); s.line("dr_l3", (10, 7.5), (10, 15)); s.line("dr_l4", (10, 15), (45,
+  22.5)); s.line("dr_l5", (45, 22.5), (55, 22.5)); s.line("dr_l6", (55, 22.5), (80, 15)); s.line("dr_l7", (80, 15), (80, 7.5));
+  s.line("dr_l8", (80, 7.5), (90, 7.5)); s.line("dr_l9", (90, 7.5), (90, 0)); s.line("dr_l10", (90, 0), (0, 0)); model.revolve("drum_rev",
+  "drum_sk", axis="X", body="drum") and result = model.result(). Use exactly these numbers; no other features. Volume should
+  be 86590.1475 mm3, one solid, bounds X 0.0000 to 90.0000, Y -22.5000 to 22.5000, Z -22.5000 to 22.5000, with 2 CONE and
+  3 CYLINDER and 4 PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Cement
+  mixer truck/drum.stp, first committed by BERSERK (directory README credits Martijn Cramer); rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 79_mix_drum.step
+  sha256: e1c98dd0469e37ef8107299e92f20fc7e9a84a12c33fe622ed40495443588814
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Cement mixer truck/drum.stp
+  author: BERSERK (directory README credits Martijn Cramer)
+reference: fixtures/replica/refs/79_mix_drum.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a cement-mixer truck mixing drum as one solid body
+    named drum, in world coordinates, with its axis along X. On the XY plane (sketch coordinates are world X and Y, so Y is
+    the radius) draw ONE closed outline of 10 lines that runs along the axis and back, exactly these, each its own call, in
+    this order, copied as written, then revolve it 360 degrees about the X axis with model.revolve("drum_rev", "drum_sk",
+    axis="X", body="drum"): from steve import Model; model = Model(); with model.sketch("drum_sk", on="XY") as s:; s.line("dr_l1",
+    (0, 0), (0, 7.5)); s.line("dr_l2", (0, 7.5), (10, 7.5)); s.line("dr_l3", (10, 7.5), (10, 15)); s.line("dr_l4", (10, 15),
+    (45, 22.5)); s.line("dr_l5", (45, 22.5), (55, 22.5)); s.line("dr_l6", (55, 22.5), (80, 15)); s.line("dr_l7", (80, 15),
+    (80, 7.5)); s.line("dr_l8", (80, 7.5), (90, 7.5)); s.line("dr_l9", (90, 7.5), (90, 0)); s.line("dr_l10", (90, 0), (0,
+    0)); model.revolve("drum_rev", "drum_sk", axis="X", body="drum") and result = model.result(). Use exactly these numbers;
+    no other features. Volume should be 86590.1475 mm3, one solid, bounds X 0.0000 to 90.0000, Y -22.5000 to 22.5000, Z -22.5000
+    to 22.5000, with 2 CONE and 3 CYLINDER and 4 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a cement-mixer truck mixing drum as one solid body named
+    drum, in world coordinates, with its axis along X. On the XY plane (sketch coordinates are world X and Y, so Y is the
+    radius) draw ONE closed outline of 10 lines that runs along the axis and back, exactly these, each its own call, in this
+    order, copied as written, then revolve it 360 degrees about the X axis with model.revolve("drum_rev", "drum_sk", axis="X",
+    body="drum"): from steve import Model; model = Model(); with model.sketch("drum_sk", on="XY") as s:; s.line("dr_l1", (0,
+    0), (0, 7.5)); s.line("dr_l2", (0, 7.5), (10, 7.5)); s.line("dr_l3", (10, 7.5), (10, 15)); s.line("dr_l4", (10, 15), (45,
+    22.5)); s.line("dr_l5", (45, 22.5), (55, 22.5)); s.line("dr_l6", (55, 22.5), (80, 15)); s.line("dr_l7", (80, 15), (80,
+    7.5)); s.line("dr_l8", (80, 7.5), (90, 7.5)); s.line("dr_l9", (90, 7.5), (90, 0)); s.line("dr_l10", (90, 0), (0, 0));
+    model.revolve("drum_rev", "drum_sk", axis="X", body="drum") and result = model.result(). Use exactly these numbers; no
+    other features. Volume should be 86590.1475 mm3, one solid, bounds X 0.0000 to 90.0000, Y -22.5000 to 22.5000, Z -22.5000
+    to 22.5000, with 2 CONE and 3 CYLINDER and 4 PLANE faces; read them from the build.'

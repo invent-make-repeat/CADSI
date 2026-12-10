@@ -1,0 +1,15 @@
+from steve import Model
+model = Model()
+with model.sketch("drum_sk", on="XY") as s:
+    s.line("dr_l1", (0, 0), (0, 7.5))
+    s.line("dr_l2", (0, 7.5), (10, 7.5))
+    s.line("dr_l3", (10, 7.5), (10, 15))
+    s.line("dr_l4", (10, 15), (45, 22.5))
+    s.line("dr_l5", (45, 22.5), (55, 22.5))
+    s.line("dr_l6", (55, 22.5), (80, 15))
+    s.line("dr_l7", (80, 15), (80, 7.5))
+    s.line("dr_l8", (80, 7.5), (90, 7.5))
+    s.line("dr_l9", (90, 7.5), (90, 0))
+    s.line("dr_l10", (90, 0), (0, 0))
+model.revolve("drum_rev", "drum_sk", axis="X", body="drum")
+result = model.result()
