@@ -47,5 +47,6 @@ Only the STEP geometry was used; no FCStd or other feature-tree files were opene
 | 41_makerbeam_bracket_60.step (sha256 9f368e85cc0085448fa78ac5063eafc8776c31f71fa06de53296241ac0827b64) | Mechanical Parts/Profiles EN/Makerbeam/makerbeam_bracket_60degree.stp | Benjamin Aigner | 2026-12-10 |
 | 42_makerbeam_bracket_rightangle.step (sha256 92c06eab6b2bc255c9104d742e6b7124c7bbe589ce779b53bb8f7dc79f36acb8) | Mechanical Parts/Profiles EN/Makerbeam/makerbeam_bracket_rightangle.stp | Benjamin Aigner | 2026-12-10 |
 | 43_makerbeam_bracket_corner.step (sha256 0bee9094a411022ef79624781992b4a67f4b53829069ca51682ea95fc8fd8fa3) | Mechanical Parts/Profiles EN/Makerbeam/makerbeam_bracket_corner.stp | Benjamin Aigner | 2026-12-10 |
+| 44_dowel_pin_4mm_setscrew.step (sha256 c17e4a9984badea304ea692fba0e15970c958addc27a78c92df62f3abd5677ce) | Mechanical Parts/Fasteners/Shaft Couplers & Dowel Pins/DowelPin_4mm_L4mm_setscrew_M3.step | 18turbo | 2026-12-10 |
 
 Author = the account that first committed that STEP file to FreeCAD-library (GitHub commit history).

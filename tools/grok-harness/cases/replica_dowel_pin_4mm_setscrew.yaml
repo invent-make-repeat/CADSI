@@ -1,0 +1,52 @@
+id: replica_dowel_pin_4mm_setscrew
+title: 'Replica: 4 mm dowel pin with M3 set-screw hole'
+prompt: 'Start a new part and replace the placeholder completely. Build a small hollow dowel pin as one solid body named pin,
+  in world coordinates, with its axis along Z. First a solid cylinder: model.cylinder("pin", radius=3, height=4, at=(0, 0,
+  0), direction=(0, 0, 1), op="new", body="pin"). Then cut the axial bore through it: model.cylinder("bore", radius=2, height=6,
+  at=(0, 0, -1), direction=(0, 0, 1), op="cut", body="pin"). Use exactly these numbers; no chamfers or fillets, no other features.
+  Volume should be 62.8319 mm3, one solid, bounds X -3 to 3, Y -3 to 3, Z 0 to 4, with 2 CYLINDER faces and 2 PLANE faces;
+  read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Fasteners/Shaft
+  Couplers & Dowel Pins/DowelPin_4mm_L4mm_setscrew_M3.step, first committed by 18turbo; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 44_dowel_pin_4mm_setscrew.step
+  sha256: c17e4a9984badea304ea692fba0e15970c958addc27a78c92df62f3abd5677ce
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Fasteners/Shaft Couplers & Dowel Pins/DowelPin_4mm_L4mm_setscrew_M3.step
+  author: 18turbo
+reference: fixtures/replica/refs/44_dowel_pin_4mm_setscrew.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a small hollow dowel pin as one solid body named
+    pin, in world coordinates, with its axis along Z. First a solid cylinder: model.cylinder("pin", radius=3, height=4, at=(0,
+    0, 0), direction=(0, 0, 1), op="new", body="pin"). Then cut the axial bore through it: model.cylinder("bore", radius=2,
+    height=6, at=(0, 0, -1), direction=(0, 0, 1), op="cut", body="pin"). Use exactly these numbers; no chamfers or fillets,
+    no other features. Volume should be 62.8319 mm3, one solid, bounds X -3 to 3, Y -3 to 3, Z 0 to 4, with 2 CYLINDER faces
+    and 2 PLANE faces; read them from the build.'
+- prompt: 'Add a radial set-screw hole through the -X side wall only, as a cylinder cut on the pin body: model.cylinder("set_screw",
+    radius=1.5, height=3, at=(-4, 0, 1.89758127335), direction=(1, 0, 0), op="cut", body="pin"). It runs from X = -4 to X
+    = -1, so it breaks through the wall into the bore and does not touch the +X wall. Use exactly these numbers; no thread,
+    no chamfers, no other features. Volume should be 55.3676 mm3, one solid, with 3 CYLINDER faces and 2 PLANE faces; read
+    them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a small hollow dowel pin as one solid body named pin,
+    in world coordinates, with its axis along Z. First a solid cylinder: model.cylinder("pin", radius=3, height=4, at=(0,
+    0, 0), direction=(0, 0, 1), op="new", body="pin"). Then cut the axial bore through it: model.cylinder("bore", radius=2,
+    height=6, at=(0, 0, -1), direction=(0, 0, 1), op="cut", body="pin"). Use exactly these numbers; no chamfers or fillets,
+    no other features. Volume should be 62.8319 mm3, one solid, bounds X -3 to 3, Y -3 to 3, Z 0 to 4, with 2 CYLINDER faces
+    and 2 PLANE faces; read them from the build.'
+  - 'Add a radial set-screw hole through the -X side wall only, as a cylinder cut on the pin body: model.cylinder("set_screw",
+    radius=1.5, height=3, at=(-4, 0, 1.89758127335), direction=(1, 0, 0), op="cut", body="pin"). It runs from X = -4 to X
+    = -1, so it breaks through the wall into the bore and does not touch the +X wall. Use exactly these numbers; no thread,
+    no chamfers, no other features. Volume should be 55.3676 mm3, one solid, with 3 CYLINDER faces and 2 PLANE faces; read
+    them from the build.'
