@@ -1,0 +1,15 @@
+from steve import Model
+model = Model()
+with model.sketch("profile", on="XZ") as s:
+    s.polyline("outline", [(0, 0), (42, 0), (42, 6), (30, 6), (30, 32.8), (12, 32.8), (12, 6), (0, 6)], closed=True)
+model.extrude("support", "profile", distance=14, op="join")
+model.cylinder("shaft_bore", radius=4, height=16, at=(21, 1, 20), direction=(0, -1, 0), op="cut")
+model.box("clamp_slit", length=1, width=16, height=14, at=(21, -7, 26.8), centered=True, op="cut")
+model.cylinder("clamp_screw_hole", radius=3.5, height=17.5, at=(12.5, -7, 27.8), direction=(1, 0, 0), op="cut")
+model.cone("chamfer1", radius1=4, radius2=3.5, height=0.5, at=(12, -7, 27.8), direction=(1, 0, 0), op="cut")
+model.cone("chamfer2", radius1=4, radius2=3.5, height=0.5, at=(30, -7, 27.8), direction=(-1, 0, 0), op="cut")
+model.cylinder("mount_hole1", radius=2.75, height=8, at=(5, -7, -1), direction=(0, 0, 1), op="cut")
+model.cylinder("mount_hole2", radius=2.75, height=8, at=(37, -7, -1), direction=(0, 0, 1), op="cut")
+model.cone("countersink1", radius1=3.75, radius2=2.75, height=1, at=(5, -7, 6), direction=(0, 0, -1), op="cut")
+model.cone("countersink2", radius1=3.75, radius2=2.75, height=1, at=(37, -7, 6), direction=(0, 0, -1), op="cut")
+result = model.result()
