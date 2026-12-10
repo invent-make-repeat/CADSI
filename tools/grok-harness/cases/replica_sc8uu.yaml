@@ -1,0 +1,98 @@
+id: replica_sc8uu
+title: 'Replica: SC8UU linear bearing housing with shell and sleeve (3 solids)'
+prompt: 'Start a new part and replace the placeholder completely. Make a body named housing from one closed polyline drawn
+  on the XZ plane (sketch coordinates there are world X and Z) through these 20 points in order: (3.5, 10.95), (7.4, 7.05),
+  (14.4, 7.05), (14.9, 6.55), (14.9, -2.95), (17, -5.05), (17, -10.55), (16.5, -11.05), (6.7, -11.05), (6, -10.35), (-6, -10.35),
+  (-6.7, -11.05), (-16.5, -11.05), (-17, -10.55), (-17, -5.05), (-14.9, -2.95), (-14.9, 6.55), (-14.4, 7.05), (-7.4, 7.05),
+  (-3.5, 10.95). Extrude it symmetrically about Y = 0 with both=True and distance=30: the distance is the TOTAL length, so
+  Y spans -15 to 15 (not 15 in total). Volume should be 18063.30 mm3 and bounds X -17 to 17, Y -15 to 15, Z -11.05 to 10.95;
+  read both from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Mountings/SC8UU/SC8UU.step,
+  first committed by hasecilu; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 13_sc8uu.step
+  sha256: 5d436ba0ef1777f9b7b7381fbcc5983304b56408f0aecc22a8b6c0ae139e9123
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Mountings/SC8UU/SC8UU.step
+  author: hasecilu
+reference: fixtures/replica/refs/13_sc8uu.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Make a body named housing from one closed polyline drawn
+    on the XZ plane (sketch coordinates there are world X and Z) through these 20 points in order: (3.5, 10.95), (7.4, 7.05),
+    (14.4, 7.05), (14.9, 6.55), (14.9, -2.95), (17, -5.05), (17, -10.55), (16.5, -11.05), (6.7, -11.05), (6, -10.35), (-6,
+    -10.35), (-6.7, -11.05), (-16.5, -11.05), (-17, -10.55), (-17, -5.05), (-14.9, -2.95), (-14.9, 6.55), (-14.4, 7.05), (-7.4,
+    7.05), (-3.5, 10.95). Extrude it symmetrically about Y = 0 with both=True and distance=30: the distance is the TOTAL length,
+    so Y spans -15 to 15 (not 15 in total). Volume should be 18063.30 mm3 and bounds X -17 to 17, Y -15 to 15, Z -11.05 to
+    10.95; read both from the build.'
+- prompt: 'Cut a 15 mm diameter bore straight through the housing along the Y axis, centred on X = 0, Z = 0: a cylinder cut
+    starting at Y = -16, 32 mm long, pointing +Y, on the housing body. Volume should drop to 12761.86 mm3; read it from the
+    build.'
+- prompt: 'Cut four mounting holes through the housing along Z, 4 mm diameter, at (X, Y) = (12, 9), (-12, 9), (12, -9) and
+    (-12, -9): each a cylinder cut starting at Z = -12 pointing +Z, 20 mm long. Give each hole a 0.4 mm x 45 degree chamfer
+    at both ends as cone cuts, 0.4 mm tall, radius 2.4 at the face narrowing to radius 2: for each (X, Y) one cone at=(X,
+    Y, 7.05), direction (0, 0, -1), radius1 2.4, radius2 2, and one at=(X, Y, -11.05), direction (0, 0, 1), radius1 2.4, radius2
+    2. That is eight cones. Housing volume should drop to 11843.48 mm3; read it from the build.'
+- prompt: 'Add the bearing shell as a second, separate body named shell (op new, not joined to the housing): a tube along
+    the Y axis, outer diameter 15, inner diameter 12.4 (cut the 12.4 mm bore as a cylinder cut, radius 6.2, on the shell body,
+    so it is a hollow tube), from Y = -12 to Y = 12, centred on the Y axis (X = 0, Z = 0). Its outside touches the housing
+    bore, so keep it separate. The part should have two solids: the housing at 11843.48 mm3 and the shell at about 1342.84
+    mm3; read both from the build.'
+- prompt: Chamfer the two outer circular edges of the shell (diameter 15, at Y = -12 and Y = 12) by 0.25 mm at 45 degrees.
+    Leave the inner (12.4 mm) edges sharp. Shell volume should drop to 1339.93 mm3; the housing stays 11843.48 mm3.
+- prompt: 'Cut two retaining-ring grooves around the outside of the shell by revolving: on the XY plane (sketch coordinates
+    there are world X and Y) draw a rectangle from (6.7, 7.6) to (7.6, 8.8) and another from (6.7, -8.8) to (7.6, -7.6), and
+    revolve each 360 degrees about the Y axis as a cut on the shell body only. Shell volume should drop to 1254.28 mm3 and
+    it must stay one solid; two solids in total.'
+- prompt: 'Add the inner sleeve as a third, separate body named sleeve (op new, not joined to anything): a tube along the
+    Y axis, outer diameter 12.4, inner diameter 8 (cut the 8 mm bore as a cylinder cut, radius 4, on the sleeve body, so it
+    is a hollow tube), from Y = -11.2 to Y = 11.2, centred on the Y axis. Its outside touches the shell bore, so keep it a
+    separate body. The part should then have three solids: the housing 11843.48 mm3, the shell 1254.28 mm3 and the sleeve
+    1579.14 mm3.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Make a body named housing from one closed polyline drawn on
+    the XZ plane (sketch coordinates there are world X and Z) through these 20 points in order: (3.5, 10.95), (7.4, 7.05),
+    (14.4, 7.05), (14.9, 6.55), (14.9, -2.95), (17, -5.05), (17, -10.55), (16.5, -11.05), (6.7, -11.05), (6, -10.35), (-6,
+    -10.35), (-6.7, -11.05), (-16.5, -11.05), (-17, -10.55), (-17, -5.05), (-14.9, -2.95), (-14.9, 6.55), (-14.4, 7.05), (-7.4,
+    7.05), (-3.5, 10.95). Extrude it symmetrically about Y = 0, both=True with a total distance of 30 mm (Y from -15 to 15).
+    Volume should be 18063.30 mm3 and bounds X -17 to 17, Y -15 to 15, Z -11.05 to 10.95; read both from the build.'
+  - 'Cut a 15 mm diameter bore straight through the housing along the Y axis, centred on X = 0, Z = 0: a cylinder cut starting
+    at Y = -16, 32 mm long, pointing +Y, on the housing body. Volume should drop to 12761.86 mm3; read it from the build.'
+  - 'Cut four mounting holes through the housing along Z, 4 mm diameter, at (X, Y) = (12, 9), (-12, 9), (12, -9) and (-12,
+    -9): each a cylinder cut starting at Z = -12 pointing +Z, 20 mm long. Give each hole a 0.4 mm x 45 degree chamfer at both
+    ends as cone cuts, 0.4 mm tall, radius 2.4 at the face narrowing to radius 2: for each (X, Y) one cone at=(X, Y, 7.05),
+    direction (0, 0, -1), radius1 2.4, radius2 2, and one at=(X, Y, -11.05), direction (0, 0, 1), radius1 2.4, radius2 2.
+    That is eight cones. Housing volume should drop to 11843.48 mm3; read it from the build.'
+  - 'Add the bearing shell as a second, separate body named shell (op new, not joined to the housing): a tube along the Y
+    axis, outer diameter 15, inner diameter 12.4, from Y = -12 to Y = 12, centred on the Y axis (X = 0, Z = 0). Its outside
+    touches the housing bore, so keep it separate. The part should have two solids: the housing at 11843.48 mm3 and the shell
+    at about 1342.84 mm3; read both from the build.'
+  - Chamfer the two outer circular edges of the shell (diameter 15, at Y = -12 and Y = 12) by 0.25 mm at 45 degrees. Leave
+    the inner (12.4 mm) edges sharp. Shell volume should drop to 1339.93 mm3; the housing stays 11843.48 mm3.
+  - 'Cut two retaining-ring grooves around the outside of the shell by revolving: on the XY plane (sketch coordinates there
+    are world X and Y) draw a rectangle from (6.7, 7.6) to (7.6, 8.8) and another from (6.7, -8.8) to (7.6, -7.6), and revolve
+    each 360 degrees about the Y axis as a cut on the shell body only. Shell volume should drop to 1254.28 mm3 and it must
+    stay one solid; two solids in total.'
+  - 'Add the inner sleeve as a third, separate body named sleeve (op new, not joined to anything): a tube along the Y axis,
+    outer diameter 12.4, inner diameter 8, from Y = -11.2 to Y = 11.2, centred on the Y axis. Its outside touches the shell
+    bore, so keep it a separate body. The part should then have three solids: the housing 11843.48 mm3, the shell 1254.28
+    mm3 and the sleeve 1579.14 mm3.'
+  - 'Correction: the housing is only half as long as it must be. Its extrude uses both=True with distance=15, which is the
+    TOTAL length, so Y spans -7.5 to 7.5. Change that one number to distance=30 (both=True, so Y spans -15 to 15) and change
+    nothing else. After the build, read from the result: housing bounds Y -15 to 15 and housing volume 11843.4785 mm3.'
+  - 'Correction: the shell and the sleeve are solid, because their bores were never cut, although the earlier reply claimed
+    volumes that only a tube has. Add two cuts at the end of the source, each on its own body, as world-coordinate cylinders:
+    (1) on the shell body, a 12.4 mm diameter bore: cylinder radius 6.2, height 24.1, at=(0, -12.05, 0), direction (0, 1,
+    0), op cut, body shell; (2) on the sleeve body, an 8 mm diameter bore: cylinder radius 4, height 22.4, at=(0, -11.2, 0),
+    direction (0, 1, 0), op cut, body sleeve. Change nothing else. Read from the build, per solid: the housing 11843.4785,
+    the shell 1254.2775 and the sleeve 1579.1404 mm3, three solids.'
