@@ -1,0 +1,21 @@
+from steve import Model
+model = Model()
+with model.sketch("plate_sk", on="XY") as s:
+    s.line("dc_l1", (-8.398713963, 0.988880254), (-5, 1.5))
+    s.arc("dc_a2", (-8.25, 0), 1, 98.552406218, 261.447593782)
+    s.line("dc_l3", (-5, -1.5), (-8.398713963, -0.988880254))
+    s.line("dc_l4", (-5, -0.65), (-5, -1.5))
+    s.line("dc_l5", (5, -0.65), (-5, -0.65))
+    s.line("dc_l6", (5, -1.5), (5, -0.65))
+    s.line("dc_l7", (8.398713963, -0.988880254), (5, -1.5))
+    s.arc("dc_a8", (8.25, 0), 1, -81.447593782, 81.447593782)
+    s.line("dc_l9", (5, 1.5), (8.398713963, 0.988880254))
+    s.line("dc_l10", (5, 0.65), (5, 1.5))
+    s.line("dc_l11", (-5, 0.65), (5, 0.65))
+    s.line("dc_l12", (-5, 1.5), (-5, 0.65))
+model.extrude("plate", "plate_sk", distance=1, op="new", body="dirc")
+for i, x in enumerate([-8.25, 8.25]):
+    model.cylinder(f"end_hole_{i}", radius=0.5, height=3, at=(x, 0, -1), direction=(0, 0, 1), op="cut", body="dirc")
+model.box("block", 10, 1.3, 2, at=(-5, -0.65, 1), centered=False, op="join", body="dirc")
+model.cylinder("cross_hole", radius=0.5, height=2, at=(0, -1, 2.1), direction=(0, 1, 0), op="cut", body="dirc")
+result = model.result()
