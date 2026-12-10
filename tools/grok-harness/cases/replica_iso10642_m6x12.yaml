@@ -1,0 +1,62 @@
+id: replica_iso10642_m6x12
+title: 'Replica: ISO 10642 M6x12 countersunk socket screw'
+prompt: 'Start a new part and replace the placeholder completely. Build a countersunk-head screw M6x12 as one body named screw,
+  by revolving one closed polyline about the world Z axis. Draw it on the XZ plane (sketch coordinates there are world X =
+  radius and Z), closed, through these 7 points in order: (0, -12), (2, -12), (3, -11), (3, -3.72), (6.5432, -0.1768), (6.47,
+  0), (0, 0). Revolve it 360 degrees with axis="Z", body screw (the head top is at Z = 0, the tip at Z = -12). Volume should
+  be 514.3334 mm3, one solid, bounds X and Y -6.5432 to 6.5432, Z -12 to 0; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Fasteners/Bolts
+  & Screws/Metric/ISO10642_Hex_Socket_Countersunk_Head_Screw_M6x12.step, first committed by Normand C; rebuilt from STEP geometry
+  only
+tags:
+- replica
+step_model:
+  path: 27_iso10642_m6x12.step
+  sha256: 65202ab87a17e93f3ed67438a010dc0ef5fab8544630ebe7cba58b492aebb4a7
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Fasteners/Bolts & Screws/Metric/ISO10642_Hex_Socket_Countersunk_Head_Screw_M6x12.step
+  author: Normand C
+reference: fixtures/replica/refs/27_iso10642_m6x12.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a countersunk-head screw M6x12 as one body named
+    screw, by revolving one closed polyline about the world Z axis. Draw it on the XZ plane (sketch coordinates there are
+    world X = radius and Z), closed, through these 7 points in order: (0, -12), (2, -12), (3, -11), (3, -3.72), (6.5432, -0.1768),
+    (6.47, 0), (0, 0). Revolve it 360 degrees with axis="Z", body screw (the head top is at Z = 0, the tip at Z = -12). Volume
+    should be 514.3334 mm3, one solid, bounds X and Y -6.5432 to 6.5432, Z -12 to 0; read them from the build.'
+- prompt: 'Cut the hex socket from the screw body in three features. (a) A tool body: add a construction plane tool_plane
+    on XY at offset -4.02; on it sketch a regular hexagon centred on (0, 0) with corners on a circle of radius 5/sqrt(3) (first
+    corner on +X, so flats are at Y = +-2.5), and extrude it 5 mm in +Z as a NEW body named hex_tool. Then revolve, as a NEW
+    body named point_tool, a closed polyline drawn on the XZ plane through (0, -4.02), (3.2, -4.02 + 3.2/tan(70 degrees)),
+    (3.2, 1), (0, 1) about Z. Then model.combine("socket_tool", target="hex_tool", tools=["point_tool"], op="intersect"),
+    which leaves a hex prism with a conical drill-point bottom. (b) model.combine("socket", target="screw", tools=["hex_tool"],
+    op="cut"). Use math.sqrt and math.tan(math.radians(70)). Volume should be 441.1284 mm3, one solid; read it from the build.'
+- prompt: 'Finally flare the mouth of the socket with a 90 degree countersink: revolve a closed polyline drawn on the XZ plane
+    through (0, -5/sqrt(3)), (1 + 5/sqrt(3), 1), (0, 1) 360 degrees about Z (axis="Z") as a cut on the screw body (a cone
+    with its apex 2.8868 mm below the head top). No fillets or chamfers. Volume should be 440.4376 mm3, one solid, with 10
+    CONE, 1 CYLINDER and 8 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a countersunk-head screw M6x12 as one body named screw,
+    by revolving one closed polyline about the world Z axis. Draw it on the XZ plane (sketch coordinates there are world X
+    = radius and Z), closed, through these 7 points in order: (0, -12), (2, -12), (3, -11), (3, -3.72), (6.5432, -0.1768),
+    (6.47, 0), (0, 0). Revolve it 360 degrees with axis="Z", body screw (the head top is at Z = 0, the tip at Z = -12). Volume
+    should be 514.3334 mm3, one solid, bounds X and Y -6.5432 to 6.5432, Z -12 to 0; read them from the build.'
+  - 'Cut the hex socket from the screw body in three features. (a) A tool body: add a construction plane tool_plane on XY
+    at offset -4.02; on it sketch a regular hexagon centred on (0, 0) with corners on a circle of radius 5/sqrt(3) (first
+    corner on +X, so flats are at Y = +-2.5), and extrude it 5 mm in +Z as a NEW body named hex_tool. Then revolve, as a NEW
+    body named point_tool, a closed polyline drawn on the XZ plane through (0, -4.02), (3.2, -4.02 + 3.2/tan(70 degrees)),
+    (3.2, 1), (0, 1) about Z. Then model.combine("socket_tool", target="hex_tool", tools=["point_tool"], op="intersect"),
+    which leaves a hex prism with a conical drill-point bottom. (b) model.combine("socket", target="screw", tools=["hex_tool"],
+    op="cut"). Use math.sqrt and math.tan(math.radians(70)). Volume should be 441.1284 mm3, one solid; read it from the build.'
+  - 'Finally flare the mouth of the socket with a 90 degree countersink: revolve a closed polyline drawn on the XZ plane through
+    (0, -5/sqrt(3)), (1 + 5/sqrt(3), 1), (0, 1) 360 degrees about Z (axis="Z") as a cut on the screw body (a cone with its
+    apex 2.8868 mm below the head top). No fillets or chamfers. Volume should be 440.4376 mm3, one solid, with 10 CONE, 1
+    CYLINDER and 8 PLANE faces; read them from the build.'
