@@ -1,0 +1,66 @@
+id: replica_makerbeam_bracket_rightangle
+title: 'Replica: MakerBeam right angle bracket'
+prompt: 'Start a new part and replace the placeholder completely. Build a flat right-angle MakerBeam angle bracket as one
+  solid body named bracket, 1.5 mm thick, in world coordinates. The outline is one closed loop of 12 curves (6 lines and 6
+  arcs), exactly these, each its own call, in this order, copied as written) on the XY plane: from steve import Model; model
+  = Model(); with model.sketch("outline_sk", on="XY") as s:; s.line("l0", (4.5, -5), (-24.5, -5)); s.arc("a1", (4.5, -4.5),
+  0.5, -90, 0); s.line("l2", (5, 24.5), (5, -4.5)); s.arc("a3", (4.5, 24.5), 0.5, 0, 90); s.line("l4", (-4.5, 25), (4.5, 25));
+  s.arc("a5", (-4.5, 24.5), 0.5, 90, 180); s.line("l6", (-5, 5.5), (-5, 24.5)); s.arc("a7", (-5.5, 5.5), 0.5, -90, 0); s.line("l8",
+  (-24.5, 5), (-5.5, 5)); s.arc("a9", (-24.5, 4.5), 0.5, 90, 180); s.line("l10", (-25, -4.5), (-25, 4.5)); s.arc("a11", (-24.5,
+  -4.5), 0.5, 180, 270); then model.extrude("plate", "outline_sk", distance=1.5, op="new", body="bracket") and result = model.result().
+  Arc angles are degrees counter-clockwise; do not change any number. Volume should be 749.6781 mm3, one solid, bounds X -25.0000
+  to 5.0000, Y -5.0000 to 25.0000, Z 0.0000 to 1.5000, with 6 CYLINDER faces and 8 PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Profiles EN/Makerbeam/makerbeam_bracket_rightangle.stp,
+  first committed by Benjamin Aigner; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 42_makerbeam_bracket_rightangle.step
+  sha256: 92c06eab6b2bc255c9104d742e6b7124c7bbe589ce779b53bb8f7dc79f36acb8
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Profiles EN/Makerbeam/makerbeam_bracket_rightangle.stp
+  author: Benjamin Aigner
+reference: fixtures/replica/refs/42_makerbeam_bracket_rightangle.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a flat right-angle MakerBeam angle bracket as one
+    solid body named bracket, 1.5 mm thick, in world coordinates. The outline is one closed loop of 12 curves (6 lines and
+    6 arcs), exactly these, each its own call, in this order, copied as written) on the XY plane: from steve import Model;
+    model = Model(); with model.sketch("outline_sk", on="XY") as s:; s.line("l0", (4.5, -5), (-24.5, -5)); s.arc("a1", (4.5,
+    -4.5), 0.5, -90, 0); s.line("l2", (5, 24.5), (5, -4.5)); s.arc("a3", (4.5, 24.5), 0.5, 0, 90); s.line("l4", (-4.5, 25),
+    (4.5, 25)); s.arc("a5", (-4.5, 24.5), 0.5, 90, 180); s.line("l6", (-5, 5.5), (-5, 24.5)); s.arc("a7", (-5.5, 5.5), 0.5,
+    -90, 0); s.line("l8", (-24.5, 5), (-5.5, 5)); s.arc("a9", (-24.5, 4.5), 0.5, 90, 180); s.line("l10", (-25, -4.5), (-25,
+    4.5)); s.arc("a11", (-24.5, -4.5), 0.5, 180, 270); then model.extrude("plate", "outline_sk", distance=1.5, op="new", body="bracket")
+    and result = model.result(). Arc angles are degrees counter-clockwise; do not change any number. Volume should be 749.6781
+    mm3, one solid, bounds X -25.0000 to 5.0000, Y -5.0000 to 25.0000, Z 0.0000 to 1.5000, with 6 CYLINDER faces and 8 PLANE
+    faces; read them from the build.'
+- prompt: 'Drill five 3 mm diameter holes straight through the plate along Z as cylinder cuts on the bracket body, one cut
+    each, radius 1.5, height 3.5, direction (0, 0, 1), starting at Z = -1, centred at (X, Y) = (0, 20), (0, 10), (0, 0), (-10,
+    0) and (-20, 0): model.cylinder(f"hole{i}", radius=1.5, height=3.5, at=(x, y, -1), direction=(0, 0, 1), op="cut", body="bracket").
+    No chamfers or fillets, no other features. Volume should be 696.664 mm3, one solid, with 11 CYLINDER and 8 PLANE faces;
+    read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a flat right-angle MakerBeam angle bracket as one solid
+    body named bracket, 1.5 mm thick, in world coordinates. The outline is one closed loop of 12 curves (6 lines and 6 arcs),
+    exactly these, each its own call, in this order, copied as written) on the XY plane: from steve import Model; model =
+    Model(); with model.sketch("outline_sk", on="XY") as s:; s.line("l0", (4.5, -5), (-24.5, -5)); s.arc("a1", (4.5, -4.5),
+    0.5, -90, 0); s.line("l2", (5, 24.5), (5, -4.5)); s.arc("a3", (4.5, 24.5), 0.5, 0, 90); s.line("l4", (-4.5, 25), (4.5,
+    25)); s.arc("a5", (-4.5, 24.5), 0.5, 90, 180); s.line("l6", (-5, 5.5), (-5, 24.5)); s.arc("a7", (-5.5, 5.5), 0.5, -90,
+    0); s.line("l8", (-24.5, 5), (-5.5, 5)); s.arc("a9", (-24.5, 4.5), 0.5, 90, 180); s.line("l10", (-25, -4.5), (-25, 4.5));
+    s.arc("a11", (-24.5, -4.5), 0.5, 180, 270); then model.extrude("plate", "outline_sk", distance=1.5, op="new", body="bracket")
+    and result = model.result(). Arc angles are degrees counter-clockwise; do not change any number. Volume should be 749.6781
+    mm3, one solid, bounds X -25.0000 to 5.0000, Y -5.0000 to 25.0000, Z 0.0000 to 1.5000, with 6 CYLINDER faces and 8 PLANE
+    faces; read them from the build.'
+  - 'Drill five 3 mm diameter holes straight through the plate along Z as cylinder cuts on the bracket body, one cut each,
+    radius 1.5, height 3.5, direction (0, 0, 1), starting at Z = -1, centred at (X, Y) = (0, 20), (0, 10), (0, 0), (-10, 0)
+    and (-20, 0): model.cylinder(f"hole{i}", radius=1.5, height=3.5, at=(x, y, -1), direction=(0, 0, 1), op="cut", body="bracket").
+    No chamfers or fillets, no other features. Volume should be 696.664 mm3, one solid, with 11 CYLINDER and 8 PLANE faces;
+    read them from the build.'
