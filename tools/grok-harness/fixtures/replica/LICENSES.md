@@ -84,5 +84,6 @@ Only the STEP geometry was used; no FCStd or other feature-tree files were opene
 | 56_audio_jack.step (sha256 c25a576b1eb1800c7ac8cace53b5e6781f91cde1e873a923ccaca5dca0c8edd0) | Electronics Parts/Connectors/Audio-connectors/3-5mm-audio-jack.step | hasecilu | 2026-12-10 |
 | 58_sol_dir_c.step (sha256 04cb296b13181d8590b93a858b1b00c8e9d4e162bfa177890f8820c045dae01a) | Generic objects/Scale Models/Sol Expert/1_87/Dir_C.step | BERSERK | 2026-12-10 |
 | 59_sol_dir_d.step (sha256 47e49289b75be9b68825b2ee59c584b5bbca4efbebc01f23844677fe3deb587e) | Generic objects/Scale Models/Sol Expert/1_87/Dir_D.step | BERSERK | 2026-12-10 |
+| 60_sol_dir_e.step (sha256 8a0e230b94c569c148d62eba8c5b6906a62bf6059a4ddcabf2fb5697c8e860b7) | Generic objects/Scale Models/Sol Expert/1_87/Dir_E.step | BERSERK | 2026-12-10 |
 
 Author = the account that first committed that STEP file to FreeCAD-library (GitHub commit history). Where the part's directory README names a different creator (the cement mixer truck parts, models 67-81: Martijn Cramer), both are credited.

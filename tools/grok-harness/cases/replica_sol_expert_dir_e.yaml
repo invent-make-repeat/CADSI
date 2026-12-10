@@ -1,0 +1,68 @@
+id: replica_sol_expert_dir_e
+title: 'Replica: Sol Expert Dir_E plug clip'
+prompt: 'Start a new part and replace the placeholder completely. Build a plug clip as one solid body named dire, in world
+  coordinates. First the flat plate, 10 mm in X (X -5 to 5), 5.8 mm in Y (Y -2.9 to 2.9) and 1.2 mm thick (Z 0 to 1.2), as
+  a box with centered=False so the given point is the minimum corner: from steve import Model; model = Model(); model.box("plate",
+  10, 5.8, 1.2, at=(-5, -2.9, 0), centered=False, op="new", body="dire") and result = model.result(). Use exactly these numbers;
+  no other features. Volume should be 69.6000 mm3, one solid, bounds X -5.0000 to 5.0000, Y -2.9000 to 2.9000, Z 0.0000 to
+  1.2000, with 6 PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Sol
+  Expert/1_87/Dir_E.step, first committed by BERSERK; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 60_sol_dir_e.step
+  sha256: 8a0e230b94c569c148d62eba8c5b6906a62bf6059a4ddcabf2fb5697c8e860b7
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Sol Expert/1_87/Dir_E.step
+  author: BERSERK
+reference: fixtures/replica/refs/60_sol_dir_e.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a plug clip as one solid body named dire, in world
+    coordinates. First the flat plate, 10 mm in X (X -5 to 5), 5.8 mm in Y (Y -2.9 to 2.9) and 1.2 mm thick (Z 0 to 1.2),
+    as a box with centered=False so the given point is the minimum corner: from steve import Model; model = Model(); model.box("plate",
+    10, 5.8, 1.2, at=(-5, -2.9, 0), centered=False, op="new", body="dire") and result = model.result(). Use exactly these
+    numbers; no other features. Volume should be 69.6000 mm3, one solid, bounds X -5.0000 to 5.0000, Y -2.9000 to 2.9000,
+    Z 0.0000 to 1.2000, with 6 PLANE faces; read them from the build.'
+- prompt: 'Add the two clip prongs below the plate as joined boxes (centered=False, minimum corner given), each 5 mm long
+    in X (X -2.5 to 2.5), 1.2 mm wide in Y and 5 mm tall (Z -5 to 0): one at Y 1.7 to 2.9 and one at Y -2.9 to -1.7: model.box("prong_pos",
+    5, 1.2, 5, at=(-2.5, 1.7, -5), centered=False, op="join", body="dire"); model.box("prong_neg", 5, 1.2, 5, at=(-2.5, -2.9,
+    -5), centered=False, op="join", body="dire"). Use exactly these numbers; no other features. Volume should be 129.6000
+    mm3, one solid, with 14 PLANE faces; read them from the build.'
+- prompt: 'Add the two 2 mm diameter studs on top of the plate as joined cylinders, radius 1, height 2 (Z 1.2 to 3.2), centred
+    at X = -2 and X = 2, Y = 0. Feature ids are lowercase: for i, x in enumerate([-2, 2]):; model.cylinder(f"stud_{i}", radius=1,
+    height=2, at=(x, 0, 1.2), direction=(0, 0, 1), op="join", body="dire"). Use exactly these numbers; no other features.
+    Volume should be 142.1664 mm3, one solid, with 2 CYLINDER and 16 PLANE faces; read them from the build.'
+- prompt: 'Drill the 1 mm diameter cross hole through both prongs along Y at X = 0, Z = -2.9 as a cylinder cut from Y = -4
+    to 4: model.cylinder("cross_hole", radius=0.5, height=8, at=(0, -4, -2.9), direction=(0, 1, 0), op="cut", body="dire").
+    Use exactly these numbers; no other features. Volume should be 140.2814 mm3, one solid, with 4 CYLINDER and 16 PLANE faces;
+    read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a plug clip as one solid body named dire, in world coordinates.
+    First the flat plate, 10 mm in X (X -5 to 5), 5.8 mm in Y (Y -2.9 to 2.9) and 1.2 mm thick (Z 0 to 1.2), as a box with
+    centered=False so the given point is the minimum corner: from steve import Model; model = Model(); model.box("plate",
+    10, 5.8, 1.2, at=(-5, -2.9, 0), centered=False, op="new", body="dire") and result = model.result(). Use exactly these
+    numbers; no other features. Volume should be 69.6000 mm3, one solid, bounds X -5.0000 to 5.0000, Y -2.9000 to 2.9000,
+    Z 0.0000 to 1.2000, with 6 PLANE faces; read them from the build.'
+  - 'Add the two clip prongs below the plate as joined boxes (centered=False, minimum corner given), each 5 mm long in X (X
+    -2.5 to 2.5), 1.2 mm wide in Y and 5 mm tall (Z -5 to 0): one at Y 1.7 to 2.9 and one at Y -2.9 to -1.7: model.box("prong_pos",
+    5, 1.2, 5, at=(-2.5, 1.7, -5), centered=False, op="join", body="dire"); model.box("prong_neg", 5, 1.2, 5, at=(-2.5, -2.9,
+    -5), centered=False, op="join", body="dire"). Use exactly these numbers; no other features. Volume should be 129.6000
+    mm3, one solid, with 14 PLANE faces; read them from the build.'
+  - 'Add the two 2 mm diameter studs on top of the plate as joined cylinders, radius 1, height 2 (Z 1.2 to 3.2), centred at
+    X = -2 and X = 2, Y = 0. Feature ids are lowercase: for i, x in enumerate([-2, 2]):; model.cylinder(f"stud_{i}", radius=1,
+    height=2, at=(x, 0, 1.2), direction=(0, 0, 1), op="join", body="dire"). Use exactly these numbers; no other features.
+    Volume should be 142.1664 mm3, one solid, with 2 CYLINDER and 16 PLANE faces; read them from the build.'
+  - 'Drill the 1 mm diameter cross hole through both prongs along Y at X = 0, Z = -2.9 as a cylinder cut from Y = -4 to 4:
+    model.cylinder("cross_hole", radius=0.5, height=8, at=(0, -4, -2.9), direction=(0, 1, 0), op="cut", body="dire"). Use
+    exactly these numbers; no other features. Volume should be 140.2814 mm3, one solid, with 4 CYLINDER and 16 PLANE faces;
+    read them from the build.'
