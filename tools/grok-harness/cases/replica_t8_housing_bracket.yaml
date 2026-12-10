@@ -1,0 +1,57 @@
+id: replica_t8_housing_bracket
+title: 'Replica: T8 leadscrew housing bracket'
+prompt: 'Start a new part and replace the placeholder completely. Build a leadscrew-nut housing bracket as one body named
+  bracket, in world coordinates (a box is centred on its at point; a cylinder has its bottom centre on at and rises along
+  its direction). A box 34 x 30 x 30 (X, Y, Z) centred at (0, 0, 1), so X -17 to 17, Y -15 to 15, Z -14 to 16. Then cut a
+  through bore along Y: a cylinder of radius 5.1 and height 30 at (0, -15, 0), direction (0, 1, 0), cut on the bracket body.
+  Volume should be 28148.6153 mm3, one solid; read it from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Mountings/T8_housing_bracket/T8_housing_bracket.step,
+  first committed by hasecilu; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 24_t8_housing_bracket.step
+  sha256: a40963b851c4d64dae6d251461883a02c3650b4467e4087b9250a65bb99f1b74
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Mountings/T8_housing_bracket/T8_housing_bracket.step
+  author: hasecilu
+reference: fixtures/replica/refs/24_t8_housing_bracket.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a leadscrew-nut housing bracket as one body named
+    bracket, in world coordinates (a box is centred on its at point; a cylinder has its bottom centre on at and rises along
+    its direction). A box 34 x 30 x 30 (X, Y, Z) centred at (0, 0, 1), so X -17 to 17, Y -15 to 15, Z -14 to 16. Then cut
+    a through bore along Y: a cylinder of radius 5.1 and height 30 at (0, -15, 0), direction (0, 1, 0), cut on the bracket
+    body. Volume should be 28148.6153 mm3, one solid; read it from the build.'
+- prompt: 'Cut four blind drilled holes from the Y = -15 face, on the bracket body, on a circle around the bore at (X, Z)
+    = (-8, 0), (0, 8), (8, 0) and (0, -8). Each hole is a cylinder cut of radius 1.7 and height 15 at (X, -15, Z), direction
+    (0, 1, 0), plus a conical drill-point cut: a cone with radius1 1.7, radius2 0 and height 1.7 / tan(59 degrees) (use math.tan(math.radians(59));
+    about 1.0214 mm), at (X, 0, Z), direction (0, 1, 0). Volume should be 27591.4977 mm3, one solid; read it from the build.'
+- prompt: 'Cut four blind drilled holes from the top face (Z = 16), on the bracket body, at (X, Y) = (-12, -10), (12, -10),
+    (-12, 10) and (12, 10). Each hole is a cylinder cut of radius 2.25 and height 15 at (X, Y, 16), direction (0, 0, -1),
+    plus a conical drill-point cut: a cone with radius1 2.25, radius2 0 and height 2.25 / tan(59 degrees) (math.tan(math.radians(59))),
+    at (X, Y, 1), direction (0, 0, -1). No chamfers or fillets. Volume should be 26608.5701 mm3, one solid, with 8 CONE, 9
+    CYLINDER and 6 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a leadscrew-nut housing bracket as one body named bracket,
+    in world coordinates (a box is centred on its at point; a cylinder has its bottom centre on at and rises along its direction).
+    A box 34 x 30 x 30 (X, Y, Z) centred at (0, 0, 1), so X -17 to 17, Y -15 to 15, Z -14 to 16. Then cut a through bore along
+    Y: a cylinder of radius 5.1 and height 30 at (0, -15, 0), direction (0, 1, 0), cut on the bracket body. Volume should
+    be 28148.6153 mm3, one solid; read it from the build.'
+  - 'Cut four blind drilled holes from the Y = -15 face, on the bracket body, on a circle around the bore at (X, Z) = (-8,
+    0), (0, 8), (8, 0) and (0, -8). Each hole is a cylinder cut of radius 1.7 and height 15 at (X, -15, Z), direction (0,
+    1, 0), plus a conical drill-point cut: a cone with radius1 1.7, radius2 0 and height 1.7 / tan(59 degrees) (use math.tan(math.radians(59));
+    about 1.0214 mm), at (X, 0, Z), direction (0, 1, 0). Volume should be 27591.4977 mm3, one solid; read it from the build.'
+  - 'Cut four blind drilled holes from the top face (Z = 16), on the bracket body, at (X, Y) = (-12, -10), (12, -10), (-12,
+    10) and (12, 10). Each hole is a cylinder cut of radius 2.25 and height 15 at (X, Y, 16), direction (0, 0, -1), plus a
+    conical drill-point cut: a cone with radius1 2.25, radius2 0 and height 2.25 / tan(59 degrees) (math.tan(math.radians(59))),
+    at (X, Y, 1), direction (0, 0, -1). No chamfers or fillets. Volume should be 26608.5701 mm3, one solid, with 8 CONE, 9
+    CYLINDER and 6 PLANE faces; read them from the build.'

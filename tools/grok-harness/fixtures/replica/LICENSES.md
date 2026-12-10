@@ -30,5 +30,6 @@ Only the STEP geometry was used; no FCStd or other feature-tree files were opene
 | 21_lego_brick.step (sha256 4792f7fa9c308d08fa5cabf0835466b501be4bd6ff09153da7449f682daae3e4) | Generic objects/lego_brick.step | nicoguaro | 2026-12-10 |
 | 22_gt2_pulley.step (sha256 f20d8de6ffe013061edd3d13e7f8e34df40ead68a5ac9c8b292decc1ae528d86) | Mechanical Parts/Pulleys/GT2_20T_Smooth_5mm_Bore.step | Márcio Pessoa | 2026-12-10 |
 | 23_l_plate_5_holes.step (sha256 c38dd6fc5132cee0d660daad78eda3a7928cc4ea2c5b04bbd97443312de6a90b) | Mechanical Parts/Mountings/Joining_plate/L_shaped_5_holes-Plate.step | hasecilu | 2026-12-10 |
+| 24_t8_housing_bracket.step (sha256 a40963b851c4d64dae6d251461883a02c3650b4467e4087b9250a65bb99f1b74) | Mechanical Parts/Mountings/T8_housing_bracket/T8_housing_bracket.step | hasecilu | 2026-12-10 |
 
 Author = the account that first committed that STEP file to FreeCAD-library (GitHub commit history).
