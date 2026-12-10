@@ -59,5 +59,6 @@ Only the STEP geometry was used; no FCStd or other feature-tree files were opene
 | 57_mgn9_rail.step (sha256 c33e31cbbc6fbf6b16464e6e2cd0bbc006961cbfd1ce7b96587fb1bc42d00c88) | Mechanical Parts/Bearings/linear_bearings/LinearSlide-MGN9-Rail.step | Adrian McEwen | 2026-12-10 |
 | 61_mgn9c_block.step (sha256 55b08cef12cda6706c5d42564a3fc5eee49754534d9fa5fc7aaf04f115fb3da6) | Mechanical Parts/Bearings/linear_bearings/LinearSlide-MGN9C.step | Adrian McEwen | 2026-12-10 |
 | 62_mgn9h_block.step (sha256 a625d005cc48c36eef5e348f52fb7e78ef37836926ca5998dca2eb9bcbbaad75) | Mechanical Parts/Bearings/linear_bearings/LinearSlide-MGN9H.step | Adrian McEwen | 2026-12-10 |
+| 63_sol_dir_a.step (sha256 2e9ff8fc84ed7d9cfbc8e46d029d8156c756c81e78b7e5e9e4cf0c72fc9ab525) | Generic objects/Scale Models/Sol Expert/1_87/Dir_A.step | BERSERK | 2026-12-10 |
 
 Author = the account that first committed that STEP file to FreeCAD-library (GitHub commit history).

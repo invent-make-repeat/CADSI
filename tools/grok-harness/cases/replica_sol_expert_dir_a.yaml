@@ -1,0 +1,98 @@
+id: replica_sol_expert_dir_a
+title: Sol Expert Dir_A 1:87 track-guide connector (plate, 3 pegs, cross hole)
+prompt: 'Start a new part and replace the placeholder completely. Build a small 1:87 scale track-guide connector as one solid
+  body named dira, in world coordinates. First the 1.8 mm thick plate: on the XY plane draw ONE closed outline of 8 curves
+  (6 lines and 2 arcs), exactly these, each its own call, in this order, copied as written (arc angles are degrees counter-clockwise,
+  the first arc is the long way round), then extrude it symmetrically with both=True and distance=1.8 (the TOTAL thickness,
+  so Z -0.9 to 0.9): from steve import Model; model = Model(); with model.sketch("plate_sk", on="XY") as s:; s.line("da_l1",
+  (1, 1.5), (-1, 1.5)); s.line("da_l2", (-1, 1.5), (-1, -1.9)); s.line("da_l3", (-1, -1.9), (0.123158922, -5.109129794));
+  s.arc("da_a4", (1, -6), 1.25, 134.545291743, 420.712447770); s.line("da_l5", (1.611491224, -4.909780534), (0.511227659,
+  -1.766068172)); s.arc("da_a6", (0.7, -1.7), 0.2, 90, 199.289465564); s.line("da_l7", (0.7, -1.5), (1, -1.5)); s.line("da_l8",
+  (1, -1.5), (1, 1.5)); model.extrude("plate", "plate_sk", distance=1.8, both=True, op="new", body="dira") and result = model.result().
+  Use exactly these numbers; no other features. Volume should be 28.9992 mm3, one solid, bounds X -1.0000 to 2.2500, Y -7.2500
+  to 1.5000, Z -0.9000 to 0.9000, with 2 CYLINDER and 8 PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Sol
+  Expert/1_87/Dir_A.step, first committed by BERSERK; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 63_sol_dir_a.step
+  sha256: 2e9ff8fc84ed7d9cfbc8e46d029d8156c756c81e78b7e5e9e4cf0c72fc9ab525
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Sol Expert/1_87/Dir_A.step
+  author: BERSERK
+reference: fixtures/replica/refs/63_sol_dir_a.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a small 1:87 scale track-guide connector as one
+    solid body named dira, in world coordinates. First the 1.8 mm thick plate: on the XY plane draw ONE closed outline of
+    8 curves (6 lines and 2 arcs), exactly these, each its own call, in this order, copied as written (arc angles are degrees
+    counter-clockwise, the first arc is the long way round), then extrude it symmetrically with both=True and distance=1.8
+    (the TOTAL thickness, so Z -0.9 to 0.9): from steve import Model; model = Model(); with model.sketch("plate_sk", on="XY")
+    as s:; s.line("da_l1", (1, 1.5), (-1, 1.5)); s.line("da_l2", (-1, 1.5), (-1, -1.9)); s.line("da_l3", (-1, -1.9), (0.123158922,
+    -5.109129794)); s.arc("da_a4", (1, -6), 1.25, 134.545291743, 420.712447770); s.line("da_l5", (1.611491224, -4.909780534),
+    (0.511227659, -1.766068172)); s.arc("da_a6", (0.7, -1.7), 0.2, 90, 199.289465564); s.line("da_l7", (0.7, -1.5), (1, -1.5));
+    s.line("da_l8", (1, -1.5), (1, 1.5)); model.extrude("plate", "plate_sk", distance=1.8, both=True, op="new", body="dira")
+    and result = model.result(). Use exactly these numbers; no other features. Volume should be 28.9992 mm3, one solid, bounds
+    X -1.0000 to 2.2500, Y -7.2500 to 1.5000, Z -0.9000 to 0.9000, with 2 CYLINDER and 8 PLANE faces; read them from the build.'
+- prompt: 'Add the three 1 mm diameter pegs as joined cylinders 1.7 mm long along Z (feature ids peg_top, peg_bottom, peg_lobe):
+    peg_top at (X, Y) = (0, 0) from Z 0.9 to 2.6, peg_bottom at (0, 0) from Z -2.6 to -0.9, and peg_lobe at (1, -6) from Z
+    -2.6 to -0.9: model.cylinder("peg_top", radius=0.5, height=1.7, at=(0, 0, 0.9), direction=(0, 0, 1), op="join", body="dira");
+    model.cylinder("peg_bottom", radius=0.5, height=1.7, at=(0, 0, -2.6), direction=(0, 0, 1), op="join", body="dira"); model.cylinder("peg_lobe",
+    radius=0.5, height=1.7, at=(1, -6, -2.6), direction=(0, 0, 1), op="join", body="dira"). Use exactly these numbers; no
+    other features. Volume should be 33.0047 mm3, one solid, with 5 CYLINDER and 11 PLANE faces; read them from the build.'
+- prompt: 'Drill the 1 mm diameter cross hole through the plate along X at Y = 0, Z = 0 as a cylinder cut from X = -2 to 2
+    (it only cuts the plate between X -1 and 1): model.cylinder("cross_hole", radius=0.5, height=4, at=(-2, 0, 0), direction=(1,
+    0, 0), op="cut", body="dira"). Use exactly these numbers; no other features. Volume should be 31.4339 mm3, one solid,
+    with 6 CYLINDER and 11 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a small 1:87 scale track-guide connector as one solid
+    body named dira, in world coordinates. First the 1.8 mm thick plate: on the XY plane draw ONE closed outline of 8 curves
+    (6 lines and 2 arcs), exactly these, each its own call, in this order, copied as written (arc angles are degrees counter-clockwise,
+    the first arc is the long way round), then extrude it symmetrically with both=True and distance=1.8 (the TOTAL thickness,
+    so Z -0.9 to 0.9): from steve import Model; model = Model(); with model.sketch("plate_sk", on="XY") as s:; s.line("da_l1",
+    (1, 1.5), (-1, 1.5)); s.line("da_l2", (-1, 1.5), (-1, -1.9)); s.line("da_l3", (-1, -1.9), (0.123158922, -5.109129794));
+    s.arc("da_a4", (1, -6), 1.25, 134.545291743, 420.712447770); s.line("da_l5", (1.611491224, -4.909780534), (0.511227659,
+    -1.766068172)); s.arc("da_a6", (0.7, -1.7), 0.2, 90, 199.289465564); s.line("da_l7", (0.7, -1.5), (1, -1.5)); s.line("da_l8",
+    (1, -1.5), (1, 1.5)); model.extrude("plate", "plate_sk", distance=1.8, both=True, op="new", body="dira") and result =
+    model.result(). Use exactly these numbers; no other features. Volume should be 28.9992 mm3, one solid, bounds X -1.0000
+    to 2.2500, Y -7.2500 to 1.5000, Z -0.9000 to 0.9000, with 2 CYLINDER and 8 PLANE faces; read them from the build.'
+  - 'Start a new part and replace the placeholder completely. Build a small 1:87 scale track-guide connector as one solid
+    body named dira, in world coordinates. First the 1.8 mm thick plate: on the XY plane draw ONE closed outline of 8 curves
+    (6 lines and 2 arcs), exactly these, each its own call, in this order, copied as written (arc angles are degrees counter-clockwise,
+    the first arc is the long way round), then extrude it symmetrically with both=True and distance=1.8 (the TOTAL thickness,
+    so Z -0.9 to 0.9): from steve import Model; model = Model(); with model.sketch("plate_sk", on="XY") as s:; s.line("da_l1",
+    (1, 1.5), (-1, 1.5)); s.line("da_l2", (-1, 1.5), (-1, -1.9)); s.line("da_l3", (-1, -1.9), (0.123158922, -5.109129794));
+    s.arc("da_a4", (1, -6), 1.25, 134.545291743, 420.712447770); s.line("da_l5", (1.611491224, -4.909780534), (0.511227659,
+    -1.766068172)); s.arc("da_a6", (0.7, -1.7), 0.2, 90, 199.289465564); s.line("da_l7", (0.7, -1.5), (1, -1.5)); s.line("da_l8",
+    (1, -1.5), (1, 1.5)); model.extrude("plate", "plate_sk", distance=1.8, both=True, op="new", body="dira") and result =
+    model.result(). Use exactly these numbers; no other features. Volume should be 28.9992 mm3, one solid, bounds X -1.0000
+    to 2.2500, Y -7.2500 to 1.5000, Z -0.9000 to 0.9000, with 2 CYLINDER and 8 PLANE faces; read them from the build.'
+  - 'Add the three 1 mm diameter pegs as joined cylinders 1.7 mm long along Z (feature ids peg_top, peg_bottom, peg_lobe):
+    peg_top at (X, Y) = (0, 0) from Z 0.9 to 2.6, peg_bottom at (0, 0) from Z -2.6 to -0.9, and peg_lobe at (1, -6) from Z
+    -2.6 to -0.9: model.cylinder("peg_top", radius=0.5, height=1.7, at=(0, 0, 0.9), direction=(0, 0, 1), op="join", body="dira");
+    model.cylinder("peg_bottom", radius=0.5, height=1.7, at=(0, 0, -2.6), direction=(0, 0, 1), op="join", body="dira"); model.cylinder("peg_lobe",
+    radius=0.5, height=1.7, at=(1, -6, -2.6), direction=(0, 0, 1), op="join", body="dira"). Use exactly these numbers; no
+    other features. Volume should be 33.0047 mm3, one solid, with 5 CYLINDER and 11 PLANE faces; read them from the build.'
+  - 'Drill the 1 mm diameter cross hole through the plate along X at Y = 0, Z = 0 as a cylinder cut from X = -2 to 2 (it only
+    cuts the plate between X -1 and 1): model.cylinder("cross_hole", radius=0.5, height=4, at=(-2, 0, 0), direction=(1, 0,
+    0), op="cut", body="dira"). Use exactly these numbers; no other features. Volume should be 31.4339 mm3, one solid, with
+    6 CYLINDER and 11 PLANE faces; read them from the build.'
+  - 'Add the three 1 mm diameter pegs as joined cylinders 1.7 mm long along Z (feature ids peg_top, peg_bottom, peg_lobe):
+    peg_top at (X, Y) = (0, 0) from Z 0.9 to 2.6, peg_bottom at (0, 0) from Z -2.6 to -0.9, and peg_lobe at (1, -6) from Z
+    -2.6 to -0.9: model.cylinder("peg_top", radius=0.5, height=1.7, at=(0, 0, 0.9), direction=(0, 0, 1), op="join", body="dira");
+    model.cylinder("peg_bottom", radius=0.5, height=1.7, at=(0, 0, -2.6), direction=(0, 0, 1), op="join", body="dira"); model.cylinder("peg_lobe",
+    radius=0.5, height=1.7, at=(1, -6, -2.6), direction=(0, 0, 1), op="join", body="dira"). Use exactly these numbers; no
+    other features. Volume should be 33.0047 mm3, one solid, with 5 CYLINDER and 11 PLANE faces; read them from the build.'
+  - 'Drill the 1 mm diameter cross hole through the plate along X at Y = 0, Z = 0 as a cylinder cut from X = -2 to 2 (it only
+    cuts the plate between X -1 and 1): model.cylinder("cross_hole", radius=0.5, height=4, at=(-2, 0, 0), direction=(1, 0,
+    0), op="cut", body="dira"). Use exactly these numbers; no other features. Volume should be 31.4339 mm3, one solid, with
+    6 CYLINDER and 11 PLANE faces; read them from the build.'
