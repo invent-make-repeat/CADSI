@@ -1,0 +1,67 @@
+id: replica_mixer_cabin_flashlight
+title: Cement mixer truck cabin flashlight bar (notched plate, 2 through holes)
+prompt: 'Start a new part and replace the placeholder completely. Build a cement-mixer truck cabin flashlight bar as one solid
+  body named flash, in world coordinates. First the 10 mm thick plate: on the XY plane draw ONE closed outline of 8 lines,
+  exactly these, each its own call, in this order, copied as written, then extrude it 10 in +Z (Z 0 to 10): from steve import
+  Model; model = Model(); with model.sketch("flash_sk", on="XY") as s:; s.line("fl_l1", (0, 0), (55, 0)); s.line("fl_l2",
+  (55, 0), (55, 10)); s.line("fl_l3", (55, 10), (30, 10)); s.line("fl_l4", (30, 10), (30, 5)); s.line("fl_l5", (30, 5), (25,
+  5)); s.line("fl_l6", (25, 5), (25, 10)); s.line("fl_l7", (25, 10), (0, 10)); s.line("fl_l8", (0, 10), (0, 0)); model.extrude("flash_plate",
+  "flash_sk", distance=10, op="new", body="flash") and result = model.result(). Use exactly these numbers; no other features.
+  Volume should be 5250.0000 mm3, one solid, bounds X 0.0000 to 55.0000, Y 0.0000 to 10.0000, Z 0.0000 to 10.0000, with 10
+  PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Cement
+  mixer truck/cabin_flashlight.stp, first committed by BERSERK (directory README credits Martijn Cramer); rebuilt from STEP
+  geometry only
+tags:
+- replica
+step_model:
+  path: 72_mix_cabin_flashlight.step
+  sha256: 9ad9efd4086472cff284000b03c391531e225427ccc2c01b01430a584661f5d5
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Cement mixer truck/cabin_flashlight.stp
+  author: BERSERK (directory README credits Martijn Cramer)
+reference: fixtures/replica/refs/72_mix_cabin_flashlight.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a cement-mixer truck cabin flashlight bar as one
+    solid body named flash, in world coordinates. First the 10 mm thick plate: on the XY plane draw ONE closed outline of
+    8 lines, exactly these, each its own call, in this order, copied as written, then extrude it 10 in +Z (Z 0 to 10): from
+    steve import Model; model = Model(); with model.sketch("flash_sk", on="XY") as s:; s.line("fl_l1", (0, 0), (55, 0)); s.line("fl_l2",
+    (55, 0), (55, 10)); s.line("fl_l3", (55, 10), (30, 10)); s.line("fl_l4", (30, 10), (30, 5)); s.line("fl_l5", (30, 5),
+    (25, 5)); s.line("fl_l6", (25, 5), (25, 10)); s.line("fl_l7", (25, 10), (0, 10)); s.line("fl_l8", (0, 10), (0, 0)); model.extrude("flash_plate",
+    "flash_sk", distance=10, op="new", body="flash") and result = model.result(). Use exactly these numbers; no other features.
+    Volume should be 5250.0000 mm3, one solid, bounds X 0.0000 to 55.0000, Y 0.0000 to 10.0000, Z 0.0000 to 10.0000, with
+    10 PLANE faces; read them from the build.'
+- prompt: 'Drill the two 2.5 mm diameter holes through the plate along Y at Z = 5, as cylinder cuts starting 1 mm outside
+    the Y = 0 face and running toward +Y (height 12), at X = 12.5 and X = 42.5 (feature ids hole_0 and hole_1): for i, x in
+    enumerate([12.5, 42.5]):; model.cylinder(f"hole_{i}", radius=1.25, height=12, at=(x, -1, 5), direction=(0, 1, 0), op="cut",
+    body="flash"). Use exactly these numbers; no other features. Volume should be 5151.8252 mm3, one solid, with 2 CYLINDER
+    and 10 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Drill the two 2.5 mm diameter holes through the plate along Y at Z = 5, as cylinder cuts starting 1 mm outside the Y
+    = 0 face and running toward +Y (height 12), at X = 12.5 and X = 42.5 (feature ids hole_0 and hole_1): for i, x in enumerate([12.5,
+    42.5]):; model.cylinder(f"hole_{i}", radius=1.25, height=12, at=(x, -1, 5), direction=(0, 1, 0), op="cut", body="flash").
+    Use exactly these numbers; no other features. Volume should be 5151.8252 mm3, one solid, with 2 CYLINDER and 10 PLANE
+    faces; read them from the build.'
+  - 'Start a new part and replace the placeholder completely. Build a cement-mixer truck cabin flashlight bar as one solid
+    body named flash, in world coordinates. First the 10 mm thick plate: on the XY plane draw ONE closed outline of 8 lines,
+    exactly these, each its own call, in this order, copied as written, then extrude it 10 in +Z (Z 0 to 10): from steve import
+    Model; model = Model(); with model.sketch("flash_sk", on="XY") as s:; s.line("fl_l1", (0, 0), (55, 0)); s.line("fl_l2",
+    (55, 0), (55, 10)); s.line("fl_l3", (55, 10), (30, 10)); s.line("fl_l4", (30, 10), (30, 5)); s.line("fl_l5", (30, 5),
+    (25, 5)); s.line("fl_l6", (25, 5), (25, 10)); s.line("fl_l7", (25, 10), (0, 10)); s.line("fl_l8", (0, 10), (0, 0)); model.extrude("flash_plate",
+    "flash_sk", distance=10, op="new", body="flash") and result = model.result(). Use exactly these numbers; no other features.
+    Volume should be 5250.0000 mm3, one solid, bounds X 0.0000 to 55.0000, Y 0.0000 to 10.0000, Z 0.0000 to 10.0000, with
+    10 PLANE faces; read them from the build.'
+  - 'Drill the two 2.5 mm diameter holes through the plate along Y at Z = 5, as cylinder cuts starting 1 mm outside the Y
+    = 0 face and running toward +Y (height 12), at X = 12.5 and X = 42.5 (feature ids hole_0 and hole_1): for i, x in enumerate([12.5,
+    42.5]):; model.cylinder(f"hole_{i}", radius=1.25, height=12, at=(x, -1, 5), direction=(0, 1, 0), op="cut", body="flash").
+    Use exactly these numbers; no other features. Volume should be 5151.8252 mm3, one solid, with 2 CYLINDER and 10 PLANE
+    faces; read them from the build.'
