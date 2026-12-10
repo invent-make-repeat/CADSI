@@ -1,0 +1,64 @@
+id: replica_sol_expert_dir_f
+title: Sol Expert Dir_F 1:87 clip pin (obround plate, 2 holes, peg)
+prompt: 'Start a new part and replace the placeholder completely. Build a small 1:87 scale clip pin as one solid body named
+  dirf, in world coordinates. First the 1 mm thick flat plate: on the XY plane draw ONE closed outline of 4 curves (2 lines
+  and 2 arcs), exactly these, each its own call, in this order, copied as written (arc angles are degrees counter-clockwise),
+  then extrude it 1 in +Z (Z 0 to 1): from steve import Model; model = Model(); with model.sketch("plate_sk", on="XY") as
+  s:; s.line("df_l1", (7.4, 1.25), (-7.4, 1.25)); s.arc("df_a2", (-7.4, 0), 1.25, 90, 270); s.line("df_l3", (-7.4, -1.25),
+  (7.4, -1.25)); s.arc("df_a4", (7.4, 0), 1.25, -90, 90); model.extrude("plate", "plate_sk", distance=1, op="new", body="dirf")
+  and result = model.result(). Use exactly these numbers; no other features. Volume should be 41.9087 mm3, one solid, bounds
+  X -8.6500 to 8.6500, Y -1.2500 to 1.2500, Z 0.0000 to 1.0000, with 2 CYLINDER and 4 PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Sol
+  Expert/1_87/Dir_F.step, first committed by BERSERK; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 65_sol_dir_f.step
+  sha256: 91593fe1055686bedf34a729feb27e6fa387beaa93edb81787136c4622de23ad
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Sol Expert/1_87/Dir_F.step
+  author: BERSERK
+reference: fixtures/replica/refs/65_sol_dir_f.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a small 1:87 scale clip pin as one solid body named
+    dirf, in world coordinates. First the 1 mm thick flat plate: on the XY plane draw ONE closed outline of 4 curves (2 lines
+    and 2 arcs), exactly these, each its own call, in this order, copied as written (arc angles are degrees counter-clockwise),
+    then extrude it 1 in +Z (Z 0 to 1): from steve import Model; model = Model(); with model.sketch("plate_sk", on="XY") as
+    s:; s.line("df_l1", (7.4, 1.25), (-7.4, 1.25)); s.arc("df_a2", (-7.4, 0), 1.25, 90, 270); s.line("df_l3", (-7.4, -1.25),
+    (7.4, -1.25)); s.arc("df_a4", (7.4, 0), 1.25, -90, 90); model.extrude("plate", "plate_sk", distance=1, op="new", body="dirf")
+    and result = model.result(). Use exactly these numbers; no other features. Volume should be 41.9087 mm3, one solid, bounds
+    X -8.6500 to 8.6500, Y -1.2500 to 1.2500, Z 0.0000 to 1.0000, with 2 CYLINDER and 4 PLANE faces; read them from the build.'
+- prompt: 'Drill the two 1 mm diameter holes through the end lobes as cylinder cuts concentric with the end arcs. Feature
+    ids are lowercase: for i, x in enumerate([-7.4, 7.4]):; model.cylinder(f"end_hole_{i}", radius=0.5, height=3, at=(x, 0,
+    -1), direction=(0, 0, 1), op="cut", body="dirf"). Use exactly these numbers; no other features. Volume should be 40.3379
+    mm3, one solid, with 4 CYLINDER and 4 PLANE faces; read them from the build.'
+- prompt: 'Add the 1 mm diameter peg below the plate as a joined cylinder at (X, Y) = (0, 0), 3 mm long from Z -3 to 0 (feature
+    id peg): model.cylinder("peg", radius=0.5, height=3, at=(0, 0, -3), direction=(0, 0, 1), op="join", body="dirf"). Use
+    exactly these numbers; no other features. Volume should be 42.6941 mm3, one solid, with 5 CYLINDER and 5 PLANE faces;
+    read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a small 1:87 scale clip pin as one solid body named dirf,
+    in world coordinates. First the 1 mm thick flat plate: on the XY plane draw ONE closed outline of 4 curves (2 lines and
+    2 arcs), exactly these, each its own call, in this order, copied as written (arc angles are degrees counter-clockwise),
+    then extrude it 1 in +Z (Z 0 to 1): from steve import Model; model = Model(); with model.sketch("plate_sk", on="XY") as
+    s:; s.line("df_l1", (7.4, 1.25), (-7.4, 1.25)); s.arc("df_a2", (-7.4, 0), 1.25, 90, 270); s.line("df_l3", (-7.4, -1.25),
+    (7.4, -1.25)); s.arc("df_a4", (7.4, 0), 1.25, -90, 90); model.extrude("plate", "plate_sk", distance=1, op="new", body="dirf")
+    and result = model.result(). Use exactly these numbers; no other features. Volume should be 41.9087 mm3, one solid, bounds
+    X -8.6500 to 8.6500, Y -1.2500 to 1.2500, Z 0.0000 to 1.0000, with 2 CYLINDER and 4 PLANE faces; read them from the build.'
+  - 'Drill the two 1 mm diameter holes through the end lobes as cylinder cuts concentric with the end arcs. Feature ids are
+    lowercase: for i, x in enumerate([-7.4, 7.4]):; model.cylinder(f"end_hole_{i}", radius=0.5, height=3, at=(x, 0, -1), direction=(0,
+    0, 1), op="cut", body="dirf"). Use exactly these numbers; no other features. Volume should be 40.3379 mm3, one solid,
+    with 4 CYLINDER and 4 PLANE faces; read them from the build.'
+  - 'Add the 1 mm diameter peg below the plate as a joined cylinder at (X, Y) = (0, 0), 3 mm long from Z -3 to 0 (feature
+    id peg): model.cylinder("peg", radius=0.5, height=3, at=(0, 0, -3), direction=(0, 0, 1), op="join", body="dirf"). Use
+    exactly these numbers; no other features. Volume should be 42.6941 mm3, one solid, with 5 CYLINDER and 5 PLANE faces;
+    read them from the build.'
