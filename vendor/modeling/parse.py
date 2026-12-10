@@ -37,6 +37,7 @@ FEATURE_KINDS.add("sheet_corner")
 FEATURE_KINDS.update({"sheet_rip", "sheet_form"})
 FEATURE_KINDS.update({"fill", "boundary_surface", "solidify"})  # Surface bodies (thicken is above).
 FEATURE_KINDS.add("boundary_fill")
+FEATURE_KINDS.update({"helix", "curve", "thread"})  # Construction curves (paths) and ISO threads.
 
 
 class NotSimple(Exception):

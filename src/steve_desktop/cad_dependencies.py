@@ -20,6 +20,7 @@ METHODS = {
     'sheet_base', 'sheet_flange', 'sheet_bend', 'sheet_cut', 'sheet_rip',
     'sheet_hem', 'sheet_jog', 'sheet_tab', 'sheet_corner', 'sheet_relief',
     'sheet_contour', 'sheet_form', 'constraint', 'dimension', 'add_component',
+    'helix', 'curve', 'thread',
 }
 MATH = {'sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'atan2', 'sqrt', 'hypot',
         'radians', 'degrees', 'floor', 'ceil', 'fabs', 'pow', 'pi', 'tau', 'e'}

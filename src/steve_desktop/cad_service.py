@@ -234,7 +234,19 @@ HOLE_NOTES = (
     "A countersink is a cone: its faces are named {id}.csk(i) and are of type CONE in cad_inspect; counterbore faces are {id}.cbore(i). "
     "Example: model.hole('h1', on='plate.top', points=[(-30, -15), (30, 15)], diameter=6, kind='countersink', csk_diameter=12, csk_angle=90). "
     "In plain CadQuery documents (import cadquery as cq) use .cskHole(diameter, cskDiameter, cskAngle) for a countersink "
-    "and .cboreHole(diameter, cboreDiameter, cboreDepth) for a counterbore, on the selected points. Model.hole(..., thread='M6') is only a label for hole tables; the hole stays a smooth cylinder at diameter (use the tap-drill size if you are modelling a tapped hole).")
+    "and .cboreHole(diameter, cboreDiameter, cboreDepth) for a counterbore, on the selected points. Model.hole(..., thread='M6') is only a label for hole tables; the hole stays a smooth cylinder at diameter (use the tap-drill size if you are modelling a tapped hole). For a real thread add model.thread after the hole (see THREADS).")
+THREAD_NOTES = (
+    "THREADS: model.thread(id, 'M5', on='<hole or shaft cylinder face>') cuts a real ISO metric thread (60 deg, flat roots): a hole at the tap-drill "
+    "(minor) diameter D - 1.0825*P gets an internal thread, a shaft at the major diameter an external one; on= also gives the axis, start and "
+    "length. Without on= give at=(axis point where it starts), direction=, length= and internal=True|False: model.cylinder('bore', radius=2.067, "
+    "height=6, at=(0, 0, -5), op='cut'); model.thread('m5', 'M5', at=(0, 0, -4.1), length=3.7, internal=True). Coarse pitch by default; fine as "
+    "'M8x1' or pitch=. modeled=False is a cosmetic thread (no geometry, recorded for drawings). Expect a small volume drop (an M5 x 3.7 mm "
+    "internal thread removes about 8.4 mm3) and BSPLINE thread faces; read both from the build. "
+    "HELICES: model.helix(id, pitch=, height= or turns=, radius=, at=, direction=, lefthand=, taper=) is a path curve with no body; it names "
+    "planes '<id>.start' (across the curve at its start, for a sweep profile) and '<id>.section' (through the axis). A coil spring or split ring: "
+    "model.helix('coil', pitch=0.9, height=1.6, radius=8.95); with model.sketch('w', on='coil.start') as s: s.circle('c', (0, 0), 0.45); "
+    "model.sweep('ring', 'w', 'coil'). model.curve(id, [(x, y, z), ...], kind='spline'|'polyline') is a general 3D path, swept the same way "
+    "(profile sketched on '<id>.start'). Never fake a thread or a helix with stacked rings or a flat torus.")
 
 
 REF_NOTES = (
@@ -295,10 +307,11 @@ METHOD_NOTES = {
     'box': PRIM_NOTES, 'cylinder': PRIM_NOTES, 'sphere': PRIM_NOTES, 'cone': PRIM_NOTES, 'torus': PRIM_NOTES, 'wedge': PRIM_NOTES,
     'combine': PRIM_NOTES, 'split': SPLIT_NOTES,
     'linear_pattern': PATTERN_NOTES, 'circular_pattern': PATTERN_NOTES, 'point_pattern': PATTERN_NOTES, 'mirror': PATTERN_NOTES,
-    'extrude': FLOW_NOTES, 'revolve': FLOW_NOTES, 'sweep': FLOW_NOTES, 'loft': FLOW_NOTES, 'sketch': FLOW_NOTES, 'thicken': FLOW_NOTES,
+    'extrude': FLOW_NOTES, 'revolve': FLOW_NOTES, 'sweep': FLOW_NOTES + ' ' + THREAD_NOTES, 'loft': FLOW_NOTES, 'sketch': FLOW_NOTES, 'thicken': FLOW_NOTES,
     'move': "move('m', 'plate', translate=(25, 0, 10)) moves a body (id or list of ids); rotate=(axis, degrees).",
+    'thread': THREAD_NOTES, 'helix': THREAD_NOTES, 'curve': THREAD_NOTES,
 }
-MODEL_NOTES = ' '.join([HOLE_NOTES, REF_NOTES, DIRECTION_NOTES, PRIM_NOTES, FLOW_NOTES, PATTERN_NOTES, SPLIT_NOTES])
+MODEL_NOTES = ' '.join([HOLE_NOTES, REF_NOTES, DIRECTION_NOTES, PRIM_NOTES, FLOW_NOTES, PATTERN_NOTES, SPLIT_NOTES, THREAD_NOTES])
 
 
 def feature_faces(geometry):
