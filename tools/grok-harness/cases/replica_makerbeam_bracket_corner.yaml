@@ -1,0 +1,68 @@
+id: replica_makerbeam_bracket_corner
+title: 'Replica: MakerBeam corner bracket'
+prompt: 'Start a new part and replace the placeholder completely. Build a MakerBeam corner bracket as one solid body named
+  bracket, an L-shaped wall 1.5 mm thick and 10 mm tall (Z from -5 to 5) with a rounded bend, in world coordinates. The outline
+  is one closed loop of 8 curves (6 lines and 2 arcs), exactly these, each its own call, in this order, copied as written)
+  on the XY plane: from steve import Model; model = Model(); with model.sketch("outline_sk", on="XY") as s:; s.line("l0",
+  (0, -32.6), (0, -2.5)); s.arc("a1", (-2.5, -2.5), 2.5, 0, 90); s.line("l2", (-2.5, 0), (-32.6, 0)); s.line("l3", (-32.6,
+  0), (-32.6, -1.5)); s.line("l4", (-32.6, -1.5), (-2.5, -1.5)); s.arc("a5", (-2.5, -2.5), 1, 0, 90); s.line("l6", (-1.5,
+  -2.5), (-1.5, -32.6)); s.line("l7", (-1.5, -32.6), (0, -32.6)); then model.extrude("body", "outline_sk", distance=10, both=True,
+  op="new", body="bracket") and result = model.result(). The extrude is symmetric, so distance=10 is the TOTAL height. Arc
+  angles are degrees counter-clockwise; do not change any number. Volume should be 944.2334 mm3, one solid, bounds X -32.6
+  to 0, Y -32.6 to 0, Z -5 to 5, with 2 CYLINDER faces and 8 PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Profiles EN/Makerbeam/makerbeam_bracket_corner.stp,
+  first committed by Benjamin Aigner; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 43_makerbeam_bracket_corner.step
+  sha256: 0bee9094a411022ef79624781992b4a67f4b53829069ca51682ea95fc8fd8fa3
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Profiles EN/Makerbeam/makerbeam_bracket_corner.stp
+  author: Benjamin Aigner
+reference: fixtures/replica/refs/43_makerbeam_bracket_corner.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a MakerBeam corner bracket as one solid body named
+    bracket, an L-shaped wall 1.5 mm thick and 10 mm tall (Z from -5 to 5) with a rounded bend, in world coordinates. The
+    outline is one closed loop of 8 curves (6 lines and 2 arcs), exactly these, each its own call, in this order, copied as
+    written) on the XY plane: from steve import Model; model = Model(); with model.sketch("outline_sk", on="XY") as s:; s.line("l0",
+    (0, -32.6), (0, -2.5)); s.arc("a1", (-2.5, -2.5), 2.5, 0, 90); s.line("l2", (-2.5, 0), (-32.6, 0)); s.line("l3", (-32.6,
+    0), (-32.6, -1.5)); s.line("l4", (-32.6, -1.5), (-2.5, -1.5)); s.arc("a5", (-2.5, -2.5), 1, 0, 90); s.line("l6", (-1.5,
+    -2.5), (-1.5, -32.6)); s.line("l7", (-1.5, -32.6), (0, -32.6)); then model.extrude("body", "outline_sk", distance=10,
+    both=True, op="new", body="bracket") and result = model.result(). The extrude is symmetric, so distance=10 is the TOTAL
+    height. Arc angles are degrees counter-clockwise; do not change any number. Volume should be 944.2334 mm3, one solid,
+    bounds X -32.6 to 0, Y -32.6 to 0, Z -5 to 5, with 2 CYLINDER faces and 8 PLANE faces; read them from the build.'
+- prompt: 'Drill four 3 mm diameter holes straight through the two walls as cylinder cuts on the bracket body, one cut each,
+    radius 1.5, height 4, centred on Z = 0. Two holes go through the wall at X = -1.5 to 0, along +X, starting at X = -2:
+    model.cylinder("hole_a0", radius=1.5, height=4, at=(-2, -17.6, 0), direction=(1, 0, 0), op="cut", body="bracket") and
+    the same as "hole_a1" with at=(-2, -27.6, 0). Two holes go through the wall at Y = -1.5 to 0, along +Y, starting at Y
+    = -2: model.cylinder("hole_b0", radius=1.5, height=4, at=(-17.6, -2, 0), direction=(0, 1, 0), op="cut", body="bracket")
+    and the same as "hole_b1" with at=(-27.6, -2, 0). Feature ids must be lowercase. No chamfers or fillets, no other features.
+    Volume should be 901.822 mm3, one solid, with 6 CYLINDER and 8 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a MakerBeam corner bracket as one solid body named bracket,
+    an L-shaped wall 1.5 mm thick and 10 mm tall (Z from -5 to 5) with a rounded bend, in world coordinates. The outline is
+    one closed loop of 8 curves (6 lines and 2 arcs), exactly these, each its own call, in this order, copied as written)
+    on the XY plane: from steve import Model; model = Model(); with model.sketch("outline_sk", on="XY") as s:; s.line("l0",
+    (0, -32.6), (0, -2.5)); s.arc("a1", (-2.5, -2.5), 2.5, 0, 90); s.line("l2", (-2.5, 0), (-32.6, 0)); s.line("l3", (-32.6,
+    0), (-32.6, -1.5)); s.line("l4", (-32.6, -1.5), (-2.5, -1.5)); s.arc("a5", (-2.5, -2.5), 1, 0, 90); s.line("l6", (-1.5,
+    -2.5), (-1.5, -32.6)); s.line("l7", (-1.5, -32.6), (0, -32.6)); then model.extrude("body", "outline_sk", distance=10,
+    both=True, op="new", body="bracket") and result = model.result(). The extrude is symmetric, so distance=10 is the TOTAL
+    height. Arc angles are degrees counter-clockwise; do not change any number. Volume should be 944.2334 mm3, one solid,
+    bounds X -32.6 to 0, Y -32.6 to 0, Z -5 to 5, with 2 CYLINDER faces and 8 PLANE faces; read them from the build.'
+  - 'Drill four 3 mm diameter holes straight through the two walls as cylinder cuts on the bracket body, one cut each, radius
+    1.5, height 4, centred on Z = 0. Two holes go through the wall at X = -1.5 to 0, along +X, starting at X = -2: model.cylinder("hole_a0",
+    radius=1.5, height=4, at=(-2, -17.6, 0), direction=(1, 0, 0), op="cut", body="bracket") and the same as "hole_a1" with
+    at=(-2, -27.6, 0). Two holes go through the wall at Y = -1.5 to 0, along +Y, starting at Y = -2: model.cylinder("hole_b0",
+    radius=1.5, height=4, at=(-17.6, -2, 0), direction=(0, 1, 0), op="cut", body="bracket") and the same as "hole_b1" with
+    at=(-27.6, -2, 0). Feature ids must be lowercase. No chamfers or fillets, no other features. Volume should be 901.822
+    mm3, one solid, with 6 CYLINDER and 8 PLANE faces; read them from the build.'

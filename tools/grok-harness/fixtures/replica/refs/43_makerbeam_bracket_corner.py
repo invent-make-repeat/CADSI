@@ -1,0 +1,17 @@
+from steve import Model
+model = Model()
+with model.sketch("outline_sk", on="XY") as s:
+    s.line("l0", (0, -32.6), (0, -2.5))
+    s.arc("a1", (-2.5, -2.5), 2.5, 0, 90)
+    s.line("l2", (-2.5, 0), (-32.6, 0))
+    s.line("l3", (-32.6, 0), (-32.6, -1.5))
+    s.line("l4", (-32.6, -1.5), (-2.5, -1.5))
+    s.arc("a5", (-2.5, -2.5), 1, 0, 90)
+    s.line("l6", (-1.5, -2.5), (-1.5, -32.6))
+    s.line("l7", (-1.5, -32.6), (0, -32.6))
+model.extrude("body", "outline_sk", distance=10, both=True, op="new", body="bracket")
+model.cylinder("hole_a0", radius=1.5, height=4, at=(-2, -17.6, 0), direction=(1, 0, 0), op="cut", body="bracket")
+model.cylinder("hole_a1", radius=1.5, height=4, at=(-2, -27.6, 0), direction=(1, 0, 0), op="cut", body="bracket")
+model.cylinder("hole_b0", radius=1.5, height=4, at=(-17.6, -2, 0), direction=(0, 1, 0), op="cut", body="bracket")
+model.cylinder("hole_b1", radius=1.5, height=4, at=(-27.6, -2, 0), direction=(0, 1, 0), op="cut", body="bracket")
+result = model.result()
