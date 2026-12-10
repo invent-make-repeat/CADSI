@@ -1,0 +1,22 @@
+from steve import Model
+import math
+model = Model()
+with model.sketch("profile", on="XZ") as s:
+    s.polyline("outline", [(-10, -14), (10, -14), (10, -8), (18.119501187, -4.905860303), (17.900133437, 4.983930140), (2.75, 10), (-2.75, 10), (-17.900133437, 4.983930140), (-18.119501187, -4.905860303), (-10, -8)], closed=True)
+model.extrude("holder", "profile", distance=10, direction=(0, -1, 0))
+model.cylinder("boss1", radius=5.25, height=10, at=(-16.25, 0, 0), direction=(0, -1, 0), op="join")
+model.cylinder("boss2", radius=5.25, height=10, at=(16.25, 0, 0), direction=(0, -1, 0), op="join")
+model.cylinder("bore", radius=4, height=12, at=(0, 1, 0), direction=(0, -1, 0), op="cut")
+model.box("slit", length=1.2, width=10, height=14, at=(0, -5, -7), centered=True, op="cut")
+model.cone("chamfer1", radius1=4.2, radius2=4, height=0.2, at=(0, 0, 0), direction=(0, -1, 0), op="cut")
+model.cone("chamfer2", radius1=4.2, radius2=4, height=0.2, at=(0, -10, 0), direction=(0, 1, 0), op="cut")
+model.cylinder("side_hole1", radius=2.75, height=12, at=(-16.25, 1, 0), direction=(0, -1, 0), op="cut")
+model.cylinder("side_hole2", radius=2.75, height=12, at=(16.25, 1, 0), direction=(0, -1, 0), op="cut")
+model.cone("csink1a", radius1=3.5, radius2=2.75, height=0.75, at=(-16.25, 0, 0), direction=(0, -1, 0), op="cut")
+model.cone("csink1b", radius1=3.5, radius2=2.75, height=0.75, at=(-16.25, -10, 0), direction=(0, 1, 0), op="cut")
+model.cone("csink2a", radius1=3.5, radius2=2.75, height=0.75, at=(16.25, 0, 0), direction=(0, -1, 0), op="cut")
+model.cone("csink2b", radius1=3.5, radius2=2.75, height=0.75, at=(16.25, -10, 0), direction=(0, 1, 0), op="cut")
+model.cylinder("clamp_screw", radius=2, height=22, at=(-11, -5, -11), direction=(1, 0, 0), op="cut")
+model.cone("chamfer_outer1", radius1=2.5, radius2=2, height=0.5, at=(-10, -5, -11), direction=(1, 0, 0), op="cut")
+model.cone("chamfer_outer2", radius1=2.5, radius2=2, height=0.5, at=(10, -5, -11), direction=(-1, 0, 0), op="cut")
+result = model.result()

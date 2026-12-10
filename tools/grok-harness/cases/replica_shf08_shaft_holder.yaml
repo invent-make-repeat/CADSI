@@ -1,0 +1,76 @@
+id: replica_shf08_shaft_holder
+title: 'Replica: SHF08 shaft holder (tangent outline, bosses, slit, chamfers)'
+prompt: 'Start a new part and replace the placeholder completely. Build a shaft holder as one body named holder, in world
+  coordinates. Draw one closed polyline on the XZ plane (sketch coordinates there are world X and Z) through these 10 points
+  in order: (-10, -14), (10, -14), (10, -8), (18.119501187, -4.905860303), (17.900133437, 4.983930140), (2.75, 10), (-2.75,
+  10), (-17.900133437, 4.983930140), (-18.119501187, -4.905860303), (-10, -8). Extrude it 10 mm toward -Y, so Y spans -10
+  to 0 (the XZ plane normal is -Y, so a plain one-sided extrude of 10 goes that way), body holder. Then join two round bosses
+  to the holder body: cylinders of radius 5.25 and height 10, direction (0, -1, 0), at (-16.25, 0, 0) and (16.25, 0, 0) (a
+  cylinder rises along its direction from its at point; they round the outer ends). Volume should be 7171.4447 mm3, one solid,
+  bounds X -21.5 to 21.5, Y -10 to 0, Z -14 to 10; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Mountings/SHF08/SHF08.step,
+  first committed by hasecilu; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 25_shf08.step
+  sha256: 1f23fb4d766f0d7424bd1200c30c0d92117da96d4ada4fc320bfe8913e67d7dd
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Mountings/SHF08/SHF08.step
+  author: hasecilu
+reference: fixtures/replica/refs/25_shf08.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a shaft holder as one body named holder, in world
+    coordinates. Draw one closed polyline on the XZ plane (sketch coordinates there are world X and Z) through these 10 points
+    in order: (-10, -14), (10, -14), (10, -8), (18.119501187, -4.905860303), (17.900133437, 4.983930140), (2.75, 10), (-2.75,
+    10), (-17.900133437, 4.983930140), (-18.119501187, -4.905860303), (-10, -8). Extrude it 10 mm toward -Y, so Y spans -10
+    to 0 (the XZ plane normal is -Y, so a plain one-sided extrude of 10 goes that way), body holder. Then join two round bosses
+    to the holder body: cylinders of radius 5.25 and height 10, direction (0, -1, 0), at (-16.25, 0, 0) and (16.25, 0, 0)
+    (a cylinder rises along its direction from its at point; they round the outer ends). Volume should be 7171.4447 mm3, one
+    solid, bounds X -21.5 to 21.5, Y -10 to 0, Z -14 to 10; read them from the build.'
+- prompt: 'Machine the centre clamp, cuts on the holder body. 1) A through bore along Y: a cylinder of radius 4 and height
+    12 at (0, 1, 0), direction (0, -1, 0). 2) A slit down to the base: a box 1.2 (X) x 10 (Y) x 14 (Z) centred at (0, -5,
+    -7) (so Z -14 to 0, X -0.6 to 0.6), which splits the base into two feet. 3) A 0.2 mm x 45 degree chamfer on the bore at
+    both faces as cone cuts: a cone with radius1 4.2, radius2 4, height 0.2 at (0, 0, 0), direction (0, -1, 0), and another
+    at (0, -10, 0), direction (0, 1, 0). Volume should be 6547.6354 mm3, one solid; read it from the build.'
+- prompt: 'Cut the two side mounting holes, on the holder body, at (X, Z) = (-16.25, 0) and (16.25, 0): each a cylinder of
+    radius 2.75 and height 12 at (X, 1, 0), direction (0, -1, 0), plus a 0.75 mm x 45 degree countersink on each face as cone
+    cuts: a cone with radius1 3.5, radius2 2.75, height 0.75 at (X, 0, 0), direction (0, -1, 0), and another at (X, -10, 0),
+    direction (0, 1, 0). Volume should be 6051.2637 mm3, one solid; read it from the build.'
+- prompt: 'Finally cut the clamp-screw hole across the two feet, on the holder body: a cylinder of radius 2 and height 22
+    at (-11, -5, -11), direction (1, 0, 0) (it runs through both feet and the slit), with a 0.5 mm x 45 degree chamfer at
+    each outer foot face as cone cuts: a cone with radius1 2.5, radius2 2, height 0.5 at (-10, -5, -11), direction (1, 0,
+    0), and another at (10, -5, -11), direction (-1, 0, 0). No fillets. Volume should be 5811.6126 mm3, one solid, bounds
+    X -21.5 to 21.5; read it from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a shaft holder as one body named holder, in world coordinates.
+    Draw one closed polyline on the XZ plane (sketch coordinates there are world X and Z) through these 10 points in order:
+    (-10, -14), (10, -14), (10, -8), (18.119501187, -4.905860303), (17.900133437, 4.983930140), (2.75, 10), (-2.75, 10), (-17.900133437,
+    4.983930140), (-18.119501187, -4.905860303), (-10, -8). Extrude it 10 mm toward -Y, so Y spans -10 to 0 (the XZ plane
+    normal is -Y, so a plain one-sided extrude of 10 goes that way), body holder. Then join two round bosses to the holder
+    body: cylinders of radius 5.25 and height 10, direction (0, -1, 0), at (-16.25, 0, 0) and (16.25, 0, 0) (a cylinder rises
+    along its direction from its at point; they round the outer ends). Volume should be 7171.4447 mm3, one solid, bounds X
+    -21.5 to 21.5, Y -10 to 0, Z -14 to 10; read them from the build.'
+  - 'Machine the centre clamp, cuts on the holder body. 1) A through bore along Y: a cylinder of radius 4 and height 12 at
+    (0, 1, 0), direction (0, -1, 0). 2) A slit down to the base: a box 1.2 (X) x 10 (Y) x 14 (Z) centred at (0, -5, -7) (so
+    Z -14 to 0, X -0.6 to 0.6), which splits the base into two feet. 3) A 0.2 mm x 45 degree chamfer on the bore at both faces
+    as cone cuts: a cone with radius1 4.2, radius2 4, height 0.2 at (0, 0, 0), direction (0, -1, 0), and another at (0, -10,
+    0), direction (0, 1, 0). Volume should be 6547.6354 mm3, one solid; read it from the build.'
+  - 'Cut the two side mounting holes, on the holder body, at (X, Z) = (-16.25, 0) and (16.25, 0): each a cylinder of radius
+    2.75 and height 12 at (X, 1, 0), direction (0, -1, 0), plus a 0.75 mm x 45 degree countersink on each face as cone cuts:
+    a cone with radius1 3.5, radius2 2.75, height 0.75 at (X, 0, 0), direction (0, -1, 0), and another at (X, -10, 0), direction
+    (0, 1, 0). Volume should be 6051.2637 mm3, one solid; read it from the build.'
+  - 'Finally cut the clamp-screw hole across the two feet, on the holder body: a cylinder of radius 2 and height 22 at (-11,
+    -5, -11), direction (1, 0, 0) (it runs through both feet and the slit), with a 0.5 mm x 45 degree chamfer at each outer
+    foot face as cone cuts: a cone with radius1 2.5, radius2 2, height 0.5 at (-10, -5, -11), direction (1, 0, 0), and another
+    at (10, -5, -11), direction (-1, 0, 0). No fillets. Volume should be 5811.6126 mm3, one solid, bounds X -21.5 to 21.5;
+    read it from the build.'
