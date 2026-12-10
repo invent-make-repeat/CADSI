@@ -1,0 +1,77 @@
+id: replica_heat_sink_8x6x5
+title: 'Replica: finned heat sink 8x6x5'
+prompt: 'Start a new part and replace the placeholder completely. Build a small heat sink as one solid body named sink, in
+  world coordinates: a finned profile extruded along X, 8 mm long (X -4 to 4). On a YZ plane placed at X = -4 (model.plane
+  with on="YZ", offset=-4; the sketch coordinates are world Y and Z) draw ONE closed outline of 20 curves (11 lines and 9
+  arcs), exactly these, each its own call, in this order, copied as written, then extrude it 8 mm in +X: from steve import
+  Model; model = Model(); model.plane("hs_plane", on="YZ", offset=-4); with model.sketch("hs_sk", on="hs_plane") as s:; s.line("hs_l1",
+  (3.19, 4.73), (3.19, 0)); s.line("hs_l2", (3.19, 0), (-3.19, 0)); s.line("hs_l3", (-3.19, 0), (-3.19, 4.73)); s.arc("hs_a4",
+  (-3.09, 4.73), 0.1, 90, 180); s.line("hs_l5", (-3.09, 4.83), (-2.599254615, 4.83)); s.arc("hs_a6", (-2.599254615, 4.73),
+  0.1, 7, 90); s.line("hs_l7", (-2.5, 4.742186934), (-2.112960111, 1.59)); s.arc("hs_a8", (-1.737960111, 1.651441029), 0.38,
+  -170.695175481, -9.304824519); s.line("hs_l9", (-1.362960111, 1.59), (-0.977960111, 4.725573375)); s.arc("hs_a10", (-0.867960111,
+  4.695640116), 0.114, 15.222757035, 164.777242965); s.line("hs_l11", (-0.757960111, 4.725573375), (-0.372960111, 1.59));
+  s.arc("hs_a12", (0, 1.662806286), 0.38, -168.954090162, -11.045909838); s.line("hs_l13", (0.372960111, 1.59), (0.757960111,
+  4.725573375)); s.arc("hs_a14", (0.867960111, 4.695640116), 0.114, 15.222757035, 164.777242965); s.line("hs_l15", (0.977960111,
+  4.725573375), (1.362960111, 1.59)); s.arc("hs_a16", (1.737960111, 1.651441029), 0.38, -170.695175481, -9.304824519); s.line("hs_l17",
+  (2.112960111, 1.59), (2.5, 4.742186934)); s.arc("hs_a18", (2.599254615, 4.73), 0.1, 90, 173); s.line("hs_l19", (2.599254615,
+  4.83), (3.09, 4.83)); s.arc("hs_a20", (3.09, 4.73), 0.1, 0, 90); model.extrude("fins", "hs_sk", distance=8, op="new", body="sink")
+  and result = model.result(). Use exactly these numbers; no other features. Volume should be 152.9269 mm3, one solid, bounds
+  X -4.0000 to 4.0000, Y -3.1900 to 3.1900, Z 0.0000 to 4.8300, with 9 CYLINDER and 13 PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Electronics Parts/Heatsinks/heat-sink-8x6x5.step,
+  first committed by berserkdesign; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 54_heat_sink_8x6x5.step
+  sha256: 505f80e8b48b64a4aca728da6ede876083a68ca8982100f735d722968140115b
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Electronics Parts/Heatsinks/heat-sink-8x6x5.step
+  author: berserkdesign
+reference: fixtures/replica/refs/54_heat_sink_8x6x5.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a small heat sink as one solid body named sink,
+    in world coordinates: a finned profile extruded along X, 8 mm long (X -4 to 4). On a YZ plane placed at X = -4 (model.plane
+    with on="YZ", offset=-4; the sketch coordinates are world Y and Z) draw ONE closed outline of 20 curves (11 lines and
+    9 arcs), exactly these, each its own call, in this order, copied as written, then extrude it 8 mm in +X: from steve import
+    Model; model = Model(); model.plane("hs_plane", on="YZ", offset=-4); with model.sketch("hs_sk", on="hs_plane") as s:;
+    s.line("hs_l1", (3.19, 4.73), (3.19, 0)); s.line("hs_l2", (3.19, 0), (-3.19, 0)); s.line("hs_l3", (-3.19, 0), (-3.19,
+    4.73)); s.arc("hs_a4", (-3.09, 4.73), 0.1, 90, 180); s.line("hs_l5", (-3.09, 4.83), (-2.599254615, 4.83)); s.arc("hs_a6",
+    (-2.599254615, 4.73), 0.1, 7, 90); s.line("hs_l7", (-2.5, 4.742186934), (-2.112960111, 1.59)); s.arc("hs_a8", (-1.737960111,
+    1.651441029), 0.38, -170.695175481, -9.304824519); s.line("hs_l9", (-1.362960111, 1.59), (-0.977960111, 4.725573375));
+    s.arc("hs_a10", (-0.867960111, 4.695640116), 0.114, 15.222757035, 164.777242965); s.line("hs_l11", (-0.757960111, 4.725573375),
+    (-0.372960111, 1.59)); s.arc("hs_a12", (0, 1.662806286), 0.38, -168.954090162, -11.045909838); s.line("hs_l13", (0.372960111,
+    1.59), (0.757960111, 4.725573375)); s.arc("hs_a14", (0.867960111, 4.695640116), 0.114, 15.222757035, 164.777242965); s.line("hs_l15",
+    (0.977960111, 4.725573375), (1.362960111, 1.59)); s.arc("hs_a16", (1.737960111, 1.651441029), 0.38, -170.695175481, -9.304824519);
+    s.line("hs_l17", (2.112960111, 1.59), (2.5, 4.742186934)); s.arc("hs_a18", (2.599254615, 4.73), 0.1, 90, 173); s.line("hs_l19",
+    (2.599254615, 4.83), (3.09, 4.83)); s.arc("hs_a20", (3.09, 4.73), 0.1, 0, 90); model.extrude("fins", "hs_sk", distance=8,
+    op="new", body="sink") and result = model.result(). Use exactly these numbers; no other features. Volume should be 152.9269
+    mm3, one solid, bounds X -4.0000 to 4.0000, Y -3.1900 to 3.1900, Z 0.0000 to 4.8300, with 9 CYLINDER and 13 PLANE faces;
+    read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a small heat sink as one solid body named sink, in world
+    coordinates: a finned profile extruded along X, 8 mm long (X -4 to 4). On a YZ plane placed at X = -4 (model.plane with
+    on="YZ", offset=-4; the sketch coordinates are world Y and Z) draw ONE closed outline of 20 curves (11 lines and 9 arcs),
+    exactly these, each its own call, in this order, copied as written, then extrude it 8 mm in +X: from steve import Model;
+    model = Model(); model.plane("hs_plane", on="YZ", offset=-4); with model.sketch("hs_sk", on="hs_plane") as s:; s.line("hs_l1",
+    (3.19, 4.73), (3.19, 0)); s.line("hs_l2", (3.19, 0), (-3.19, 0)); s.line("hs_l3", (-3.19, 0), (-3.19, 4.73)); s.arc("hs_a4",
+    (-3.09, 4.73), 0.1, 90, 180); s.line("hs_l5", (-3.09, 4.83), (-2.599254615, 4.83)); s.arc("hs_a6", (-2.599254615, 4.73),
+    0.1, 7, 90); s.line("hs_l7", (-2.5, 4.742186934), (-2.112960111, 1.59)); s.arc("hs_a8", (-1.737960111, 1.651441029), 0.38,
+    -170.695175481, -9.304824519); s.line("hs_l9", (-1.362960111, 1.59), (-0.977960111, 4.725573375)); s.arc("hs_a10", (-0.867960111,
+    4.695640116), 0.114, 15.222757035, 164.777242965); s.line("hs_l11", (-0.757960111, 4.725573375), (-0.372960111, 1.59));
+    s.arc("hs_a12", (0, 1.662806286), 0.38, -168.954090162, -11.045909838); s.line("hs_l13", (0.372960111, 1.59), (0.757960111,
+    4.725573375)); s.arc("hs_a14", (0.867960111, 4.695640116), 0.114, 15.222757035, 164.777242965); s.line("hs_l15", (0.977960111,
+    4.725573375), (1.362960111, 1.59)); s.arc("hs_a16", (1.737960111, 1.651441029), 0.38, -170.695175481, -9.304824519); s.line("hs_l17",
+    (2.112960111, 1.59), (2.5, 4.742186934)); s.arc("hs_a18", (2.599254615, 4.73), 0.1, 90, 173); s.line("hs_l19", (2.599254615,
+    4.83), (3.09, 4.83)); s.arc("hs_a20", (3.09, 4.73), 0.1, 0, 90); model.extrude("fins", "hs_sk", distance=8, op="new",
+    body="sink") and result = model.result(). Use exactly these numbers; no other features. Volume should be 152.9269 mm3,
+    one solid, bounds X -4.0000 to 4.0000, Y -3.1900 to 3.1900, Z 0.0000 to 4.8300, with 9 CYLINDER and 13 PLANE faces; read
+    them from the build.'
