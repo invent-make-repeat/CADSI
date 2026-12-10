@@ -1,0 +1,57 @@
+id: replica_lego_brick_2x2
+title: 'Replica: 2x2 building brick'
+prompt: 'Start a new part and replace the placeholder completely. Build a 2x2 toy building brick as one body named brick,
+  in world coordinates (a box is centred on its at point; a cylinder has its bottom centre on at and rises along its direction).
+  A hollow shell: a box 16 x 16 x 9.6 (X, Y, Z) centred at (8, 8, 4.8), then cut the underside cavity with a box 12.8 x 12.8
+  x 8 centred at (8, 8, 4) as a cut on the brick body (open on the bottom, ceiling at Z = 8). Volume should be 1146.88 mm3,
+  one solid, bounds X 0 to 16, Y 0 to 16, Z 0 to 9.6; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/lego_brick.step,
+  first committed by nicoguaro; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 21_lego_brick.step
+  sha256: 4792f7fa9c308d08fa5cabf0835466b501be4bd6ff09153da7449f682daae3e4
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/lego_brick.step
+  author: nicoguaro
+reference: fixtures/replica/refs/21_lego_brick.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a 2x2 toy building brick as one body named brick,
+    in world coordinates (a box is centred on its at point; a cylinder has its bottom centre on at and rises along its direction).
+    A hollow shell: a box 16 x 16 x 9.6 (X, Y, Z) centred at (8, 8, 4.8), then cut the underside cavity with a box 12.8 x
+    12.8 x 8 centred at (8, 8, 4) as a cut on the brick body (open on the bottom, ceiling at Z = 8). Volume should be 1146.88
+    mm3, one solid, bounds X 0 to 16, Y 0 to 16, Z 0 to 9.6; read them from the build.'
+- prompt: 'Add the centre tube inside the cavity, on the brick body: join a cylinder of radius 3.635 and height 8 at (8, 8,
+    0) direction (0, 0, 1), then cut a bore of radius 2.4 and height 8 at (8, 8, 0) direction (0, 0, 1) through it (the bore
+    is blind, ending at the cavity ceiling Z = 8). Volume should be 1334.2 mm3, one solid; read it from the build.'
+- prompt: 'Add the four studs on top, joined to the brick body: cylinders of radius 2.4 and height 1.6, direction (0, 0, 1),
+    at (4, 4, 9.6), (12, 4, 9.6), (12, 12, 9.6) and (4, 12, 9.6). Volume should be 1450.0116 mm3, one solid, bounds Z 0 to
+    11.2; read them from the build.'
+- prompt: 'Finally cut a small blind hole up from the cavity ceiling under each stud: four cylinders of radius 1.2 and height
+    1.6, direction (0, 0, 1), at (4, 4, 8), (12, 4, 8), (12, 12, 8) and (4, 12, 8), cut on the brick body. No fillets or chamfers.
+    Volume should be 1421.0587 mm3, one solid, with 10 CYLINDER and 21 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a 2x2 toy building brick as one body named brick, in world
+    coordinates (a box is centred on its at point; a cylinder has its bottom centre on at and rises along its direction).
+    A hollow shell: a box 16 x 16 x 9.6 (X, Y, Z) centred at (8, 8, 4.8), then cut the underside cavity with a box 12.8 x
+    12.8 x 8 centred at (8, 8, 4) as a cut on the brick body (open on the bottom, ceiling at Z = 8). Volume should be 1146.88
+    mm3, one solid, bounds X 0 to 16, Y 0 to 16, Z 0 to 9.6; read them from the build.'
+  - 'Add the centre tube inside the cavity, on the brick body: join a cylinder of radius 3.635 and height 8 at (8, 8, 0) direction
+    (0, 0, 1), then cut a bore of radius 2.4 and height 8 at (8, 8, 0) direction (0, 0, 1) through it (the bore is blind,
+    ending at the cavity ceiling Z = 8). Volume should be 1334.2 mm3, one solid; read it from the build.'
+  - 'Add the four studs on top, joined to the brick body: cylinders of radius 2.4 and height 1.6, direction (0, 0, 1), at
+    (4, 4, 9.6), (12, 4, 9.6), (12, 12, 9.6) and (4, 12, 9.6). Volume should be 1450.0116 mm3, one solid, bounds Z 0 to 11.2;
+    read them from the build.'
+  - 'Finally cut a small blind hole up from the cavity ceiling under each stud: four cylinders of radius 1.2 and height 1.6,
+    direction (0, 0, 1), at (4, 4, 8), (12, 4, 8), (12, 12, 8) and (4, 12, 8), cut on the brick body. No fillets or chamfers.
+    Volume should be 1421.0587 mm3, one solid, with 10 CYLINDER and 21 PLANE faces; read them from the build.'
