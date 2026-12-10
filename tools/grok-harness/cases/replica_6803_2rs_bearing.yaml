@@ -1,0 +1,77 @@
+id: replica_6803_2rs_bearing
+title: 'Replica: 6803-2RS sealed ball bearing'
+prompt: 'Start a new part and replace the placeholder completely. Build a 6803 sealed ball-bearing as one solid body named
+  bearing, in world coordinates, by revolving a rectangle about the world Z axis: draw it on the XZ plane (sketch coordinates
+  there are world X = radius and Z) as a rectangle from (8.5, -2.5) to (13, 2.5) and revolve it 360 degrees with axis="Z",
+  body bearing. Volume should be 1519.7454 mm3, one solid, bounds X and Y -13 to 13, Z -2.5 to 2.5; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Bearings/Ball
+  Bearings/6803-2RS_Ball_Bearing.step, first committed by WaalerThomas; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 33_6803_2rs.step
+  sha256: 5bb8e8399e72e0c72215216a11ddd07b1c2741d993429456824dc1a10f4d4551
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Bearings/Ball Bearings/6803-2RS_Ball_Bearing.step
+  author: WaalerThomas
+reference: fixtures/replica/refs/33_6803_2rs.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a 6803 sealed ball-bearing as one solid body named
+    bearing, in world coordinates, by revolving a rectangle about the world Z axis: draw it on the XZ plane (sketch coordinates
+    there are world X = radius and Z) as a rectangle from (8.5, -2.5) to (13, 2.5) and revolve it 360 degrees with axis="Z",
+    body bearing. Volume should be 1519.7454 mm3, one solid, bounds X and Y -13 to 13, Z -2.5 to 2.5; read them from the build.'
+- prompt: 'Chamfer the four edges (bore and outside, top and bottom) 0.25 mm x 45 degrees as revolved cuts on the bearing
+    body. On the XZ plane draw four closed polylines in one sketch: (8.5, 2.25), (8.75, 2.5), (8.5, 2.5); (8.5, -2.25), (8.75,
+    -2.5), (8.5, -2.5); (12.75, 2.5), (13.25, 2), (13.25, 2.5); (12.75, -2.5), (13.25, -2), (13.25, -2.5). Revolve all four
+    360 degrees about Z (axis="Z") as a cut on the bearing body. Volume should be 1511.3024 mm3, one solid; read it from the
+    build.'
+- prompt: 'Cut the two seal recesses, each a 45 degree sided annular groove 0.25 mm deep, as revolved cuts on the bearing
+    body. On the XZ plane draw two closed polylines in one sketch: (9.75, 2.5), (10, 2.25), (11.75, 2.25), (12, 2.5) and (9.75,
+    -2.5), (10, -2.25), (11.75, -2.25), (12, -2.5), and revolve both 360 degrees about Z (axis="Z") as a cut on the bearing
+    body. No other features. Volume should be 1442.9728 mm3, one solid, with 8 CONE, 2 CYLINDER and 6 PLANE faces; read them
+    from the build.'
+- prompt: 'Your last attempt for the seal recesses failed to build (feature id used twice) and the model is wrong (volume
+    1451.4158, only 4 CONE faces). Replace the whole main.py with exactly this source, build it, and report from the build
+    only: from steve import Model; model = Model(); (1) with model.sketch("ring_sk", on="XZ") as s: s.rect("ring", (8.5, -2.5),
+    (13, 2.5)); model.revolve("bearing", "ring_sk", axis="Z", body="bearing"); (2) with model.sketch("edge_chamfer_sk", on="XZ")
+    as s: four s.polyline calls with closed=True, ids bore_top [(8.5, 2.25), (8.75, 2.5), (8.5, 2.5)], bore_bottom [(8.5,
+    -2.25), (8.75, -2.5), (8.5, -2.5)], outer_top [(12.75, 2.5), (13.25, 2), (13.25, 2.5)], outer_bottom [(12.75, -2.5), (13.25,
+    -2), (13.25, -2.5)]; model.revolve("edge_chamfers", "edge_chamfer_sk", axis="Z", op="cut", body="bearing"); (3) with model.sketch("seal_sk",
+    on="XZ") as s: s.polyline("seal_top", [(9.75, 2.5), (10, 2.25), (11.75, 2.25), (12, 2.5)], closed=True) and s.polyline("seal_bottom",
+    [(9.75, -2.5), (10, -2.25), (11.75, -2.25), (12, -2.5)], closed=True); model.revolve("seal_recesses", "seal_sk", axis="Z",
+    op="cut", body="bearing"); result = model.result(). Every feature id must be used once. No other features. Volume should
+    be 1442.9728 mm3, one solid, 8 CONE, 2 CYLINDER, 6 PLANE.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a 6803 sealed ball-bearing as one solid body named bearing,
+    in world coordinates, by revolving a rectangle about the world Z axis: draw it on the XZ plane (sketch coordinates there
+    are world X = radius and Z) as a rectangle from (8.5, -2.5) to (13, 2.5) and revolve it 360 degrees with axis="Z", body
+    bearing. Volume should be 1519.7454 mm3, one solid, bounds X and Y -13 to 13, Z -2.5 to 2.5; read them from the build.'
+  - 'Chamfer the four edges (bore and outside, top and bottom) 0.25 mm x 45 degrees as revolved cuts on the bearing body.
+    On the XZ plane draw four closed polylines in one sketch: (8.5, 2.25), (8.75, 2.5), (8.5, 2.5); (8.5, -2.25), (8.75, -2.5),
+    (8.5, -2.5); (12.75, 2.5), (13.25, 2), (13.25, 2.5); (12.75, -2.5), (13.25, -2), (13.25, -2.5). Revolve all four 360 degrees
+    about Z (axis="Z") as a cut on the bearing body. Volume should be 1511.3024 mm3, one solid; read it from the build.'
+  - 'Cut the two seal recesses, each a 45 degree sided annular groove 0.25 mm deep, as revolved cuts on the bearing body.
+    On the XZ plane draw two closed polylines in one sketch: (9.75, 2.5), (10, 2.25), (11.75, 2.25), (12, 2.5) and (9.75,
+    -2.5), (10, -2.25), (11.75, -2.25), (12, -2.5), and revolve both 360 degrees about Z (axis="Z") as a cut on the bearing
+    body. No other features. Volume should be 1442.9728 mm3, one solid, with 8 CONE, 2 CYLINDER and 6 PLANE faces; read them
+    from the build.'
+  - 'Your last attempt for the seal recesses failed to build (feature id used twice) and the model is wrong (volume 1451.4158,
+    only 4 CONE faces). Replace the whole main.py with exactly this source, build it, and report from the build only: from
+    steve import Model; model = Model(); (1) with model.sketch("ring_sk", on="XZ") as s: s.rect("ring", (8.5, -2.5), (13,
+    2.5)); model.revolve("bearing", "ring_sk", axis="Z", body="bearing"); (2) with model.sketch("edge_chamfer_sk", on="XZ")
+    as s: four s.polyline calls with closed=True, ids bore_top [(8.5, 2.25), (8.75, 2.5), (8.5, 2.5)], bore_bottom [(8.5,
+    -2.25), (8.75, -2.5), (8.5, -2.5)], outer_top [(12.75, 2.5), (13.25, 2), (13.25, 2.5)], outer_bottom [(12.75, -2.5), (13.25,
+    -2), (13.25, -2.5)]; model.revolve("edge_chamfers", "edge_chamfer_sk", axis="Z", op="cut", body="bearing"); (3) with model.sketch("seal_sk",
+    on="XZ") as s: s.polyline("seal_top", [(9.75, 2.5), (10, 2.25), (11.75, 2.25), (12, 2.5)], closed=True) and s.polyline("seal_bottom",
+    [(9.75, -2.5), (10, -2.25), (11.75, -2.25), (12, -2.5)], closed=True); model.revolve("seal_recesses", "seal_sk", axis="Z",
+    op="cut", body="bearing"); result = model.result(). Every feature id must be used once. No other features. Volume should
+    be 1442.9728 mm3, one solid, 8 CONE, 2 CYLINDER, 6 PLANE.'
