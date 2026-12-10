@@ -1,0 +1,88 @@
+id: replica_ppa100_hollow_post
+title: 'Replica: PPA100 flanged hollow post (sealed internal cavity)'
+prompt: 'Start a new part and replace the placeholder completely. Build a flanged hollow post as one solid body named ppa,
+  in world coordinates. First the square base plate with chamfered corners: on the XY plane draw ONE closed polyline named
+  base_outline in a sketch named base_sk through the 8 points, in this order: (-58, -65), (58, -65), (65, -58), (65, 58),
+  (58, 65), (-58, 65), (-65, 58), (-65, -58), then model.extrude("base_plate", "base_sk", distance=4, op="new", body="ppa"),
+  Z 0 to 4. Volume should be 67208 mm3, one solid, bounds X -65 to 65, Y -65 to 65, Z 0 to 4, with 10 PLANE faces; read them
+  from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Industrial Design/Connectors/Ironsmith
+  Parts/PPA100.step, first committed by BERSERK; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 49_ppa100.step
+  sha256: 58a626d8acbc4de91b2f8d582c87e08c5f41d5d0e784ae77402727328add122c
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Industrial Design/Connectors/Ironsmith Parts/PPA100.step
+  author: BERSERK
+reference: fixtures/replica/refs/49_ppa100.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a flanged hollow post as one solid body named ppa,
+    in world coordinates. First the square base plate with chamfered corners: on the XY plane draw ONE closed polyline named
+    base_outline in a sketch named base_sk through the 8 points, in this order: (-58, -65), (58, -65), (65, -58), (65, 58),
+    (58, 65), (-58, 65), (-65, 58), (-65, -58), then model.extrude("base_plate", "base_sk", distance=4, op="new", body="ppa"),
+    Z 0 to 4. Volume should be 67208 mm3, one solid, bounds X -65 to 65, Y -65 to 65, Z 0 to 4, with 10 PLANE faces; read
+    them from the build.'
+- prompt: 'Drill four 8 mm diameter holes straight through the base plate as cylinder cuts on the ppa body: for i, (x, y)
+    in enumerate([(50, 50), (-50, 50), (-50, -50), (50, -50)]): model.cylinder(f"base_hole_{i}", radius=4, height=6, at=(x,
+    y, -1), direction=(0, 0, 1), op="cut", body="ppa"). Feature ids are lowercase. Use exactly these numbers; no other features.
+    Volume should be 66403.7523 mm3, one solid, with 4 CYLINDER faces and 10 PLANE faces; read them from the build.'
+- prompt: 'Add the round post as a joined cylinder: model.cylinder("tube", radius=20, height=94, at=(0, 0, 3), direction=(0,
+    0, 1), op="join", body="ppa"). It runs Z 3 to 97, overlapping the plate below and the top plate to come. Use exactly these
+    numbers; no fillets or chamfers, no other features. Volume should be 183270.999 mm3, one solid, bounds Z 0 to 97, with
+    5 CYLINDER faces and 11 PLANE faces; read them from the build.'
+- prompt: 'Add the square top plate with chamfered corners, 4 mm thick, from Z 96 to 100. First model.plane("top_plane", on="XY",
+    offset=96). Then on that plane draw ONE closed polyline named top_outline2 in a sketch named top_sk2 through the 8 points,
+    in this order: (-43, -50), (43, -50), (50, -43), (50, 43), (43, 50), (-43, 50), (-50, 43), (-50, -43), then model.extrude("top_plate",
+    "top_sk2", distance=4, op="join", body="ppa"). Use exactly these numbers; no other features. Volume should be 221622.3619
+    mm3, one solid, bounds Z 0 to 100, with 5 CYLINDER faces and 20 PLANE faces; read them from the build.'
+- prompt: 'Drill four 8 mm diameter holes straight through the top plate only, as cylinder cuts on the ppa body: for i, (x,
+    y) in enumerate([(35, 35), (-35, 35), (-35, -35), (35, -35)]): model.cylinder(f"top_hole_{i}", radius=4, height=6, at=(x,
+    y, 95), direction=(0, 0, 1), op="cut", body="ppa"). They span Z 95 to 101 and stay clear of the post (hole edge to axis
+    is 31 mm minimum). Use exactly these numbers; no other features. Volume should be 220818.1142 mm3, one solid, with 9 CYLINDER
+    faces and 20 PLANE faces; read them from the build.'
+- prompt: 'Hollow out the post with a sealed internal cavity: model.cylinder("cavity", radius=16, height=92, at=(0, 0, 4),
+    direction=(0, 0, 1), op="cut", body="ppa"). It spans Z 4 to 96, entirely inside the solid, so it makes a closed void:
+    no opening to the outside, still one solid. Use exactly these numbers; no other features. Volume should be 146827.324
+    mm3, one solid, bounds unchanged, with 10 CYLINDER faces and 22 PLANE faces; read them from the build. If the engine refuses
+    an internal void, say so.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a flanged hollow post as one solid body named ppa, in
+    world coordinates. First the square base plate with chamfered corners: on the XY plane draw ONE closed polyline named
+    base_outline in a sketch named base_sk through the 8 points, in this order: (-58, -65), (58, -65), (65, -58), (65, 58),
+    (58, 65), (-58, 65), (-65, 58), (-65, -58), then model.extrude("base_plate", "base_sk", distance=4, op="new", body="ppa"),
+    Z 0 to 4. Volume should be 67208 mm3, one solid, bounds X -65 to 65, Y -65 to 65, Z 0 to 4, with 10 PLANE faces; read
+    them from the build.'
+  - 'Drill four 8 mm diameter holes straight through the base plate as cylinder cuts on the ppa body: for i, (x, y) in enumerate([(50,
+    50), (-50, 50), (-50, -50), (50, -50)]): model.cylinder(f"base_hole_{i}", radius=4, height=6, at=(x, y, -1), direction=(0,
+    0, 1), op="cut", body="ppa"). Feature ids are lowercase. Use exactly these numbers; no other features. Volume should be
+    66403.7523 mm3, one solid, with 4 CYLINDER faces and 10 PLANE faces; read them from the build.'
+  - 'Add the round post as a joined cylinder: model.cylinder("tube", radius=20, height=94, at=(0, 0, 3), direction=(0, 0,
+    1), op="join", body="ppa"). It runs Z 3 to 97, overlapping the plate below and the top plate to come. Use exactly these
+    numbers; no fillets or chamfers, no other features. Volume should be 183270.999 mm3, one solid, bounds Z 0 to 97, with
+    5 CYLINDER faces and 11 PLANE faces; read them from the build.'
+  - 'Add the square top plate with chamfered corners, 4 mm thick, from Z 96 to 100. First model.plane("top_plane", on="XY",
+    offset=96). Then on that plane draw ONE closed polyline named top_outline2 in a sketch named top_sk2 through the 8 points,
+    in this order: (-43, -50), (43, -50), (50, -43), (50, 43), (43, 50), (-43, 50), (-50, 43), (-50, -43), then model.extrude("top_plate",
+    "top_sk2", distance=4, op="join", body="ppa"). Use exactly these numbers; no other features. Volume should be 221622.3619
+    mm3, one solid, bounds Z 0 to 100, with 5 CYLINDER faces and 20 PLANE faces; read them from the build.'
+  - 'Drill four 8 mm diameter holes straight through the top plate only, as cylinder cuts on the ppa body: for i, (x, y) in
+    enumerate([(35, 35), (-35, 35), (-35, -35), (35, -35)]): model.cylinder(f"top_hole_{i}", radius=4, height=6, at=(x, y,
+    95), direction=(0, 0, 1), op="cut", body="ppa"). They span Z 95 to 101 and stay clear of the post (hole edge to axis is
+    31 mm minimum). Use exactly these numbers; no other features. Volume should be 220818.1142 mm3, one solid, with 9 CYLINDER
+    faces and 20 PLANE faces; read them from the build.'
+  - 'Hollow out the post with a sealed internal cavity: model.cylinder("cavity", radius=16, height=92, at=(0, 0, 4), direction=(0,
+    0, 1), op="cut", body="ppa"). It spans Z 4 to 96, entirely inside the solid, so it makes a closed void: no opening to
+    the outside, still one solid. Use exactly these numbers; no other features. Volume should be 146827.324 mm3, one solid,
+    bounds unchanged, with 10 CYLINDER faces and 22 PLANE faces; read them from the build. If the engine refuses an internal
+    void, say so.'
