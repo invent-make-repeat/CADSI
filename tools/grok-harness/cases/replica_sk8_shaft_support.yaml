@@ -1,0 +1,114 @@
+id: replica_sk8_shaft_support
+title: 'Replica: SK8 8 mm shaft support with clamp screw (2 solids)'
+prompt: 'Start a new part and replace the placeholder completely. Make a body named support from one closed polyline drawn
+  on the XY plane through these points in order: (-12, -6), (30, -6), (30, 0), (18, 0), (18, 27), (0, 27), (0, 0), (-12, 0).
+  Extrude it 14 mm in +Z (Z from 0 to 14). Volume should be 10332 mm3 and bounds X -12 to 30, Y -6 to 27, Z 0 to 14; read
+  both from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Fasteners/Rod/SK8
+  SC8UU 8mm Linear Rail Shaft Support.step, first committed by Márcio Pessoa; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 12_sk8_shaft_support.step
+  sha256: d441ac5bc47f800feef476fc2c4f8030a9ae510164f353f653299101c62af99b
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Fasteners/Rod/SK8 SC8UU 8mm Linear Rail
+    Shaft Support.step
+  author: Márcio Pessoa
+reference: fixtures/replica/refs/12_sk8_shaft_support.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Make a body named support from one closed polyline drawn
+    on the XY plane through these points in order: (-12, -6), (30, -6), (30, 0), (18, 0), (18, 27), (0, 27), (0, 0), (-12,
+    0). Extrude it 14 mm in +Z (Z from 0 to 14). Volume should be 10332 mm3 and bounds X -12 to 30, Y -6 to 27, Z 0 to 14;
+    read both from the build.'
+- prompt: 'Cut an 8 mm diameter shaft bore straight through the support along Z, centred at X = 9, Y = 14 (a cylinder cut
+    from Z = -1, 16 mm long). Then add a 0.2 mm x 45 degree chamfer at each end of the bore as a cone cut: a cone from radius
+    4 to radius 4.2 and 0.2 mm tall, with its wide end on the top face (Z = 14, so it starts at Z = 13.8 and points up), and
+    another with its wide end on the bottom face (Z = 0, starting at Z = 0.2 and pointing down). Volume should drop to 9627.26
+    mm3; read it from the build.'
+- prompt: 'Cut the clamp-screw bore along the X axis, axis at Y = 21.75, Z = 7, as world-coordinate cuts on the support body:
+    (1) a 7 mm diameter counterbore cylinder from X = 0.5 to X = 4.75; (2) a 0.5 mm x 45 degree chamfer at its mouth on the
+    face X = 0: a cone cut starting at X = 0 with radius 4, narrowing to radius 3.5 at X = 0.5, pointing +X; (3) a 4 mm diameter
+    hole cylinder from X = 4.75 to X = 9.5; (4) a second 4 mm diameter hole cylinder from X = 9.5 to X = 19 (it leaves through
+    the face at X = 18); (5) a 0.2 mm x 45 degree chamfer at that exit: a cone cut from radius 2 at X = 17.8 widening to radius
+    2.2 at X = 18, pointing +X. Volume should drop to 9274.82 mm3; read it from the build.'
+- prompt: 'Cut the two mounting holes through the base flange (Y from -6 to 0) along the Y axis, 5.5 mm diameter, centred
+    at (X, Z) = (-6.75, 7) and (24.75, 7), as world-coordinate cylinder cuts. Give each hole a 0.5 mm x 45 degree chamfer
+    at both ends as cone cuts, 0.5 mm tall, radius 3.25 at the face and narrowing to radius 2.75 into the part: for each X,
+    one cone at=(X, -6, 7), direction (0, 1, 0), radius1 3.25, radius2 2.75, and one at=(X, 0, 7), direction (0, -1, 0), radius1
+    3.25, radius2 2.75. That is four cones. Volume should drop to 8980.55 mm3; read it from the build.'
+- prompt: 'Cut a 1 mm wide clamp slit from the shaft bore to the back face: a box cut spanning X from 8.5 to 9.5, Y from 13
+    to 27 and Z from -1 to 15 (in world coordinates, centred at (9, 20, 7) with size 1 x 14 x 16). It must stay one solid.
+    Volume should drop to 8867.01 mm3; read it from the build.'
+- prompt: 'Add a socket-head clamp screw as a second, separate body named screw (op new, not joined to the support), lying
+    along the X axis with its axis at Y = 21.75, Z = 7, built as joined pieces: a head cylinder of radius 3.5 from X = 0 to
+    X = 4; a thin neck cone from radius 1.999 at X = 4 to radius 2 at X = 4.2 (0.2 mm tall); a shank cylinder of radius 2
+    from X = 4.2 to X = 17.3 (13.1 mm long); and a tip cone from radius 2 at X = 17.3 to radius 1.3 at X = 18 (0.7 mm tall).
+    Each piece is a cylinder or cone pointing +X placed with its bottom at the given X. The part must then have two solids:
+    the support at 8867.01 mm3 and the screw at about 327.15 mm3.'
+- prompt: 'Cut a hexagonal socket into the screw head: on the YZ plane (sketch coordinates there are world Y and Z) draw a
+    regular hexagon centred at (21.75, 7), 3.06 mm across the flats, with the flats facing +Y and -Y (a corner pointing up
+    in Z). With inscribed=False the polygon radius is the flat distance, 1.53, and rotation 30 gives flats at Y = 21.75 +/-
+    1.53. Cut it 3.06 mm deep from X = 0 in the +X direction, on the screw body only. Screw volume should drop to about 302.33
+    mm3; read it from the build and check there are still two solids.'
+- prompt: Round the outer circular edge of the screw head at X = 0 (the head's start face, screw_head.bottom, where the hex
+    socket opens; diameter 7) with a fillet of radius 0.0277 mm, using edge(screw_head.bottom|screw_head.side). Do not enlarge
+    it; expect one TORUS face on the screw. Screw volume should be about 302.3289 mm3 and the support 8867.0136 mm3; read
+    both from the build.
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Make a body named support from one closed polyline drawn on
+    the XY plane through these points in order: (-12, -6), (30, -6), (30, 0), (18, 0), (18, 27), (0, 27), (0, 0), (-12, 0).
+    Extrude it 14 mm in +Z (Z from 0 to 14). Volume should be 10332 mm3 and bounds X -12 to 30, Y -6 to 27, Z 0 to 14; read
+    both from the build.'
+  - 'Cut an 8 mm diameter shaft bore straight through the support along Z, centred at X = 9, Y = 14 (a cylinder cut from Z
+    = -1, 16 mm long). Then add a 0.2 mm x 45 degree chamfer at each end of the bore as a cone cut: a cone from radius 4 to
+    radius 4.2 and 0.2 mm tall, with its wide end on the top face (Z = 14, so it starts at Z = 13.8 and points up), and another
+    with its wide end on the bottom face (Z = 0, starting at Z = 0.2 and pointing down). Volume should drop to 9627.26 mm3;
+    read it from the build.'
+  - 'Cut the clamp-screw bore along the X axis, axis at Y = 21.75, Z = 7, as world-coordinate cuts on the support body: (1)
+    a 7 mm diameter counterbore cylinder from X = 0.5 to X = 4.75; (2) a 0.5 mm x 45 degree chamfer at its mouth on the face
+    X = 0: a cone cut starting at X = 0 with radius 4, narrowing to radius 3.5 at X = 0.5, pointing +X; (3) a 4 mm diameter
+    hole cylinder from X = 4.75 to X = 9.5; (4) a second 4 mm diameter hole cylinder from X = 9.5 to X = 19 (it leaves through
+    the face at X = 18); (5) a 0.2 mm x 45 degree chamfer at that exit: a cone cut from radius 2 at X = 17.8 widening to radius
+    2.2 at X = 18, pointing +X. Volume should drop to 9274.82 mm3; read it from the build.'
+  - 'Cut the two mounting holes through the base flange (Y from -6 to 0) along the Y axis, 5.5 mm diameter, centred at (X,
+    Z) = (-6.75, 7) and (24.75, 7), as world-coordinate cylinder cuts. Give each hole a 0.5 mm x 45 degree chamfer at both
+    ends as cone cuts: radius 3.25 at the face (Y = -6 and Y = 0) narrowing to radius 2.75 over 0.5 mm into the part. That
+    is four cones. Volume should drop to 8980.55 mm3; read it from the build.'
+  - 'Cut a 1 mm wide clamp slit from the shaft bore to the back face: a box cut spanning X from 8.5 to 9.5, Y from 13 to 27
+    and Z from -1 to 15 (in world coordinates, centred at (9, 20, 7) with size 1 x 14 x 16). It must stay one solid. Volume
+    should drop to 8867.01 mm3; read it from the build.'
+  - 'Add a socket-head clamp screw as a second, separate body named screw (op new, not joined to the support), lying along
+    the X axis with its axis at Y = 21.75, Z = 7, built as joined pieces: a head cylinder of radius 3.5 from X = 0 to X =
+    4; a thin neck cone from radius 1.999 at X = 4 to radius 2 at X = 4.2 (0.2 mm tall); a shank cylinder of radius 2 from
+    X = 4.2 to X = 17.3 (13.1 mm long); and a tip cone from radius 2 at X = 17.3 to radius 1.3 at X = 18 (0.7 mm tall). Each
+    piece is a cylinder or cone pointing +X placed with its bottom at the given X. The part must then have two solids: the
+    support at 8867.01 mm3 and the screw at about 327.15 mm3.'
+  - 'Cut a hexagonal socket into the screw head: on the YZ plane (sketch coordinates there are world Y and Z) draw a regular
+    hexagon centred at (21.75, 7), 3.06 mm across the flats, with the flats facing +Y and -Y (a corner pointing up in Z).
+    With inscribed=False the polygon radius is the flat distance, 1.53, and rotation 30 gives flats at Y = 21.75 +/- 1.53.
+    Cut it 3.06 mm deep from X = 0 in the +X direction, on the screw body only. Screw volume should drop to about 302.33 mm3;
+    read it from the build and check there are still two solids.'
+  - Round the outer circular edge of the screw head at X = 0 (the diameter 7 edge on the head's outer face) with a fillet
+    of radius 0.0277 mm. Do not enlarge it; expect one TORUS face on the screw. Screw volume should be about 302.3289 mm3
+    and the support 8867.0136 mm3; read both from the build.
+  - 'Correction: the four mounting-hole chamfers are wrong. chamfer_h1_yneg and chamfer_h2_yneg start at Y = -6.5, outside
+    the part, so they cut nothing, and chamfer_h1_ypos and chamfer_h2_ypos are narrow at the face Y = 0 and widen into the
+    material, so they undercut. Delete those four cones and make four new ones, each 0.5 mm tall, radius 3.25 at the face
+    and narrowing to radius 2.75 into the part: at the front face for X = -6.75 and X = 24.75: at=(X, -6, 7), direction (0,
+    1, 0), radius1 3.25, radius2 2.75; at the back face Y = 0 for both: at=(X, 0, 7), direction (0, -1, 0), radius1 3.25,
+    radius2 2.75. Change nothing else. Then read from the build: the support volume must be 8867.0136 mm3, with 8 CONE faces
+    and 6 CYLINDER faces on it.'
+  - 'Correction: the screw head fillet is on the wrong edge: head_round uses screw_head.top, which is the head''s end at X
+    = 4. The 0.0277 mm round belongs on the outer circular edge of the head at X = 0 (the head''s start face, screw_head.bottom,
+    where the hex socket opens): use edge(screw_head.bottom|screw_head.side), and change nothing else. Read both volumes from
+    the build: support 8867.0136 and screw 302.3289 mm3, two solids.'

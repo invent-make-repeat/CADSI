@@ -19,5 +19,6 @@ Only the STEP geometry was used; no FCStd or other feature-tree files were opene
 | 09_mgn12_rail.step (sha256 ec10816c5b193c4e79db70fdfd84d36579fd7d0577c1610ee470626b51d413e6) | Mechanical Parts/Bearings/linear_bearings/LinearSlide-MGN12-Rail.step | Adrian McEwen | 2026-12-07 |
 | 10_din_rail.step (sha256 b0fc1c394788449b7477b3c75fdc326639620a005696a9e111cb7458120a3f38) | Mechanical Parts/Mountings/DIN rail EN60715/din_rail.step | Charles Fox | 2026-12-07 |
 | 11_lm8uu.step (sha256 1e2fb3226e6df8be982b76e1101e0a8bd2bf2db09a29ea3842beca4c3d29a1a0) | Mechanical Parts/Mountings/LM8UU/LM8UU.step | hasecilu | 2026-12-07 |
+| 12_sk8_shaft_support.step (sha256 d441ac5bc47f800feef476fc2c4f8030a9ae510164f353f653299101c62af99b) | Mechanical Parts/Fasteners/Rod/SK8 SC8UU 8mm Linear Rail Shaft Support.step | Márcio Pessoa | 2026-12-07 |
 
 Author = the account that first committed that STEP file to FreeCAD-library (GitHub commit history).
