@@ -1,0 +1,92 @@
+id: replica_ppa150_hollow_post
+title: 'Replica: PPA150 flanged hollow post (sealed internal cavity)'
+prompt: 'Start a new part and replace the placeholder completely. Build a tall flanged hollow post as one solid body named
+  ppa, in world coordinates. First the square base plate with chamfered corners: on the XY plane draw ONE closed polyline
+  named base_outline in a sketch named base_sk through the 8 points, in this order: (-58, -65), (58, -65), (65, -58), (65,
+  58), (58, 65), (-58, 65), (-65, 58), (-65, -58), then Z 0 to 4: from steve import Model; model = Model(); with model.sketch("base_sk",
+  on="XY") as s:; s.polyline("base_outline", [(-58, -65), (58, -65), (65, -58), (65, 58), (58, 65), (-58, 65), (-65, 58),
+  (-65, -58)]); model.extrude("base_plate", "base_sk", distance=4, op="new", body="ppa") and result = model.result(). Use
+  exactly these numbers; no other features. Volume should be 67208.0000 mm3, one solid, bounds X -65.0000 to 65.0000, Y -65.0000
+  to 65.0000, Z 0.0000 to 4.0000, with 10 PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Industrial Design/Connectors/Ironsmith
+  Parts/PPA150.step, first committed by BERSERK; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 55_ppa150.step
+  sha256: 5d5d7dbe6dd813eb377804122b95faea7c3bbbf828ad9892ed5cdf2c169db80a
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Industrial Design/Connectors/Ironsmith Parts/PPA150.step
+  author: BERSERK
+reference: fixtures/replica/refs/55_ppa150.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a tall flanged hollow post as one solid body named
+    ppa, in world coordinates. First the square base plate with chamfered corners: on the XY plane draw ONE closed polyline
+    named base_outline in a sketch named base_sk through the 8 points, in this order: (-58, -65), (58, -65), (65, -58), (65,
+    58), (58, 65), (-58, 65), (-65, 58), (-65, -58), then Z 0 to 4: from steve import Model; model = Model(); with model.sketch("base_sk",
+    on="XY") as s:; s.polyline("base_outline", [(-58, -65), (58, -65), (65, -58), (65, 58), (58, 65), (-58, 65), (-65, 58),
+    (-65, -58)]); model.extrude("base_plate", "base_sk", distance=4, op="new", body="ppa") and result = model.result(). Use
+    exactly these numbers; no other features. Volume should be 67208.0000 mm3, one solid, bounds X -65.0000 to 65.0000, Y
+    -65.0000 to 65.0000, Z 0.0000 to 4.0000, with 10 PLANE faces; read them from the build.'
+- prompt: 'Drill four 8 mm diameter holes straight through the base plate as cylinder cuts on the ppa body. Feature ids are
+    lowercase: for i, (x, y) in enumerate([(50, 50), (-50, 50), (-50, -50), (50, -50)]):; model.cylinder(f"base_hole_{i}",
+    radius=4, height=6, at=(x, y, -1), direction=(0, 0, 1), op="cut", body="ppa"). Use exactly these numbers; no other features.
+    Volume should be 66403.7523 mm3, one solid, with 4 CYLINDER and 10 PLANE faces; read them from the build.'
+- prompt: 'Add the round post as a joined cylinder. It runs Z 3 to 147, overlapping the plate below and the top plate to come.
+    No fillets or chamfers: model.cylinder("tube", radius=20, height=144, at=(0, 0, 3), direction=(0, 0, 1), op="join", body="ppa").
+    Use exactly these numbers; no other features. Volume should be 246102.8521 mm3, one solid, with 5 CYLINDER and 11 PLANE
+    faces; read them from the build.'
+- prompt: 'Add the top plate with chamfered corners as a joined extrude on a plane at Z = 146: draw ONE closed polyline named
+    top_outline2 in a sketch named top_sk2 through the 8 points, in this order, then extrude 4 (Z 146 to 150): model.plane("top_plane",
+    on="XY", offset=146); with model.sketch("top_sk2", on="top_plane") as s:; s.polyline("top_outline2", [(-43, -50), (43,
+    -50), (50, -43), (50, 43), (43, 50), (-43, 50), (-50, 43), (-50, -43)]); model.extrude("top_plate", "top_sk2", distance=4,
+    op="join", body="ppa"). Use exactly these numbers; no other features. Volume should be 284454.2150 mm3, one solid, with
+    5 CYLINDER and 20 PLANE faces; read them from the build.'
+- prompt: 'Drill four 8 mm diameter holes straight through the top plate as cylinder cuts on the ppa body. Feature ids are
+    lowercase: for i, (x, y) in enumerate([(35, 35), (-35, 35), (-35, -35), (35, -35)]):; model.cylinder(f"top_hole_{i}",
+    radius=4, height=6, at=(x, y, 145), direction=(0, 0, 1), op="cut", body="ppa"). Use exactly these numbers; no other features.
+    Volume should be 283649.9673 mm3, one solid, with 9 CYLINDER and 20 PLANE faces; read them from the build.'
+- prompt: 'Hollow the post with a sealed internal cavity (it does not break through either plate), Z 4 to 146, as a cylinder
+    cut: model.cylinder("cavity", radius=16, height=142, at=(0, 0, 4), direction=(0, 0, 1), op="cut", body="ppa"). Use exactly
+    these numbers; no other features. Volume should be 169446.7911 mm3, one solid, with 10 CYLINDER and 22 PLANE faces; read
+    them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a tall flanged hollow post as one solid body named ppa,
+    in world coordinates. First the square base plate with chamfered corners: on the XY plane draw ONE closed polyline named
+    base_outline in a sketch named base_sk through the 8 points, in this order: (-58, -65), (58, -65), (65, -58), (65, 58),
+    (58, 65), (-58, 65), (-65, 58), (-65, -58), then Z 0 to 4: from steve import Model; model = Model(); with model.sketch("base_sk",
+    on="XY") as s:; s.polyline("base_outline", [(-58, -65), (58, -65), (65, -58), (65, 58), (58, 65), (-58, 65), (-65, 58),
+    (-65, -58)]); model.extrude("base_plate", "base_sk", distance=4, op="new", body="ppa") and result = model.result(). Use
+    exactly these numbers; no other features. Volume should be 67208.0000 mm3, one solid, bounds X -65.0000 to 65.0000, Y
+    -65.0000 to 65.0000, Z 0.0000 to 4.0000, with 10 PLANE faces; read them from the build.'
+  - 'Drill four 8 mm diameter holes straight through the base plate as cylinder cuts on the ppa body. Feature ids are lowercase:
+    for i, (x, y) in enumerate([(50, 50), (-50, 50), (-50, -50), (50, -50)]):; model.cylinder(f"base_hole_{i}", radius=4,
+    height=6, at=(x, y, -1), direction=(0, 0, 1), op="cut", body="ppa"). Use exactly these numbers; no other features. Volume
+    should be 66403.7523 mm3, one solid, with 4 CYLINDER and 10 PLANE faces; read them from the build.'
+  - 'Add the round post as a joined cylinder. It runs Z 3 to 147, overlapping the plate below and the top plate to come. No
+    fillets or chamfers: model.cylinder("tube", radius=20, height=144, at=(0, 0, 3), direction=(0, 0, 1), op="join", body="ppa").
+    Use exactly these numbers; no other features. Volume should be 246102.8521 mm3, one solid, with 5 CYLINDER and 11 PLANE
+    faces; read them from the build.'
+  - 'Add the top plate with chamfered corners as a joined extrude on a plane at Z = 146: draw ONE closed polyline named top_outline2
+    in a sketch named top_sk2 through the 8 points, in this order, then extrude 4 (Z 146 to 150): model.plane("top_plane",
+    on="XY", offset=146); with model.sketch("top_sk2", on="top_plane") as s:; s.polyline("top_outline2", [(-43, -50), (43,
+    -50), (50, -43), (50, 43), (43, 50), (-43, 50), (-50, 43), (-50, -43)]); model.extrude("top_plate", "top_sk2", distance=4,
+    op="join", body="ppa"). Use exactly these numbers; no other features. Volume should be 284454.2150 mm3, one solid, with
+    5 CYLINDER and 20 PLANE faces; read them from the build.'
+  - 'Drill four 8 mm diameter holes straight through the top plate as cylinder cuts on the ppa body. Feature ids are lowercase:
+    for i, (x, y) in enumerate([(35, 35), (-35, 35), (-35, -35), (35, -35)]):; model.cylinder(f"top_hole_{i}", radius=4, height=6,
+    at=(x, y, 145), direction=(0, 0, 1), op="cut", body="ppa"). Use exactly these numbers; no other features. Volume should
+    be 283649.9673 mm3, one solid, with 9 CYLINDER and 20 PLANE faces; read them from the build.'
+  - 'Hollow the post with a sealed internal cavity (it does not break through either plate), Z 4 to 146, as a cylinder cut:
+    model.cylinder("cavity", radius=16, height=142, at=(0, 0, 4), direction=(0, 0, 1), op="cut", body="ppa"). Use exactly
+    these numbers; no other features. Volume should be 169446.7911 mm3, one solid, with 10 CYLINDER and 22 PLANE faces; read
+    them from the build.'
