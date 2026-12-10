@@ -1,0 +1,71 @@
+id: replica_mixer_drum_support_side
+title: Cement mixer truck drum support side (10-line plate, 6 through holes)
+prompt: 'Start a new part and replace the placeholder completely. Build a cement-mixer truck drum support (side) as one solid
+  body named side, in world coordinates. First the 5 mm thick plate: on the XY plane draw ONE closed outline of 10 lines,
+  exactly these, each its own call, in this order, copied as written, then extrude it 5 in +Z (Z 0 to 5): from steve import
+  Model; model = Model(); with model.sketch("side_sk", on="XY") as s:; s.line("sd_l1", (0, 0), (83, 0)); s.line("sd_l2", (83,
+  0), (97.475306297, 39.770577190)); s.line("sd_l3", (97.475306297, 39.770577190), (88.078380089, 43.190778624)); s.line("sd_l4",
+  (88.078380089, 43.190778624), (77.817775789, 15)); s.line("sd_l5", (77.817775789, 15), (17.817775789, 15)); s.line("sd_l6",
+  (17.817775789, 15), (2.448691085, 42.726562762)); s.line("sd_l7", (2.448691085, 42.726562762), (12.614537914, 70.656997376));
+  s.line("sd_l8", (12.614537914, 70.656997376), (3.217611706, 74.077198809)); s.line("sd_l9", (3.217611706, 74.077198809),
+  (-10.463194027, 36.489493978)); s.line("sd_l10", (-10.463194027, 36.489493978), (0, 0)); model.extrude("side_plate", "side_sk",
+  distance=5, op="new", body="side") and result = model.result(). Use exactly these numbers; no other features. Volume should
+  be 12066.0722 mm3, one solid, bounds X -10.4632 to 97.4753, Y 0.0000 to 74.0772, Z 0.0000 to 5.0000, with 12 PLANE faces;
+  read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Cement
+  mixer truck/drum_support_side.stp, first committed by BERSERK (directory README credits Martijn Cramer); rebuilt from STEP
+  geometry only
+tags:
+- replica
+step_model:
+  path: 80_mix_drum_support_side.step
+  sha256: 834d17a144906f97d7ce89f11f08d50ae363b3cb566fede2f6766b7eaa3ff201
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Cement mixer truck/drum_support_side.stp
+  author: BERSERK (directory README credits Martijn Cramer)
+reference: fixtures/replica/refs/80_mix_drum_support_side.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a cement-mixer truck drum support (side) as one
+    solid body named side, in world coordinates. First the 5 mm thick plate: on the XY plane draw ONE closed outline of 10
+    lines, exactly these, each its own call, in this order, copied as written, then extrude it 5 in +Z (Z 0 to 5): from steve
+    import Model; model = Model(); with model.sketch("side_sk", on="XY") as s:; s.line("sd_l1", (0, 0), (83, 0)); s.line("sd_l2",
+    (83, 0), (97.475306297, 39.770577190)); s.line("sd_l3", (97.475306297, 39.770577190), (88.078380089, 43.190778624)); s.line("sd_l4",
+    (88.078380089, 43.190778624), (77.817775789, 15)); s.line("sd_l5", (77.817775789, 15), (17.817775789, 15)); s.line("sd_l6",
+    (17.817775789, 15), (2.448691085, 42.726562762)); s.line("sd_l7", (2.448691085, 42.726562762), (12.614537914, 70.656997376));
+    s.line("sd_l8", (12.614537914, 70.656997376), (3.217611706, 74.077198809)); s.line("sd_l9", (3.217611706, 74.077198809),
+    (-10.463194027, 36.489493978)); s.line("sd_l10", (-10.463194027, 36.489493978), (0, 0)); model.extrude("side_plate", "side_sk",
+    distance=5, op="new", body="side") and result = model.result(). Use exactly these numbers; no other features. Volume should
+    be 12066.0722 mm3, one solid, bounds X -10.4632 to 97.4753, Y 0.0000 to 74.0772, Z 0.0000 to 5.0000, with 12 PLANE faces;
+    read them from the build.'
+- prompt: 'Drill the six 2.5 mm diameter through holes along Z as cylinder cuts from Z = -1, height 7, at the (X, Y) centres
+    below (feature ids hole_0 to hole_5): for i, (x, y) in enumerate([(33, 5), (68, 5), (84.226339610, 17.988362387), (91.066742476,
+    36.782214803), (6.205974094, 67.668634989), (1.075671944, 53.573245677)]):; model.cylinder(f"hole_{i}", radius=1.25, height=7,
+    at=(x, y, -1), direction=(0, 0, 1), op="cut", body="side"). Use exactly these numbers; no other features. Volume should
+    be 11918.8101 mm3, one solid, with 6 CYLINDER and 12 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a cement-mixer truck drum support (side) as one solid
+    body named side, in world coordinates. First the 5 mm thick plate: on the XY plane draw ONE closed outline of 10 lines,
+    exactly these, each its own call, in this order, copied as written, then extrude it 5 in +Z (Z 0 to 5): from steve import
+    Model; model = Model(); with model.sketch("side_sk", on="XY") as s:; s.line("sd_l1", (0, 0), (83, 0)); s.line("sd_l2",
+    (83, 0), (97.475306297, 39.770577190)); s.line("sd_l3", (97.475306297, 39.770577190), (88.078380089, 43.190778624)); s.line("sd_l4",
+    (88.078380089, 43.190778624), (77.817775789, 15)); s.line("sd_l5", (77.817775789, 15), (17.817775789, 15)); s.line("sd_l6",
+    (17.817775789, 15), (2.448691085, 42.726562762)); s.line("sd_l7", (2.448691085, 42.726562762), (12.614537914, 70.656997376));
+    s.line("sd_l8", (12.614537914, 70.656997376), (3.217611706, 74.077198809)); s.line("sd_l9", (3.217611706, 74.077198809),
+    (-10.463194027, 36.489493978)); s.line("sd_l10", (-10.463194027, 36.489493978), (0, 0)); model.extrude("side_plate", "side_sk",
+    distance=5, op="new", body="side") and result = model.result(). Use exactly these numbers; no other features. Volume should
+    be 12066.0722 mm3, one solid, bounds X -10.4632 to 97.4753, Y 0.0000 to 74.0772, Z 0.0000 to 5.0000, with 12 PLANE faces;
+    read them from the build.'
+  - 'Drill the six 2.5 mm diameter through holes along Z as cylinder cuts from Z = -1, height 7, at the (X, Y) centres below
+    (feature ids hole_0 to hole_5): for i, (x, y) in enumerate([(33, 5), (68, 5), (84.226339610, 17.988362387), (91.066742476,
+    36.782214803), (6.205974094, 67.668634989), (1.075671944, 53.573245677)]):; model.cylinder(f"hole_{i}", radius=1.25, height=7,
+    at=(x, y, -1), direction=(0, 0, 1), op="cut", body="side"). Use exactly these numbers; no other features. Volume should
+    be 11918.8101 mm3, one solid, with 6 CYLINDER and 12 PLANE faces; read them from the build.'
