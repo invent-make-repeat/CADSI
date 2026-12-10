@@ -26,5 +26,6 @@ Only the STEP geometry was used; no FCStd or other feature-tree files were opene
 | 17_sk08_shaft_support.step (sha256 bb89218f5cd90ce713b08359d4d719f4297483039ef55d2abb33eb5af65d9cd5) | Mechanical Parts/Mountings/SK08/SK08-SK08.step | hasecilu | 2026-12-10 |
 | 18_cable_chain_link.step (sha256 67794f37286e4ed2b7af09c7350f3ff6a24cd83fc7901d88b2da29a8c799bf29) | Mechanical Parts/cable-chain-links/cable-chain-link-25_5x16x12_5mm.step | obijuan | 2026-12-10 |
 | 19_lmk10luu.step (sha256 73e43b90a56cfae2608a29d2398ba03b6f81d3b2650b3821038639666aa63dc2) | Mechanical Parts/Bearings/linear_bearings/LMK10luu.step | diegotrap | 2026-12-10 |
+| 20_corner_bracket.step (sha256 25e3fbc171f13e1a96258ab084b2d8134a737ebd34098a312e297344481af348) | Mechanical Parts/Mountings/Corner/2020_corner_bracket-Corner.step | hasecilu | 2026-12-10 |
 
 Author = the account that first committed that STEP file to FreeCAD-library (GitHub commit history).

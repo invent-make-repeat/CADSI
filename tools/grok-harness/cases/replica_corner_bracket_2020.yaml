@@ -1,0 +1,72 @@
+id: replica_corner_bracket_2020
+title: 'Replica: 2020 profile corner bracket'
+prompt: 'Start a new part and replace the placeholder completely. Build a right-angle 2020 corner bracket as one body named
+  bracket, in world coordinates (a box is centred on its at point; a cylinder has its bottom centre on at and rises along
+  its direction). Two plates joined: a vertical plate, a box 17 x 3 x 20 (X, Y, Z) centred at (8.5, -1.5, 10), and a horizontal
+  plate, a box 17 x 20 x 3 centred at (8.5, -10, 1.5), joined to the bracket body. They overlap along the corner. Volume should
+  be 1887 mm3, one solid, bounds X 0 to 17, Y -20 to 0, Z 0 to 20; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Mountings/Corner/2020_corner_bracket-Corner.step,
+  first committed by hasecilu; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 20_corner_bracket.step
+  sha256: 25e3fbc171f13e1a96258ab084b2d8134a737ebd34098a312e297344481af348
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Mountings/Corner/2020_corner_bracket-Corner.step
+  author: hasecilu
+reference: fixtures/replica/refs/20_corner_bracket.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a right-angle 2020 corner bracket as one body named
+    bracket, in world coordinates (a box is centred on its at point; a cylinder has its bottom centre on at and rises along
+    its direction). Two plates joined: a vertical plate, a box 17 x 3 x 20 (X, Y, Z) centred at (8.5, -1.5, 10), and a horizontal
+    plate, a box 17 x 20 x 3 centred at (8.5, -10, 1.5), joined to the bracket body. They overlap along the corner. Volume
+    should be 1887 mm3, one solid, bounds X 0 to 17, Y -20 to 0, Z 0 to 20; read them from the build.'
+- prompt: Add two triangular side gussets, joined to the bracket body. First draw one closed triangle on the YZ plane (sketch
+    coordinates there are world Y and Z) through (-3, 3), (-20, 3), (-3, 20) and extrude it 17 mm in +X (X 0 to 17), joined
+    to the bracket. Then cut away its middle with a box 13 x 17 x 17 centred at (8.5, -11.5, 11.5) as a cut on the bracket
+    body, so only gusset ribs 2 mm thick remain at X 0 to 2 and X 15 to 17. Volume should be 2465 mm3, one solid; read it
+    from the build.
+- prompt: 'Add the four T-slot nubs, all joined to the bracket body. Each nub is a stadium shape 1 mm tall: a box 2 x 2 x
+    1 plus two cylinders of radius 1 and height 1. On the +Y face of the vertical plate, for Z = 3 and again for Z = 18: a
+    box 2 (X) x 1 (Y) x 2 (Z) centred at (8.5, 0.5, Z), and cylinders of radius 1, height 1 at (7.5, 0, Z) and (9.5, 0, Z),
+    direction (0, 1, 0). Under the horizontal plate, for Y = -3 and again for Y = -18: a box 2 (X) x 2 (Y) x 1 (Z) centred
+    at (8.5, Y, -0.5), and cylinders of radius 1, height 1 at (7.5, Y, 0) and (9.5, Y, 0), direction (0, 0, -1). Volume should
+    be 2493.5664 mm3, one solid, bounds Y -20 to 1 and Z -1 to 20; read them from the build.'
+- prompt: 'Finally cut the two obround slots, both cuts on the bracket body, no fillets. Vertical plate slot (6 mm wide, running
+    along Z, centres at Z = 10 and Z = 13, radius 3): a box 6 x 5 x 3 (X, Y, Z) centred at (8.5, -1.5, 11.5), plus cylinders
+    of radius 3 and height 5 at (8.5, -4, 10) and (8.5, -4, 13), direction (0, 1, 0). Horizontal plate slot (centres at Y
+    = -10 and Y = -13, radius 3): a box 6 x 3 x 5 centred at (8.5, -11.5, 1.5), plus cylinders of radius 3 and height 5 at
+    (8.5, -10, -1) and (8.5, -13, -1), direction (0, 0, 1). Volume should be 2215.9204 mm3, one solid, with 12 CYLINDER and
+    28 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a right-angle 2020 corner bracket as one body named bracket,
+    in world coordinates (a box is centred on its at point; a cylinder has its bottom centre on at and rises along its direction).
+    Two plates joined: a vertical plate, a box 17 x 3 x 20 (X, Y, Z) centred at (8.5, -1.5, 10), and a horizontal plate, a
+    box 17 x 20 x 3 centred at (8.5, -10, 1.5), joined to the bracket body. They overlap along the corner. Volume should be
+    1887 mm3, one solid, bounds X 0 to 17, Y -20 to 0, Z 0 to 20; read them from the build.'
+  - Add two triangular side gussets, joined to the bracket body. First draw one closed triangle on the YZ plane (sketch coordinates
+    there are world Y and Z) through (-3, 3), (-20, 3), (-3, 20) and extrude it 17 mm in +X (X 0 to 17), joined to the bracket.
+    Then cut away its middle with a box 13 x 17 x 17 centred at (8.5, -11.5, 11.5) as a cut on the bracket body, so only gusset
+    ribs 2 mm thick remain at X 0 to 2 and X 15 to 17. Volume should be 2465 mm3, one solid; read it from the build.
+  - 'Add the four T-slot nubs, all joined to the bracket body. Each nub is a stadium shape 1 mm tall: a box 2 x 2 x 1 plus
+    two cylinders of radius 1 and height 1. On the +Y face of the vertical plate, for Z = 3 and again for Z = 18: a box 2
+    (X) x 1 (Y) x 2 (Z) centred at (8.5, 0.5, Z), and cylinders of radius 1, height 1 at (7.5, 0, Z) and (9.5, 0, Z), direction
+    (0, 1, 0). Under the horizontal plate, for Y = -3 and again for Y = -18: a box 2 (X) x 2 (Y) x 1 (Z) centred at (8.5,
+    Y, -0.5), and cylinders of radius 1, height 1 at (7.5, Y, 0) and (9.5, Y, 0), direction (0, 0, -1). Volume should be 2493.5664
+    mm3, one solid, bounds Y -20 to 1 and Z -1 to 20; read them from the build.'
+  - 'Finally cut the two obround slots, both cuts on the bracket body, no fillets. Vertical plate slot (6 mm wide, running
+    along Z, centres at Z = 10 and Z = 13, radius 3): a box 6 x 5 x 3 (X, Y, Z) centred at (8.5, -1.5, 11.5), plus cylinders
+    of radius 3 and height 5 at (8.5, -4, 10) and (8.5, -4, 13), direction (0, 1, 0). Horizontal plate slot (centres at Y
+    = -10 and Y = -13, radius 3): a box 6 x 3 x 5 centred at (8.5, -11.5, 1.5), plus cylinders of radius 3 and height 5 at
+    (8.5, -10, -1) and (8.5, -13, -1), direction (0, 0, 1). Volume should be 2215.9204 mm3, one solid, with 12 CYLINDER and
+    28 PLANE faces; read them from the build.'
