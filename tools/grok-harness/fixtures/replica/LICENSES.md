@@ -80,5 +80,6 @@ Only the STEP geometry was used; no FCStd or other feature-tree files were opene
 | 25_shf08.step (sha256 1f23fb4d766f0d7424bd1200c30c0d92117da96d4ada4fc320bfe8913e67d7dd) | Mechanical Parts/Mountings/SHF08/SHF08.step | hasecilu | 2026-12-10 |
 | 46_cabinet_lock_40x42.step (sha256 74b1cacab1a5dae6dafd3778d6f1582600b597679e218e22b933d94096737410) | Industrial Design/Locks/cabinet_lock_40x42mm.step | BERSERK | 2026-12-10 |
 | 52_hex_coupler.step (sha256 eaf333f8ecdb9258e98d895f0d4eee72b9710c46fb1f9c19feb9ac1e5ccffa82) | Mechanical Parts/Wheels/Wheel-RC-1:8-17mm-hex/hex_coupler/Hex_Coupler_6mm_12hex_18L.step | Charles Fox | 2026-12-10 |
+| 53_pm_16_ab.step (sha256 4d4c93c9d5a044633351b332824812909e918421fcdc646b44be1d293e561457) | Electro-pneumatic/Fixings/PM-16-AB.STEP | berserkdesign | 2026-12-10 |
 
 Author = the account that first committed that STEP file to FreeCAD-library (GitHub commit history). Where the part's directory README names a different creator (the cement mixer truck parts, models 67-81: Martijn Cramer), both are credited.

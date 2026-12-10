@@ -1,0 +1,120 @@
+id: replica_pm16_ab_mounting_plate
+title: 'Replica: PM-16-AB bent mounting plate'
+prompt: 'Start a new part and replace the placeholder completely. Build a bent mounting plate as one solid body named pm,
+  in world coordinates, Z 0 to 42. First the L-shaped flange and rounded corner: on the XY plane draw one closed outline of
+  6 curves (4 lines and 2 arcs) exactly these, each its own call, in this order, copied as written, then extrude it 42 in
+  +Z: from steve import Model; import math; model = Model(); with model.sketch("flange_sk", on="XY") as s:; s.line("fl_l1",
+  (6, 0), (20, 0)); s.line("fl_l2", (20, 0), (20, 4)); s.line("fl_l3", (20, 4), (6, 4)); s.arc("fl_a1", (6, 6), 2, 180, 270);
+  s.line("fl_l4", (4, 6), (0, 6)); s.arc("fl_a2", (6, 6), 6, 180, 270); model.extrude("flange", "flange_sk", distance=42,
+  op="new", body="pm") and result = model.result(). Use exactly these numbers; no other features. Volume should be 3407.5751
+  mm3, one solid, bounds X 0.0000 to 20.0000, Y 0.0000 to 6.0000, Z 0.0000 to 42.0000, with 2 CYLINDER and 6 PLANE faces;
+  read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Electro-pneumatic/Fixings/PM-16-AB.STEP,
+  first committed by berserkdesign; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 53_pm_16_ab.step
+  sha256: 4d4c93c9d5a044633351b332824812909e918421fcdc646b44be1d293e561457
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Electro-pneumatic/Fixings/PM-16-AB.STEP
+  author: berserkdesign
+reference: fixtures/replica/refs/53_pm_16_ab.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a bent mounting plate as one solid body named pm,
+    in world coordinates, Z 0 to 42. First the L-shaped flange and rounded corner: on the XY plane draw one closed outline
+    of 6 curves (4 lines and 2 arcs) exactly these, each its own call, in this order, copied as written, then extrude it 42
+    in +Z: from steve import Model; import math; model = Model(); with model.sketch("flange_sk", on="XY") as s:; s.line("fl_l1",
+    (6, 0), (20, 0)); s.line("fl_l2", (20, 0), (20, 4)); s.line("fl_l3", (20, 4), (6, 4)); s.arc("fl_a1", (6, 6), 2, 180,
+    270); s.line("fl_l4", (4, 6), (0, 6)); s.arc("fl_a2", (6, 6), 6, 180, 270); model.extrude("flange", "flange_sk", distance=42,
+    op="new", body="pm") and result = model.result(). Use exactly these numbers; no other features. Volume should be 3407.5751
+    mm3, one solid, bounds X 0.0000 to 20.0000, Y 0.0000 to 6.0000, Z 0.0000 to 42.0000, with 2 CYLINDER and 6 PLANE faces;
+    read them from the build.'
+- prompt: 'Add the 4 mm thick lobed plate as a joined extrude. On the YZ plane (sketch coordinates are world Y and Z) draw
+    one closed outline of 4 curves (3 lines and 1 arc), exactly these, each its own call, in this order, copied as written,
+    then extrude it 4 in +X (X 0 to 4). The arc centre is (20, 21), radius 13, and its angles are in degrees counter-clockwise;
+    the two lines are tangent to it: with model.sketch("plate_sk", on="YZ") as s:; s.line("pl_l1", (6, 0), (25.557131851,
+    9.247626385)); s.arc("pl_a1", (20, 21), 13, -64.692786660, 64.692786660); s.line("pl_l2", (25.557131851, 32.752373615),
+    (6, 42)); s.line("pl_l3", (6, 42), (6, 0)); model.extrude("plate", "plate_sk", distance=4, op="join", body="pm"). Use
+    exactly these numbers; no other features. Volume should be 6471.7802 mm3, one solid, with 3 CYLINDER and 9 PLANE faces;
+    read them from the build.'
+- prompt: 'Cut the 16.1 mm diameter plate hole centred at (Y, Z) = (20, 21) through the plate. It is drawn as two half-circle
+    arcs so it makes two cylinder faces, exactly these, each its own call, on a plane at X = -1 and extruded 6 in +X: model.plane("hole_plane",
+    on="YZ", offset=-1); with model.sketch("hole_sk", on="hole_plane") as s:; s.arc("ph_a1", (20, 21), 8.05, 0, 180); s.arc("ph_a2",
+    (20, 21), 8.05, 180, 360); model.extrude("plate_hole", "hole_sk", distance=6, op="cut", body="pm"). Use exactly these
+    numbers; no other features. Volume should be 5657.4479 mm3, one solid, with 4 CYLINDER and 9 PLANE faces; read them from
+    the build.'
+- prompt: 'Cut the two 5.5 mm diameter flange holes through the flange (Y 0 to 4), each drawn as two half-circle arcs so each
+    makes two cylinder faces, centred at (X, Z) = (14, 5) and (14, 37), on an XZ plane with offset -5 (that plane sits at
+    Y = 5 and the extrude runs 6 toward -Y, Y 5 to -1, so it passes through Y 0 to 4): model.plane("fh_plane", on="XZ", offset=-5);
+    with model.sketch("fh_sk", on="fh_plane") as s:; s.arc("fh_a1", (14, 5), 2.75, 0, 180); s.arc("fh_a2", (14, 5), 2.75,
+    180, 360); s.arc("fh_a3", (14, 37), 2.75, 0, 180); s.arc("fh_a4", (14, 37), 2.75, 180, 360); model.extrude("flange_holes",
+    "fh_sk", distance=6, op="cut", body="pm"). Use exactly these numbers; no other features. Volume should be 5467.3816 mm3,
+    one solid, with 6 CYLINDER and 9 PLANE faces; read them from the build.'
+- prompt: 'The model is wrong: the L-shaped flange and the lobed plate are missing. Replace the whole model source with exactly
+    this, and build it: from steve import Model; import math; model = Model(); with model.sketch("flange_sk", on="XY") as
+    s:; s.line("fl_l1", (6, 0), (20, 0)); s.line("fl_l2", (20, 0), (20, 4)); s.line("fl_l3", (20, 4), (6, 4)); s.arc("fl_a1",
+    (6, 6), 2, 180, 270); s.line("fl_l4", (4, 6), (0, 6)); s.arc("fl_a2", (6, 6), 6, 180, 270); model.extrude("flange", "flange_sk",
+    distance=42, op="new", body="pm"); with model.sketch("plate_sk", on="YZ") as s:; s.line("pl_l1", (6, 0), (25.557131851,
+    9.247626385)); s.arc("pl_a1", (20, 21), 13, -64.692786660, 64.692786660); s.line("pl_l2", (25.557131851, 32.752373615),
+    (6, 42)); s.line("pl_l3", (6, 42), (6, 0)); model.extrude("plate", "plate_sk", distance=4, op="join", body="pm"); model.plane("hole_plane",
+    on="YZ", offset=-1); with model.sketch("hole_sk", on="hole_plane") as s:; s.arc("ph_a1", (20, 21), 8.05, 0, 180); s.arc("ph_a2",
+    (20, 21), 8.05, 180, 360); model.extrude("plate_hole", "hole_sk", distance=6, op="cut", body="pm"); model.plane("fh_plane",
+    on="XZ", offset=-5); with model.sketch("fh_sk", on="fh_plane") as s:; s.arc("fh_a1", (14, 5), 2.75, 0, 180); s.arc("fh_a2",
+    (14, 5), 2.75, 180, 360); s.arc("fh_a3", (14, 37), 2.75, 0, 180); s.arc("fh_a4", (14, 37), 2.75, 180, 360); model.extrude("flange_holes",
+    "fh_sk", distance=6, op="cut", body="pm"); result = model.result(). Feature ids are lowercase. Use exactly these numbers;
+    no other features, no fillets. Volume should be 5467.3816 mm3, one solid, bounds X 0.0000 to 20.0000, Y 0.0000 to 33.0000,
+    Z 0.0000 to 42.0000, with 6 CYLINDER and 9 PLANE faces; read them from the build, and fix the source if they differ.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a bent mounting plate as one solid body named pm, in world
+    coordinates, Z 0 to 42. First the L-shaped flange and rounded corner: on the XY plane draw one closed outline of 6 curves
+    (4 lines and 2 arcs) exactly these, each its own call, in this order, copied as written, then extrude it 42 in +Z: from
+    steve import Model; import math; model = Model(); with model.sketch("flange_sk", on="XY") as s:; s.line("fl_l1", (6, 0),
+    (20, 0)); s.line("fl_l2", (20, 0), (20, 4)); s.line("fl_l3", (20, 4), (6, 4)); s.arc("fl_a1", (6, 6), 2, 180, 270); s.line("fl_l4",
+    (4, 6), (0, 6)); s.arc("fl_a2", (6, 6), 6, 180, 270); model.extrude("flange", "flange_sk", distance=42, op="new", body="pm")
+    and result = model.result(). Use exactly these numbers; no other features. Volume should be 3407.5751 mm3, one solid,
+    bounds X 0.0000 to 20.0000, Y 0.0000 to 6.0000, Z 0.0000 to 42.0000, with 2 CYLINDER and 6 PLANE faces; read them from
+    the build.'
+  - 'Add the 4 mm thick lobed plate as a joined extrude. On the YZ plane (sketch coordinates are world Y and Z) draw one closed
+    outline of 4 curves (3 lines and 1 arc), exactly these, each its own call, in this order, copied as written, then extrude
+    it 4 in +X (X 0 to 4). The arc centre is (20, 21), radius 13, and its angles are in degrees counter-clockwise; the two
+    lines are tangent to it: with model.sketch("plate_sk", on="YZ") as s:; s.line("pl_l1", (6, 0), (25.557131851, 9.247626385));
+    s.arc("pl_a1", (20, 21), 13, -64.692786660, 64.692786660); s.line("pl_l2", (25.557131851, 32.752373615), (6, 42)); s.line("pl_l3",
+    (6, 42), (6, 0)); model.extrude("plate", "plate_sk", distance=4, op="join", body="pm"). Use exactly these numbers; no
+    other features. Volume should be 6471.7802 mm3, one solid, with 3 CYLINDER and 9 PLANE faces; read them from the build.'
+  - 'Cut the 16.1 mm diameter plate hole centred at (Y, Z) = (20, 21) through the plate. It is drawn as two half-circle arcs
+    so it makes two cylinder faces, exactly these, each its own call, on a plane at X = -1 and extruded 6 in +X: model.plane("hole_plane",
+    on="YZ", offset=-1); with model.sketch("hole_sk", on="hole_plane") as s:; s.arc("ph_a1", (20, 21), 8.05, 0, 180); s.arc("ph_a2",
+    (20, 21), 8.05, 180, 360); model.extrude("plate_hole", "hole_sk", distance=6, op="cut", body="pm"). Use exactly these
+    numbers; no other features. Volume should be 5657.4479 mm3, one solid, with 4 CYLINDER and 9 PLANE faces; read them from
+    the build.'
+  - 'Cut the two 5.5 mm diameter flange holes through the flange (Y 0 to 4), each drawn as two half-circle arcs so each makes
+    two cylinder faces, centred at (X, Z) = (14, 5) and (14, 37), on an XZ plane with offset -5 (that plane sits at Y = 5
+    and the extrude runs 6 toward -Y, Y 5 to -1, so it passes through Y 0 to 4): model.plane("fh_plane", on="XZ", offset=-5);
+    with model.sketch("fh_sk", on="fh_plane") as s:; s.arc("fh_a1", (14, 5), 2.75, 0, 180); s.arc("fh_a2", (14, 5), 2.75,
+    180, 360); s.arc("fh_a3", (14, 37), 2.75, 0, 180); s.arc("fh_a4", (14, 37), 2.75, 180, 360); model.extrude("flange_holes",
+    "fh_sk", distance=6, op="cut", body="pm"). Use exactly these numbers; no other features. Volume should be 5467.3816 mm3,
+    one solid, with 6 CYLINDER and 9 PLANE faces; read them from the build.'
+  - 'The model is wrong: the L-shaped flange and the lobed plate are missing. Replace the whole model source with exactly
+    this, and build it: from steve import Model; import math; model = Model(); with model.sketch("flange_sk", on="XY") as
+    s:; s.line("fl_l1", (6, 0), (20, 0)); s.line("fl_l2", (20, 0), (20, 4)); s.line("fl_l3", (20, 4), (6, 4)); s.arc("fl_a1",
+    (6, 6), 2, 180, 270); s.line("fl_l4", (4, 6), (0, 6)); s.arc("fl_a2", (6, 6), 6, 180, 270); model.extrude("flange", "flange_sk",
+    distance=42, op="new", body="pm"); with model.sketch("plate_sk", on="YZ") as s:; s.line("pl_l1", (6, 0), (25.557131851,
+    9.247626385)); s.arc("pl_a1", (20, 21), 13, -64.692786660, 64.692786660); s.line("pl_l2", (25.557131851, 32.752373615),
+    (6, 42)); s.line("pl_l3", (6, 42), (6, 0)); model.extrude("plate", "plate_sk", distance=4, op="join", body="pm"); model.plane("hole_plane",
+    on="YZ", offset=-1); with model.sketch("hole_sk", on="hole_plane") as s:; s.arc("ph_a1", (20, 21), 8.05, 0, 180); s.arc("ph_a2",
+    (20, 21), 8.05, 180, 360); model.extrude("plate_hole", "hole_sk", distance=6, op="cut", body="pm"); model.plane("fh_plane",
+    on="XZ", offset=-5); with model.sketch("fh_sk", on="fh_plane") as s:; s.arc("fh_a1", (14, 5), 2.75, 0, 180); s.arc("fh_a2",
+    (14, 5), 2.75, 180, 360); s.arc("fh_a3", (14, 37), 2.75, 0, 180); s.arc("fh_a4", (14, 37), 2.75, 180, 360); model.extrude("flange_holes",
+    "fh_sk", distance=6, op="cut", body="pm"); result = model.result(). Feature ids are lowercase. Use exactly these numbers;
+    no other features, no fillets. Volume should be 5467.3816 mm3, one solid, bounds X 0.0000 to 20.0000, Y 0.0000 to 33.0000,
+    Z 0.0000 to 42.0000, with 6 CYLINDER and 9 PLANE faces; read them from the build, and fix the source if they differ.'
