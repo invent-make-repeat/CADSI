@@ -1,0 +1,85 @@
+id: replica_pvc_elbow_90_32mm
+title: PVC 90 degree elbow for 32 mm pipe
+prompt: 'Start a new part and replace the placeholder completely. Build a 90 degree PVC pipe elbow for 32 mm pipe, in world
+  coordinates (mm). First the solid bend: on the XZ plane (sketch x = world X, sketch y = world Z) draw a circle of radius
+  16 centred at (-17, 0) and revolve it 90 degrees about Z as a new body elbow (it sweeps from the -X side at Y 0 round to
+  the -Y side at X 0): from steve import Model; model = Model(); with model.sketch("bend_sk", on="XZ") as s:; s.circle("bend_outer",
+  (-17, 0), 16); model.revolve("bend", "bend_sk", axis="Z", angle=90, op="new", body="elbow") and result = model.result().
+  Use exactly these numbers; no other features. Volume should be 21476.2592 mm3, one solid, bounds X -33.0000 to -0.0000,
+  Y -33.0000 to 0.0000, Z -16.0000 to 16.0000, with 1 TORUS and 2 PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Pipes and tubes/PVC 90d Elbow
+  32mm.step, first committed by BERSERK; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 87_pvc_elbow_32mm.step
+  sha256: 3bd297829ca3d8895a43006648cabbf6022fde21092868355e5cd4b9c7dc8502
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Pipes and tubes/PVC 90d Elbow 32mm.step
+  author: BERSERK
+reference: fixtures/replica/refs/87_pvc_elbow_32mm.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a 90 degree PVC pipe elbow for 32 mm pipe, in world
+    coordinates (mm). First the solid bend: on the XZ plane (sketch x = world X, sketch y = world Z) draw a circle of radius
+    16 centred at (-17, 0) and revolve it 90 degrees about Z as a new body elbow (it sweeps from the -X side at Y 0 round
+    to the -Y side at X 0): from steve import Model; model = Model(); with model.sketch("bend_sk", on="XZ") as s:; s.circle("bend_outer",
+    (-17, 0), 16); model.revolve("bend", "bend_sk", axis="Z", angle=90, op="new", body="elbow") and result = model.result().
+    Use exactly these numbers; no other features. Volume should be 21476.2592 mm3, one solid, bounds X -33.0000 to -0.0000,
+    Y -33.0000 to 0.0000, Z -16.0000 to 16.0000, with 1 TORUS and 2 PLANE faces; read them from the build.'
+- prompt: 'Hollow the bend: on the XZ plane draw a circle of radius 14 centred at (-17, 0) and revolve it 90 degrees about
+    Z as a cut on elbow: with model.sketch("bend_bore_sk", on="XZ") as s:; s.circle("bend_inner", (-17, 0), 14); model.revolve("bend_bore",
+    "bend_bore_sk", axis="Z", angle=90, op="cut", body="elbow"). Use exactly these numbers; no other features. Volume should
+    be 5033.4982 mm3, one solid, with 2 TORUS and 2 PLANE faces; read them from the build.'
+- prompt: 'Add the first socket on the +Y end, joined to elbow: on the XY plane (sketch x = world X, sketch y = world Y) draw
+    a closed half-profile of lines and three 1 mm round arcs, each its own call, in this order, and revolve it 360 degrees
+    about the axis through (-17, 0, 0) along (0, 1, 0): with model.sketch("socket_a_sk", on="XY") as s:; s.line("sa1", (-3,
+    0), (-1, 0)); s.line("sa2", (-1, 0), (-1, 6)); s.line("sa3", (-1, 6), (1, 6)); s.arc("sa4", (1, 7), 1, 270, 360); s.line("sa5",
+    (2, 7), (2, 32)); s.arc("sa6", (1, 32), 1, 0, 90); s.line("sa7", (1, 33), (0, 33)); s.arc("sa8", (0, 32), 1, 90, 180);
+    s.line("sa9", (-1, 32), (-1, 8)); s.line("sa10", (-1, 8), (-3, 8)); s.line("sa11", (-3, 8), (-3, 0)); model.revolve("socket_a",
+    "socket_a_sk", axis=((-17, 0, 0), (0, 1, 0)), op="join", body="elbow"). Use exactly these numbers; no other features.
+    Volume should be 15375.3664 mm3, one solid, with 4 CYLINDER and 5 TORUS and 4 PLANE faces; read them from the build.'
+- prompt: 'Add the second, identical socket on the +X end, joined to elbow: on the XY plane draw this closed half-profile
+    of lines and three 1 mm round arcs, each its own call, in this order, and revolve it 360 degrees about the axis through
+    (0, -17, 0) along (1, 0, 0): with model.sketch("socket_b_sk", on="XY") as s:; s.line("sb1", (0, -3), (0, -1)); s.line("sb2",
+    (0, -1), (6, -1)); s.line("sb3", (6, -1), (6, 1)); s.arc("sb4", (7, 1), 1, 90, 180); s.line("sb5", (7, 2), (32, 2)); s.arc("sb6",
+    (32, 1), 1, 0, 90); s.line("sb7", (33, 1), (33, 0)); s.arc("sb8", (32, 0), 1, 270, 360); s.line("sb9", (32, -1), (8, -1));
+    s.line("sb10", (8, -1), (8, -3)); s.line("sb11", (8, -3), (0, -3)); model.revolve("socket_b", "socket_b_sk", axis=((0,
+    -17, 0), (1, 0, 0)), op="join", body="elbow"). Use exactly these numbers; no other features. Volume should be 25717.2345
+    mm3, one solid, with 8 CYLINDER and 8 TORUS and 6 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a 90 degree PVC pipe elbow for 32 mm pipe, in world coordinates
+    (mm). First the solid bend: on the XZ plane (sketch x = world X, sketch y = world Z) draw a circle of radius 16 centred
+    at (-17, 0) and revolve it 90 degrees about Z as a new body elbow (it sweeps from the -X side at Y 0 round to the -Y side
+    at X 0): from steve import Model; model = Model(); with model.sketch("bend_sk", on="XZ") as s:; s.circle("bend_outer",
+    (-17, 0), 16); model.revolve("bend", "bend_sk", axis="Z", angle=90, op="new", body="elbow") and result = model.result().
+    Use exactly these numbers; no other features. Volume should be 21476.2592 mm3, one solid, bounds X -33.0000 to -0.0000,
+    Y -33.0000 to 0.0000, Z -16.0000 to 16.0000, with 1 TORUS and 2 PLANE faces; read them from the build.'
+  - 'Hollow the bend: on the XZ plane draw a circle of radius 14 centred at (-17, 0) and revolve it 90 degrees about Z as
+    a cut on elbow: with model.sketch("bend_bore_sk", on="XZ") as s:; s.circle("bend_inner", (-17, 0), 14); model.revolve("bend_bore",
+    "bend_bore_sk", axis="Z", angle=90, op="cut", body="elbow"). Use exactly these numbers; no other features. Volume should
+    be 5033.4982 mm3, one solid, with 2 TORUS and 2 PLANE faces; read them from the build.'
+  - 'Add the first socket on the +Y end, joined to elbow: on the XY plane (sketch x = world X, sketch y = world Y) draw a
+    closed half-profile of lines and three 1 mm round arcs, each its own call, in this order, and revolve it 360 degrees about
+    the axis through (-17, 0, 0) along (0, 1, 0): with model.sketch("socket_a_sk", on="XY") as s:; s.line("sa1", (-3, 0),
+    (-1, 0)); s.line("sa2", (-1, 0), (-1, 6)); s.line("sa3", (-1, 6), (1, 6)); s.arc("sa4", (1, 7), 1, 270, 360); s.line("sa5",
+    (2, 7), (2, 32)); s.arc("sa6", (1, 32), 1, 0, 90); s.line("sa7", (1, 33), (0, 33)); s.arc("sa8", (0, 32), 1, 90, 180);
+    s.line("sa9", (-1, 32), (-1, 8)); s.line("sa10", (-1, 8), (-3, 8)); s.line("sa11", (-3, 8), (-3, 0)); model.revolve("socket_a",
+    "socket_a_sk", axis=((-17, 0, 0), (0, 1, 0)), op="join", body="elbow"). Use exactly these numbers; no other features.
+    Volume should be 15375.3664 mm3, one solid, with 4 CYLINDER and 5 TORUS and 4 PLANE faces; read them from the build.'
+  - 'Add the second, identical socket on the +X end, joined to elbow: on the XY plane draw this closed half-profile of lines
+    and three 1 mm round arcs, each its own call, in this order, and revolve it 360 degrees about the axis through (0, -17,
+    0) along (1, 0, 0): with model.sketch("socket_b_sk", on="XY") as s:; s.line("sb1", (0, -3), (0, -1)); s.line("sb2", (0,
+    -1), (6, -1)); s.line("sb3", (6, -1), (6, 1)); s.arc("sb4", (7, 1), 1, 90, 180); s.line("sb5", (7, 2), (32, 2)); s.arc("sb6",
+    (32, 1), 1, 0, 90); s.line("sb7", (33, 1), (33, 0)); s.arc("sb8", (32, 0), 1, 270, 360); s.line("sb9", (32, -1), (8, -1));
+    s.line("sb10", (8, -1), (8, -3)); s.line("sb11", (8, -3), (0, -3)); model.revolve("socket_b", "socket_b_sk", axis=((0,
+    -17, 0), (1, 0, 0)), op="join", body="elbow"). Use exactly these numbers; no other features. Volume should be 25717.2345
+    mm3, one solid, with 8 CYLINDER and 8 TORUS and 6 PLANE faces; read them from the build.'
