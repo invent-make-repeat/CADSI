@@ -123,5 +123,6 @@ Only the STEP geometry was used; no FCStd or other feature-tree files were opene
 | 116_ptr32_25_twin_rod_cylinder.step (sha256 ff0025ab958a016729972ab41d13316734d2754db1d04df49f39636691905439) | Electro-pneumatic/Cylinders/PTR-32-25-CYLINDER.STEP | berserkdesign | 2026-12-11 |
 | 117_microswitch_ess05.step (sha256 43f326f0345148481e14703d57453de68aa2f23130780e9ef5aab10f32dadd3e) | Electrical Parts/Endstop/microswitch-ESS05-EGE.step | Almisuifre | 2026-12-11 |
 | 118_microswitch_spdt_vertical.step (sha256 71bc92c1bb79941faecce5665ec185b1c42ea4ff58b48d89e68585bdc4ac8d45) | Electronics Parts/Switch/Limit switch/Microswitch_SPDT_Vertical.step | hasecilu | 2026-12-11 |
+| 119_dhb12_motor_driver.step (sha256 38b693833f2df73ad20c9b847e2e775398014a7919ee83b5f074089886a900ae) | Electrical Parts/Motor Drivers/DHB12/DHB12.stp | Charles Fox | 2026-12-11 |
 
 Author = the account that first committed that STEP file to FreeCAD-library (GitHub commit history). Where the part's directory README names a different creator (the cement mixer truck parts, models 67-81: Martijn Cramer), both are credited.

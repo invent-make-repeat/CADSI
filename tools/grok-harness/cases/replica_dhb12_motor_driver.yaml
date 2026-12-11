@@ -1,0 +1,196 @@
+id: replica_dhb12_motor_driver
+title: DHB12 dual motor driver board, 42 solids (PCB with rounded corners and mounting holes; screw terminal block with sloped
+  top, wire windows and screw recesses; heatsink base with nine fins; capacitors; header base with fifteen pins including
+  two coincident pins; under-board pads and surface-mount parts)
+prompt: 'Start a new part and replace the placeholder completely. Build a DHB12 dual motor driver board as 42 separate solid
+  bodies, in world coordinates (mm); every body is its own op="new" body, never combined with another. First the board as
+  body "pcb": on the XY plane its 72 x 56 outline with four radius 3 corner rounds as lines and arcs, each its own call (s.arc
+  takes centre, radius, start angle, end angle in degrees, counter-clockwise), extruded 1.6 with op="new", body="pcb", then
+  cut four radius 2 mounting holes from pcb only: from steve import Model; model = Model(); with model.sketch("pcb_sk", on="XY")
+  as s:; s.line("pcb_e1", (3, 0), (69, 0)); s.arc("pcb_r1", (69, 3), 3, -90, 0); s.line("pcb_e2", (72, 3), (72, 53)); s.arc("pcb_r2",
+  (69, 53), 3, 0, 90); s.line("pcb_e3", (69, 56), (3, 56)); s.arc("pcb_r3", (3, 53), 3, 90, 180); s.line("pcb_e4", (0, 53),
+  (0, 3)); s.arc("pcb_r4", (3, 3), 3, 180, 270); model.extrude("pcb_board", "pcb_sk", distance=1.6, op="new", body="pcb");
+  model.cylinder("pcb_hole_1", radius=2, height=3, at=(3, 3, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_hole_2",
+  radius=2, height=3, at=(69, 3, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_hole_3", radius=2,
+  height=3, at=(3, 53, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_hole_4", radius=2, height=3,
+  at=(69, 53, -0.5), direction=(0, 0, 1), op="cut", body="pcb") and result = model.result(). Use exactly these numbers; no
+  other features. Volume should be 6358.4142 mm3, one solid, bounds X 0.0000 to 72.0000, Y 0.0000 to 56.0000, Z 0.0000 to
+  1.6000, with 8 CYLINDER and 6 PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Electrical Parts/Motor Drivers/DHB12/DHB12.stp,
+  first committed by Charles Fox; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 119_dhb12_motor_driver.step
+  sha256: 38b693833f2df73ad20c9b847e2e775398014a7919ee83b5f074089886a900ae
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Electrical Parts/Motor Drivers/DHB12/DHB12.stp
+  author: Charles Fox
+reference: fixtures/replica/refs/119_dhb12_motor_driver.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a DHB12 dual motor driver board as 42 separate solid
+    bodies, in world coordinates (mm); every body is its own op="new" body, never combined with another. First the board as
+    body "pcb": on the XY plane its 72 x 56 outline with four radius 3 corner rounds as lines and arcs, each its own call
+    (s.arc takes centre, radius, start angle, end angle in degrees, counter-clockwise), extruded 1.6 with op="new", body="pcb",
+    then cut four radius 2 mounting holes from pcb only: from steve import Model; model = Model(); with model.sketch("pcb_sk",
+    on="XY") as s:; s.line("pcb_e1", (3, 0), (69, 0)); s.arc("pcb_r1", (69, 3), 3, -90, 0); s.line("pcb_e2", (72, 3), (72,
+    53)); s.arc("pcb_r2", (69, 53), 3, 0, 90); s.line("pcb_e3", (69, 56), (3, 56)); s.arc("pcb_r3", (3, 53), 3, 90, 180);
+    s.line("pcb_e4", (0, 53), (0, 3)); s.arc("pcb_r4", (3, 3), 3, 180, 270); model.extrude("pcb_board", "pcb_sk", distance=1.6,
+    op="new", body="pcb"); model.cylinder("pcb_hole_1", radius=2, height=3, at=(3, 3, -0.5), direction=(0, 0, 1), op="cut",
+    body="pcb"); model.cylinder("pcb_hole_2", radius=2, height=3, at=(69, 3, -0.5), direction=(0, 0, 1), op="cut", body="pcb");
+    model.cylinder("pcb_hole_3", radius=2, height=3, at=(3, 53, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_hole_4",
+    radius=2, height=3, at=(69, 53, -0.5), direction=(0, 0, 1), op="cut", body="pcb") and result = model.result(). Use exactly
+    these numbers; no other features. Volume should be 6358.4142 mm3, one solid, bounds X 0.0000 to 72.0000, Y 0.0000 to 56.0000,
+    Z 0.0000 to 1.6000, with 8 CYLINDER and 6 PLANE faces; read them from the build.'
+- prompt: 'Add the screw terminal block as a separate new body "terminal_block" (do not combine): on the XZ plane (sketch
+    x = world X, sketch y = world Z; the XZ plane normal points to -Y, so a construction plane at offset -49 sits at Y 49
+    and the extrusion runs toward -Y to Y 18) its side outline with two sloped top faces as one closed polyline, extruded
+    31 with op="new", body="terminal_block"; then cut six square wire windows from the -X face and six radius 2 screw recesses
+    from the top, from terminal_block only: model.plane("terminal_block_plane", on="XZ", offset=-49); with model.sketch("terminal_block_sk",
+    on="terminal_block_plane") as s:; s.polyline("terminal_block_outline", [(4.0813, 1.640848), (14.9148448, 1.640848), (14.9148448,
+    7.827105), (13.7678008, 16.549143), (4.803536, 16.549143), (4.0813, 9.53917)], closed=True); model.extrude("terminal_block_body",
+    "terminal_block_sk", distance=31, op="new", body="terminal_block"); model.box("terminal_block_window_1", 1.5, 3, 3, at=(3.5,
+    19.7, 4), centered=False, op="cut", body="terminal_block"); model.box("terminal_block_window_2", 1.5, 3, 3, at=(3.5, 24.8,
+    4), centered=False, op="cut", body="terminal_block"); model.box("terminal_block_window_3", 1.5, 3, 3, at=(3.5, 29.8, 4),
+    centered=False, op="cut", body="terminal_block"); model.box("terminal_block_window_4", 1.5, 3, 3, at=(3.5, 34.5, 4), centered=False,
+    op="cut", body="terminal_block"); model.box("terminal_block_window_5", 1.5, 3, 3, at=(3.5, 39.5, 4), centered=False, op="cut",
+    body="terminal_block"); model.box("terminal_block_window_6", 1.5, 3, 3, at=(3.5, 44.5, 4), centered=False, op="cut", body="terminal_block");
+    model.cylinder("terminal_block_screw_1", radius=2, height=1, at=(9, 21, 16), direction=(0, 0, 1), op="cut", body="terminal_block");
+    model.cylinder("terminal_block_screw_2", radius=2, height=1, at=(9, 26, 16), direction=(0, 0, 1), op="cut", body="terminal_block");
+    model.cylinder("terminal_block_screw_3", radius=2, height=1, at=(9, 31, 16), direction=(0, 0, 1), op="cut", body="terminal_block");
+    model.cylinder("terminal_block_screw_4", radius=2, height=1, at=(9, 36, 16), direction=(0, 0, 1), op="cut", body="terminal_block");
+    model.cylinder("terminal_block_screw_5", radius=2, height=1, at=(9, 41, 16), direction=(0, 0, 1), op="cut", body="terminal_block");
+    model.cylinder("terminal_block_screw_6", radius=2, height=1, at=(9, 46, 16), direction=(0, 0, 1), op="cut", body="terminal_block").
+    Use exactly these numbers; no other features. Volume should be 11040.6551 mm3, 2 solids, with 14 CYLINDER and 50 PLANE
+    faces; read them from the build.'
+- prompt: 'Add the heatsink base, nine heatsink fins and three capacitors, each a separate new body with the body name given
+    (do not combine): model.box("heatsink_base_box", 32, 50, 6, at=(15, 3, 1.6), centered=False, op="new", body="heatsink_base");
+    model.cylinder("capacitor_large_cyl", radius=5, height=11, at=(9, 12, 1.6), direction=(0, 0, 1), op="new", body="capacitor_large");
+    model.cylinder("capacitor_small_1_cyl", radius=2.5, height=6, at=(66, 8, 1.6), direction=(0, 0, 1), op="new", body="capacitor_small_1");
+    model.cylinder("capacitor_small_2_cyl", radius=2.5, height=6, at=(60, 8, 1.6), direction=(0, 0, 1), op="new", body="capacitor_small_2");
+    model.box("heatsink_fin_1_box", 32, 1.5, 13, at=(15, 3, 7.6), centered=False, op="new", body="heatsink_fin_1"); model.box("heatsink_fin_2_box",
+    32, 1.5, 13, at=(15, 9, 7.6), centered=False, op="new", body="heatsink_fin_2"); model.box("heatsink_fin_3_box", 32, 1.5,
+    13, at=(15, 15, 7.6), centered=False, op="new", body="heatsink_fin_3"); model.box("heatsink_fin_4_box", 32, 1.5, 13, at=(15,
+    21, 7.6), centered=False, op="new", body="heatsink_fin_4"); model.box("heatsink_fin_5_box", 32, 1.5, 13, at=(15, 27, 7.6),
+    centered=False, op="new", body="heatsink_fin_5"); model.box("heatsink_fin_6_box", 32, 1.5, 13, at=(15, 33, 7.6), centered=False,
+    op="new", body="heatsink_fin_6"); model.box("heatsink_fin_7_box", 32, 1.5, 13, at=(15, 39, 7.6), centered=False, op="new",
+    body="heatsink_fin_7"); model.box("heatsink_fin_8_box", 32, 1.5, 13, at=(15, 45, 7.6), centered=False, op="new", body="heatsink_fin_8");
+    model.box("heatsink_fin_9_box", 32, 1.5, 13, at=(15, 51.5, 7.6), centered=False, op="new", body="heatsink_fin_9"). Use
+    exactly these numbers; no other features. Volume should be 27356.2126 mm3, 15 solids, with 17 CYLINDER and 116 PLANE faces;
+    read them from the build.'
+- prompt: 'Add the header base and fifteen header pins, each a separate new body with the body name given (do not combine).
+    header_pin_10 and header_pin_11 are intentionally identical, two coincident bodies in the same place; keep both: model.box("header_base_box",
+    5, 15, 3, at=(64, 11, 1.6), centered=False, op="new", body="header_base"); model.box("header_pin_1_box", 1, 1, 5, at=(67,
+    12, 5), centered=False, op="new", body="header_pin_1"); model.box("header_pin_2_box", 1, 1, 5, at=(65, 12, 5), centered=False,
+    op="new", body="header_pin_2"); model.box("header_pin_3_box", 1, 1, 5, at=(65, 14, 5), centered=False, op="new", body="header_pin_3");
+    model.box("header_pin_4_box", 1, 1, 5, at=(65, 16, 5), centered=False, op="new", body="header_pin_4"); model.box("header_pin_5_box",
+    1, 1, 5, at=(65, 18, 5), centered=False, op="new", body="header_pin_5"); model.box("header_pin_6_box", 1, 1, 5, at=(65,
+    20, 5), centered=False, op="new", body="header_pin_6"); model.box("header_pin_7_box", 1, 1, 5, at=(65, 22, 5), centered=False,
+    op="new", body="header_pin_7"); model.box("header_pin_8_box", 1, 1, 5, at=(65, 24, 5), centered=False, op="new", body="header_pin_8");
+    model.box("header_pin_9_box", 1, 1, 5, at=(67, 14, 5), centered=False, op="new", body="header_pin_9"); model.box("header_pin_10_box",
+    1, 1, 5, at=(67, 16, 5), centered=False, op="new", body="header_pin_10"); model.box("header_pin_11_box", 1, 1, 5, at=(67,
+    16, 5), centered=False, op="new", body="header_pin_11"); model.box("header_pin_12_box", 1, 1, 5, at=(67, 18, 5), centered=False,
+    op="new", body="header_pin_12"); model.box("header_pin_13_box", 1, 1, 5, at=(67, 20, 5), centered=False, op="new", body="header_pin_13");
+    model.box("header_pin_14_box", 1, 1, 5, at=(67, 22, 5), centered=False, op="new", body="header_pin_14"); model.box("header_pin_15_box",
+    1, 1, 5, at=(67, 24, 5), centered=False, op="new", body="header_pin_15"). Use exactly these numbers; no other features.
+    Volume should be 27656.2126 mm3, 31 solids, with 17 CYLINDER and 212 PLANE faces; read them from the build.'
+- prompt: 'Add the two pads and two round parts under the board and the seven small surface-mount parts on top, each a separate
+    new body with the body name given (do not combine): model.box("bottom_pad_1_box", 2, 27, 2, at=(9, 21, -2), centered=False,
+    op="new", body="bottom_pad_1"); model.box("bottom_pad_2_box", 5, 15, 2, at=(64, 11, -2), centered=False, op="new", body="bottom_pad_2");
+    model.cylinder("bottom_cap_1_cyl", radius=3.5, height=2, at=(30, 16, -2), direction=(0, 0, 1), op="new", body="bottom_cap_1");
+    model.cylinder("bottom_cap_2_cyl", radius=3.5, height=2, at=(30, 40, -2), direction=(0, 0, 1), op="new", body="bottom_cap_2");
+    model.box("smd_part_1_box", 4, 5, 1, at=(54, 1, 1.6), centered=False, op="new", body="smd_part_1"); model.box("smd_part_2_box",
+    4, 5, 1, at=(49, 41, 1.6), centered=False, op="new", body="smd_part_2"); model.box("smd_part_3_box", 4, 5, 1, at=(49,
+    15, 1.6), centered=False, op="new", body="smd_part_3"); model.box("smd_part_4_box", 4, 5, 1, at=(49, 22, 1.6), centered=False,
+    op="new", body="smd_part_4"); model.box("smd_part_5_box", 4, 5, 1, at=(49, 32, 1.6), centered=False, op="new", body="smd_part_5");
+    model.box("smd_part_6_box", 4, 5, 1, at=(49, 48, 1.6), centered=False, op="new", body="smd_part_6"); model.box("smd_part_7_box",
+    4, 5, 1, at=(49, 6, 1.6), centered=False, op="new", body="smd_part_7"). Use exactly these numbers; no other features.
+    Volume should be 28208.1506 mm3, 42 solids, with 19 CYLINDER and 270 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a DHB12 dual motor driver board as 42 separate solid bodies,
+    in world coordinates (mm); every body is its own op="new" body, never combined with another. First the board as body "pcb":
+    on the XY plane its 72 x 56 outline with four radius 3 corner rounds as lines and arcs, each its own call (s.arc takes
+    centre, radius, start angle, end angle in degrees, counter-clockwise), extruded 1.6 with op="new", body="pcb", then cut
+    four radius 2 mounting holes from pcb only: from steve import Model; model = Model(); with model.sketch("pcb_sk", on="XY")
+    as s:; s.line("pcb_e1", (3, 0), (69, 0)); s.arc("pcb_r1", (69, 3), 3, -90, 0); s.line("pcb_e2", (72, 3), (72, 53)); s.arc("pcb_r2",
+    (69, 53), 3, 0, 90); s.line("pcb_e3", (69, 56), (3, 56)); s.arc("pcb_r3", (3, 53), 3, 90, 180); s.line("pcb_e4", (0, 53),
+    (0, 3)); s.arc("pcb_r4", (3, 3), 3, 180, 270); model.extrude("pcb_board", "pcb_sk", distance=1.6, op="new", body="pcb");
+    model.cylinder("pcb_hole_1", radius=2, height=3, at=(3, 3, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_hole_2",
+    radius=2, height=3, at=(69, 3, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_hole_3", radius=2,
+    height=3, at=(3, 53, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_hole_4", radius=2, height=3,
+    at=(69, 53, -0.5), direction=(0, 0, 1), op="cut", body="pcb") and result = model.result(). Use exactly these numbers;
+    no other features. Volume should be 6358.4142 mm3, one solid, bounds X 0.0000 to 72.0000, Y 0.0000 to 56.0000, Z 0.0000
+    to 1.6000, with 8 CYLINDER and 6 PLANE faces; read them from the build.'
+  - 'Add the screw terminal block as a separate new body "terminal_block" (do not combine): on the XZ plane (sketch x = world
+    X, sketch y = world Z; the XZ plane normal points to -Y, so a construction plane at offset -49 sits at Y 49 and the extrusion
+    runs toward -Y to Y 18) its side outline with two sloped top faces as one closed polyline, extruded 31 with op="new",
+    body="terminal_block"; then cut six square wire windows from the -X face and six radius 2 screw recesses from the top,
+    from terminal_block only: model.plane("terminal_block_plane", on="XZ", offset=-49); with model.sketch("terminal_block_sk",
+    on="terminal_block_plane") as s:; s.polyline("terminal_block_outline", [(4.0813, 1.640848), (14.9148448, 1.640848), (14.9148448,
+    7.827105), (13.7678008, 16.549143), (4.803536, 16.549143), (4.0813, 9.53917)], closed=True); model.extrude("terminal_block_body",
+    "terminal_block_sk", distance=31, op="new", body="terminal_block"); model.box("terminal_block_window_1", 1.5, 3, 3, at=(3.5,
+    19.7, 4), centered=False, op="cut", body="terminal_block"); model.box("terminal_block_window_2", 1.5, 3, 3, at=(3.5, 24.8,
+    4), centered=False, op="cut", body="terminal_block"); model.box("terminal_block_window_3", 1.5, 3, 3, at=(3.5, 29.8, 4),
+    centered=False, op="cut", body="terminal_block"); model.box("terminal_block_window_4", 1.5, 3, 3, at=(3.5, 34.5, 4), centered=False,
+    op="cut", body="terminal_block"); model.box("terminal_block_window_5", 1.5, 3, 3, at=(3.5, 39.5, 4), centered=False, op="cut",
+    body="terminal_block"); model.box("terminal_block_window_6", 1.5, 3, 3, at=(3.5, 44.5, 4), centered=False, op="cut", body="terminal_block");
+    model.cylinder("terminal_block_screw_1", radius=2, height=1, at=(9, 21, 16), direction=(0, 0, 1), op="cut", body="terminal_block");
+    model.cylinder("terminal_block_screw_2", radius=2, height=1, at=(9, 26, 16), direction=(0, 0, 1), op="cut", body="terminal_block");
+    model.cylinder("terminal_block_screw_3", radius=2, height=1, at=(9, 31, 16), direction=(0, 0, 1), op="cut", body="terminal_block");
+    model.cylinder("terminal_block_screw_4", radius=2, height=1, at=(9, 36, 16), direction=(0, 0, 1), op="cut", body="terminal_block");
+    model.cylinder("terminal_block_screw_5", radius=2, height=1, at=(9, 41, 16), direction=(0, 0, 1), op="cut", body="terminal_block");
+    model.cylinder("terminal_block_screw_6", radius=2, height=1, at=(9, 46, 16), direction=(0, 0, 1), op="cut", body="terminal_block").
+    Use exactly these numbers; no other features. Volume should be 11040.6551 mm3, 2 solids, with 14 CYLINDER and 50 PLANE
+    faces; read them from the build.'
+  - 'Add the heatsink base, nine heatsink fins and three capacitors, each a separate new body with the body name given (do
+    not combine): model.box("heatsink_base_box", 32, 50, 6, at=(15, 3, 1.6), centered=False, op="new", body="heatsink_base");
+    model.cylinder("capacitor_large_cyl", radius=5, height=11, at=(9, 12, 1.6), direction=(0, 0, 1), op="new", body="capacitor_large");
+    model.cylinder("capacitor_small_1_cyl", radius=2.5, height=6, at=(66, 8, 1.6), direction=(0, 0, 1), op="new", body="capacitor_small_1");
+    model.cylinder("capacitor_small_2_cyl", radius=2.5, height=6, at=(60, 8, 1.6), direction=(0, 0, 1), op="new", body="capacitor_small_2");
+    model.box("heatsink_fin_1_box", 32, 1.5, 13, at=(15, 3, 7.6), centered=False, op="new", body="heatsink_fin_1"); model.box("heatsink_fin_2_box",
+    32, 1.5, 13, at=(15, 9, 7.6), centered=False, op="new", body="heatsink_fin_2"); model.box("heatsink_fin_3_box", 32, 1.5,
+    13, at=(15, 15, 7.6), centered=False, op="new", body="heatsink_fin_3"); model.box("heatsink_fin_4_box", 32, 1.5, 13, at=(15,
+    21, 7.6), centered=False, op="new", body="heatsink_fin_4"); model.box("heatsink_fin_5_box", 32, 1.5, 13, at=(15, 27, 7.6),
+    centered=False, op="new", body="heatsink_fin_5"); model.box("heatsink_fin_6_box", 32, 1.5, 13, at=(15, 33, 7.6), centered=False,
+    op="new", body="heatsink_fin_6"); model.box("heatsink_fin_7_box", 32, 1.5, 13, at=(15, 39, 7.6), centered=False, op="new",
+    body="heatsink_fin_7"); model.box("heatsink_fin_8_box", 32, 1.5, 13, at=(15, 45, 7.6), centered=False, op="new", body="heatsink_fin_8");
+    model.box("heatsink_fin_9_box", 32, 1.5, 13, at=(15, 51.5, 7.6), centered=False, op="new", body="heatsink_fin_9"). Use
+    exactly these numbers; no other features. Volume should be 27356.2126 mm3, 15 solids, with 17 CYLINDER and 116 PLANE faces;
+    read them from the build.'
+  - 'Add the header base and fifteen header pins, each a separate new body with the body name given (do not combine). header_pin_10
+    and header_pin_11 are intentionally identical, two coincident bodies in the same place; keep both: model.box("header_base_box",
+    5, 15, 3, at=(64, 11, 1.6), centered=False, op="new", body="header_base"); model.box("header_pin_1_box", 1, 1, 5, at=(67,
+    12, 5), centered=False, op="new", body="header_pin_1"); model.box("header_pin_2_box", 1, 1, 5, at=(65, 12, 5), centered=False,
+    op="new", body="header_pin_2"); model.box("header_pin_3_box", 1, 1, 5, at=(65, 14, 5), centered=False, op="new", body="header_pin_3");
+    model.box("header_pin_4_box", 1, 1, 5, at=(65, 16, 5), centered=False, op="new", body="header_pin_4"); model.box("header_pin_5_box",
+    1, 1, 5, at=(65, 18, 5), centered=False, op="new", body="header_pin_5"); model.box("header_pin_6_box", 1, 1, 5, at=(65,
+    20, 5), centered=False, op="new", body="header_pin_6"); model.box("header_pin_7_box", 1, 1, 5, at=(65, 22, 5), centered=False,
+    op="new", body="header_pin_7"); model.box("header_pin_8_box", 1, 1, 5, at=(65, 24, 5), centered=False, op="new", body="header_pin_8");
+    model.box("header_pin_9_box", 1, 1, 5, at=(67, 14, 5), centered=False, op="new", body="header_pin_9"); model.box("header_pin_10_box",
+    1, 1, 5, at=(67, 16, 5), centered=False, op="new", body="header_pin_10"); model.box("header_pin_11_box", 1, 1, 5, at=(67,
+    16, 5), centered=False, op="new", body="header_pin_11"); model.box("header_pin_12_box", 1, 1, 5, at=(67, 18, 5), centered=False,
+    op="new", body="header_pin_12"); model.box("header_pin_13_box", 1, 1, 5, at=(67, 20, 5), centered=False, op="new", body="header_pin_13");
+    model.box("header_pin_14_box", 1, 1, 5, at=(67, 22, 5), centered=False, op="new", body="header_pin_14"); model.box("header_pin_15_box",
+    1, 1, 5, at=(67, 24, 5), centered=False, op="new", body="header_pin_15"). Use exactly these numbers; no other features.
+    Volume should be 27656.2126 mm3, 31 solids, with 17 CYLINDER and 212 PLANE faces; read them from the build.'
+  - 'Add the two pads and two round parts under the board and the seven small surface-mount parts on top, each a separate
+    new body with the body name given (do not combine): model.box("bottom_pad_1_box", 2, 27, 2, at=(9, 21, -2), centered=False,
+    op="new", body="bottom_pad_1"); model.box("bottom_pad_2_box", 5, 15, 2, at=(64, 11, -2), centered=False, op="new", body="bottom_pad_2");
+    model.cylinder("bottom_cap_1_cyl", radius=3.5, height=2, at=(30, 16, -2), direction=(0, 0, 1), op="new", body="bottom_cap_1");
+    model.cylinder("bottom_cap_2_cyl", radius=3.5, height=2, at=(30, 40, -2), direction=(0, 0, 1), op="new", body="bottom_cap_2");
+    model.box("smd_part_1_box", 4, 5, 1, at=(54, 1, 1.6), centered=False, op="new", body="smd_part_1"); model.box("smd_part_2_box",
+    4, 5, 1, at=(49, 41, 1.6), centered=False, op="new", body="smd_part_2"); model.box("smd_part_3_box", 4, 5, 1, at=(49,
+    15, 1.6), centered=False, op="new", body="smd_part_3"); model.box("smd_part_4_box", 4, 5, 1, at=(49, 22, 1.6), centered=False,
+    op="new", body="smd_part_4"); model.box("smd_part_5_box", 4, 5, 1, at=(49, 32, 1.6), centered=False, op="new", body="smd_part_5");
+    model.box("smd_part_6_box", 4, 5, 1, at=(49, 48, 1.6), centered=False, op="new", body="smd_part_6"); model.box("smd_part_7_box",
+    4, 5, 1, at=(49, 6, 1.6), centered=False, op="new", body="smd_part_7"). Use exactly these numbers; no other features.
+    Volume should be 28208.1506 mm3, 42 solids, with 19 CYLINDER and 270 PLANE faces; read them from the build.'
