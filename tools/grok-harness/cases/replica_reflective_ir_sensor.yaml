@@ -1,0 +1,181 @@
+id: replica_reflective_ir_sensor
+title: Reflective IR sensor (emitter and detector pair), 1 solid (housing block with vertical corner chamfers, top edge chamfers
+  and corner facets made as tilted-plane half-space cuts; bottom slot with a divider and legs; top divider rib; two domed
+  lenses (cylinder plus sphere); four square pins)
+prompt: 'Start a new part and replace the placeholder completely. Build a reflective IR sensor (emitter and detector pair)
+  as one solid "housing", in world coordinates (mm). First the housing block: on the XY plane its 10 x 5.3 footprint (X -5
+  to 5, Y -10.65 to -5.35) with four 1 x 45 degree vertical corner chamfers as one closed polyline, extruded 4 with op="new",
+  body="housing". Then chamfer the top with eight flat cuts: for each cut, a construction plane from "XY" rotated about its
+  x axis, a second plane from that one rotated about its y axis (giving the cut plane''s tilt), and a third plane offset from
+  the second along its normal; on the third plane a 60 x 60 square centred on its origin, extruded 10 as a cut on housing
+  (it removes everything on the outer side of the plane). The four edge cuts make 1 x 45 degree chamfers on the top edges
+  and the four corner cuts make the small triangular corner facets: from steve import Model; model = Model(); with model.sketch("housing_sk",
+  on="XY") as s:; s.polyline("housing_outline", [(-4, -10.65), (4, -10.65), (5, -9.65), (5, -6.35), (4, -5.35), (-4, -5.35),
+  (-5, -6.35), (-5, -9.65)], closed=True); model.extrude("housing_block", "housing_sk", distance=4, op="new", body="housing");
+  model.plane("chamfer_px_tilt_x", on="XY", angle=0, axis="x"); model.plane("chamfer_px_tilt_y", on="chamfer_px_tilt_x", angle=45,
+  axis="y"); model.plane("chamfer_px_plane", on="chamfer_px_tilt_y", offset=5.65685425); with model.sketch("chamfer_px_sk",
+  on="chamfer_px_plane") as s:; s.polyline("chamfer_px_square", [(-30, -30), (30, -30), (30, 30), (-30, 30)], closed=True);
+  model.extrude("chamfer_px", "chamfer_px_sk", distance=10, op="cut", body="housing"); model.plane("chamfer_nx_tilt_x", on="XY",
+  angle=0, axis="x"); model.plane("chamfer_nx_tilt_y", on="chamfer_nx_tilt_x", angle=-45, axis="y"); model.plane("chamfer_nx_plane",
+  on="chamfer_nx_tilt_y", offset=5.65685425); with model.sketch("chamfer_nx_sk", on="chamfer_nx_plane") as s:; s.polyline("chamfer_nx_square",
+  [(-30, -30), (30, -30), (30, 30), (-30, 30)], closed=True); model.extrude("chamfer_nx", "chamfer_nx_sk", distance=10, op="cut",
+  body="housing"); model.plane("chamfer_py_tilt_x", on="XY", angle=-45, axis="x"); model.plane("chamfer_py_tilt_y", on="chamfer_py_tilt_x",
+  angle=0, axis="y"); model.plane("chamfer_py_plane", on="chamfer_py_tilt_y", offset=-1.66170094); with model.sketch("chamfer_py_sk",
+  on="chamfer_py_plane") as s:; s.polyline("chamfer_py_square", [(-30, -30), (30, -30), (30, 30), (-30, 30)], closed=True);
+  model.extrude("chamfer_py", "chamfer_py_sk", distance=10, op="cut", body="housing"); model.plane("chamfer_ny_tilt_x", on="XY",
+  angle=45, axis="x"); model.plane("chamfer_ny_tilt_y", on="chamfer_ny_tilt_x", angle=0, axis="y"); model.plane("chamfer_ny_plane",
+  on="chamfer_ny_tilt_y", offset=9.65200756); with model.sketch("chamfer_ny_sk", on="chamfer_ny_plane") as s:; s.polyline("chamfer_ny_square",
+  [(-30, -30), (30, -30), (30, 30), (-30, 30)], closed=True); model.extrude("chamfer_ny", "chamfer_ny_sk", distance=10, op="cut",
+  body="housing"); model.plane("corner_pp_tilt_x", on="XY", angle=-45, axis="x"); model.plane("corner_pp_tilt_y", on="corner_pp_tilt_x",
+  angle=35.26438968, axis="y"); model.plane("corner_pp_plane", on="corner_pp_tilt_y", offset=0.95262794); with model.sketch("corner_pp_sk",
+  on="corner_pp_plane") as s:; s.polyline("corner_pp_square", [(-30, -30), (30, -30), (30, 30), (-30, 30)], closed=True);
+  model.extrude("corner_pp", "corner_pp_sk", distance=10, op="cut", body="housing"); model.plane("corner_np_tilt_x", on="XY",
+  angle=-45, axis="x"); model.plane("corner_np_tilt_y", on="corner_np_tilt_x", angle=-35.26438968, axis="y"); model.plane("corner_np_plane",
+  on="corner_np_tilt_y", offset=0.95262794); with model.sketch("corner_np_sk", on="corner_np_plane") as s:; s.polyline("corner_np_square",
+  [(-30, -30), (30, -30), (30, 30), (-30, 30)], closed=True); model.extrude("corner_np", "corner_np_sk", distance=10, op="cut",
+  body="housing"); model.plane("corner_pn_tilt_x", on="XY", angle=45, axis="x"); model.plane("corner_pn_tilt_y", on="corner_pn_tilt_x",
+  angle=35.26438968, axis="y"); model.plane("corner_pn_plane", on="corner_pn_tilt_y", offset=10.19023225); with model.sketch("corner_pn_sk",
+  on="corner_pn_plane") as s:; s.polyline("corner_pn_square", [(-30, -30), (30, -30), (30, 30), (-30, 30)], closed=True);
+  model.extrude("corner_pn", "corner_pn_sk", distance=10, op="cut", body="housing"); model.plane("corner_nn_tilt_x", on="XY",
+  angle=45, axis="x"); model.plane("corner_nn_tilt_y", on="corner_nn_tilt_x", angle=-35.26438968, axis="y"); model.plane("corner_nn_plane",
+  on="corner_nn_tilt_y", offset=10.19023225); with model.sketch("corner_nn_sk", on="corner_nn_plane") as s:; s.polyline("corner_nn_square",
+  [(-30, -30), (30, -30), (30, 30), (-30, 30)], closed=True); model.extrude("corner_nn", "corner_nn_sk", distance=10, op="cut",
+  body="housing") and result = model.result(). Use exactly these numbers; no other features. Volume should be 191.3667 mm3,
+  one solid, bounds X -5.0000 to 5.0000, Y -10.6500 to -5.3500, Z 0.0000 to 4.0000, with 18 PLANE faces; read them from the
+  build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Electronics Parts/Optical/Reflective
+  sensor/Component_IR.step, first committed by hasecilu; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 125_reflective_ir_sensor.step
+  sha256: a6d8cacff72d5b566e9fb52a2390c89751d1351ca7cd058b5fedbc603d8f14a9
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Electronics Parts/Optical/Reflective sensor/Component_IR.step
+  author: hasecilu
+reference: fixtures/replica/refs/125_reflective_ir_sensor.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a reflective IR sensor (emitter and detector pair)
+    as one solid "housing", in world coordinates (mm). First the housing block: on the XY plane its 10 x 5.3 footprint (X
+    -5 to 5, Y -10.65 to -5.35) with four 1 x 45 degree vertical corner chamfers as one closed polyline, extruded 4 with op="new",
+    body="housing". Then chamfer the top with eight flat cuts: for each cut, a construction plane from "XY" rotated about
+    its x axis, a second plane from that one rotated about its y axis (giving the cut plane''s tilt), and a third plane offset
+    from the second along its normal; on the third plane a 60 x 60 square centred on its origin, extruded 10 as a cut on housing
+    (it removes everything on the outer side of the plane). The four edge cuts make 1 x 45 degree chamfers on the top edges
+    and the four corner cuts make the small triangular corner facets: from steve import Model; model = Model(); with model.sketch("housing_sk",
+    on="XY") as s:; s.polyline("housing_outline", [(-4, -10.65), (4, -10.65), (5, -9.65), (5, -6.35), (4, -5.35), (-4, -5.35),
+    (-5, -6.35), (-5, -9.65)], closed=True); model.extrude("housing_block", "housing_sk", distance=4, op="new", body="housing");
+    model.plane("chamfer_px_tilt_x", on="XY", angle=0, axis="x"); model.plane("chamfer_px_tilt_y", on="chamfer_px_tilt_x",
+    angle=45, axis="y"); model.plane("chamfer_px_plane", on="chamfer_px_tilt_y", offset=5.65685425); with model.sketch("chamfer_px_sk",
+    on="chamfer_px_plane") as s:; s.polyline("chamfer_px_square", [(-30, -30), (30, -30), (30, 30), (-30, 30)], closed=True);
+    model.extrude("chamfer_px", "chamfer_px_sk", distance=10, op="cut", body="housing"); model.plane("chamfer_nx_tilt_x",
+    on="XY", angle=0, axis="x"); model.plane("chamfer_nx_tilt_y", on="chamfer_nx_tilt_x", angle=-45, axis="y"); model.plane("chamfer_nx_plane",
+    on="chamfer_nx_tilt_y", offset=5.65685425); with model.sketch("chamfer_nx_sk", on="chamfer_nx_plane") as s:; s.polyline("chamfer_nx_square",
+    [(-30, -30), (30, -30), (30, 30), (-30, 30)], closed=True); model.extrude("chamfer_nx", "chamfer_nx_sk", distance=10,
+    op="cut", body="housing"); model.plane("chamfer_py_tilt_x", on="XY", angle=-45, axis="x"); model.plane("chamfer_py_tilt_y",
+    on="chamfer_py_tilt_x", angle=0, axis="y"); model.plane("chamfer_py_plane", on="chamfer_py_tilt_y", offset=-1.66170094);
+    with model.sketch("chamfer_py_sk", on="chamfer_py_plane") as s:; s.polyline("chamfer_py_square", [(-30, -30), (30, -30),
+    (30, 30), (-30, 30)], closed=True); model.extrude("chamfer_py", "chamfer_py_sk", distance=10, op="cut", body="housing");
+    model.plane("chamfer_ny_tilt_x", on="XY", angle=45, axis="x"); model.plane("chamfer_ny_tilt_y", on="chamfer_ny_tilt_x",
+    angle=0, axis="y"); model.plane("chamfer_ny_plane", on="chamfer_ny_tilt_y", offset=9.65200756); with model.sketch("chamfer_ny_sk",
+    on="chamfer_ny_plane") as s:; s.polyline("chamfer_ny_square", [(-30, -30), (30, -30), (30, 30), (-30, 30)], closed=True);
+    model.extrude("chamfer_ny", "chamfer_ny_sk", distance=10, op="cut", body="housing"); model.plane("corner_pp_tilt_x", on="XY",
+    angle=-45, axis="x"); model.plane("corner_pp_tilt_y", on="corner_pp_tilt_x", angle=35.26438968, axis="y"); model.plane("corner_pp_plane",
+    on="corner_pp_tilt_y", offset=0.95262794); with model.sketch("corner_pp_sk", on="corner_pp_plane") as s:; s.polyline("corner_pp_square",
+    [(-30, -30), (30, -30), (30, 30), (-30, 30)], closed=True); model.extrude("corner_pp", "corner_pp_sk", distance=10, op="cut",
+    body="housing"); model.plane("corner_np_tilt_x", on="XY", angle=-45, axis="x"); model.plane("corner_np_tilt_y", on="corner_np_tilt_x",
+    angle=-35.26438968, axis="y"); model.plane("corner_np_plane", on="corner_np_tilt_y", offset=0.95262794); with model.sketch("corner_np_sk",
+    on="corner_np_plane") as s:; s.polyline("corner_np_square", [(-30, -30), (30, -30), (30, 30), (-30, 30)], closed=True);
+    model.extrude("corner_np", "corner_np_sk", distance=10, op="cut", body="housing"); model.plane("corner_pn_tilt_x", on="XY",
+    angle=45, axis="x"); model.plane("corner_pn_tilt_y", on="corner_pn_tilt_x", angle=35.26438968, axis="y"); model.plane("corner_pn_plane",
+    on="corner_pn_tilt_y", offset=10.19023225); with model.sketch("corner_pn_sk", on="corner_pn_plane") as s:; s.polyline("corner_pn_square",
+    [(-30, -30), (30, -30), (30, 30), (-30, 30)], closed=True); model.extrude("corner_pn", "corner_pn_sk", distance=10, op="cut",
+    body="housing"); model.plane("corner_nn_tilt_x", on="XY", angle=45, axis="x"); model.plane("corner_nn_tilt_y", on="corner_nn_tilt_x",
+    angle=-35.26438968, axis="y"); model.plane("corner_nn_plane", on="corner_nn_tilt_y", offset=10.19023225); with model.sketch("corner_nn_sk",
+    on="corner_nn_plane") as s:; s.polyline("corner_nn_square", [(-30, -30), (30, -30), (30, 30), (-30, 30)], closed=True);
+    model.extrude("corner_nn", "corner_nn_sk", distance=10, op="cut", body="housing") and result = model.result(). Use exactly
+    these numbers; no other features. Volume should be 191.3667 mm3, one solid, bounds X -5.0000 to 5.0000, Y -10.6500 to
+    -5.3500, Z 0.0000 to 4.0000, with 18 PLANE faces; read them from the build.'
+- prompt: 'Cut the 1 wide bottom slot through the housing along Y (X -0.5 to 0.5, up to Z 1), then join the 0.6 thick divider
+    back into it (a plate X -0.3 to 0.3 from Z 0 to 1 the full length, with two 1 long legs at the ends down to Z -1.6), the
+    top divider rib, the emitter and detector domes (radius 1.25 cylinders from Z 4 to 5.35, each with a radius 1.25 sphere
+    on top) and the four 0.5 x 0.5 pins under the base, all joined to housing: model.box("bottom_slot", 1, 6, 2, at=(-0.5,
+    -11, -1), centered=False, op="cut", body="housing"); model.box("divider_plate", 0.6, 5.3, 1, at=(-0.3, -10.65, 0), centered=False,
+    op="join", body="housing"); model.box("divider_leg_front", 0.6, 1, 1.6, at=(-0.3, -10.65, -1.6), centered=False, op="join",
+    body="housing"); model.box("divider_leg_back", 0.6, 1, 1.6, at=(-0.3, -6.35, -1.6), centered=False, op="join", body="housing");
+    model.box("top_rib", 0.6, 3, 2.5, at=(-0.3, -9.5, 4), centered=False, op="join", body="housing"); model.cylinder("dome_1_body",
+    radius=1.25, height=1.35, at=(-2, -8, 4), direction=(0, 0, 1), op="join", body="housing"); model.sphere("dome_1_top",
+    radius=1.25, at=(-2, -8, 5.35), op="join", body="housing"); model.cylinder("dome_2_body", radius=1.25, height=1.35, at=(2,
+    -8, 4), direction=(0, 0, 1), op="join", body="housing"); model.sphere("dome_2_top", radius=1.25, at=(2, -8, 5.35), op="join",
+    body="housing"); model.box("pin_1", 0.5, 0.5, 1.5, at=(-3.5, -9.5, -1.5), centered=False, op="join", body="housing");
+    model.box("pin_2", 0.5, 0.5, 1.5, at=(-3.5, -7, -1.5), centered=False, op="join", body="housing"); model.box("pin_3",
+    0.5, 0.5, 1.5, at=(3, -9.5, -1.5), centered=False, op="join", body="housing"); model.box("pin_4", 0.5, 0.5, 1.5, at=(3,
+    -7, -1.5), centered=False, op="join", body="housing"). Use exactly these numbers; no other features. Volume should be
+    218.6015 mm3, one solid, with 2 CYLINDER and 2 SPHERE and 55 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a reflective IR sensor (emitter and detector pair) as
+    one solid "housing", in world coordinates (mm). First the housing block: on the XY plane its 10 x 5.3 footprint (X -5
+    to 5, Y -10.65 to -5.35) with four 1 x 45 degree vertical corner chamfers as one closed polyline, extruded 4 with op="new",
+    body="housing". Then chamfer the top with eight flat cuts: for each cut, a construction plane from "XY" rotated about
+    its x axis, a second plane from that one rotated about its y axis (giving the cut plane''s tilt), and a third plane offset
+    from the second along its normal; on the third plane a 60 x 60 square centred on its origin, extruded 10 as a cut on housing
+    (it removes everything on the outer side of the plane). The four edge cuts make 1 x 45 degree chamfers on the top edges
+    and the four corner cuts make the small triangular corner facets: from steve import Model; model = Model(); with model.sketch("housing_sk",
+    on="XY") as s:; s.polyline("housing_outline", [(-4, -10.65), (4, -10.65), (5, -9.65), (5, -6.35), (4, -5.35), (-4, -5.35),
+    (-5, -6.35), (-5, -9.65)], closed=True); model.extrude("housing_block", "housing_sk", distance=4, op="new", body="housing");
+    model.plane("chamfer_px_tilt_x", on="XY", angle=0, axis="x"); model.plane("chamfer_px_tilt_y", on="chamfer_px_tilt_x",
+    angle=45, axis="y"); model.plane("chamfer_px_plane", on="chamfer_px_tilt_y", offset=5.65685425); with model.sketch("chamfer_px_sk",
+    on="chamfer_px_plane") as s:; s.polyline("chamfer_px_square", [(-30, -30), (30, -30), (30, 30), (-30, 30)], closed=True);
+    model.extrude("chamfer_px", "chamfer_px_sk", distance=10, op="cut", body="housing"); model.plane("chamfer_nx_tilt_x",
+    on="XY", angle=0, axis="x"); model.plane("chamfer_nx_tilt_y", on="chamfer_nx_tilt_x", angle=-45, axis="y"); model.plane("chamfer_nx_plane",
+    on="chamfer_nx_tilt_y", offset=5.65685425); with model.sketch("chamfer_nx_sk", on="chamfer_nx_plane") as s:; s.polyline("chamfer_nx_square",
+    [(-30, -30), (30, -30), (30, 30), (-30, 30)], closed=True); model.extrude("chamfer_nx", "chamfer_nx_sk", distance=10,
+    op="cut", body="housing"); model.plane("chamfer_py_tilt_x", on="XY", angle=-45, axis="x"); model.plane("chamfer_py_tilt_y",
+    on="chamfer_py_tilt_x", angle=0, axis="y"); model.plane("chamfer_py_plane", on="chamfer_py_tilt_y", offset=-1.66170094);
+    with model.sketch("chamfer_py_sk", on="chamfer_py_plane") as s:; s.polyline("chamfer_py_square", [(-30, -30), (30, -30),
+    (30, 30), (-30, 30)], closed=True); model.extrude("chamfer_py", "chamfer_py_sk", distance=10, op="cut", body="housing");
+    model.plane("chamfer_ny_tilt_x", on="XY", angle=45, axis="x"); model.plane("chamfer_ny_tilt_y", on="chamfer_ny_tilt_x",
+    angle=0, axis="y"); model.plane("chamfer_ny_plane", on="chamfer_ny_tilt_y", offset=9.65200756); with model.sketch("chamfer_ny_sk",
+    on="chamfer_ny_plane") as s:; s.polyline("chamfer_ny_square", [(-30, -30), (30, -30), (30, 30), (-30, 30)], closed=True);
+    model.extrude("chamfer_ny", "chamfer_ny_sk", distance=10, op="cut", body="housing"); model.plane("corner_pp_tilt_x", on="XY",
+    angle=-45, axis="x"); model.plane("corner_pp_tilt_y", on="corner_pp_tilt_x", angle=35.26438968, axis="y"); model.plane("corner_pp_plane",
+    on="corner_pp_tilt_y", offset=0.95262794); with model.sketch("corner_pp_sk", on="corner_pp_plane") as s:; s.polyline("corner_pp_square",
+    [(-30, -30), (30, -30), (30, 30), (-30, 30)], closed=True); model.extrude("corner_pp", "corner_pp_sk", distance=10, op="cut",
+    body="housing"); model.plane("corner_np_tilt_x", on="XY", angle=-45, axis="x"); model.plane("corner_np_tilt_y", on="corner_np_tilt_x",
+    angle=-35.26438968, axis="y"); model.plane("corner_np_plane", on="corner_np_tilt_y", offset=0.95262794); with model.sketch("corner_np_sk",
+    on="corner_np_plane") as s:; s.polyline("corner_np_square", [(-30, -30), (30, -30), (30, 30), (-30, 30)], closed=True);
+    model.extrude("corner_np", "corner_np_sk", distance=10, op="cut", body="housing"); model.plane("corner_pn_tilt_x", on="XY",
+    angle=45, axis="x"); model.plane("corner_pn_tilt_y", on="corner_pn_tilt_x", angle=35.26438968, axis="y"); model.plane("corner_pn_plane",
+    on="corner_pn_tilt_y", offset=10.19023225); with model.sketch("corner_pn_sk", on="corner_pn_plane") as s:; s.polyline("corner_pn_square",
+    [(-30, -30), (30, -30), (30, 30), (-30, 30)], closed=True); model.extrude("corner_pn", "corner_pn_sk", distance=10, op="cut",
+    body="housing"); model.plane("corner_nn_tilt_x", on="XY", angle=45, axis="x"); model.plane("corner_nn_tilt_y", on="corner_nn_tilt_x",
+    angle=-35.26438968, axis="y"); model.plane("corner_nn_plane", on="corner_nn_tilt_y", offset=10.19023225); with model.sketch("corner_nn_sk",
+    on="corner_nn_plane") as s:; s.polyline("corner_nn_square", [(-30, -30), (30, -30), (30, 30), (-30, 30)], closed=True);
+    model.extrude("corner_nn", "corner_nn_sk", distance=10, op="cut", body="housing") and result = model.result(). Use exactly
+    these numbers; no other features. Volume should be 191.3667 mm3, one solid, bounds X -5.0000 to 5.0000, Y -10.6500 to
+    -5.3500, Z 0.0000 to 4.0000, with 18 PLANE faces; read them from the build.'
+  - 'Cut the 1 wide bottom slot through the housing along Y (X -0.5 to 0.5, up to Z 1), then join the 0.6 thick divider back
+    into it (a plate X -0.3 to 0.3 from Z 0 to 1 the full length, with two 1 long legs at the ends down to Z -1.6), the top
+    divider rib, the emitter and detector domes (radius 1.25 cylinders from Z 4 to 5.35, each with a radius 1.25 sphere on
+    top) and the four 0.5 x 0.5 pins under the base, all joined to housing: model.box("bottom_slot", 1, 6, 2, at=(-0.5, -11,
+    -1), centered=False, op="cut", body="housing"); model.box("divider_plate", 0.6, 5.3, 1, at=(-0.3, -10.65, 0), centered=False,
+    op="join", body="housing"); model.box("divider_leg_front", 0.6, 1, 1.6, at=(-0.3, -10.65, -1.6), centered=False, op="join",
+    body="housing"); model.box("divider_leg_back", 0.6, 1, 1.6, at=(-0.3, -6.35, -1.6), centered=False, op="join", body="housing");
+    model.box("top_rib", 0.6, 3, 2.5, at=(-0.3, -9.5, 4), centered=False, op="join", body="housing"); model.cylinder("dome_1_body",
+    radius=1.25, height=1.35, at=(-2, -8, 4), direction=(0, 0, 1), op="join", body="housing"); model.sphere("dome_1_top",
+    radius=1.25, at=(-2, -8, 5.35), op="join", body="housing"); model.cylinder("dome_2_body", radius=1.25, height=1.35, at=(2,
+    -8, 4), direction=(0, 0, 1), op="join", body="housing"); model.sphere("dome_2_top", radius=1.25, at=(2, -8, 5.35), op="join",
+    body="housing"); model.box("pin_1", 0.5, 0.5, 1.5, at=(-3.5, -9.5, -1.5), centered=False, op="join", body="housing");
+    model.box("pin_2", 0.5, 0.5, 1.5, at=(-3.5, -7, -1.5), centered=False, op="join", body="housing"); model.box("pin_3",
+    0.5, 0.5, 1.5, at=(3, -9.5, -1.5), centered=False, op="join", body="housing"); model.box("pin_4", 0.5, 0.5, 1.5, at=(3,
+    -7, -1.5), centered=False, op="join", body="housing"). Use exactly these numbers; no other features. Volume should be
+    218.6015 mm3, one solid, with 2 CYLINDER and 2 SPHERE and 55 PLANE faces; read them from the build.'

@@ -128,5 +128,6 @@ Only the STEP geometry was used; no FCStd or other feature-tree files were opene
 | 121_l298n_motor_driver.step (sha256 85a25934934a49eaca09fd8db0e59b1eb5095bb3705ac0943f9bdb4e9be82af5) | Electrical Parts/Motor Drivers/L298N/L298N.step | Charles Fox | 2026-12-11 |
 | 122_esp32_devkit_v1.step (sha256 c58e2a1de15576d2d4560bbedc95aeec77d2db2c6172ff86b96b7f19a0a32e56) | Computing/SingleBoardComputers/ESP32/ESP32_DOIT_DevKit_v1/ESP32_DOIT_DevKit_V1.step | Charles Fox | 2026-12-11 |
 | 123_lm2596s_buck_module.step (sha256 4ad7291653f18a9c09d8a97448975505411b3a69896e8a7a61cde73ebecb6331) | Electrical Parts/DCDC/LM2596S_Buck_Module_43x21/LM2596S_Buck_Module_43x21.step | Charles Fox | 2026-12-11 |
+| 125_reflective_ir_sensor.step (sha256 a6d8cacff72d5b566e9fb52a2390c89751d1351ca7cd058b5fedbc603d8f14a9) | Electronics Parts/Optical/Reflective sensor/Component_IR.step | hasecilu | 2026-12-11 |
 
 Author = the account that first committed that STEP file to FreeCAD-library (GitHub commit history). Where the part's directory README names a different creator (the cement mixer truck parts, models 67-81: Martijn Cramer), both are credited.
