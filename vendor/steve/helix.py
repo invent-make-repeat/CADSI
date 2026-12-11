@@ -112,21 +112,21 @@ def start_frames(wire: cq.Wire, axis_point=None, axis_dir=None) -> dict[str, cq.
     return out
 
 
-def thread_profile(major: float, pitch: float, internal: bool) -> list[tuple[float, float]]:
+def thread_profile(major: float, pitch: float, internal: bool, depth=None, root=None) -> list[tuple[float, float]]:
     """The cutting tool's section as (radius, axial offset) points, closed: the ISO 68-1 flat-root basic profile.
     Internal: the groove cut outward from the minor diameter (crest) to the major (root flat P/8). External: the
     groove cut inward from the major diameter (crest) to the minor (root flat P/4). The tool reaches a little past the
     wall it cuts (OVERLAP) so the cut is clean; the flanks are 60° apart."""
     half = math.tan(math.radians(30))
-    depth = DEPTH * pitch
+    depth = DEPTH * pitch if depth is None else depth  # Overrides (depth, root flat width) for non-ISO threads.
     r_major, r_minor = major / 2, major / 2 - depth
     if internal:
         reach = r_minor - OVERLAP["internal"] * pitch
-        w_root = pitch / 16  # half of P/8
+        w_root = pitch / 16 if root is None else root / 2  # half of P/8
         w_reach = w_root + (r_major - reach) * half
         return [(reach, -w_reach), (r_major, -w_root), (r_major, w_root), (reach, w_reach)]
     reach = r_major + OVERLAP["external"] * pitch
-    w_root = pitch / 8  # half of P/4
+    w_root = pitch / 8 if root is None else root / 2  # half of P/4
     w_reach = w_root + (reach - r_minor) * half
     return [(reach, w_reach), (r_minor, w_root), (r_minor, -w_root), (reach, -w_reach)]
 
@@ -146,7 +146,7 @@ def sample(wire: cq.Wire, count: int = 0) -> list[list[float]]:
     return [[round(v, 5) for v in wire.positionAt(i / n).toTuple()] for i in range(n + 1)]
 
 
-def groove_tools(major, pitch, length, plane: cq.Plane, internal: bool, lefthand=False, pieces=1, overlap=0.02):
+def groove_tools(major, pitch, length, plane: cq.Plane, internal: bool, lefthand=False, pieces=1, overlap=0.02, depth=None, root=None):
     """The thread's cutting tool(s): the ISO section swept along a helix at the major radius (Frenet), in `pieces`
     lengths along the axis that overlap by `overlap` × pitch (one boolean with a long helical sweep sometimes misses
     its intersections with cones and other curved faces; shorter pieces don't). Each item: (solid, {key: [faces]})
@@ -162,7 +162,7 @@ def groove_tools(major, pitch, length, plane: cq.Plane, internal: bool, lefthand
         local = cq.Plane(origin=plane.origin + plane.zDir * a, xDir=x, normal=plane.zDir)
         path = helix_wire(pitch, b - a, major / 2, local, lefthand)
         frames = start_frames(path, local.origin, local.zDir)
-        section = profile_wire(thread_profile(major, pitch, internal), frames["section"], local.origin, local.zDir)
+        section = profile_wire(thread_profile(major, pitch, internal, depth, root), frames["section"], local.origin, local.zDir)
         maker = BRepOffsetAPI_MakePipeShell(path.wrapped)
         maker.SetMode(True)  # Frenet: exact along a helix, so the section stays in the plane through the axis.
         maker.Add(section.wrapped, False, False)
@@ -181,11 +181,11 @@ def groove_tools(major, pitch, length, plane: cq.Plane, internal: bool, lefthand
     return out
 
 
-def groove_probes(major, pitch, length, plane: cq.Plane, internal: bool, lefthand=False):
+def groove_probes(major, pitch, length, plane: cq.Plane, internal: bool, lefthand=False, depth=None):
     """Points to check a thread's cut by: (inside the groove, between grooves) pairs along the helix, both midway
     through the thread's depth. After the cut, a groove point in the body's material means the boolean missed it,
     and a point between grooves that was material and is gone means it cut too much."""
-    depth = DEPTH * pitch
+    depth = DEPTH * pitch if depth is None else depth
     r_mid = major / 2 - depth / 2
     hand = -1 if lefthand else 1
     count = max(12, min(400, int(12 * length / pitch)))

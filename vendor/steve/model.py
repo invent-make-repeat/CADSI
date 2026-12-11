@@ -1572,6 +1572,7 @@ class Model(SheetMetalMixin):
                 _name_by_touch(solid, names, f"{id}.side", first_owner)
             if ruled:
                 _name_spans(solid, names, id, wires)
+                solid = _planarize(solid, names)  # Flat ruled sides (straight edges, one plane) become true planes.
             elif (axis := _overshoot(_extent(solid), [_extent(w) for w in wires])):
                 feature.warning = (f"The smooth loft {id!r} bulges well beyond its sections along {axis}; "
                                    + ("try ruled=True or more evenly spaced sections." if smoothing else
@@ -1836,7 +1837,8 @@ class Model(SheetMetalMixin):
             feature.detail = {"kind": kind, "points": len(pts), "length": round(wire.Length(), 4), **({"closed": True} if closed else {})}
 
     def thread(self, id, size=None, on=None, length=None, at=None, direction=None, internal=None, modeled=True,
-               pitch=None, lefthand=False, start_angle=0.0, body=None, name=None, suppressed=False):
+               pitch=None, lefthand=False, start_angle=0.0, body=None, name=None, suppressed=False, *, x_dir=None,
+               major_diameter=None, minor_diameter=None, root_flat=None, crest_flat=None):
         """An ISO metric thread (ISO 68-1 basic profile, 60°, flat roots: P/8 at an internal thread's root, P/4 at an
         external one's). `size` "M5" (coarse pitch) or "M8x1" / `pitch=` (fine). `on=` one cylindrical face sets the
         axis, the start and the length (the whole face) and whether it is internal (a hole's wall: its diameter is the
@@ -1853,8 +1855,17 @@ class Model(SheetMetalMixin):
             model.cylinder("bore", radius=2.067, height=6, at=(0, 0, -5), op="cut")
             model.thread("m5", "M5", at=(0, 0, -4.1), length=3.7, internal=True)
             model.thread("shaft_thread", on="shaft.side")   # an M8 shaft: size, axis and length from the face
+
+        Non-ISO and phase-shifted threads (keyword-only; ISO defaults when left out): x_dir= (a vector across the
+        axis) is where start_angle 0 points, so the start can match a reference part; major_diameter= and
+        minor_diameter= (mm) replace the ISO diameters (the depth is half their difference; size may be left out when
+        pitch= is given); root_flat= (mm) is the flat at the groove's bottom (ISO: P/8 internal, P/4 external), or
+        crest_flat= (mm) the flat left between grooves; the flanks stay 60 degrees.
+
+            model.thread("tnut", pitch=0.8, major_diameter=5.0, minor_diameter=4.2, internal=True, at=(0, 0, 0),
+                         length=4, start_angle=37, x_dir=(1, 0, 0), crest_flat=0.1)
         """
-        from .helix import ThreadError, frame, groove_probes, groove_tools, inside, minor_diameter, parse_size, size_for
+        from .helix import ThreadError, frame, groove_probes, groove_tools, inside, parse_size, size_for
         from OCP.BRepAdaptor import BRepAdaptor_Surface
         from OCP.GeomAbs import GeomAbs_Cylinder
         with self._feature(id, "thread", name, suppressed) as feature:
@@ -1921,6 +1932,22 @@ class Model(SheetMetalMixin):
             except (TypeError, ValueError):
                 raise FeatureError("at= is a point (x, y, z) and direction= a vector (dx, dy, dz).") from None
             internal = bool(internal)
+            custom = {}
+            for key, value in (("major_diameter", major_diameter), ("minor_diameter", minor_diameter),
+                               ("root_flat", root_flat), ("crest_flat", crest_flat)):
+                if value is not None:
+                    try:
+                        custom[key] = float(value)
+                    except (TypeError, ValueError):
+                        raise FeatureError(f"{key}= must be a number of mm.") from None
+                    if not custom[key] >= 0 or (key.endswith("diameter") and custom[key] <= 0):
+                        raise FeatureError(f"{key}= must be a positive number of mm.")
+            if root_flat is not None and crest_flat is not None:
+                raise FeatureError("Give root_flat= or crest_flat=, not both: with 60 degree flanks one sets the other.")
+            if size is None and "major_diameter" in custom:
+                if pitch is None:
+                    raise FeatureError("A custom thread (major_diameter= without a size) needs pitch=.")
+                size, pitch = f"M{custom['major_diameter']:g}x{float(pitch):g}", None
             try:
                 if size is None:
                     if face_diameter is None:
@@ -1937,27 +1964,41 @@ class Model(SheetMetalMixin):
             except ThreadError as error:
                 raise FeatureError(str(error)) from None
             length = _positive(length, "length")
-            minor = minor_diameter(major, step)
+            major = custom.get("major_diameter", major)
+            minor = custom.get("minor_diameter", major - 2 * _thread_depth_iso(step))
+            if not minor < major:
+                raise FeatureError(f"minor_diameter= ({minor:g}) must be smaller than the major diameter ({major:g}).")
+            depth = (major - minor) / 2
+            half_tan = math.tan(math.radians(30))
+            root = (step - custom["crest_flat"] - 2 * depth * half_tan) if "crest_flat" in custom else \
+                custom.get("root_flat", step / 8 if internal else step / 4)
+            if root < -1e-9 or root + 2 * depth * half_tan > step - 1e-6:
+                raise FeatureError(f"The thread {id!r} doesn't fit: with pitch {step:g}, depth {depth:.4f} mm and 60 degree "
+                                   f"flanks the root flat ({root:.4f} mm) and the crest flat "
+                                   f"({step - root - 2 * depth * half_tan:.4f} mm) must both be at least 0.")
+            root = max(root, 0.0)
             if face_diameter is not None:
                 expected = minor if internal else major
                 if abs(face_diameter - expected) > max(0.04 * expected, 0.05):
                     feature.warning = (f"The thread {id!r} is {label} but its face is {face_diameter:.3f} mm across, not "
                                        f"{expected:.3f} mm ({'the minor diameter, the tap drill' if internal else 'the major diameter'}).")
             info = {"size": label, "pitch": step, "internal": internal, "modeled": bool(modeled), "major": round(major, 4),
-                    "minor": round(minor, 4), "length": round(length, 4), "hand": "left" if lefthand else "right"}
+                    "minor": round(minor, 4), "length": round(length, 4), "hand": "left" if lefthand else "right",
+                    **({"custom": {k: round(v, 4) for k, v in custom.items()}} if custom else {}),
+                    **({"start_angle": float(start_angle)} if start_angle else {})}
             feature.detail = dict(info)
             self.__dict__.setdefault("threads", {})[id] = {
                 **info, "axis": [[round(v, 6) for v in axis_point.toTuple()], [round(v, 6) for v in axis_dir.toTuple()]]}
             if not modeled:
                 return
             try:
-                plane = frame(axis_point, axis_dir, None, start_angle)
+                plane = frame(axis_point, axis_dir, x_dir, start_angle)
             except ThreadError as error:
                 raise FeatureError(str(error)) from None
             target = body or face_body or (self._solid_target() if self.bodies else None)
             if target is None or target not in self.bodies:
                 raise FeatureError("There is no body to cut the thread into yet." if target is None else f"Body {target!r} doesn't exist.")
-            probes = groove_probes(major, step, length, plane, internal, lefthand)
+            probes = groove_probes(major, step, length, plane, internal, lefthand, depth=depth)
             before_body = self.bodies[target]
             material = [(g, b, inside(before_body, b)) for g, b in probes if inside(before_body, g)]
             if not material:
@@ -1967,7 +2008,7 @@ class Model(SheetMetalMixin):
             for pieces in (1, 4, 8, 16):
                 self.bodies, self.names.faces, self.active = dict(snapshot[0]), {n: list(f) for n, f in snapshot[1].items()}, snapshot[2]
                 try:
-                    tools = groove_tools(major, step, length, plane, internal, lefthand, pieces)
+                    tools = groove_tools(major, step, length, plane, internal, lefthand, pieces, depth=depth, root=root)
                 except ThreadError as error:
                     raise FeatureError(str(error)) from None
                 try:
@@ -4182,6 +4223,83 @@ def _name_along(solid: cq.Shape, names: Names, id: str, spine: list) -> None:
         nearest, key = min(distances, key=lambda item: item[0])
         if nearest > reach:  # On the path itself: a cap, never a side.
             names.add(f"{id}.along({key})", [face])
+
+
+def _thread_depth_iso(pitch: float) -> float:
+    from .helix import DEPTH
+    return DEPTH * pitch
+
+
+def _straight(edge: cq.Edge, tolerance: float = 1e-7) -> bool:
+    """A line, or a curve (a ruled loft's degree-1 B-spline) whose points all lie on the chord between its ends."""
+    if edge.geomType() == "LINE":
+        return True
+    a, b = edge.startPoint(), edge.endPoint()
+    chord = b - a
+    if chord.Length < 1e-9:
+        return False
+    u = chord.normalized()
+    for t in (0.25, 0.5, 0.75):
+        p = edge.positionAt(t) - a
+        if (p - u * p.dot(u)).Length > tolerance:
+            return False
+    return True
+
+
+def _planarize(solid: cq.Shape, names: Names, tolerance: float = 1e-7) -> cq.Shape:
+    """A ruled loft between straight-edged sections makes its flat sides as B-spline surfaces; each side bounded by
+    straight edges that lies in one plane (within tolerance) is rebuilt on that plane, on the same edges, so it reads
+    as PLANE like an extrusion's side. Curved sides stay as they are; the original solid is kept if the rebuilt one
+    isn't valid or changes volume."""
+    from OCP.BRep import BRep_Tool
+    from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeFace
+    from OCP.BRepTools import BRepTools_ReShape
+    from OCP.GeomLib import GeomLib_IsPlanarSurface
+    from OCP.ShapeFix import ShapeFix_Shape
+    reshape = BRepTools_ReShape()
+    swapped = 0
+    for face in solid.Faces():
+        if face.geomType() == "PLANE" or not all(_straight(edge) for edge in face.Edges()):
+            continue
+        check = GeomLib_IsPlanarSurface(BRep_Tool.Surface_s(face.wrapped), tolerance)
+        if not check.IsPlanar():
+            continue
+        maker = BRepBuilderAPI_MakeFace(check.Plan(), face.outerWire().wrapped, True)
+        for inner in face.innerWires():
+            maker.Add(inner.wrapped)
+        if not maker.IsDone():
+            continue
+        flat = cq.Face(maker.Face())
+        if flat.normalAt().dot(face.normalAt()) * (1 if True else 1) < 0:
+            flat = cq.Face(flat.wrapped.Reversed())
+        reshape.Replace(face.wrapped, flat.wrapped)
+        swapped += 1
+    if not swapped:
+        return solid
+    try:
+        fix = ShapeFix_Shape(reshape.Apply(solid.wrapped))
+        fix.Perform()
+        result = cq.Shape.cast(fix.Shape())
+        if isinstance(result, cq.Compound) and len(result.Solids()) == 1:
+            result = result.Solids()[0]
+    except Exception:
+        return solid
+    if not result.isValid() or abs(result.Volume() - solid.Volume()) > 1e-6 * max(1.0, abs(solid.Volume())):
+        return solid
+    live = {face: face for face in result.Faces()}
+    centres = [(f, f.Center(), f.Area()) for f in result.Faces()]
+    for key, faces in list(names.faces.items()):
+        carried = []
+        for face in faces:
+            if face in live:
+                carried.append(live[face])
+                continue
+            c, a = face.Center(), face.Area()
+            best = min(centres, key=lambda fc: (fc[1] - c).Length)
+            if (best[1] - c).Length < 1e-6 and abs(best[2] - a) < 1e-6 * max(1.0, a):
+                carried.append(best[0])
+        names.faces[key] = carried
+    return result
 
 
 def _name_spans(solid: cq.Shape, names: Names, id: str, wires: list) -> None:

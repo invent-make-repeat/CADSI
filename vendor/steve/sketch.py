@@ -34,6 +34,8 @@ def _load():
 POINT_KEYS = {"line": ("start", "end"), "arc": ("center", "start", "end"), "circle": ("center",),
               "ellipse": ("center",), "elliptical_arc": ("center", "start", "end"), "point": ("at",)}
 FIXED = {"origin", "x_axis", "y_axis"}
+SNAP = 1e-4  # mm: a line end this close to another curve's end is joined to it (rounded coordinates).
+NEAR_MISS = 0.05  # mm: a larger gap that still looks meant to close is reported as an error, never dropped.
 
 
 class SketchError(Exception):
@@ -59,6 +61,16 @@ class SolveReport:
     conflicting: list[str] = field(default_factory=list)
     redundant: list[str] = field(default_factory=list)
     free: dict = field(default_factory=dict)
+
+
+def _ccw(start_deg, end_deg) -> tuple[float, float]:
+    """Radians (start, end), start < end <= start + 2 pi: counter-clockwise, an end below the start wrapped once round
+    and a span over a turn taken modulo a turn (equal angles: a full turn)."""
+    a0 = math.radians(float(start_deg))
+    span = math.radians((float(end_deg) - float(start_deg)) % 360.0)
+    if span <= 1e-12:
+        span = 2 * math.pi
+    return a0, a0 + span
 
 
 def _xy(value):
@@ -122,9 +134,13 @@ class Sketch:
         return self._add({"id": id, "type": "circle", "center": _xy(center), "radius": float(radius), **self._flags(construction)})
 
     def arc(self, id, center, radius, start_angle, end_angle, construction=False):
-        """Counter-clockwise from start_angle to end_angle (degrees)."""
+        """Counter-clockwise from start_angle to end_angle (degrees), always. An end below the start wraps once round
+        (180 to -142.6 is the 37.4 degree arc from 180 to 217.4, exactly as 180 to 217.4), a span over 360 is taken
+        modulo 360, and equal angles give a full circle. For a clockwise arc from a to b, write it counter-clockwise
+        from b to a (its "<id>.start" is then the point at b)."""
+        a0, a1 = _ccw(start_angle, end_angle)
         return self._add({"id": id, "type": "arc", "center": _xy(center), "radius": float(radius),
-                          "start_angle": math.radians(start_angle), "end_angle": math.radians(end_angle), **self._flags(construction)})
+                          "start_angle": a0, "end_angle": a1, **self._flags(construction)})
 
     def ellipse(self, id, center, major_radius, minor_radius, rotation=0.0, construction=False):
         """An ellipse about (x, y) `center`, its major axis turned `rotation` degrees from the sketch's x axis."""
@@ -135,7 +151,8 @@ class Sketch:
         """Part of an ellipse (as `ellipse`), counter-clockwise from `start_angle` to `end_angle` (degrees)."""
         return self._add({"id": id, "type": "elliptical_arc", "center": _xy(center), "major_radius": float(major_radius),
                           "minor_radius": float(minor_radius), "rotation": math.radians(rotation),
-                          "start_angle": math.radians(start_angle), "end_angle": math.radians(end_angle), **self._flags(construction)})
+                          "start_angle": _ccw(start_angle, end_angle)[0], "end_angle": _ccw(start_angle, end_angle)[1],
+                          **self._flags(construction)})
 
     def spline(self, id, poles, degree=3, periodic=False, construction=False):
         """A B-spline through control points `poles` [(x, y), …] (at least two) of `degree` (at most one less than the
@@ -475,8 +492,7 @@ class Sketch:
         if kind == "arc":
             circ = gp_Circ(self._ax2(e["center"]), e["radius"])
             a0, a1 = e["start_angle"], e["end_angle"]
-            while a1 <= a0:
-                a1 += 2 * math.pi
+            a1 = a0 + ((a1 - a0) % (2 * math.pi) or 2 * math.pi)  # Counter-clockwise, at most one turn.
             return cq.Edge(BRepBuilderAPI_MakeEdge(GC_MakeArcOfCircle(circ, a0, a1, True).Value()).Edge())
         if kind in {"ellipse", "elliptical_arc"}:
             major, minor = e["major_radius"], e["minor_radius"]
@@ -487,8 +503,7 @@ class Sketch:
             if kind == "ellipse":
                 return cq.Edge(BRepBuilderAPI_MakeEdge(elips).Edge())
             a0, a1 = e["start_angle"], e["end_angle"]
-            while a1 <= a0:
-                a1 += 2 * math.pi
+            a1 = a0 + ((a1 - a0) % (2 * math.pi) or 2 * math.pi)  # Counter-clockwise, at most one turn.
             return cq.Edge(BRepBuilderAPI_MakeEdge(GC_MakeArcOfEllipse(elips, a0, a1, True).Value()).Edge())
         if kind == "bspline":
             poles = Array1_gp_Pnt(1, len(e["poles"]))
@@ -509,7 +524,62 @@ class Sketch:
                 edge = self._edge(entity)
                 if edge is not None:
                     self._edges.append((entity["id"], edge))
+            self._edges = self._snap(self._edges)
         return self._edges
+
+    def _snap(self, tagged):
+        """Line ends that miss another curve's end by at most SNAP mm (rounded coordinates, like 6-decimal STEP
+        values against an arc's computed ends) move onto it, so the outline closes instead of losing its region."""
+        _load()
+        ends = []  # (entity id, which end, point, a line's end that may move)
+        for eid, edge in tagged:
+            if not edge.IsClosed():
+                movable = self.entities[eid]["type"] == "line"
+                ends.append((eid, "start", edge.startPoint(), movable))
+                ends.append((eid, "end", edge.endPoint(), movable))
+        moves: dict[str, dict] = {}
+        for i, (eid, which, p, movable) in enumerate(ends):
+            if not movable:
+                continue
+            if any(k != i and oid != eid and (p - q).Length <= 1e-12 for k, (oid, _, q, _) in enumerate(ends)):
+                continue  # Already meets an end exactly.
+            near = [((p - q).Length, omovable, k, q) for k, (oid, _, q, omovable) in enumerate(ends)
+                    if oid != eid and 1e-12 < (p - q).Length <= SNAP]
+            if not near:
+                continue
+            fixed = [n for n in near if not n[1]]
+            d, _, k, q = min(fixed or near, key=lambda n: n[0])
+            if not fixed and k > i and ends[k][0] not in moves:
+                continue  # Two lines: the later one moves onto the earlier one's end.
+            moves.setdefault(eid, {})[which] = q
+        if not moves:
+            return tagged
+        out = []
+        for eid, edge in tagged:
+            if eid in moves:
+                a, b = moves[eid].get("start", edge.startPoint()), moves[eid].get("end", edge.endPoint())
+                edge = cq.Edge(BRepBuilderAPI_MakeEdge(gp_Pnt(a.x, a.y, a.z), gp_Pnt(b.x, b.y, b.z)).Edge())
+            out.append((eid, edge))
+        return out
+
+    def open_ends(self, near=None) -> list[tuple[str, str, float]]:
+        """Curve ends that meet no other curve but miss another curve's end by at most NEAR_MISS mm: (entity, the
+        other, gap). Such an outline was meant to close; it is reported, never silently dropped."""
+        _load()
+        near = NEAR_MISS if near is None else near
+        tagged = self.edges()
+        ends = [(eid, e.startPoint()) for eid, e in tagged if not e.IsClosed()] + \
+               [(eid, e.endPoint()) for eid, e in tagged if not e.IsClosed()]
+        found = []
+        for eid, p in ends:
+            vertex = cq.Vertex.makeVertex(p.x, p.y, p.z)
+            if any(oid != eid and edge.distance(vertex) <= 1e-6 for oid, edge in tagged):
+                continue  # Meets another curve: at an end or a T-junction.
+            misses = [((p - q).Length, oid) for oid, q in ends if oid != eid and (p - q).Length <= near]
+            if misses:
+                d, oid = min(misses)
+                found.append((eid, oid, d))
+        return found
 
     def all_edges(self) -> list[tuple[str, cq.Edge]]:
         """Every curve including construction geometry (sweep paths, axes, drawing dimensions' path lines)."""
@@ -623,6 +693,12 @@ class Sketch:
     def profile(self, selection=None) -> list[Region]:
         """Regions to extrude: named ones, or all regions at even nesting depth (holes stay holes)."""
         regions = self.regions()
+        gaps = self.open_ends()
+        if gaps:
+            detail = "; ".join(f"{a} misses {b} by {d:.6f} mm" for a, b, d in gaps[:6])
+            raise SketchError(f"Sketch {self.name!r} has an outline that doesn't close ({detail}). Make the ends meet "
+                              f"exactly (compute them from the same numbers); gaps up to {SNAP:g} mm between a line and "
+                              "another curve are joined automatically.", sorted({a for a, _, _ in gaps}))
         if not regions:
             raise SketchError(f"Sketch {self.name!r} has no closed profile. Close the outline or turn off construction.")
         if not selection:
