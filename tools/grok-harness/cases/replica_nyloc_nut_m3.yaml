@@ -1,0 +1,91 @@
+id: replica_nyloc_nut_m3
+title: 'Replica: M3 nylon-insert lock nut (2 solids: chamfered hex, domed collar, insert)'
+prompt: 'Start a new part and replace the placeholder completely. Build an M3 nylon-insert lock nut as two solid bodies (nut
+  and insert), in world coordinates, axis along Z. First the hex: a regular hexagon 5.5 mm across the flats on the XY plane
+  (radius 2.75, inscribed=False, rotation=30 so two flats face +X and -X, X bounds -2.75 to 2.75), extruded 2.6 in +Z (Z 0
+  to 2.6), as body nut: from steve import Model; model = Model(); with model.sketch("hex_sk", on="XY") as s:; s.polygon("hex",
+  (0, 0), 2.75, 6, inscribed=False, rotation=30); model.extrude("hex_prism", "hex_sk", distance=2.6, op="new", body="nut")
+  and result = model.result(). Use exactly these numbers; no other features. Volume should be 68.1129 mm3, one solid, bounds
+  X -2.7500 to 2.7500, Y -3.1754 to 3.1754, Z 0.0000 to 2.6000, with 8 PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Fasteners/Nuts/Metric/Nyloc-nut-M3.step,
+  first committed by obijuan; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 83_nyloc_nut_m3.step
+  sha256: a905c2669f04940f4c47528f0100c9be0fadf76a80f732be75297a38f434346d
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Fasteners/Nuts/Metric/Nyloc-nut-M3.step
+  author: obijuan
+reference: fixtures/replica/refs/83_nyloc_nut_m3.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build an M3 nylon-insert lock nut as two solid bodies
+    (nut and insert), in world coordinates, axis along Z. First the hex: a regular hexagon 5.5 mm across the flats on the
+    XY plane (radius 2.75, inscribed=False, rotation=30 so two flats face +X and -X, X bounds -2.75 to 2.75), extruded 2.6
+    in +Z (Z 0 to 2.6), as body nut: from steve import Model; model = Model(); with model.sketch("hex_sk", on="XY") as s:;
+    s.polygon("hex", (0, 0), 2.75, 6, inscribed=False, rotation=30); model.extrude("hex_prism", "hex_sk", distance=2.6, op="new",
+    body="nut") and result = model.result(). Use exactly these numbers; no other features. Volume should be 68.1129 mm3, one
+    solid, bounds X -2.7500 to 2.7500, Y -3.1754 to 3.1754, Z 0.0000 to 2.6000, with 8 PLANE faces; read them from the build.'
+- prompt: 'Give the hex its 30 degree corner chamfers on both ends by keeping only what it shares with a revolved solid (op="intersect"):
+    on the XZ plane (sketch x = radius, sketch y = world Z) draw ONE closed polyline through these 6 points and revolve it
+    360 about Z: with model.sketch("trim_profile", on="XZ") as s:; s.polyline("trim_outline", points=[(0, 0), (2.75, 0), (3.175,
+    0.2454), (3.175, 2.3546), (2.75, 2.6), (0, 2.6)], closed=True); model.revolve("corner_trim", "trim_profile", axis="Z",
+    op="intersect", body="nut"). Use exactly these numbers; no other features. Volume should be 67.7516 mm3, one solid, with
+    12 CONE and 6 CYLINDER and 8 PLANE faces; read them from the build.'
+- prompt: 'Cut the 3 mm bore with its 45 degree bottom chamfer (1.7 mm radius at Z 0 down to 1.5 at Z 0.2) as a revolve cut:
+    on the XZ plane draw ONE closed polyline through these 5 points and revolve it 360 about Z as a cut on the nut: with model.sketch("bore_profile",
+    on="XZ") as s:; s.polyline("bore_outline", points=[(0, -1), (2.7, -1), (1.5, 0.2), (1.5, 3), (0, 3)], closed=True); model.revolve("bore",
+    "bore_profile", axis="Z", op="cut", body="nut"). Use exactly these numbers; no other features. Volume should be 49.1765
+    mm3, one solid, with 13 CONE and 7 CYLINDER and 8 PLANE faces; read them from the build.'
+- prompt: 'Add the round insert collar on top, joined to the nut: on the XZ plane draw a closed profile of three lines and
+    one arc (each its own call, in this order) and revolve it 360 about Z as a join on the nut. The arc is centred at (2.15,
+    3.36), radius 0.5, from 0 to 180 degrees (a half-round top): with model.sketch("collar_profile", on="XZ") as s:; s.line("collar_l1",
+    (1.65, 3.36), (1.65, 2.6)); s.line("collar_l2", (1.65, 2.6), (2.65, 2.6)); s.line("collar_l3", (2.65, 2.6), (2.65, 3.36));
+    s.arc("collar_top", (2.15, 3.36), 0.5, 0, 180); model.revolve("collar", "collar_profile", axis="Z", op="join", body="nut").
+    Use exactly these numbers; no other features. Volume should be 64.7481 mm3, one solid, with 13 CONE and 9 CYLINDER and
+    1 TORUS and 9 PLANE faces; read them from the build.'
+- prompt: 'Add the nylon insert as its own new body named insert (a separate solid; it overlaps the collar wall, keep it separate,
+    do not combine): on the XZ plane draw the rectangle (1.45, 2.6) to (1.75, 3.55) and revolve it 360 about Z with op="new",
+    body="insert": with model.sketch("insert_profile", on="XZ") as s:; s.rect("insert_rect", (1.45, 2.6), (1.75, 3.55)); model.revolve("insert_ring",
+    "insert_profile", axis="Z", op="new", body="insert"). Use exactly these numbers; no other features. Volume should be 67.6132
+    mm3, 2 solids, with 13 CONE and 11 CYLINDER and 1 TORUS and 11 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build an M3 nylon-insert lock nut as two solid bodies (nut and
+    insert), in world coordinates, axis along Z. First the hex: a regular hexagon 5.5 mm across the flats on the XY plane
+    (radius 2.75, inscribed=False, rotation=30 so two flats face +X and -X, X bounds -2.75 to 2.75), extruded 2.6 in +Z (Z
+    0 to 2.6), as body nut: from steve import Model; model = Model(); with model.sketch("hex_sk", on="XY") as s:; s.polygon("hex",
+    (0, 0), 2.75, 6, inscribed=False, rotation=30); model.extrude("hex_prism", "hex_sk", distance=2.6, op="new", body="nut")
+    and result = model.result(). Use exactly these numbers; no other features. Volume should be 68.1129 mm3, one solid, bounds
+    X -2.7500 to 2.7500, Y -3.1754 to 3.1754, Z 0.0000 to 2.6000, with 8 PLANE faces; read them from the build.'
+  - 'Give the hex its 30 degree corner chamfers on both ends by keeping only what it shares with a revolved solid (op="intersect"):
+    on the XZ plane (sketch x = radius, sketch y = world Z) draw ONE closed polyline through these 6 points and revolve it
+    360 about Z: with model.sketch("trim_profile", on="XZ") as s:; s.polyline("trim_outline", points=[(0, 0), (2.75, 0), (3.175,
+    0.2454), (3.175, 2.3546), (2.75, 2.6), (0, 2.6)], closed=True); model.revolve("corner_trim", "trim_profile", axis="Z",
+    op="intersect", body="nut"). Use exactly these numbers; no other features. Volume should be 67.7516 mm3, one solid, with
+    12 CONE and 6 CYLINDER and 8 PLANE faces; read them from the build.'
+  - 'Cut the 3 mm bore with its 45 degree bottom chamfer (1.7 mm radius at Z 0 down to 1.5 at Z 0.2) as a revolve cut: on
+    the XZ plane draw ONE closed polyline through these 5 points and revolve it 360 about Z as a cut on the nut: with model.sketch("bore_profile",
+    on="XZ") as s:; s.polyline("bore_outline", points=[(0, -1), (2.7, -1), (1.5, 0.2), (1.5, 3), (0, 3)], closed=True); model.revolve("bore",
+    "bore_profile", axis="Z", op="cut", body="nut"). Use exactly these numbers; no other features. Volume should be 49.1765
+    mm3, one solid, with 13 CONE and 7 CYLINDER and 8 PLANE faces; read them from the build.'
+  - 'Add the round insert collar on top, joined to the nut: on the XZ plane draw a closed profile of three lines and one arc
+    (each its own call, in this order) and revolve it 360 about Z as a join on the nut. The arc is centred at (2.15, 3.36),
+    radius 0.5, from 0 to 180 degrees (a half-round top): with model.sketch("collar_profile", on="XZ") as s:; s.line("collar_l1",
+    (1.65, 3.36), (1.65, 2.6)); s.line("collar_l2", (1.65, 2.6), (2.65, 2.6)); s.line("collar_l3", (2.65, 2.6), (2.65, 3.36));
+    s.arc("collar_top", (2.15, 3.36), 0.5, 0, 180); model.revolve("collar", "collar_profile", axis="Z", op="join", body="nut").
+    Use exactly these numbers; no other features. Volume should be 64.7481 mm3, one solid, with 13 CONE and 9 CYLINDER and
+    1 TORUS and 9 PLANE faces; read them from the build.'
+  - 'Add the nylon insert as its own new body named insert (a separate solid; it overlaps the collar wall, keep it separate,
+    do not combine): on the XZ plane draw the rectangle (1.45, 2.6) to (1.75, 3.55) and revolve it 360 about Z with op="new",
+    body="insert": with model.sketch("insert_profile", on="XZ") as s:; s.rect("insert_rect", (1.45, 2.6), (1.75, 3.55)); model.revolve("insert_ring",
+    "insert_profile", axis="Z", op="new", body="insert"). Use exactly these numbers; no other features. Volume should be 67.6132
+    mm3, 2 solids, with 13 CONE and 11 CYLINDER and 1 TORUS and 11 PLANE faces; read them from the build.'
