@@ -89,5 +89,6 @@ Only the STEP geometry was used; no FCStd or other feature-tree files were opene
 | 35_vslot_2020_100.step (sha256 9c98f6a68872f4ed5f1cc2b514cf3e70ded179b4c1c90a4761adcef3903e874f) | Mechanical Parts/Profiles EN/OpenBuilds/V-Slot-20x20-100mm.step | Charles Fox | 2026-12-10 |
 | 82_gt2_pulley_v3.step (sha256 9a7827cce2e6c1bad3154993864db49871dbd5938b4688bbd087beac5d27b473) | Mechanical Parts/Pulleys/GT2Pulley-V3.stp | Jose Vega | 2026-12-11 |
 | 83_nyloc_nut_m3.step (sha256 a905c2669f04940f4c47528f0100c9be0fadf76a80f732be75297a38f434346d) | Mechanical Parts/Fasteners/Nuts/Metric/Nyloc-nut-M3.step | obijuan | 2026-12-11 |
+| 84_hinge_200.step (sha256 4efbf875eb7c01566c4fc91fe116514cc4e3c769c450ebe1b0b62895320de193) | Industrial Design/Hinge/Rustic hinge/Hinge_200.step | BERSERK | 2026-12-11 |
 
 Author = the account that first committed that STEP file to FreeCAD-library (GitHub commit history). Where the part's directory README names a different creator (the cement mixer truck parts, models 67-81: Martijn Cramer), both are credited.

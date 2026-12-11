@@ -1,0 +1,165 @@
+id: replica_rustic_hinge_200
+title: Rustic hinge 200 mm (2 leaves + pin, 3 solids)
+prompt: 'Start a new part and replace the placeholder completely. Build a rustic door hinge as three separate solid bodies
+  in world coordinates (mm). First leaf A, a 4.5 mm plate on XY with a pointed tip toward +X: one sketch on XY made of lines
+  and arcs, each its own call, in this order (s.arc takes centre, radius, start angle, end angle in degrees, counter-clockwise),
+  extruded 4.5 in +Z (Z 0 to 4.5) as a new body leaf_a: from steve import Model; model = Model(); with model.sketch("leaf_a_sk",
+  on="XY") as s:; s.line("a_bot", (0, 0), (186, 0)); s.arc("a_end0", (193.5, 0), 7.5, 9.5940682268, 180); s.arc("a_end1",
+  (200.8950997289, 16.9437493432), 15.6937493432, 270, 338.5315017584); s.line("a_end2", (215.5, 11.2), (223, 8.75)); s.line("a_end3",
+  (223, 8.75), (241, 20.25)); s.line("a_end4", (241, 20.25), (223, 31.75)); s.line("a_end5", (223, 31.75), (215.5, 29.3));
+  s.arc("a_end6", (200.8950997289, 23.5562506568), 15.6937493432, 21.4684982416, 90); s.arc("a_end7", (193.5, 40.5), 7.5,
+  180, 350.4059317732); s.line("a_top", (186, 40.5), (0, 40.5)); s.line("a_back", (0, 40.5), (0, 0)); model.extrude("leaf_a_plate",
+  "leaf_a_sk", distance=4.5, op="new", body="leaf_a") and result = model.result(). Use exactly these numbers; no other features.
+  Volume should be 39581.5091 mm3, one solid, bounds X 0.0000 to 241.0000, Y 0.0000 to 40.5000, Z 0.0000 to 4.5000, with 4
+  CYLINDER and 9 PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Industrial Design/Hinge/Rustic
+  hinge/Hinge_200.step, first committed by BERSERK; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 84_hinge_200.step
+  sha256: 4efbf875eb7c01566c4fc91fe116514cc4e3c769c450ebe1b0b62895320de193
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Industrial Design/Hinge/Rustic hinge/Hinge_200.step
+  author: BERSERK
+reference: fixtures/replica/refs/84_hinge_200.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a rustic door hinge as three separate solid bodies
+    in world coordinates (mm). First leaf A, a 4.5 mm plate on XY with a pointed tip toward +X: one sketch on XY made of lines
+    and arcs, each its own call, in this order (s.arc takes centre, radius, start angle, end angle in degrees, counter-clockwise),
+    extruded 4.5 in +Z (Z 0 to 4.5) as a new body leaf_a: from steve import Model; model = Model(); with model.sketch("leaf_a_sk",
+    on="XY") as s:; s.line("a_bot", (0, 0), (186, 0)); s.arc("a_end0", (193.5, 0), 7.5, 9.5940682268, 180); s.arc("a_end1",
+    (200.8950997289, 16.9437493432), 15.6937493432, 270, 338.5315017584); s.line("a_end2", (215.5, 11.2), (223, 8.75)); s.line("a_end3",
+    (223, 8.75), (241, 20.25)); s.line("a_end4", (241, 20.25), (223, 31.75)); s.line("a_end5", (223, 31.75), (215.5, 29.3));
+    s.arc("a_end6", (200.8950997289, 23.5562506568), 15.6937493432, 21.4684982416, 90); s.arc("a_end7", (193.5, 40.5), 7.5,
+    180, 350.4059317732); s.line("a_top", (186, 40.5), (0, 40.5)); s.line("a_back", (0, 40.5), (0, 0)); model.extrude("leaf_a_plate",
+    "leaf_a_sk", distance=4.5, op="new", body="leaf_a") and result = model.result(). Use exactly these numbers; no other features.
+    Volume should be 39581.5091 mm3, one solid, bounds X 0.0000 to 241.0000, Y 0.0000 to 40.5000, Z 0.0000 to 4.5000, with
+    4 CYLINDER and 9 PLANE faces; read them from the build.'
+- prompt: 'Add leaf A''s knuckle and pin bore: join a 9 mm radius cylinder along +Y (axis at X -7.7356318423, Z 9, Y 0 to
+    40.5) to leaf_a, then cut a 5.05 mm radius bore along the same axis through it (Y -1 to 41.5) from leaf_a only: model.cylinder("knuckle_a",
+    radius=9, height=40.5, at=(-7.7356318423, 0, 9), direction=(0, 1, 0), op="join", body="leaf_a"); model.cylinder("bore_a",
+    radius=5.05, height=42.5, at=(-7.7356318423, -1, 9), direction=(0, 1, 0), op="cut", body="leaf_a"). Use exactly these
+    numbers; no other features. Volume should be 46642.5866 mm3, one solid, with 6 CYLINDER and 9 PLANE faces; read them from
+    the build.'
+- prompt: 'Cut leaf A''s three 7 mm screw holes through the plate along Z, from leaf_a only, as cylinder cuts (radius 3.5,
+    Z -1 to 5.5) at Y 20.25 and X 30, 117 and 209: model.cylinder("hole_a1", radius=3.5, height=6.5, at=(30, 20.25, -1), direction=(0,
+    0, 1), op="cut", body="leaf_a"); model.cylinder("hole_a2", radius=3.5, height=6.5, at=(117, 20.25, -1), direction=(0,
+    0, 1), op="cut", body="leaf_a"); model.cylinder("hole_a3", radius=3.5, height=6.5, at=(209, 20.25, -1), direction=(0,
+    0, 1), op="cut", body="leaf_a"). Use exactly these numbers; no other features. Volume should be 46123.0457 mm3, one solid,
+    with 9 CYLINDER and 9 PLANE faces; read them from the build.'
+- prompt: 'Add leaf B as a second new body leaf_b, a 4.5 mm plate on XY running along Y with pointed tips at both ends (X
+    -55.9712636846 to -15.4712636846, straight sides from Y -25.25 to 65.75, tips at Y -80.25 and 120.75): one sketch on XY
+    made of lines and arcs, each its own call, in this order (s.arc takes centre, radius, start angle, end angle in degrees,
+    counter-clockwise), extruded 4.5 in +Z (Z 0 to 4.5) with op="new", body="leaf_b": with model.sketch("leaf_b_sk", on="XY")
+    as s:; s.line("b_right", (-15.4712636846, -25.25), (-15.4712636846, 65.75)); s.arc("b_top0", (-15.4712636846, 73.25),
+    7.5, 99.5940682268, 270); s.arc("b_top1", (-32.4150130278, 80.6450997289), 15.6937493432, 0, 68.5315017584); s.line("b_top2",
+    (-26.6712636846, 95.25), (-24.2212636846, 102.75)); s.line("b_top3", (-24.2212636846, 102.75), (-35.7212636846, 120.75));
+    s.line("b_top4", (-35.7212636846, 120.75), (-47.2212636846, 102.75)); s.line("b_top5", (-47.2212636846, 102.75), (-44.7712636846,
+    95.25)); s.arc("b_top6", (-39.0275143414, 80.6450997289), 15.6937493432, 111.4684982416, 180); s.arc("b_top7", (-55.9712636846,
+    73.25), 7.5, 270, 440.4059317732); s.line("b_left", (-55.9712636846, 65.75), (-55.9712636846, -25.25)); s.arc("b_bot0",
+    (-55.9712636846, -32.75), 7.5, 279.5940682268, 450); s.arc("b_bot1", (-39.0275143414, -40.1450997289), 15.6937493432,
+    180, 248.5315017584); s.line("b_bot2", (-44.7712636846, -54.75), (-47.2212636846, -62.25)); s.line("b_bot3", (-47.2212636846,
+    -62.25), (-35.7212636846, -80.25)); s.line("b_bot4", (-35.7212636846, -80.25), (-24.2212636846, -62.25)); s.line("b_bot5",
+    (-24.2212636846, -62.25), (-26.6712636846, -54.75)); s.arc("b_bot6", (-32.4150130278, -40.1450997289), 15.6937493432,
+    291.4684982416, 360); s.arc("b_bot7", (-15.4712636846, -32.75), 7.5, 90, 260.4059317732); model.extrude("leaf_b_plate",
+    "leaf_b_sk", distance=4.5, op="new", body="leaf_b"). Use exactly these numbers; no other features. Volume should be 74073.8139
+    mm3, 2 solids, with 17 CYLINDER and 21 PLANE faces; read them from the build.'
+- prompt: 'Add leaf B''s two knuckles and bore: join two 9 mm radius cylinders along +Y on the axis X -7.7356318423, Z 9 (Y
+    -20.25 to -0.25 and Y 40.75 to 60.75) to leaf_b, then cut a 5.05 mm radius bore along that axis from Y -21.25 to 61.75
+    from leaf_b only: model.cylinder("knuckle_b1", radius=9, height=20, at=(-7.7356318423, -20.25, 9), direction=(0, 1, 0),
+    op="join", body="leaf_b"); model.cylinder("knuckle_b2", radius=9, height=20, at=(-7.7356318423, 40.75, 9), direction=(0,
+    1, 0), op="join", body="leaf_b"); model.cylinder("bore_b", radius=5.05, height=83, at=(-7.7356318423, -21.25, 9), direction=(0,
+    1, 0), op="cut", body="leaf_b"). Use exactly these numbers; no other features. Volume should be 81047.7176 mm3, 2 solids,
+    with 21 CYLINDER and 25 PLANE faces; read them from the build.'
+- prompt: 'Cut leaf B''s three 7 mm screw holes through its plate along Z, from leaf_b only, as cylinder cuts (radius 3.5,
+    Z -1 to 5.5) at X -35.7212636846 and Y -48.25, 20.25 and 88.75: model.cylinder("hole_b1", radius=3.5, height=6.5, at=(-35.7212636846,
+    -48.25, -1), direction=(0, 0, 1), op="cut", body="leaf_b"); model.cylinder("hole_b2", radius=3.5, height=6.5, at=(-35.7212636846,
+    20.25, -1), direction=(0, 0, 1), op="cut", body="leaf_b"); model.cylinder("hole_b3", radius=3.5, height=6.5, at=(-35.7212636846,
+    88.75, -1), direction=(0, 0, 1), op="cut", body="leaf_b"). Use exactly these numbers; no other features. Volume should
+    be 80528.1767 mm3, 2 solids, with 24 CYLINDER and 25 PLANE faces; read them from the build.'
+- prompt: 'Add the hinge pin as a third new body pin, revolved about the knuckle axis: make a construction plane 9 mm above
+    XY, sketch the half profile on it (sketch x = world X, sketch y = world Y) with lines and two 0.5 mm edge-round arcs,
+    each its own call, in this order, and revolve it 360 degrees about the axis through (-7.7356318423, 0, 9) along (0, 1,
+    0) with op="new", body="pin": model.plane("pin_plane", on="XY", offset=9); with model.sketch("pin_sk", on="pin_plane")
+    as s:; s.line("p1", (-7.7356318423, -19.25), (-3.3356318423, -19.25)); s.arc("p2", (-3.3356318423, -18.75), 0.5, 270,
+    360); s.line("p3", (-2.8356318423, -18.75), (-2.8356318423, 60.75)); s.line("p4", (-2.8356318423, 60.75), (0.2643681577,
+    60.75)); s.line("p5", (0.2643681577, 60.75), (0.2643681577, 64.75)); s.arc("p6", (-0.2356318423, 64.75), 0.5, 0, 90);
+    s.line("p7", (-0.2356318423, 65.25), (-7.7356318423, 65.25)); s.line("p8", (-7.7356318423, 65.25), (-7.7356318423, -19.25));
+    model.revolve("pin_rev", "pin_sk", axis=((-7.7356318423, 0, 9), (0, 1, 0)), op="new", body="pin"). Use exactly these numbers;
+    no other features. Volume should be 87463.0533 mm3, 3 solids, with 26 CYLINDER and 2 TORUS and 28 PLANE faces; read them
+    from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a rustic door hinge as three separate solid bodies in
+    world coordinates (mm). First leaf A, a 4.5 mm plate on XY with a pointed tip toward +X: one sketch on XY made of lines
+    and arcs, each its own call, in this order (s.arc takes centre, radius, start angle, end angle in degrees, counter-clockwise),
+    extruded 4.5 in +Z (Z 0 to 4.5) as a new body leaf_a: from steve import Model; model = Model(); with model.sketch("leaf_a_sk",
+    on="XY") as s:; s.line("a_bot", (0, 0), (186, 0)); s.arc("a_end0", (193.5, 0), 7.5, 9.5940682268, 180); s.arc("a_end1",
+    (200.8950997289, 16.9437493432), 15.6937493432, 270, 338.5315017584); s.line("a_end2", (215.5, 11.2), (223, 8.75)); s.line("a_end3",
+    (223, 8.75), (241, 20.25)); s.line("a_end4", (241, 20.25), (223, 31.75)); s.line("a_end5", (223, 31.75), (215.5, 29.3));
+    s.arc("a_end6", (200.8950997289, 23.5562506568), 15.6937493432, 21.4684982416, 90); s.arc("a_end7", (193.5, 40.5), 7.5,
+    180, 350.4059317732); s.line("a_top", (186, 40.5), (0, 40.5)); s.line("a_back", (0, 40.5), (0, 0)); model.extrude("leaf_a_plate",
+    "leaf_a_sk", distance=4.5, op="new", body="leaf_a") and result = model.result(). Use exactly these numbers; no other features.
+    Volume should be 39581.5091 mm3, one solid, bounds X 0.0000 to 241.0000, Y 0.0000 to 40.5000, Z 0.0000 to 4.5000, with
+    4 CYLINDER and 9 PLANE faces; read them from the build.'
+  - 'Add leaf A''s knuckle and pin bore: join a 9 mm radius cylinder along +Y (axis at X -7.7356318423, Z 9, Y 0 to 40.5)
+    to leaf_a, then cut a 5.05 mm radius bore along the same axis through it (Y -1 to 41.5) from leaf_a only: model.cylinder("knuckle_a",
+    radius=9, height=40.5, at=(-7.7356318423, 0, 9), direction=(0, 1, 0), op="join", body="leaf_a"); model.cylinder("bore_a",
+    radius=5.05, height=42.5, at=(-7.7356318423, -1, 9), direction=(0, 1, 0), op="cut", body="leaf_a"). Use exactly these
+    numbers; no other features. Volume should be 46642.5866 mm3, one solid, with 6 CYLINDER and 9 PLANE faces; read them from
+    the build.'
+  - 'Cut leaf A''s three 7 mm screw holes through the plate along Z, from leaf_a only, as cylinder cuts (radius 3.5, Z -1
+    to 5.5) at Y 20.25 and X 30, 117 and 209: model.cylinder("hole_a1", radius=3.5, height=6.5, at=(30, 20.25, -1), direction=(0,
+    0, 1), op="cut", body="leaf_a"); model.cylinder("hole_a2", radius=3.5, height=6.5, at=(117, 20.25, -1), direction=(0,
+    0, 1), op="cut", body="leaf_a"); model.cylinder("hole_a3", radius=3.5, height=6.5, at=(209, 20.25, -1), direction=(0,
+    0, 1), op="cut", body="leaf_a"). Use exactly these numbers; no other features. Volume should be 46123.0457 mm3, one solid,
+    with 9 CYLINDER and 9 PLANE faces; read them from the build.'
+  - 'Add leaf B as a second new body leaf_b, a 4.5 mm plate on XY running along Y with pointed tips at both ends (X -55.9712636846
+    to -15.4712636846, straight sides from Y -25.25 to 65.75, tips at Y -80.25 and 120.75): one sketch on XY made of lines
+    and arcs, each its own call, in this order (s.arc takes centre, radius, start angle, end angle in degrees, counter-clockwise),
+    extruded 4.5 in +Z (Z 0 to 4.5) with op="new", body="leaf_b": with model.sketch("leaf_b_sk", on="XY") as s:; s.line("b_right",
+    (-15.4712636846, -25.25), (-15.4712636846, 65.75)); s.arc("b_top0", (-15.4712636846, 73.25), 7.5, 99.5940682268, 270);
+    s.arc("b_top1", (-32.4150130278, 80.6450997289), 15.6937493432, 0, 68.5315017584); s.line("b_top2", (-26.6712636846, 95.25),
+    (-24.2212636846, 102.75)); s.line("b_top3", (-24.2212636846, 102.75), (-35.7212636846, 120.75)); s.line("b_top4", (-35.7212636846,
+    120.75), (-47.2212636846, 102.75)); s.line("b_top5", (-47.2212636846, 102.75), (-44.7712636846, 95.25)); s.arc("b_top6",
+    (-39.0275143414, 80.6450997289), 15.6937493432, 111.4684982416, 180); s.arc("b_top7", (-55.9712636846, 73.25), 7.5, 270,
+    440.4059317732); s.line("b_left", (-55.9712636846, 65.75), (-55.9712636846, -25.25)); s.arc("b_bot0", (-55.9712636846,
+    -32.75), 7.5, 279.5940682268, 450); s.arc("b_bot1", (-39.0275143414, -40.1450997289), 15.6937493432, 180, 248.5315017584);
+    s.line("b_bot2", (-44.7712636846, -54.75), (-47.2212636846, -62.25)); s.line("b_bot3", (-47.2212636846, -62.25), (-35.7212636846,
+    -80.25)); s.line("b_bot4", (-35.7212636846, -80.25), (-24.2212636846, -62.25)); s.line("b_bot5", (-24.2212636846, -62.25),
+    (-26.6712636846, -54.75)); s.arc("b_bot6", (-32.4150130278, -40.1450997289), 15.6937493432, 291.4684982416, 360); s.arc("b_bot7",
+    (-15.4712636846, -32.75), 7.5, 90, 260.4059317732); model.extrude("leaf_b_plate", "leaf_b_sk", distance=4.5, op="new",
+    body="leaf_b"). Use exactly these numbers; no other features. Volume should be 74073.8139 mm3, 2 solids, with 17 CYLINDER
+    and 21 PLANE faces; read them from the build.'
+  - 'Add leaf B''s two knuckles and bore: join two 9 mm radius cylinders along +Y on the axis X -7.7356318423, Z 9 (Y -20.25
+    to -0.25 and Y 40.75 to 60.75) to leaf_b, then cut a 5.05 mm radius bore along that axis from Y -21.25 to 61.75 from leaf_b
+    only: model.cylinder("knuckle_b1", radius=9, height=20, at=(-7.7356318423, -20.25, 9), direction=(0, 1, 0), op="join",
+    body="leaf_b"); model.cylinder("knuckle_b2", radius=9, height=20, at=(-7.7356318423, 40.75, 9), direction=(0, 1, 0), op="join",
+    body="leaf_b"); model.cylinder("bore_b", radius=5.05, height=83, at=(-7.7356318423, -21.25, 9), direction=(0, 1, 0), op="cut",
+    body="leaf_b"). Use exactly these numbers; no other features. Volume should be 81047.7176 mm3, 2 solids, with 21 CYLINDER
+    and 25 PLANE faces; read them from the build.'
+  - 'Cut leaf B''s three 7 mm screw holes through its plate along Z, from leaf_b only, as cylinder cuts (radius 3.5, Z -1
+    to 5.5) at X -35.7212636846 and Y -48.25, 20.25 and 88.75: model.cylinder("hole_b1", radius=3.5, height=6.5, at=(-35.7212636846,
+    -48.25, -1), direction=(0, 0, 1), op="cut", body="leaf_b"); model.cylinder("hole_b2", radius=3.5, height=6.5, at=(-35.7212636846,
+    20.25, -1), direction=(0, 0, 1), op="cut", body="leaf_b"); model.cylinder("hole_b3", radius=3.5, height=6.5, at=(-35.7212636846,
+    88.75, -1), direction=(0, 0, 1), op="cut", body="leaf_b"). Use exactly these numbers; no other features. Volume should
+    be 80528.1767 mm3, 2 solids, with 24 CYLINDER and 25 PLANE faces; read them from the build.'
+  - 'Add the hinge pin as a third new body pin, revolved about the knuckle axis: make a construction plane 9 mm above XY,
+    sketch the half profile on it (sketch x = world X, sketch y = world Y) with lines and two 0.5 mm edge-round arcs, each
+    its own call, in this order, and revolve it 360 degrees about the axis through (-7.7356318423, 0, 9) along (0, 1, 0) with
+    op="new", body="pin": model.plane("pin_plane", on="XY", offset=9); with model.sketch("pin_sk", on="pin_plane") as s:;
+    s.line("p1", (-7.7356318423, -19.25), (-3.3356318423, -19.25)); s.arc("p2", (-3.3356318423, -18.75), 0.5, 270, 360); s.line("p3",
+    (-2.8356318423, -18.75), (-2.8356318423, 60.75)); s.line("p4", (-2.8356318423, 60.75), (0.2643681577, 60.75)); s.line("p5",
+    (0.2643681577, 60.75), (0.2643681577, 64.75)); s.arc("p6", (-0.2356318423, 64.75), 0.5, 0, 90); s.line("p7", (-0.2356318423,
+    65.25), (-7.7356318423, 65.25)); s.line("p8", (-7.7356318423, 65.25), (-7.7356318423, -19.25)); model.revolve("pin_rev",
+    "pin_sk", axis=((-7.7356318423, 0, 9), (0, 1, 0)), op="new", body="pin"). Use exactly these numbers; no other features.
+    Volume should be 87463.0533 mm3, 3 solids, with 26 CYLINDER and 2 TORUS and 28 PLANE faces; read them from the build.'
