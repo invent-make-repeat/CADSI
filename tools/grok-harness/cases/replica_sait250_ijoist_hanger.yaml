@@ -1,0 +1,108 @@
+id: replica_sait250_ijoist_hanger
+title: Ironsmith SAIT250 I-joist hanger
+prompt: 'Start a new part and replace the placeholder completely. Build a steel I-joist hanger (2 mm sheet) as one solid,
+  in world coordinates (mm). First the U channel: on the XZ plane (sketch x = world X, sketch y = world Z; extrusions go toward
+  -Y) draw this closed polyline and extrude it 82 (Y 0 to -82); then cut the sloped front of both side walls: on the YZ plane
+  (sketch x = world Y, sketch y = world Z) a closed polyline extruded 100 with both=True as a cut: from steve import Model;
+  model = Model(); with model.sketch("channel_sk", on="XZ") as s:; s.polyline("channel_outline", [(-34, 0), (34, 0), (34,
+  93), (32, 93), (32, 2), (-32, 2), (-32, 93), (-34, 93)], closed=True); model.extrude("channel", "channel_sk", distance=82);
+  with model.sketch("slope_sk", on="YZ") as s:; s.polyline("slope_cut", [(-47, 100), (-47, 44), (-82, 8), (-90, 8), (-90,
+  100)], closed=True); model.extrude("slope_cut", "slope_sk", distance=100, both=True, op="cut") and result = model.result().
+  Use exactly these numbers; no other features. Volume should be 31620.0000 mm3, one solid, bounds X -34.0000 to 34.0000,
+  Y -82.0000 to 0.0000, Z 0.0000 to 93.0000, with 14 PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Industrial Design/Connectors/Ironsmith
+  Parts/SAIT250_L64_H93.step, first committed by BERSERK; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 95_sait250_ijoist_hanger.step
+  sha256: 3cafcbf16bf08fb8b3a6bd5296fb2e7fdeca25eddcb4e640dcd4feb0690daa83
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Industrial Design/Connectors/Ironsmith Parts/SAIT250_L64_H93.step
+  author: BERSERK
+reference: fixtures/replica/refs/95_sait250_ijoist_hanger.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a steel I-joist hanger (2 mm sheet) as one solid,
+    in world coordinates (mm). First the U channel: on the XZ plane (sketch x = world X, sketch y = world Z; extrusions go
+    toward -Y) draw this closed polyline and extrude it 82 (Y 0 to -82); then cut the sloped front of both side walls: on
+    the YZ plane (sketch x = world Y, sketch y = world Z) a closed polyline extruded 100 with both=True as a cut: from steve
+    import Model; model = Model(); with model.sketch("channel_sk", on="XZ") as s:; s.polyline("channel_outline", [(-34, 0),
+    (34, 0), (34, 93), (32, 93), (32, 2), (-32, 2), (-32, 93), (-34, 93)], closed=True); model.extrude("channel", "channel_sk",
+    distance=82); with model.sketch("slope_sk", on="YZ") as s:; s.polyline("slope_cut", [(-47, 100), (-47, 44), (-82, 8),
+    (-90, 8), (-90, 100)], closed=True); model.extrude("slope_cut", "slope_sk", distance=100, both=True, op="cut") and result
+    = model.result(). Use exactly these numbers; no other features. Volume should be 31620.0000 mm3, one solid, bounds X -34.0000
+    to 34.0000, Y -82.0000 to 0.0000, Z 0.0000 to 93.0000, with 14 PLANE faces; read them from the build.'
+- prompt: 'Add the two back plates between the walls, joined: on the XZ plane (sketch x = world X, sketch y = world Z) draw
+    two closed polylines and extrude them 2 toward -Y (Y 0 to -2) as a join; then cut two radius 5 holes through them, cylinders
+    along -Y from Y 1 with height 4, at (X, Z) = (16, 64) and (-16, 64): with model.sketch("plate_sk", on="XZ") as s:; s.polyline("plate_right",
+    [(2, 45), (32, 17), (32, 93), (2, 93)], closed=True); s.polyline("plate_left", [(-2, 45), (-2, 93), (-32, 93), (-32, 17)],
+    closed=True); model.extrude("plates", "plate_sk", distance=2, op="join"); model.cylinder("big_hole_1", radius=5, height=4,
+    at=(16, 1, 64), direction=(0, -1, 0), op="cut"); model.cylinder("big_hole_2", radius=5, height=4, at=(-16, 1, 64), direction=(0,
+    -1, 0), op="cut"). Use exactly these numbers; no other features. Volume should be 38745.8407 mm3, one solid, with 2 CYLINDER
+    and 20 PLANE faces; read them from the build.'
+- prompt: 'Cut ten radius 2 nail holes through the back plates, cylinders along -Y from Y 1 with height 4, at (X, Z) = (25,
+    71), (7, 76), (25, 31), (25, 51), (7, 56), (-25, 71), (-7, 76), (-25, 31), (-25, 51), (-7, 56): model.cylinder("plate_hole_1",
+    radius=2, height=4, at=(25, 1, 71), direction=(0, -1, 0), op="cut"); model.cylinder("plate_hole_2", radius=2, height=4,
+    at=(7, 1, 76), direction=(0, -1, 0), op="cut"); model.cylinder("plate_hole_3", radius=2, height=4, at=(25, 1, 31), direction=(0,
+    -1, 0), op="cut"); model.cylinder("plate_hole_4", radius=2, height=4, at=(25, 1, 51), direction=(0, -1, 0), op="cut");
+    model.cylinder("plate_hole_5", radius=2, height=4, at=(7, 1, 56), direction=(0, -1, 0), op="cut"); model.cylinder("plate_hole_6",
+    radius=2, height=4, at=(-25, 1, 71), direction=(0, -1, 0), op="cut"); model.cylinder("plate_hole_7", radius=2, height=4,
+    at=(-7, 1, 76), direction=(0, -1, 0), op="cut"); model.cylinder("plate_hole_8", radius=2, height=4, at=(-25, 1, 31), direction=(0,
+    -1, 0), op="cut"); model.cylinder("plate_hole_9", radius=2, height=4, at=(-25, 1, 51), direction=(0, -1, 0), op="cut");
+    model.cylinder("plate_hole_10", radius=2, height=4, at=(-7, 1, 56), direction=(0, -1, 0), op="cut"). Use exactly these
+    numbers; no other features. Volume should be 38494.5133 mm3, one solid, with 12 CYLINDER and 20 PLANE faces; read them
+    from the build.'
+- prompt: 'Cut three radius 2.6 cross holes through both side walls, cylinders along +X from X -35 with height 70 at Y -38
+    and Z 70, 50 and 30; and one radius 2 seat hole, a cylinder along +Z from (0, -47, -1) with height 4: model.cylinder("wall_hole_1",
+    radius=2.6, height=70, at=(-35, -38, 70), direction=(1, 0, 0), op="cut"); model.cylinder("wall_hole_2", radius=2.6, height=70,
+    at=(-35, -38, 50), direction=(1, 0, 0), op="cut"); model.cylinder("wall_hole_3", radius=2.6, height=70, at=(-35, -38,
+    30), direction=(1, 0, 0), op="cut"); model.cylinder("seat_hole", radius=2, height=4, at=(0, -47, -1), direction=(0, 0,
+    1), op="cut"). Use exactly these numbers; no other features. Volume should be 38214.5346 mm3, one solid, with 19 CYLINDER
+    and 20 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a steel I-joist hanger (2 mm sheet) as one solid, in world
+    coordinates (mm). First the U channel: on the XZ plane (sketch x = world X, sketch y = world Z; extrusions go toward -Y)
+    draw this closed polyline and extrude it 82 (Y 0 to -82); then cut the sloped front of both side walls: on the YZ plane
+    (sketch x = world Y, sketch y = world Z) a closed polyline extruded 100 with both=True as a cut: from steve import Model;
+    model = Model(); with model.sketch("channel_sk", on="XZ") as s:; s.polyline("channel_outline", [(-34, 0), (34, 0), (34,
+    93), (32, 93), (32, 2), (-32, 2), (-32, 93), (-34, 93)], closed=True); model.extrude("channel", "channel_sk", distance=82);
+    with model.sketch("slope_sk", on="YZ") as s:; s.polyline("slope_cut", [(-47, 100), (-47, 44), (-82, 8), (-90, 8), (-90,
+    100)], closed=True); model.extrude("slope_cut", "slope_sk", distance=100, both=True, op="cut") and result = model.result().
+    Use exactly these numbers; no other features. Volume should be 31620.0000 mm3, one solid, bounds X -34.0000 to 34.0000,
+    Y -82.0000 to 0.0000, Z 0.0000 to 93.0000, with 14 PLANE faces; read them from the build.'
+  - 'Add the two back plates between the walls, joined: on the XZ plane (sketch x = world X, sketch y = world Z) draw two
+    closed polylines and extrude them 2 toward -Y (Y 0 to -2) as a join; then cut two radius 5 holes through them, cylinders
+    along -Y from Y 1 with height 4, at (X, Z) = (16, 64) and (-16, 64): with model.sketch("plate_sk", on="XZ") as s:; s.polyline("plate_right",
+    [(2, 45), (32, 17), (32, 93), (2, 93)], closed=True); s.polyline("plate_left", [(-2, 45), (-2, 93), (-32, 93), (-32, 17)],
+    closed=True); model.extrude("plates", "plate_sk", distance=2, op="join"); model.cylinder("big_hole_1", radius=5, height=4,
+    at=(16, 1, 64), direction=(0, -1, 0), op="cut"); model.cylinder("big_hole_2", radius=5, height=4, at=(-16, 1, 64), direction=(0,
+    -1, 0), op="cut"). Use exactly these numbers; no other features. Volume should be 38745.8407 mm3, one solid, with 2 CYLINDER
+    and 20 PLANE faces; read them from the build.'
+  - 'Cut ten radius 2 nail holes through the back plates, cylinders along -Y from Y 1 with height 4, at (X, Z) = (25, 71),
+    (7, 76), (25, 31), (25, 51), (7, 56), (-25, 71), (-7, 76), (-25, 31), (-25, 51), (-7, 56): model.cylinder("plate_hole_1",
+    radius=2, height=4, at=(25, 1, 71), direction=(0, -1, 0), op="cut"); model.cylinder("plate_hole_2", radius=2, height=4,
+    at=(7, 1, 76), direction=(0, -1, 0), op="cut"); model.cylinder("plate_hole_3", radius=2, height=4, at=(25, 1, 31), direction=(0,
+    -1, 0), op="cut"); model.cylinder("plate_hole_4", radius=2, height=4, at=(25, 1, 51), direction=(0, -1, 0), op="cut");
+    model.cylinder("plate_hole_5", radius=2, height=4, at=(7, 1, 56), direction=(0, -1, 0), op="cut"); model.cylinder("plate_hole_6",
+    radius=2, height=4, at=(-25, 1, 71), direction=(0, -1, 0), op="cut"); model.cylinder("plate_hole_7", radius=2, height=4,
+    at=(-7, 1, 76), direction=(0, -1, 0), op="cut"); model.cylinder("plate_hole_8", radius=2, height=4, at=(-25, 1, 31), direction=(0,
+    -1, 0), op="cut"); model.cylinder("plate_hole_9", radius=2, height=4, at=(-25, 1, 51), direction=(0, -1, 0), op="cut");
+    model.cylinder("plate_hole_10", radius=2, height=4, at=(-7, 1, 56), direction=(0, -1, 0), op="cut"). Use exactly these
+    numbers; no other features. Volume should be 38494.5133 mm3, one solid, with 12 CYLINDER and 20 PLANE faces; read them
+    from the build.'
+  - 'Cut three radius 2.6 cross holes through both side walls, cylinders along +X from X -35 with height 70 at Y -38 and Z
+    70, 50 and 30; and one radius 2 seat hole, a cylinder along +Z from (0, -47, -1) with height 4: model.cylinder("wall_hole_1",
+    radius=2.6, height=70, at=(-35, -38, 70), direction=(1, 0, 0), op="cut"); model.cylinder("wall_hole_2", radius=2.6, height=70,
+    at=(-35, -38, 50), direction=(1, 0, 0), op="cut"); model.cylinder("wall_hole_3", radius=2.6, height=70, at=(-35, -38,
+    30), direction=(1, 0, 0), op="cut"); model.cylinder("seat_hole", radius=2, height=4, at=(0, -47, -1), direction=(0, 0,
+    1), op="cut"). Use exactly these numbers; no other features. Volume should be 38214.5346 mm3, one solid, with 19 CYLINDER
+    and 20 PLANE faces; read them from the build.'
