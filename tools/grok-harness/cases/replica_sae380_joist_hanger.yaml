@@ -12,7 +12,8 @@ prompt: 'Start a new part and replace the placeholder completely. Build a steel 
   Y -84.0000 to 0.0000, Z -77.0000 to 75.0000, with 14 PLANE faces; read them from the build.'
 fixture: replica_starter
 origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Industrial Design/Connectors/Ironsmith
-  Parts/SAE380_80_2.step, first committed by BERSERK; rebuilt from STEP geometry only
+  Parts/SAE380_80_2.step, first uploaded by Jonathan Wiedemann (later moved or renamed by BERSERK); rebuilt from STEP geometry
+  only
 tags:
 - replica
 step_model:
@@ -20,7 +21,7 @@ step_model:
   sha256: 5806dcc25cde93402d9b0c5c6b588362e875d3e3f15a6e2458d633efb2dd4c41
   license: CC-BY-3.0
   source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Industrial Design/Connectors/Ironsmith Parts/SAE380_80_2.step
-  author: BERSERK
+  author: Jonathan Wiedemann (original upload 2013-07-06; later moved or renamed by BERSERK)
 reference: fixtures/replica/refs/94_sae380_joist_hanger.py
 steps:
 - prompt: 'Start a new part and replace the placeholder completely. Build a steel joist hanger (2 mm sheet) as one solid,

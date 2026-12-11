@@ -11,7 +11,7 @@ prompt: 'Start a new part and replace the placeholder completely. Build a bent m
   read them from the build.'
 fixture: replica_starter
 origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Electro-pneumatic/Fixings/PM-16-AB.STEP,
-  first committed by berserkdesign; rebuilt from STEP geometry only
+  first uploaded by cevdetdal (later moved or renamed by berserkdesign); rebuilt from STEP geometry only
 tags:
 - replica
 step_model:
@@ -19,7 +19,7 @@ step_model:
   sha256: 4d4c93c9d5a044633351b332824812909e918421fcdc646b44be1d293e561457
   license: CC-BY-3.0
   source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Electro-pneumatic/Fixings/PM-16-AB.STEP
-  author: berserkdesign
+  author: cevdetdal (original upload 2016-05-18; later moved or renamed by berserkdesign)
 reference: fixtures/replica/refs/53_pm_16_ab.py
 steps:
 - prompt: 'Start a new part and replace the placeholder completely. Build a bent mounting plate as one solid body named pm,

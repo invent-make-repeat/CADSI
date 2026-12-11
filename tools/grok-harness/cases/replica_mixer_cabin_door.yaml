@@ -12,7 +12,7 @@ prompt: 'Start a new part and replace the placeholder completely. Build a cement
   Z 0.0000 to 10.0000, with 1 CYLINDER and 11 PLANE faces; read them from the build.'
 fixture: replica_starter
 origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Cement
-  mixer truck/cabin_door.stp, first committed by BERSERK (commit author) and Martijn Cramer (directory README credit); rebuilt from STEP geometry
+  mixer truck/cabin_door.stp, first uploaded by Martijn Cramer (later moved or renamed by BERSERK); rebuilt from STEP geometry
   only
 tags:
 - replica
@@ -21,7 +21,7 @@ step_model:
   sha256: f137695f58fa37f6dc4e24b539eeec51572de66db65a6cccc75231d6c7ab1524
   license: CC-BY-3.0
   source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Cement mixer truck/cabin_door.stp
-  author: BERSERK (commit author) and Martijn Cramer (directory README credit)
+  author: Martijn Cramer (original upload 2020-04-02, also the directory README credit; later moved or renamed by BERSERK)
 reference: fixtures/replica/refs/67_mix_cabin_door.py
 steps:
 - prompt: 'Start a new part and replace the placeholder completely. Build a cement-mixer truck cabin door as one solid body

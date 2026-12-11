@@ -22,7 +22,8 @@ prompt: 'Start a new part and replace the placeholder completely. Build the hous
   read them from the build.'
 fixture: replica_starter
 origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Electrical Parts/Motors/Vacuum
-  Pump/Mini vacuum pump.step, first committed by Charles Fox; rebuilt from STEP geometry only
+  Pump/Mini vacuum pump.step, first uploaded by hasecilu (later moved or renamed by Charles Fox); rebuilt from STEP geometry
+  only
 tags:
 - replica
 step_model:
@@ -30,7 +31,7 @@ step_model:
   sha256: 9ad0fa0a3bc1a336e4212ebfcde77716f71536d556cd9a0fee3490913c79e6e8
   license: CC-BY-3.0
   source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Electrical Parts/Motors/Vacuum Pump/Mini vacuum pump.step
-  author: Charles Fox
+  author: hasecilu (original upload 2022-01-27; later moved or renamed by Charles Fox)
 reference: fixtures/replica/refs/115_mini_vacuum_pump.py
 steps:
 - prompt: 'Start a new part and replace the placeholder completely. Build the housing of a mini vacuum pump as one solid body

@@ -15,7 +15,7 @@ prompt: 'Start a new part and replace the placeholder completely. Build a small 
   TORUS and 6 PLANE faces; read them from the build.'
 fixture: replica_starter
 origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Sol
-  Expert/1_87/Pneu.step, first committed by BERSERK; rebuilt from STEP geometry only
+  Expert/1_87/Pneu.step, first uploaded by Almisuifre (later moved or renamed by BERSERK); rebuilt from STEP geometry only
 tags:
 - replica
 step_model:
@@ -23,7 +23,7 @@ step_model:
   sha256: f63b99ae8b7601e196d377e9c4867bce485c7c9e14f9221cc3acf3b79aad2d44
   license: CC-BY-3.0
   source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Sol Expert/1_87/Pneu.step
-  author: BERSERK
+  author: Almisuifre (original upload 2016-01-23; later moved or renamed by BERSERK)
 reference: fixtures/replica/refs/66_sol_pneu.py
 steps:
 - prompt: 'Start a new part and replace the placeholder completely. Build a small 1:87 scale tyre as one solid body named

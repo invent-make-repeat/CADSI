@@ -21,7 +21,7 @@ prompt: 'Start a new part and replace the placeholder completely. Build a NEMA 1
   and 20 PLANE faces; read them from the build.'
 fixture: replica_starter
 origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Electrical Parts/Motors/Stepper/NEMA/Old/NEMA-17_Stepper_Motor_26mm_with_connector.stp,
-  first committed by Charles Fox; rebuilt from STEP geometry only
+  first uploaded by diegotrap (later moved or renamed by Charles Fox); rebuilt from STEP geometry only
 tags:
 - replica
 step_model:
@@ -29,7 +29,7 @@ step_model:
   sha256: c604e1543066cf88239a170307eacb7eff2116032e53262de910b1de68053e16
   license: CC-BY-3.0
   source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Electrical Parts/Motors/Stepper/NEMA/Old/NEMA-17_Stepper_Motor_26mm_with_connector.stp
-  author: Charles Fox
+  author: diegotrap (original upload 2018-02-11; later moved or renamed by Charles Fox)
 reference: fixtures/replica/refs/114_nema17_26mm_connector.py
 steps:
 - prompt: 'Start a new part and replace the placeholder completely. Build a NEMA 17 stepper motor, 26 mm body, with its side

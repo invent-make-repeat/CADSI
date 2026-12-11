@@ -8,7 +8,7 @@ prompt: 'Start a new part and replace the placeholder completely. Build a 3.5 mm
   5.0000, with 6 PLANE faces; read them from the build.'
 fixture: replica_starter
 origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Electronics Parts/Connectors/Audio-connectors/3-5mm-audio-jack.step,
-  first committed by hasecilu; rebuilt from STEP geometry only
+  first uploaded by MrFreez (later moved or renamed by hasecilu); rebuilt from STEP geometry only
 tags:
 - replica
 step_model:
@@ -16,7 +16,7 @@ step_model:
   sha256: c25a576b1eb1800c7ac8cace53b5e6781f91cde1e873a923ccaca5dca0c8edd0
   license: CC-BY-3.0
   source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Electronics Parts/Connectors/Audio-connectors/3-5mm-audio-jack.step
-  author: hasecilu
+  author: MrFreez (original upload 2015-02-12; later moved or renamed by hasecilu)
 reference: fixtures/replica/refs/56_audio_jack.py
 steps:
 - prompt: 'Start a new part and replace the placeholder completely. Build a 3.5 mm audio jack as one solid body named jack,

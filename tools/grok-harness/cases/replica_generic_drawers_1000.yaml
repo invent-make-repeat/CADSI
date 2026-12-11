@@ -21,7 +21,7 @@ prompt: 'Start a new part and replace the placeholder completely. Build a drawer
   Y 0.0000 to 600.0000, Z 0.0000 to 900.0000, with 5 CYLINDER and 2 SPHERE and 11 PLANE faces; read them from the build.'
 fixture: replica_starter
 origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Industrial Design/Storage/GenericDrawers_1000x600x900mm.step,
-  first committed by BERSERK; rebuilt from STEP geometry only
+  first uploaded by Mauro Bellone (later moved or renamed by BERSERK); rebuilt from STEP geometry only
 tags:
 - replica
 step_model:
@@ -29,7 +29,7 @@ step_model:
   sha256: 239ae90bc6e4a258e296dca0d1b54f308ba0421e4c0702e9cf28247097635bf8
   license: CC-BY-3.0
   source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Industrial Design/Storage/GenericDrawers_1000x600x900mm.step
-  author: BERSERK
+  author: Mauro Bellone (original upload 2019-11-16; later moved or renamed by BERSERK)
 reference: fixtures/replica/refs/102_generic_drawers_1000.py
 steps:
 - prompt: 'Start a new part and replace the placeholder completely. Build a drawer cabinet as one solid, in world coordinates

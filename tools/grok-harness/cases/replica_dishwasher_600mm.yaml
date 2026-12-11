@@ -11,7 +11,7 @@ prompt: 'Start a new part and replace the placeholder completely. Build a 600 mm
   Z 0.0000 to 820.0000, with 10 PLANE faces; read them from the build.'
 fixture: replica_starter
 origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Industrial Design/Appliances/Dishwasher_600mm.step,
-  first committed by BERSERK; rebuilt from STEP geometry only
+  first uploaded by Mauro Bellone (later moved or renamed by BERSERK); rebuilt from STEP geometry only
 tags:
 - replica
 step_model:
@@ -19,7 +19,7 @@ step_model:
   sha256: e9fb60df58b3dc74dc84c0bd1ec6c6ca44f61e370cdb294010eb14d2f638d3d0
   license: CC-BY-3.0
   source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Industrial Design/Appliances/Dishwasher_600mm.step
-  author: BERSERK
+  author: Mauro Bellone (original upload 2019-11-16; later moved or renamed by BERSERK)
 reference: fixtures/replica/refs/104_dishwasher_600mm.py
 steps:
 - prompt: 'Start a new part and replace the placeholder completely. Build a 600 mm dishwasher as one solid, in world coordinates

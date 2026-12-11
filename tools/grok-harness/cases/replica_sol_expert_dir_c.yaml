@@ -14,7 +14,7 @@ prompt: 'Start a new part and replace the placeholder completely. Build a small 
   and 12 PLANE faces; read them from the build.'
 fixture: replica_starter
 origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Sol
-  Expert/1_87/Dir_C.step, first committed by BERSERK; rebuilt from STEP geometry only
+  Expert/1_87/Dir_C.step, first uploaded by Almisuifre (later moved or renamed by BERSERK); rebuilt from STEP geometry only
 tags:
 - replica
 step_model:
@@ -22,7 +22,7 @@ step_model:
   sha256: 04cb296b13181d8590b93a858b1b00c8e9d4e162bfa177890f8820c045dae01a
   license: CC-BY-3.0
   source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Sol Expert/1_87/Dir_C.step
-  author: BERSERK
+  author: Almisuifre (original upload 2016-01-23; later moved or renamed by BERSERK)
 reference: fixtures/replica/refs/58_sol_dir_c.py
 steps:
 - prompt: 'Start a new part and replace the placeholder completely. Build a small dog-bone connector as one solid body named

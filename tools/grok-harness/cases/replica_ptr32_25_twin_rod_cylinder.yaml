@@ -36,7 +36,7 @@ prompt: 'Start a new part and replace the placeholder completely. Build a 32 mm 
   -22.2500 to 22.2500, Z -22.2500 to 22.2500, with 9 CYLINDER and 62 PLANE faces; read them from the build.'
 fixture: replica_starter
 origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Electro-pneumatic/Cylinders/PTR-32-25-CYLINDER.STEP,
-  first committed by berserkdesign; rebuilt from STEP geometry only
+  first uploaded by cevdetdal (later moved or renamed by berserkdesign); rebuilt from STEP geometry only
 tags:
 - replica
 step_model:
@@ -44,7 +44,7 @@ step_model:
   sha256: ff0025ab958a016729972ab41d13316734d2754db1d04df49f39636691905439
   license: CC-BY-3.0
   source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Electro-pneumatic/Cylinders/PTR-32-25-CYLINDER.STEP
-  author: berserkdesign
+  author: cevdetdal (original upload 2016-05-18; later moved or renamed by berserkdesign)
 reference: fixtures/replica/refs/116_ptr32_25_twin_rod_cylinder.py
 steps:
 - prompt: 'Start a new part and replace the placeholder completely. Build a 32 mm bore, 25 mm stroke twin-rod pneumatic cylinder

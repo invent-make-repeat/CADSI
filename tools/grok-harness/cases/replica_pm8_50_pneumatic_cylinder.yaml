@@ -15,7 +15,7 @@ prompt: 'Start a new part and replace the placeholder completely. Build an 8 mm 
   to 8.0000, Z -8.0000 to 8.0000, with 3 CONE and 8 CYLINDER and 9 PLANE faces; read them from the build.'
 fixture: replica_starter
 origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Electro-pneumatic/Cylinders/PM-8-50-CYLINDER.STEP,
-  first committed by berserkdesign; rebuilt from STEP geometry only
+  first uploaded by cevdetdal (later moved or renamed by berserkdesign); rebuilt from STEP geometry only
 tags:
 - replica
 step_model:
@@ -23,7 +23,7 @@ step_model:
   sha256: 1c3dbf59c5df984158f6f22c2a6d6d049bfe1ab1a512e87f4af9df551092ee0b
   license: CC-BY-3.0
   source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Electro-pneumatic/Cylinders/PM-8-50-CYLINDER.STEP
-  author: berserkdesign
+  author: cevdetdal (original upload 2016-05-18; later moved or renamed by berserkdesign)
 reference: fixtures/replica/refs/113_pm8_50_cylinder.py
 steps:
 - prompt: 'Start a new part and replace the placeholder completely. Build an 8 mm bore, 50 mm stroke pneumatic cylinder as

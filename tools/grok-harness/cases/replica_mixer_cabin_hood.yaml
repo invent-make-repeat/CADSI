@@ -8,7 +8,7 @@ prompt: 'Start a new part and replace the placeholder completely. Build a cement
   0.0000 to 35.0000, Z 0.0000 to 10.0000, with 6 PLANE faces; read them from the build.'
 fixture: replica_starter
 origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Cement
-  mixer truck/cabin_hood.stp, first committed by BERSERK (commit author) and Martijn Cramer (directory README credit); rebuilt from STEP geometry
+  mixer truck/cabin_hood.stp, first uploaded by Martijn Cramer (later moved or renamed by BERSERK); rebuilt from STEP geometry
   only
 tags:
 - replica
@@ -17,7 +17,7 @@ step_model:
   sha256: 176e217ea63fdebca029ef687e86df1017c78248d93b2a8fcd38aeca740e1f28
   license: CC-BY-3.0
   source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Cement mixer truck/cabin_hood.stp
-  author: BERSERK (commit author) and Martijn Cramer (directory README credit)
+  author: Martijn Cramer (original upload 2020-04-02, also the directory README credit; later moved or renamed by BERSERK)
 reference: fixtures/replica/refs/70_mix_cabin_hood.py
 steps:
 - prompt: 'Start a new part and replace the placeholder completely. Build a cement-mixer truck cabin hood as one solid body

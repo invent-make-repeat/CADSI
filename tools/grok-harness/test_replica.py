@@ -377,5 +377,55 @@ class FreshChecks(unittest.TestCase):
         self.assertIn('read dropped', str(cm.exception))
 
 
+def _revolved_spline_profile(elliptic=False):
+    """A half-torus-like solid: a circle (or ellipse) arc in the XZ plane written as a B-spline, closed by a line, revolved
+    360 deg about Z. OCCT keeps the curved face as a SurfaceOfRevolution with a spline generatrix (as some exporters do)."""
+    import cadquery as cq
+    from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeEdge, BRepBuilderAPI_MakeFace, BRepBuilderAPI_MakeWire
+    from OCP.BRepPrimAPI import BRepPrimAPI_MakeRevol
+    from OCP.GC import GC_MakeArcOfCircle, GC_MakeArcOfEllipse
+    from OCP.GeomConvert import GeomConvert
+    from OCP.gp import gp_Ax1, gp_Ax2, gp_Circ, gp_Dir, gp_Elips, gp_Pnt
+    ax = gp_Ax2(gp_Pnt(5, 0, 0), gp_Dir(0, 1, 0), gp_Dir(0, 0, 1))
+    arc = (GC_MakeArcOfEllipse(gp_Elips(ax, 1.0, 0.6), 0.0, 3.141592653589793, True) if elliptic
+           else GC_MakeArcOfCircle(gp_Circ(ax, 1.0), 0.0, 3.141592653589793, True)).Value()
+    spline = GeomConvert.CurveToBSplineCurve_s(arc)
+    e1 = BRepBuilderAPI_MakeEdge(spline).Edge()
+    a, b = spline.Value(spline.FirstParameter()), spline.Value(spline.LastParameter())
+    e2 = BRepBuilderAPI_MakeEdge(b, a).Edge()
+    w = BRepBuilderAPI_MakeWire(e1, e2).Wire()
+    face = BRepBuilderAPI_MakeFace(w, True).Face()
+    return cq.Shape.cast(BRepPrimAPI_MakeRevol(face, gp_Ax1(gp_Pnt(0, 0, 0), gp_Dir(0, 0, 1)), 2 * 3.141592653589793).Shape())
+
+
+class CheckerPrecision(unittest.TestCase):
+    def test_volume_is_precise_on_spline_trimmed_reference(self):
+        """GT2 pulley hub (model 85): spline edges where the set-screw hole meets the bore skew Shape.Volume() by 0.02%."""
+        ref = rc.load_step(rc.REPLICA_DIR / '85_gt2_pulley_hub.step')
+        self.assertAlmostEqual(rc.volume(ref), 2238.4478, delta=1e-3)
+        self.assertAlmostEqual(rc.area(ref), 1793.1370, delta=1e-3)
+        self.assertGreater(abs(ref.Volume() - 2238.4478), 1e-4 * 2238.4478)   # why the adaptive integration is needed
+        self.assertAlmostEqual(rc.props(ref)['volume'], rc.volume(ref), places=9)
+
+    def test_circular_spline_revolution_counts_as_torus(self):
+        s = _revolved_spline_profile()
+        norm, raw = rc.face_types(s)
+        self.assertEqual(raw.get('REVOLUTION'), 1)
+        self.assertEqual(norm.get('TORUS'), 1)
+        self.assertNotIn('REVOLUTION', norm)
+        kind, params, _ = rc._surface(next(f for f in s.Faces() if f.geomType() == 'REVOLUTION'))
+        self.assertEqual(kind, 'TORUS')
+        self.assertAlmostEqual(params[2], 5.0, places=6)
+        self.assertAlmostEqual(params[3], 1.0, places=6)
+
+    def test_non_circular_spline_revolution_stays_freeform(self):
+        norm, raw = rc.face_types(_revolved_spline_profile(elliptic=True))
+        self.assertEqual(norm.get('REVOLUTION'), 1)
+        self.assertNotIn('TORUS', norm)
+
+    def test_surface_distance_limit_stays_strict(self):
+        self.assertEqual(rc.DEFAULTS['hausdorff'], 1e-3)
+
+
 if __name__ == '__main__':
     unittest.main()

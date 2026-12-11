@@ -10,7 +10,7 @@ prompt: 'Start a new part and replace the placeholder completely. Build a 500 L 
   to 760.0000, Z 0.0000 to 550.0000, with 2 CONE and 1 CYLINDER and 3 PLANE faces; read them from the build.'
 fixture: replica_starter
 origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Pipes and tubes/Water tank 500L
-  flat.step, first committed by BERSERK; rebuilt from STEP geometry only
+  flat.step, first uploaded by Yorik van Havre (later moved or renamed by BERSERK); rebuilt from STEP geometry only
 tags:
 - replica
 step_model:
@@ -18,7 +18,7 @@ step_model:
   sha256: 755ea120c52d96d5b16662eaa392566fde45178a5a82aaa5541b40359fc18bc5
   license: CC-BY-3.0
   source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Pipes and tubes/Water tank 500L flat.step
-  author: BERSERK
+  author: Yorik van Havre (original upload 2016-10-24; later moved or renamed by BERSERK)
 reference: fixtures/replica/refs/105_water_tank_500l.py
 steps:
 - prompt: 'Start a new part and replace the placeholder completely. Build a 500 L flat water tank as one solid, axis along

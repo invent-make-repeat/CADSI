@@ -12,7 +12,7 @@ prompt: 'Start a new part and replace the placeholder completely. Build a dog-bo
   -9.2500 to 9.2500, Y -1.6000 to 1.6000, Z 0.0000 to 1.0000, with 2 CYLINDER and 8 PLANE faces; read them from the build.'
 fixture: replica_starter
 origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Sol
-  Expert/1_87/Dir_D.step, first committed by BERSERK; rebuilt from STEP geometry only
+  Expert/1_87/Dir_D.step, first uploaded by Almisuifre (later moved or renamed by BERSERK); rebuilt from STEP geometry only
 tags:
 - replica
 step_model:
@@ -20,7 +20,7 @@ step_model:
   sha256: 47e49289b75be9b68825b2ee59c584b5bbca4efbebc01f23844677fe3deb587e
   license: CC-BY-3.0
   source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Sol Expert/1_87/Dir_D.step
-  author: BERSERK
+  author: Almisuifre (original upload 2016-01-23; later moved or renamed by BERSERK)
 reference: fixtures/replica/refs/59_sol_dir_d.py
 steps:
 - prompt: 'Start a new part and replace the placeholder completely. Build a dog-bone connector with a U-shaped clip as one

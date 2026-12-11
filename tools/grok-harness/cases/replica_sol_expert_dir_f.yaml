@@ -10,7 +10,7 @@ prompt: 'Start a new part and replace the placeholder completely. Build a small 
   X -8.6500 to 8.6500, Y -1.2500 to 1.2500, Z 0.0000 to 1.0000, with 2 CYLINDER and 4 PLANE faces; read them from the build.'
 fixture: replica_starter
 origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Sol
-  Expert/1_87/Dir_F.step, first committed by BERSERK; rebuilt from STEP geometry only
+  Expert/1_87/Dir_F.step, first uploaded by Almisuifre (later moved or renamed by BERSERK); rebuilt from STEP geometry only
 tags:
 - replica
 step_model:
@@ -18,7 +18,7 @@ step_model:
   sha256: 91593fe1055686bedf34a729feb27e6fa387beaa93edb81787136c4622de23ad
   license: CC-BY-3.0
   source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Sol Expert/1_87/Dir_F.step
-  author: BERSERK
+  author: Almisuifre (original upload 2016-01-23; later moved or renamed by BERSERK)
 reference: fixtures/replica/refs/65_sol_dir_f.py
 steps:
 - prompt: 'Start a new part and replace the placeholder completely. Build a small 1:87 scale clip pin as one solid body named

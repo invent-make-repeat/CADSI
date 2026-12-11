@@ -8,7 +8,7 @@ prompt: 'Start a new part and replace the placeholder completely. Build a U-shap
   Z 0 to 130, with 10 PLANE faces; read them from the build.'
 fixture: replica_starter
 origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Industrial Design/Connectors/Ironsmith
-  Parts/Footer_Type_U_L70.step, first committed by BERSERK; rebuilt from STEP geometry only
+  Parts/Footer_Type_U_L70.step, first uploaded by fran6t (later moved or renamed by BERSERK); rebuilt from STEP geometry only
 tags:
 - replica
 step_model:
@@ -16,7 +16,7 @@ step_model:
   sha256: ac5ec11e8096d998f45086076517b2649864ab5b8a4dc420835bfde450bcfb42
   license: CC-BY-3.0
   source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Industrial Design/Connectors/Ironsmith Parts/Footer_Type_U_L70.step
-  author: BERSERK
+  author: fran6t (original upload 2015-07-18; later moved or renamed by BERSERK)
 reference: fixtures/replica/refs/48_footer_type_u_l70.py
 steps:
 - prompt: 'Start a new part and replace the placeholder completely. Build a U-shaped channel foot bracket as one solid body

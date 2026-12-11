@@ -8,7 +8,7 @@ prompt: 'Start a new part and replace the placeholder completely. Build a cement
   0.0000 to 50.0000, Z 0.0000 to 10.0000, with 6 PLANE faces; read them from the build.'
 fixture: replica_starter
 origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Cement
-  mixer truck/drum_support_bottom.stp, first committed by BERSERK (commit author) and Martijn Cramer (directory README credit); rebuilt from
+  mixer truck/drum_support_bottom.stp, first uploaded by Martijn Cramer (later moved or renamed by BERSERK); rebuilt from
   STEP geometry only
 tags:
 - replica
@@ -17,7 +17,7 @@ step_model:
   sha256: 7260fe8d5e35d5f64ce834397aacddea3eabcf0783a13f7be4ddd855da40d802
   license: CC-BY-3.0
   source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Cement mixer truck/drum_support_bottom.stp
-  author: BERSERK (commit author) and Martijn Cramer (directory README credit)
+  author: Martijn Cramer (original upload 2020-04-02, also the directory README credit; later moved or renamed by BERSERK)
 reference: fixtures/replica/refs/76_mix_drum_support_bottom.py
 steps:
 - prompt: 'Start a new part and replace the placeholder completely. Build a cement-mixer truck drum support (bottom) as one

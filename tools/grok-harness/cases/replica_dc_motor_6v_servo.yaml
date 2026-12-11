@@ -20,7 +20,7 @@ prompt: 'Start a new part and replace the placeholder completely. Build a small 
   read them from the build.'
 fixture: replica_starter
 origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Electrical Parts/Motors/DC motor/Motors/Motor-CC-6V-Servo.step,
-  first committed by Charles Fox; rebuilt from STEP geometry only
+  first uploaded by Almisuifre (later moved or renamed by Charles Fox); rebuilt from STEP geometry only
 tags:
 - replica
 step_model:
@@ -28,7 +28,7 @@ step_model:
   sha256: ea927ac2bf1b2cfdde57368e0da4880f1c6cd74139a5ce943b347e75e88c2bc0
   license: CC-BY-3.0
   source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Electrical Parts/Motors/DC motor/Motors/Motor-CC-6V-Servo.step
-  author: Charles Fox
+  author: Almisuifre (original upload 2016-01-05; later moved or renamed by Charles Fox)
 reference: fixtures/replica/refs/110_dc_motor_6v_servo.py
 steps:
 - prompt: 'Start a new part and replace the placeholder completely. Build a small 6 V DC motor can as one solid, axis along

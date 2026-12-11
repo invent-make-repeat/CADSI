@@ -16,7 +16,7 @@ prompt: 'Start a new part and replace the placeholder completely. Build a 16 mm 
   from the build.'
 fixture: replica_starter
 origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Electro-pneumatic/Cylinders/PM-16-50-CYLINDER.STEP,
-  first committed by berserkdesign; rebuilt from STEP geometry only
+  first uploaded by cevdetdal (later moved or renamed by berserkdesign); rebuilt from STEP geometry only
 tags:
 - replica
 step_model:
@@ -24,7 +24,7 @@ step_model:
   sha256: b0489489157997c635128bc027489270bf4dd4460e2c4346c3c6a40d161932fc
   license: CC-BY-3.0
   source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Electro-pneumatic/Cylinders/PM-16-50-CYLINDER.STEP
-  author: berserkdesign
+  author: cevdetdal (original upload 2016-05-18; later moved or renamed by berserkdesign)
 reference: fixtures/replica/refs/112_pm16_50_cylinder.py
 steps:
 - prompt: 'Start a new part and replace the placeholder completely. Build a 16 mm bore, 50 mm stroke pneumatic cylinder as

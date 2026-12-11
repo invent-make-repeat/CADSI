@@ -8,7 +8,7 @@ prompt: 'Start a new part and replace the placeholder completely. Build a plug c
   1.2000, with 6 PLANE faces; read them from the build.'
 fixture: replica_starter
 origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Sol
-  Expert/1_87/Dir_E.step, first committed by BERSERK; rebuilt from STEP geometry only
+  Expert/1_87/Dir_E.step, first uploaded by Almisuifre (later moved or renamed by BERSERK); rebuilt from STEP geometry only
 tags:
 - replica
 step_model:
@@ -16,7 +16,7 @@ step_model:
   sha256: 8a0e230b94c569c148d62eba8c5b6906a62bf6059a4ddcabf2fb5697c8e860b7
   license: CC-BY-3.0
   source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Sol Expert/1_87/Dir_E.step
-  author: BERSERK
+  author: Almisuifre (original upload 2016-01-23; later moved or renamed by BERSERK)
 reference: fixtures/replica/refs/60_sol_dir_e.py
 steps:
 - prompt: 'Start a new part and replace the placeholder completely. Build a plug clip as one solid body named dire, in world

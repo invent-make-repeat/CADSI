@@ -8,7 +8,8 @@ prompt: 'Start a new part and replace the placeholder completely. Build a flange
   from the build.'
 fixture: replica_starter
 origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Industrial Design/Connectors/Ironsmith
-  Parts/PPA100.step, first committed by BERSERK; rebuilt from STEP geometry only
+  Parts/PPA100.step, first uploaded by Jonathan Wiedemann (later moved or renamed by BERSERK); rebuilt from STEP geometry
+  only
 tags:
 - replica
 step_model:
@@ -16,7 +17,7 @@ step_model:
   sha256: 58a626d8acbc4de91b2f8d582c87e08c5f41d5d0e784ae77402727328add122c
   license: CC-BY-3.0
   source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Industrial Design/Connectors/Ironsmith Parts/PPA100.step
-  author: BERSERK
+  author: Jonathan Wiedemann (original upload 2013-07-06; later moved or renamed by BERSERK)
 reference: fixtures/replica/refs/49_ppa100.py
 steps:
 - prompt: 'Start a new part and replace the placeholder completely. Build a flanged hollow post as one solid body named ppa,

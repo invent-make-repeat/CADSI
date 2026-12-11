@@ -19,7 +19,7 @@ prompt: 'Start a new part and replace the placeholder completely. Build a small 
   X -4.0000 to 4.0000, Y -3.1900 to 3.1900, Z 0.0000 to 4.8300, with 9 CYLINDER and 13 PLANE faces; read them from the build.'
 fixture: replica_starter
 origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Electronics Parts/Heatsinks/heat-sink-8x6x5.step,
-  first committed by berserkdesign; rebuilt from STEP geometry only
+  first uploaded by obijuan (later moved or renamed by berserkdesign); rebuilt from STEP geometry only
 tags:
 - replica
 step_model:
@@ -27,7 +27,7 @@ step_model:
   sha256: 505f80e8b48b64a4aca728da6ede876083a68ca8982100f735d722968140115b
   license: CC-BY-3.0
   source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Electronics Parts/Heatsinks/heat-sink-8x6x5.step
-  author: berserkdesign
+  author: obijuan (original upload 2014-12-31; later moved or renamed by berserkdesign)
 reference: fixtures/replica/refs/54_heat_sink_8x6x5.py
 steps:
 - prompt: 'Start a new part and replace the placeholder completely. Build a small heat sink as one solid body named sink,

@@ -13,7 +13,7 @@ prompt: 'Start a new part and replace the placeholder completely. Build a 20 mm 
   build.'
 fixture: replica_starter
 origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Mountings/Gantry_plate/Gantry_plate_20mm_v_slot.step,
-  first committed by hasecilu; rebuilt from STEP geometry only
+  first uploaded by Igor Diakonov (later moved or renamed by hasecilu); rebuilt from STEP geometry only
 tags:
 - replica
 step_model:
@@ -21,7 +21,7 @@ step_model:
   sha256: d936ffdb6d4454e20d12dbfced4d1e6919f55af160b0aac447860457bc623960
   license: CC-BY-3.0
   source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Mountings/Gantry_plate/Gantry_plate_20mm_v_slot.step
-  author: hasecilu
+  author: Igor Diakonov (original upload 2021-01-13; later moved or renamed by hasecilu)
 reference: fixtures/replica/refs/97_gantry_plate_20mm.py
 steps:
 - prompt: 'Start a new part and replace the placeholder completely. Build a 20 mm V-slot gantry plate as one solid, in world

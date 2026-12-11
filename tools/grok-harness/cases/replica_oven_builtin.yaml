@@ -14,7 +14,7 @@ prompt: 'Start a new part and replace the placeholder completely. Build a built-
   and 11 PLANE faces; read them from the build.'
 fixture: replica_starter
 origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Industrial Design/Appliances/Oven_builtIn.step,
-  first committed by BERSERK; rebuilt from STEP geometry only
+  first uploaded by Mauro Bellone (later moved or renamed by BERSERK); rebuilt from STEP geometry only
 tags:
 - replica
 step_model:
@@ -22,7 +22,7 @@ step_model:
   sha256: 23fe8f9182605a73d5c1a19ff67e8231caf3434c805980326bc7afba6218ac61
   license: CC-BY-3.0
   source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Industrial Design/Appliances/Oven_builtIn.step
-  author: BERSERK
+  author: Mauro Bellone (original upload 2019-11-16; later moved or renamed by BERSERK)
 reference: fixtures/replica/refs/101_oven_builtin.py
 steps:
 - prompt: 'Start a new part and replace the placeholder completely. Build a built-in oven as one solid, in world coordinates

@@ -18,7 +18,7 @@ prompt: 'Start a new part and replace the placeholder completely. Build a 2 mm s
   build.'
 fixture: replica_starter
 origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Industrial Design/Connectors/Ironsmith
-  Parts/SAET200_L64_H83.step, first committed by BERSERK; rebuilt from STEP geometry only
+  Parts/SAET200_L64_H83.step, first uploaded by fran6t (later moved or renamed by BERSERK); rebuilt from STEP geometry only
 tags:
 - replica
 step_model:
@@ -26,7 +26,7 @@ step_model:
   sha256: 23678a2dfb23b9ac549c8c49b709f2cf64db70e6fb17812379831b523b73cc3a
   license: CC-BY-3.0
   source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Industrial Design/Connectors/Ironsmith Parts/SAET200_L64_H83.step
-  author: BERSERK
+  author: fran6t (original upload 2015-07-18; later moved or renamed by BERSERK)
 reference: fixtures/replica/refs/108_saet200_joist_hanger.py
 steps:
 - prompt: 'Start a new part and replace the placeholder completely. Build a 2 mm steel joist hanger as one solid, in world

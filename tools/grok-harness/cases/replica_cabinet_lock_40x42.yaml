@@ -6,7 +6,7 @@ prompt: 'Start a new part and replace the placeholder completely. Build a small 
   be 13440 mm3, one solid, with 6 PLANE faces; read it from the build.'
 fixture: replica_starter
 origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Industrial Design/Locks/cabinet_lock_40x42mm.step,
-  first committed by BERSERK; rebuilt from STEP geometry only
+  first uploaded by 18turbo (later moved or renamed by BERSERK); rebuilt from STEP geometry only
 tags:
 - replica
 step_model:
@@ -14,7 +14,7 @@ step_model:
   sha256: 74b1cacab1a5dae6dafd3778d6f1582600b597679e218e22b933d94096737410
   license: CC-BY-3.0
   source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Industrial Design/Locks/cabinet_lock_40x42mm.step
-  author: BERSERK
+  author: 18turbo (original upload 2015-08-21; later moved or renamed by BERSERK)
 reference: fixtures/replica/refs/46_cabinet_lock_40x42.py
 steps:
 - prompt: 'Start a new part and replace the placeholder completely. Build a small cabinet lock as one solid body named lock,

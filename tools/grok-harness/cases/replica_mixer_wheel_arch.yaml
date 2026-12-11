@@ -13,7 +13,7 @@ prompt: 'Start a new part and replace the placeholder completely. Build a cement
   PLANE faces; read them from the build.'
 fixture: replica_starter
 origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Cement
-  mixer truck/wheel_arch.stp, first committed by BERSERK (commit author) and Martijn Cramer (directory README credit); rebuilt from STEP geometry
+  mixer truck/wheel_arch.stp, first uploaded by Martijn Cramer (later moved or renamed by BERSERK); rebuilt from STEP geometry
   only
 tags:
 - replica
@@ -22,7 +22,7 @@ step_model:
   sha256: dc0fc0c8c4db7f7ba7104d6cca9eae10d5c7705a92ab604bff04b2a6d927bb31
   license: CC-BY-3.0
   source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Cement mixer truck/wheel_arch.stp
-  author: BERSERK (commit author) and Martijn Cramer (directory README credit)
+  author: Martijn Cramer (original upload 2020-04-02, also the directory README credit; later moved or renamed by BERSERK)
 reference: fixtures/replica/refs/74_mix_wheel_arch.py
 steps:
 - prompt: 'Start a new part and replace the placeholder completely. Build a cement-mixer truck wheel arch as one solid body

@@ -17,7 +17,7 @@ prompt: 'Start a new part and replace the placeholder completely. Build a NEMA 1
   to 40.1000, with 8 CYLINDER and 20 PLANE faces; read them from the build.'
 fixture: replica_starter
 origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Electrical Parts/Motors/Stepper/NEMA/Old/NEMA-17_Stepper_Motor_40mm.step,
-  first committed by Charles Fox; rebuilt from STEP geometry only
+  first uploaded by obijuan (later moved or renamed by Charles Fox); rebuilt from STEP geometry only
 tags:
 - replica
 step_model:
@@ -25,7 +25,7 @@ step_model:
   sha256: 7a192833722ef5216bf7916c97870b6d4677db237143e3275305d5e846cc0521
   license: CC-BY-3.0
   source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Electrical Parts/Motors/Stepper/NEMA/Old/NEMA-17_Stepper_Motor_40mm.step
-  author: Charles Fox
+  author: obijuan (original upload 2014-11-30; later moved or renamed by Charles Fox)
 reference: fixtures/replica/refs/96_nema17_stepper_40mm.py
 steps:
 - prompt: 'Start a new part and replace the placeholder completely. Build a NEMA 17 stepper motor (40 mm body) as one solid,

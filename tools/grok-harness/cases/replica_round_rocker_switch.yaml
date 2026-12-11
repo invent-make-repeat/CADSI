@@ -11,7 +11,7 @@ prompt: 'Start a new part and replace the placeholder completely. Build a round 
   2 CONE and 3 CYLINDER and 5 PLANE faces; read them from the build.'
 fixture: replica_starter
 origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Electronics Parts/Switch/Box/RoundRockerSwitch2Pins.step,
-  first committed by hasecilu; rebuilt from STEP geometry only
+  first uploaded by AngelLM (later moved or renamed by hasecilu); rebuilt from STEP geometry only
 tags:
 - replica
 step_model:
@@ -19,7 +19,7 @@ step_model:
   sha256: 9ee434f17030e0cf3c6aaef1960fdab925a3558bfea87b1eda0ad7a74063d3c8
   license: CC-BY-3.0
   source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Electronics Parts/Switch/Box/RoundRockerSwitch2Pins.step
-  author: hasecilu
+  author: AngelLM (original upload 2017-09-07; later moved or renamed by hasecilu)
 reference: fixtures/replica/refs/106_round_rocker_switch.py
 steps:
 - prompt: 'Start a new part and replace the placeholder completely. Build a round rocker switch as six separate bodies, axis

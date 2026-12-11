@@ -45,7 +45,7 @@ prompt: 'Start a new part and replace the placeholder completely. Build a reflec
   build.'
 fixture: replica_starter
 origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Electronics Parts/Optical/Reflective
-  sensor/Component_IR.step, first committed by hasecilu; rebuilt from STEP geometry only
+  sensor/Component_IR.step, first uploaded by movilujo (later moved or renamed by hasecilu); rebuilt from STEP geometry only
 tags:
 - replica
 step_model:
@@ -53,7 +53,7 @@ step_model:
   sha256: a6d8cacff72d5b566e9fb52a2390c89751d1351ca7cd058b5fedbc603d8f14a9
   license: CC-BY-3.0
   source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Electronics Parts/Optical/Reflective sensor/Component_IR.step
-  author: hasecilu
+  author: movilujo (original upload 2014-10-05; later moved or renamed by hasecilu)
 reference: fixtures/replica/refs/125_reflective_ir_sensor.py
 steps:
 - prompt: 'Start a new part and replace the placeholder completely. Build a reflective IR sensor (emitter and detector pair)

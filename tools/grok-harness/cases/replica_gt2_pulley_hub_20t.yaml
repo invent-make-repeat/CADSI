@@ -1,0 +1,66 @@
+id: replica_gt2_pulley_hub_20t
+title: 'Replica: GT2 20-tooth pulley with tall hub (revolved blank with chamfers, 20 grooves, M3 set-screw hole)'
+prompt: 'Start a new part and replace the placeholder completely. Build a GT2 20-tooth pulley with a tall hub, axis along
+  Z. First the turned blank: on the XZ plane (sketch x = radius, sketch y = world Z) draw ONE closed polyline through these
+  10 points and revolve it 360 about Z as body pulley: from steve import Model; model = Model(); with model.sketch("pulley_profile",
+  on="XZ") as s:; s.polyline("pulley_outline", points=[(2.5, 0), (9, 0), (9, 5.5), (8.5, 6), (6.1, 6), (6.1, 13.6), (8.5,
+  13.6), (9, 14.1), (9, 14.6), (2.5, 14.6)], closed=True); model.revolve("pulley_blank", "pulley_profile", axis="Z", body="pulley")
+  and result = model.result(). Use exactly these numbers; no other features. Volume should be 2369.1672 mm3, one solid, bounds
+  X -9.0000 to 9.0000, Y -9.0000 to 9.0000, Z 0.0000 to 14.6000, with 2 CONE and 4 CYLINDER and 4 PLANE faces; read them from
+  the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Pulleys/GT2Pulley.stp,
+  author rcccort (original upload 2014-10-20; updated by WladIMirG 2019-03-12); rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 85_gt2_pulley_hub.step
+  sha256: 7feff0b6dee67f62842c363636fa91af55e93ab379a63d145d1689e7678f3e99
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Pulleys/GT2Pulley.stp
+  author: rcccort (original upload 2014-10-20; updated by WladIMirG 2019-03-12)
+reference: fixtures/replica/refs/85_gt2_pulley_hub.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a GT2 20-tooth pulley with a tall hub, axis along
+    Z. First the turned blank: on the XZ plane (sketch x = radius, sketch y = world Z) draw ONE closed polyline through these
+    10 points and revolve it 360 about Z as body pulley: from steve import Model; model = Model(); with model.sketch("pulley_profile",
+    on="XZ") as s:; s.polyline("pulley_outline", points=[(2.5, 0), (9, 0), (9, 5.5), (8.5, 6), (6.1, 6), (6.1, 13.6), (8.5,
+    13.6), (9, 14.1), (9, 14.6), (2.5, 14.6)], closed=True); model.revolve("pulley_blank", "pulley_profile", axis="Z", body="pulley")
+    and result = model.result(). Use exactly these numbers; no other features. Volume should be 2369.1672 mm3, one solid,
+    bounds X -9.0000 to 9.0000, Y -9.0000 to 9.0000, Z 0.0000 to 14.6000, with 2 CONE and 4 CYLINDER and 4 PLANE faces; read
+    them from the build.'
+- prompt: 'Cut the 20 belt-tooth grooves: 20 cylinder cuts of radius 0.6 along +Z from Z 6 to Z 13.6 (height 7.6), centred
+    on radius 6.1 every 18 degrees starting at 0 degrees (on +X), in a Python loop: import math; for i in range(20):; model.cylinder(f"groove_{i}",
+    radius=0.6, height=7.6, at=(6.1 * math.cos(math.radians(18 * i)), 6.1 * math.sin(math.radians(18 * i)), 6), direction=(0,
+    0, 1), op="cut", body="pulley"). Use exactly these numbers; no other features. Volume should be 2285.0077 mm3, one solid,
+    with 2 CONE and 43 CYLINDER and 4 PLANE faces; read them from the build.'
+- prompt: 'Cut the M3 set-screw hole through the hub wall along +X: a cylinder cut of radius 1.5 starting at (0, 0, 2.6) along
+    (1, 0, 0), height 10: model.cylinder("set_screw", radius=1.5, height=10, at=(0, 0, 2.6), direction=(1, 0, 0), op="cut",
+    body="pulley"). Use exactly these numbers; no other features. Volume should be 2238.4510 mm3, one solid, with 2 CONE and
+    44 CYLINDER and 4 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a GT2 20-tooth pulley with a tall hub, axis along Z. First
+    the turned blank: on the XZ plane (sketch x = radius, sketch y = world Z) draw ONE closed polyline through these 10 points
+    and revolve it 360 about Z as body pulley: from steve import Model; model = Model(); with model.sketch("pulley_profile",
+    on="XZ") as s:; s.polyline("pulley_outline", points=[(2.5, 0), (9, 0), (9, 5.5), (8.5, 6), (6.1, 6), (6.1, 13.6), (8.5,
+    13.6), (9, 14.1), (9, 14.6), (2.5, 14.6)], closed=True); model.revolve("pulley_blank", "pulley_profile", axis="Z", body="pulley")
+    and result = model.result(). Use exactly these numbers; no other features. Volume should be 2369.1672 mm3, one solid,
+    bounds X -9.0000 to 9.0000, Y -9.0000 to 9.0000, Z 0.0000 to 14.6000, with 2 CONE and 4 CYLINDER and 4 PLANE faces; read
+    them from the build.'
+  - 'Cut the 20 belt-tooth grooves: 20 cylinder cuts of radius 0.6 along +Z from Z 6 to Z 13.6 (height 7.6), centred on radius
+    6.1 every 18 degrees starting at 0 degrees (on +X), in a Python loop: import math; for i in range(20):; model.cylinder(f"groove_{i}",
+    radius=0.6, height=7.6, at=(6.1 * math.cos(math.radians(18 * i)), 6.1 * math.sin(math.radians(18 * i)), 6), direction=(0,
+    0, 1), op="cut", body="pulley"). Use exactly these numbers; no other features. Volume should be 2285.0077 mm3, one solid,
+    with 2 CONE and 43 CYLINDER and 4 PLANE faces; read them from the build.'
+  - 'Cut the M3 set-screw hole through the hub wall along +X: a cylinder cut of radius 1.5 starting at (0, 0, 2.6) along (1,
+    0, 0), height 10: model.cylinder("set_screw", radius=1.5, height=10, at=(0, 0, 2.6), direction=(1, 0, 0), op="cut", body="pulley").
+    Use exactly these numbers; no other features. Volume should be 2238.4510 mm3, one solid, with 2 CONE and 44 CYLINDER and
+    4 PLANE faces; read them from the build.'

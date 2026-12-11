@@ -13,7 +13,7 @@ prompt: 'Start a new part and replace the placeholder completely. Build a small 
   to 1.5000, Z -0.9000 to 0.9000, with 2 CYLINDER and 8 PLANE faces; read them from the build.'
 fixture: replica_starter
 origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Sol
-  Expert/1_87/Dir_A.step, first committed by BERSERK; rebuilt from STEP geometry only
+  Expert/1_87/Dir_A.step, first uploaded by Almisuifre (later moved or renamed by BERSERK); rebuilt from STEP geometry only
 tags:
 - replica
 step_model:
@@ -21,7 +21,7 @@ step_model:
   sha256: 2e9ff8fc84ed7d9cfbc8e46d029d8156c756c81e78b7e5e9e4cf0c72fc9ab525
   license: CC-BY-3.0
   source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Generic objects/Scale Models/Sol Expert/1_87/Dir_A.step
-  author: BERSERK
+  author: Almisuifre (original upload 2016-01-23; later moved or renamed by BERSERK)
 reference: fixtures/replica/refs/63_sol_dir_a.py
 steps:
 - prompt: 'Start a new part and replace the placeholder completely. Build a small 1:87 scale track-guide connector as one

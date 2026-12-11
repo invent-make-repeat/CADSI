@@ -6,7 +6,7 @@ prompt: 'Start a new part and replace the placeholder completely. Make an L-shap
   (0, 50), (0, 3), (-47, 3) and back to (-47, 0). Base 3 mm thick, upright 3 mm thick and 50 mm tall.'
 fixture: replica_starter
 origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Electrical Parts/Motors/Stepper/NEMA/Nema-17_Mount_Bracket/Nema-17_MountBracket.step,
-  first committed by Charles Fox; rebuilt from STEP geometry only
+  first uploaded by yomboprime (later moved or renamed by Charles Fox); rebuilt from STEP geometry only
 tags:
 - replica
 step_model:
@@ -14,7 +14,7 @@ step_model:
   sha256: ee28ab7d424d166a28d2e92eabe38c1a5dab59d0ca169cd2e3516e0e8015af41
   license: CC-BY-3.0
   source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Electrical Parts/Motors/Stepper/NEMA/Nema-17_Mount_Bracket/Nema-17_MountBracket.step
-  author: Charles Fox
+  author: yomboprime (original upload 2018-02-12; later moved or renamed by Charles Fox)
 reference: fixtures/replica/refs/04_nema17_bracket.py
 steps:
 - prompt: 'Start a new part and replace the placeholder completely. Make an L-shaped angle bracket from one closed loop drawn
