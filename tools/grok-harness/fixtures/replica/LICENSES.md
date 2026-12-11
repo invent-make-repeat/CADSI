@@ -105,5 +105,6 @@ Only the STEP geometry was used; no FCStd or other feature-tree files were opene
 | 98_sla_battery_12v7ah.step (sha256 16b248dc73f21b8d359071df6e8fd9a214b3dcd8c81a9fe3853645ad2fff0d3f) | Electrical Parts/Batteries/yuasa_np7_12/Yuasa_NP7-12_F1.step | Charles Fox | 2026-12-11 |
 | 99_chamfered_duct_bend.step (sha256 d96ae9f307699a00c39942eca2bc59f06243211b2d38bfd56edb732b1cb1380c) | HVAC/Ducts/Rectangular/Conections/Chamfered_rectangular_bend.step | Francisco-Rosa | 2026-12-11 |
 | 100_insulated_rect_duct_capped.step (sha256 ae310490cf77484ecde161cf08d54c16fc1a090556765ae0d9c6e38eeb704c65) | HVAC/Ducts/Rectangular/Rectangular_duct_reduction.step | Francisco-Rosa | 2026-12-11 |
+| 101_oven_builtin.step (sha256 23fe8f9182605a73d5c1a19ff67e8231caf3434c805980326bc7afba6218ac61) | Industrial Design/Appliances/Oven_builtIn.step | BERSERK | 2026-12-11 |
 
 Author = the account that first committed that STEP file to FreeCAD-library (GitHub commit history). Where the part's directory README names a different creator (the cement mixer truck parts, models 67-81: Martijn Cramer), both are credited.

@@ -1,0 +1,114 @@
+id: replica_oven_builtin
+title: Built-in oven with rounded front, handle and knobs
+prompt: 'Start a new part and replace the placeholder completely. Build a built-in oven as one solid, in world coordinates
+  (mm). First the carcass box and the front panel core: a box 545 x 540 x 540 with its lowest corner at (25, 0, 25) (centered=False,
+  X 25 to 570, Y 0 to 540, Z 25 to 565); then on the XZ plane (sketch x = world X, sketch y = world Z; extrusions go toward
+  -Y) the 595 x 595 panel outline with radius 5 corners drawn as lines and arcs, each its own call, in this order (s.arc takes
+  centre, radius, start angle, end angle in degrees, counter-clockwise), extruded 25 (Y 0 to -25) as a join: from steve import
+  Model; model = Model(); model.box("carcass", 545, 540, 540, at=(25, 0, 25), centered=False); with model.sketch("panel_sk",
+  on="XZ") as s:; s.line("panel_bottom", (5, 0), (590, 0)); s.arc("panel_corner_1", (590, 5), 5, 270, 360); s.line("panel_right",
+  (595, 5), (595, 590)); s.arc("panel_corner_2", (590, 590), 5, 0, 90); s.line("panel_top", (590, 595), (5, 595)); s.arc("panel_corner_3",
+  (5, 590), 5, 90, 180); s.line("panel_left", (0, 590), (0, 5)); s.arc("panel_corner_4", (5, 5), 5, 180, 270); model.extrude("panel_core",
+  "panel_sk", distance=25, op="join") and result = model.result(). Use exactly these numbers; no other features. Volume should
+  be 167772088.4954 mm3, one solid, bounds X 0.0000 to 595.0000, Y -25.0000 to 540.0000, Z 0.0000 to 595.0000, with 4 CYLINDER
+  and 11 PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Industrial Design/Appliances/Oven_builtIn.step,
+  first committed by BERSERK; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 101_oven_builtin.step
+  sha256: 23fe8f9182605a73d5c1a19ff67e8231caf3434c805980326bc7afba6218ac61
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Industrial Design/Appliances/Oven_builtIn.step
+  author: BERSERK
+reference: fixtures/replica/refs/101_oven_builtin.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a built-in oven as one solid, in world coordinates
+    (mm). First the carcass box and the front panel core: a box 545 x 540 x 540 with its lowest corner at (25, 0, 25) (centered=False,
+    X 25 to 570, Y 0 to 540, Z 25 to 565); then on the XZ plane (sketch x = world X, sketch y = world Z; extrusions go toward
+    -Y) the 595 x 595 panel outline with radius 5 corners drawn as lines and arcs, each its own call, in this order (s.arc
+    takes centre, radius, start angle, end angle in degrees, counter-clockwise), extruded 25 (Y 0 to -25) as a join: from
+    steve import Model; model = Model(); model.box("carcass", 545, 540, 540, at=(25, 0, 25), centered=False); with model.sketch("panel_sk",
+    on="XZ") as s:; s.line("panel_bottom", (5, 0), (590, 0)); s.arc("panel_corner_1", (590, 5), 5, 270, 360); s.line("panel_right",
+    (595, 5), (595, 590)); s.arc("panel_corner_2", (590, 590), 5, 0, 90); s.line("panel_top", (590, 595), (5, 595)); s.arc("panel_corner_3",
+    (5, 590), 5, 90, 180); s.line("panel_left", (0, 590), (0, 5)); s.arc("panel_corner_4", (5, 5), 5, 180, 270); model.extrude("panel_core",
+    "panel_sk", distance=25, op="join") and result = model.result(). Use exactly these numbers; no other features. Volume
+    should be 167772088.4954 mm3, one solid, bounds X 0.0000 to 595.0000, Y -25.0000 to 540.0000, Z 0.0000 to 595.0000, with
+    4 CYLINDER and 11 PLANE faces; read them from the build.'
+- prompt: 'Round the front edges of the panel with primitives joined to the solid (radius 5, no fillet feature): a box 585
+    x 5 x 585 with its lowest corner at (5, -30, 5) (centered=False, the front face at Y -30); two Z cylinders of radius 5,
+    height 585, at (5, -25, 5) and (590, -25, 5) with direction (0, 0, 1); two X cylinders of radius 5, height 585, at (5,
+    -25, 5) and (5, -25, 590) with direction (1, 0, 0); and four spheres of radius 5 at (5, -25, 5), (590, -25, 5), (5, -25,
+    590) and (590, -25, 590), all as joins: model.box("front_face", 585, 5, 585, at=(5, -30, 5), centered=False); model.cylinder("edge_left",
+    radius=5, height=585, at=(5, -25, 5), direction=(0, 0, 1)); model.cylinder("edge_right", radius=5, height=585, at=(590,
+    -25, 5), direction=(0, 0, 1)); model.cylinder("edge_bottom", radius=5, height=585, at=(5, -25, 5), direction=(1, 0, 0));
+    model.cylinder("edge_top", radius=5, height=585, at=(5, -25, 590), direction=(1, 0, 0)); model.sphere("corner_1", radius=5,
+    at=(5, -25, 5)); model.sphere("corner_2", radius=5, at=(590, -25, 5)); model.sphere("corner_3", radius=5, at=(5, -25,
+    590)); model.sphere("corner_4", radius=5, at=(590, -25, 590)). Use exactly these numbers; no other features. Volume should
+    be 169529421.0874 mm3, one solid, with 8 CYLINDER and 4 SPHERE and 11 PLANE faces; read them from the build.'
+- prompt: 'Add the full-width handle bar and cut the window recess: on the YZ plane (sketch x = world Y, sketch y = world
+    Z; extrusions go toward +X) the chamfered handle profile as one closed polyline extruded 595 (X 0 to 595) as a join; then
+    the window recess, a box 300 x 11 x 200 with its lowest corner at (147.5, -31, 150) (centered=False, X 147.5 to 447.5,
+    Y -31 to -20, Z 150 to 350) as a cut: with model.sketch("handle_sk", on="YZ") as s:; s.polyline("handle_profile", [(-25,
+    500), (-40, 500), (-40, 511), (-31, 520), (-25, 520)], closed=True); model.extrude("handle", "handle_sk", distance=595,
+    op="join"); model.box("window_recess", 300, 11, 200, at=(147.5, -31, 150), centered=False, op="cut"). Use exactly these
+    numbers; no other features. Volume should be 169024538.1892 mm3, one solid, with 10 CYLINDER and 4 SPHERE and 21 PLANE
+    faces; read them from the build.'
+- prompt: 'Add the two control knobs joined to the front, each a Y cylinder of radius 25 from Y -30 to -70 (height 40 at (x,
+    -30, 560) with direction (0, -1, 0)), a cylinder of radius 15 from Y -70 to -80 (height 10 at (x, -70, 560) with direction
+    (0, -1, 0)) and a torus of major radius 15 and minor radius 10 centred at (x, -70, 560) with direction (0, 1, 0), all
+    as joins, for x = 400 and x = 500: for i, x in enumerate((400, 500), start=1):; model.cylinder(f"knob_{i}_body", radius=25,
+    height=40, at=(x, -30, 560), direction=(0, -1, 0)); model.cylinder(f"knob_{i}_face", radius=15, height=10, at=(x, -70,
+    560), direction=(0, -1, 0)); model.torus(f"knob_{i}_round", major_radius=15, minor_radius=10, at=(x, -70, 560), direction=(0,
+    1, 0)). Use exactly these numbers; no other features. Volume should be 169214748.1856 mm3, one solid, with 12 CYLINDER
+    and 4 SPHERE and 2 TORUS and 23 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a built-in oven as one solid, in world coordinates (mm).
+    First the carcass box and the front panel core: a box 545 x 540 x 540 with its lowest corner at (25, 0, 25) (centered=False,
+    X 25 to 570, Y 0 to 540, Z 25 to 565); then on the XZ plane (sketch x = world X, sketch y = world Z; extrusions go toward
+    -Y) the 595 x 595 panel outline with radius 5 corners drawn as lines and arcs, each its own call, in this order (s.arc
+    takes centre, radius, start angle, end angle in degrees, counter-clockwise), extruded 25 (Y 0 to -25) as a join: from
+    steve import Model; model = Model(); model.box("carcass", 545, 540, 540, at=(25, 0, 25), centered=False); with model.sketch("panel_sk",
+    on="XZ") as s:; s.line("panel_bottom", (5, 0), (590, 0)); s.arc("panel_corner_1", (590, 5), 5, 270, 360); s.line("panel_right",
+    (595, 5), (595, 590)); s.arc("panel_corner_2", (590, 590), 5, 0, 90); s.line("panel_top", (590, 595), (5, 595)); s.arc("panel_corner_3",
+    (5, 590), 5, 90, 180); s.line("panel_left", (0, 590), (0, 5)); s.arc("panel_corner_4", (5, 5), 5, 180, 270); model.extrude("panel_core",
+    "panel_sk", distance=25, op="join") and result = model.result(). Use exactly these numbers; no other features. Volume
+    should be 167772088.4954 mm3, one solid, bounds X 0.0000 to 595.0000, Y -25.0000 to 540.0000, Z 0.0000 to 595.0000, with
+    4 CYLINDER and 11 PLANE faces; read them from the build.'
+  - 'Round the front edges of the panel with primitives joined to the solid (radius 5, no fillet feature): a box 585 x 5 x
+    585 with its lowest corner at (5, -30, 5) (centered=False, the front face at Y -30); two Z cylinders of radius 5, height
+    585, at (5, -25, 5) and (590, -25, 5) with direction (0, 0, 1); two X cylinders of radius 5, height 585, at (5, -25, 5)
+    and (5, -25, 590) with direction (1, 0, 0); and four spheres of radius 5 at (5, -25, 5), (590, -25, 5), (5, -25, 590)
+    and (590, -25, 590), all as joins: model.box("front_face", 585, 5, 585, at=(5, -30, 5), centered=False); model.cylinder("edge_left",
+    radius=5, height=585, at=(5, -25, 5), direction=(0, 0, 1)); model.cylinder("edge_right", radius=5, height=585, at=(590,
+    -25, 5), direction=(0, 0, 1)); model.cylinder("edge_bottom", radius=5, height=585, at=(5, -25, 5), direction=(1, 0, 0));
+    model.cylinder("edge_top", radius=5, height=585, at=(5, -25, 590), direction=(1, 0, 0)); model.sphere("corner_1", radius=5,
+    at=(5, -25, 5)); model.sphere("corner_2", radius=5, at=(590, -25, 5)); model.sphere("corner_3", radius=5, at=(5, -25,
+    590)); model.sphere("corner_4", radius=5, at=(590, -25, 590)). Use exactly these numbers; no other features. Volume should
+    be 169529421.0874 mm3, one solid, with 8 CYLINDER and 4 SPHERE and 11 PLANE faces; read them from the build.'
+  - 'Add the full-width handle bar and cut the window recess: on the YZ plane (sketch x = world Y, sketch y = world Z; extrusions
+    go toward +X) the chamfered handle profile as one closed polyline extruded 595 (X 0 to 595) as a join; then the window
+    recess, a box 300 x 11 x 200 with its lowest corner at (147.5, -31, 150) (centered=False, X 147.5 to 447.5, Y -31 to -20,
+    Z 150 to 350) as a cut: with model.sketch("handle_sk", on="YZ") as s:; s.polyline("handle_profile", [(-25, 500), (-40,
+    500), (-40, 511), (-31, 520), (-25, 520)], closed=True); model.extrude("handle", "handle_sk", distance=595, op="join");
+    model.box("window_recess", 300, 11, 200, at=(147.5, -31, 150), centered=False, op="cut"). Use exactly these numbers; no
+    other features. Volume should be 169024538.1892 mm3, one solid, with 10 CYLINDER and 4 SPHERE and 21 PLANE faces; read
+    them from the build.'
+  - 'Add the two control knobs joined to the front, each a Y cylinder of radius 25 from Y -30 to -70 (height 40 at (x, -30,
+    560) with direction (0, -1, 0)), a cylinder of radius 15 from Y -70 to -80 (height 10 at (x, -70, 560) with direction
+    (0, -1, 0)) and a torus of major radius 15 and minor radius 10 centred at (x, -70, 560) with direction (0, 1, 0), all
+    as joins, for x = 400 and x = 500: for i, x in enumerate((400, 500), start=1):; model.cylinder(f"knob_{i}_body", radius=25,
+    height=40, at=(x, -30, 560), direction=(0, -1, 0)); model.cylinder(f"knob_{i}_face", radius=15, height=10, at=(x, -70,
+    560), direction=(0, -1, 0)); model.torus(f"knob_{i}_round", major_radius=15, minor_radius=10, at=(x, -70, 560), direction=(0,
+    1, 0)). Use exactly these numbers; no other features. Volume should be 169214748.1856 mm3, one solid, with 12 CYLINDER
+    and 4 SPHERE and 2 TORUS and 23 PLANE faces; read them from the build.'
