@@ -107,5 +107,7 @@ Only the STEP geometry was used; no FCStd or other feature-tree files were opene
 | 100_insulated_rect_duct_capped.step (sha256 ae310490cf77484ecde161cf08d54c16fc1a090556765ae0d9c6e38eeb704c65) | HVAC/Ducts/Rectangular/Rectangular_duct_reduction.step | Francisco-Rosa | 2026-12-11 |
 | 101_oven_builtin.step (sha256 23fe8f9182605a73d5c1a19ff67e8231caf3434c805980326bc7afba6218ac61) | Industrial Design/Appliances/Oven_builtIn.step | BERSERK | 2026-12-11 |
 | 102_generic_drawers_1000.step (sha256 239ae90bc6e4a258e296dca0d1b54f308ba0421e4c0702e9cf28247097635bf8) | Industrial Design/Storage/GenericDrawers_1000x600x900mm.step | BERSERK | 2026-12-11 |
+| 103_pm25_50_cylinder.step (sha256 48b5dac31fff8e8d1031a180069aaa9f5cb1658dafd35f9df31c484ca74a9f02) | Electro-pneumatic/Cylinders/PM-25-50-CYLINDER.STEP | berserkdesign | 2026-12-11 |
+| 105_water_tank_500l.step (sha256 755ea120c52d96d5b16662eaa392566fde45178a5a82aaa5541b40359fc18bc5) | Pipes and tubes/Water tank 500L flat.step | BERSERK | 2026-12-11 |
 
 Author = the account that first committed that STEP file to FreeCAD-library (GitHub commit history). Where the part's directory README names a different creator (the cement mixer truck parts, models 67-81: Martijn Cramer), both are credited.
