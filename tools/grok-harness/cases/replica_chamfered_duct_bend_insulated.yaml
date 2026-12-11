@@ -1,0 +1,96 @@
+id: replica_chamfered_duct_bend_insulated
+title: Insulated chamfered rectangular duct bend
+prompt: 'Start a new part and replace the placeholder completely. Build an insulated chamfered rectangular duct bend as two
+  separate solid bodies, in world coordinates (mm). First the sheet-metal duct as body duct: on the XY plane (sketch x = world
+  X, sketch y = world Y) the outer outline as one closed polyline extruded 250 (Z 0 to 250) with op="new", body="duct"; then
+  join the two end flanges to duct only, each a rectangle on a construction plane 20 below XY (offset -20, sketch x = world
+  X, sketch y = world Y) extruded 290 (Z -20 to 270): from (0, -20) to (3, 420), and from (180, 597) to (620, 600): from steve
+  import Model; model = Model(); with model.sketch("duct_sk", on="XY") as s:; s.polyline("duct_outer", [(3, 0), (352.5126265846,
+  0), (600, 247.4873734152), (600, 597), (200, 597), (200, 400), (3, 400)], closed=True); model.extrude("duct_body", "duct_sk",
+  distance=250, op="new", body="duct"); model.plane("flange_plane", on="XY", offset=-20); with model.sketch("flange_sk", on="flange_plane")
+  as s:; s.rect("flange_inlet", (0, -20), (3, 420)); s.rect("flange_outlet", (180, 597), (620, 600)); model.extrude("flanges",
+  "flange_sk", distance=290, op="join", body="duct") and result = model.result(). Use exactly these numbers; no other features.
+  Volume should be 72509350.0000 mm3, one solid, bounds X 0.0000 to 620.0000, Y -20.0000 to 600.0000, Z -20.0000 to 270.0000,
+  with 19 PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/HVAC/Ducts/Rectangular/Conections/Chamfered_rectangular_bend.step,
+  first committed by Francisco-Rosa; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 99_chamfered_duct_bend.step
+  sha256: d96ae9f307699a00c39942eca2bc59f06243211b2d38bfd56edb732b1cb1380c
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/HVAC/Ducts/Rectangular/Conections/Chamfered_rectangular_bend.step
+  author: Francisco-Rosa
+reference: fixtures/replica/refs/99_chamfered_duct_bend.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build an insulated chamfered rectangular duct bend as
+    two separate solid bodies, in world coordinates (mm). First the sheet-metal duct as body duct: on the XY plane (sketch
+    x = world X, sketch y = world Y) the outer outline as one closed polyline extruded 250 (Z 0 to 250) with op="new", body="duct";
+    then join the two end flanges to duct only, each a rectangle on a construction plane 20 below XY (offset -20, sketch x
+    = world X, sketch y = world Y) extruded 290 (Z -20 to 270): from (0, -20) to (3, 420), and from (180, 597) to (620, 600):
+    from steve import Model; model = Model(); with model.sketch("duct_sk", on="XY") as s:; s.polyline("duct_outer", [(3, 0),
+    (352.5126265846, 0), (600, 247.4873734152), (600, 597), (200, 597), (200, 400), (3, 400)], closed=True); model.extrude("duct_body",
+    "duct_sk", distance=250, op="new", body="duct"); model.plane("flange_plane", on="XY", offset=-20); with model.sketch("flange_sk",
+    on="flange_plane") as s:; s.rect("flange_inlet", (0, -20), (3, 420)); s.rect("flange_outlet", (180, 597), (620, 600));
+    model.extrude("flanges", "flange_sk", distance=290, op="join", body="duct") and result = model.result(). Use exactly these
+    numbers; no other features. Volume should be 72509350.0000 mm3, one solid, bounds X 0.0000 to 620.0000, Y -20.0000 to
+    600.0000, Z -20.0000 to 270.0000, with 19 PLANE faces; read them from the build.'
+- prompt: 'Hollow the duct: cut from duct only the 2 mm-wall bore, a closed polyline on a construction plane 2 above XY (sketch
+    x = world X, sketch y = world Y) extruded 246 (Z 2 to 248) as a cut, running out through both flanges: model.plane("bore_plane",
+    on="XY", offset=2); with model.sketch("bore_sk", on="bore_plane") as s:; s.polyline("duct_bore", [(0, 2), (351.6841994598,
+    2), (598, 248.3158005399), (598, 600), (202, 600), (202, 398), (0, 398)], closed=True); model.extrude("bore", "bore_sk",
+    distance=246, op="cut", body="duct"). Use exactly these numbers; no other features. Volume should be 2039141.2523 mm3,
+    one solid, with 26 PLANE faces; read them from the build.'
+- prompt: 'Add the insulation jacket as a new body jacket around the duct (do not combine): on a construction plane 25.4 below
+    XY (offset -25.4, sketch x = world X, sketch y = world Y) a closed polyline extruded 300.8 (Z -25.4 to 275.4) with op="new",
+    body="jacket"; then cut from jacket only the space the duct fills: the duct outer outline again on the XY plane extruded
+    250 as a cut, and the two flange rectangles again on flange_plane extruded 290 as a cut: model.plane("jacket_plane", on="XY",
+    offset=-25.4); with model.sketch("jacket_sk", on="jacket_plane") as s:; s.polyline("jacket_outer", [(0, -25.4), (363.0336510689,
+    -25.4), (625.4, 236.9663489309), (625.4, 600), (174.6, 600), (174.6, 425.4), (0, 425.4)], closed=True); model.extrude("jacket_body",
+    "jacket_sk", distance=300.8, op="new", body="jacket"); with model.sketch("jacket_duct_sk", on="XY") as s:; s.polyline("jacket_duct_space",
+    [(3, 0), (352.5126265846, 0), (600, 247.4873734152), (600, 597), (200, 597), (200, 400), (3, 400)], closed=True); model.extrude("jacket_duct_cut",
+    "jacket_duct_sk", distance=250, op="cut", body="jacket"); with model.sketch("jacket_flange_sk", on="flange_plane") as
+    s:; s.rect("jacket_flange_inlet", (0, -20), (3, 420)); s.rect("jacket_flange_outlet", (180, 597), (620, 600)); model.extrude("jacket_flange_cut",
+    "jacket_flange_sk", distance=290, op="cut", body="jacket"). Use exactly these numbers; no other features. Volume should
+    be 27657353.6541 mm3, 2 solids, with 52 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build an insulated chamfered rectangular duct bend as two separate
+    solid bodies, in world coordinates (mm). First the sheet-metal duct as body duct: on the XY plane (sketch x = world X,
+    sketch y = world Y) the outer outline as one closed polyline extruded 250 (Z 0 to 250) with op="new", body="duct"; then
+    join the two end flanges to duct only, each a rectangle on a construction plane 20 below XY (offset -20, sketch x = world
+    X, sketch y = world Y) extruded 290 (Z -20 to 270): from (0, -20) to (3, 420), and from (180, 597) to (620, 600): from
+    steve import Model; model = Model(); with model.sketch("duct_sk", on="XY") as s:; s.polyline("duct_outer", [(3, 0), (352.5126265846,
+    0), (600, 247.4873734152), (600, 597), (200, 597), (200, 400), (3, 400)], closed=True); model.extrude("duct_body", "duct_sk",
+    distance=250, op="new", body="duct"); model.plane("flange_plane", on="XY", offset=-20); with model.sketch("flange_sk",
+    on="flange_plane") as s:; s.rect("flange_inlet", (0, -20), (3, 420)); s.rect("flange_outlet", (180, 597), (620, 600));
+    model.extrude("flanges", "flange_sk", distance=290, op="join", body="duct") and result = model.result(). Use exactly these
+    numbers; no other features. Volume should be 72509350.0000 mm3, one solid, bounds X 0.0000 to 620.0000, Y -20.0000 to
+    600.0000, Z -20.0000 to 270.0000, with 19 PLANE faces; read them from the build.'
+  - 'Hollow the duct: cut from duct only the 2 mm-wall bore, a closed polyline on a construction plane 2 above XY (sketch
+    x = world X, sketch y = world Y) extruded 246 (Z 2 to 248) as a cut, running out through both flanges: model.plane("bore_plane",
+    on="XY", offset=2); with model.sketch("bore_sk", on="bore_plane") as s:; s.polyline("duct_bore", [(0, 2), (351.6841994598,
+    2), (598, 248.3158005399), (598, 600), (202, 600), (202, 398), (0, 398)], closed=True); model.extrude("bore", "bore_sk",
+    distance=246, op="cut", body="duct"). Use exactly these numbers; no other features. Volume should be 2039141.2523 mm3,
+    one solid, with 26 PLANE faces; read them from the build.'
+  - 'Add the insulation jacket as a new body jacket around the duct (do not combine): on a construction plane 25.4 below XY
+    (offset -25.4, sketch x = world X, sketch y = world Y) a closed polyline extruded 300.8 (Z -25.4 to 275.4) with op="new",
+    body="jacket"; then cut from jacket only the space the duct fills: the duct outer outline again on the XY plane extruded
+    250 as a cut, and the two flange rectangles again on flange_plane extruded 290 as a cut: model.plane("jacket_plane", on="XY",
+    offset=-25.4); with model.sketch("jacket_sk", on="jacket_plane") as s:; s.polyline("jacket_outer", [(0, -25.4), (363.0336510689,
+    -25.4), (625.4, 236.9663489309), (625.4, 600), (174.6, 600), (174.6, 425.4), (0, 425.4)], closed=True); model.extrude("jacket_body",
+    "jacket_sk", distance=300.8, op="new", body="jacket"); with model.sketch("jacket_duct_sk", on="XY") as s:; s.polyline("jacket_duct_space",
+    [(3, 0), (352.5126265846, 0), (600, 247.4873734152), (600, 597), (200, 597), (200, 400), (3, 400)], closed=True); model.extrude("jacket_duct_cut",
+    "jacket_duct_sk", distance=250, op="cut", body="jacket"); with model.sketch("jacket_flange_sk", on="flange_plane") as
+    s:; s.rect("jacket_flange_inlet", (0, -20), (3, 420)); s.rect("jacket_flange_outlet", (180, 597), (620, 600)); model.extrude("jacket_flange_cut",
+    "jacket_flange_sk", distance=290, op="cut", body="jacket"). Use exactly these numbers; no other features. Volume should
+    be 27657353.6541 mm3, 2 solids, with 52 PLANE faces; read them from the build.'

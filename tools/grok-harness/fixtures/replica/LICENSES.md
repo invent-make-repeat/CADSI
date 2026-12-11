@@ -103,5 +103,6 @@ Only the STEP geometry was used; no FCStd or other feature-tree files were opene
 | 96_nema17_stepper_40mm.step (sha256 7a192833722ef5216bf7916c97870b6d4677db237143e3275305d5e846cc0521) | Electrical Parts/Motors/Stepper/NEMA/Old/NEMA-17_Stepper_Motor_40mm.step | Charles Fox | 2026-12-11 |
 | 97_gantry_plate_20mm.step (sha256 d936ffdb6d4454e20d12dbfced4d1e6919f55af160b0aac447860457bc623960) | Mechanical Parts/Mountings/Gantry_plate/Gantry_plate_20mm_v_slot.step | hasecilu | 2026-12-11 |
 | 98_sla_battery_12v7ah.step (sha256 16b248dc73f21b8d359071df6e8fd9a214b3dcd8c81a9fe3853645ad2fff0d3f) | Electrical Parts/Batteries/yuasa_np7_12/Yuasa_NP7-12_F1.step | Charles Fox | 2026-12-11 |
+| 99_chamfered_duct_bend.step (sha256 d96ae9f307699a00c39942eca2bc59f06243211b2d38bfd56edb732b1cb1380c) | HVAC/Ducts/Rectangular/Conections/Chamfered_rectangular_bend.step | Francisco-Rosa | 2026-12-11 |
 
 Author = the account that first committed that STEP file to FreeCAD-library (GitHub commit history). Where the part's directory README names a different creator (the cement mixer truck parts, models 67-81: Martijn Cramer), both are credited.
