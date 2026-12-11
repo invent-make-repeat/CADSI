@@ -1,0 +1,78 @@
+id: replica_vslot_2020_100
+title: 'Replica: OpenBuilds V-Slot 20x20 100 mm (three identical coincident solids)'
+prompt: 'Start a new part and replace the placeholder completely. Build a 20x20 V-slot aluminium extrusion, 100 mm long, as
+  one solid body named rail. On the XY plane make ONE sketch named profile_sk with a closed polyline named profile through
+  exactly these 52 corner points in this order, copied as given (s.polyline("profile", PTS, closed=True)): PTS = [(10, 10),
+  (4.58, 10), (3.125, 8.545), (3.125, 8.2), (5.5, 8.2), (5.5, 6.560660172), (2.839339828, 3.9), (-2.839339828, 3.9), (-5.5,
+  6.560660172), (-5.5, 8.2), (-3.125, 8.2), (-3.125, 8.545), (-4.58, 10), (-10, 10), (-10, 4.58), (-8.545, 3.125), (-8.2,
+  3.125), (-8.2, 5.5), (-6.560660172, 5.5), (-3.9, 2.839339828), (-3.9, -2.839339828), (-6.560660172, -5.5), (-8.2, -5.5),
+  (-8.2, -3.125), (-8.545, -3.125), (-10, -4.58), (-10, -10), (-4.58, -10), (-3.125, -8.545), (-3.125, -8.2), (-5.5, -8.2),
+  (-5.5, -6.560660172), (-2.839339828, -3.9), (2.839339828, -3.9), (5.5, -6.560660172), (5.5, -8.2), (3.125, -8.2), (3.125,
+  -8.545), (4.58, -10), (10, -10), (10, -4.58), (8.545, -3.125), (8.2, -3.125), (8.2, -5.5), (6.560660172, -5.5), (3.9, -2.839339828),
+  (3.9, 2.839339828), (6.560660172, 5.5), (8.2, 5.5), (8.2, 3.125), (8.545, 3.125), (10, 4.58)]. In the SAME sketch add a
+  circle named bore, centred (0, 0), radius 2.1. Extrude the sketch 100 mm in +Z as op="new", body rail (the circle becomes
+  the through bore). Volume should be 17179.3927 mm3, one solid, bounds X and Y -10 to 10, Z 0 to 100, with 54 PLANE and 1
+  CYLINDER faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Profiles EN/OpenBuilds/V-Slot-20x20-100mm.step,
+  first committed by Charles Fox; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 35_vslot_2020_100.step
+  sha256: 9c98f6a68872f4ed5f1cc2b514cf3e70ded179b4c1c90a4761adcef3903e874f
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Profiles EN/OpenBuilds/V-Slot-20x20-100mm.step
+  author: Charles Fox
+reference: fixtures/replica/refs/35_vslot_2020_100.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a 20x20 V-slot aluminium extrusion, 100 mm long,
+    as one solid body named rail. On the XY plane make ONE sketch named profile_sk with a closed polyline named profile through
+    exactly these 52 corner points in this order, copied as given (s.polyline("profile", PTS, closed=True)): PTS = [(10, 10),
+    (4.58, 10), (3.125, 8.545), (3.125, 8.2), (5.5, 8.2), (5.5, 6.560660172), (2.839339828, 3.9), (-2.839339828, 3.9), (-5.5,
+    6.560660172), (-5.5, 8.2), (-3.125, 8.2), (-3.125, 8.545), (-4.58, 10), (-10, 10), (-10, 4.58), (-8.545, 3.125), (-8.2,
+    3.125), (-8.2, 5.5), (-6.560660172, 5.5), (-3.9, 2.839339828), (-3.9, -2.839339828), (-6.560660172, -5.5), (-8.2, -5.5),
+    (-8.2, -3.125), (-8.545, -3.125), (-10, -4.58), (-10, -10), (-4.58, -10), (-3.125, -8.545), (-3.125, -8.2), (-5.5, -8.2),
+    (-5.5, -6.560660172), (-2.839339828, -3.9), (2.839339828, -3.9), (5.5, -6.560660172), (5.5, -8.2), (3.125, -8.2), (3.125,
+    -8.545), (4.58, -10), (10, -10), (10, -4.58), (8.545, -3.125), (8.2, -3.125), (8.2, -5.5), (6.560660172, -5.5), (3.9,
+    -2.839339828), (3.9, 2.839339828), (6.560660172, 5.5), (8.2, 5.5), (8.2, 3.125), (8.545, 3.125), (10, 4.58)]. In the SAME
+    sketch add a circle named bore, centred (0, 0), radius 2.1. Extrude the sketch 100 mm in +Z as op="new", body rail (the
+    circle becomes the through bore). Volume should be 17179.3927 mm3, one solid, bounds X and Y -10 to 10, Z 0 to 100, with
+    54 PLANE and 1 CYLINDER faces; read them from the build.'
+- prompt: 'The reference STEP holds the extrusion three times, as three identical solids at the same place. Add two more identical
+    copies as separate bodies, without joining them: keep the existing sketch profile_sk, and add model.extrude("rail_copy_2",
+    "profile_sk", distance=100, op="new", body="rail_2") and model.extrude("rail_copy_3", "profile_sk", distance=100, op="new",
+    body="rail_3"). No other changes. The part now has 3 solids of 17179.3927 mm3 each, total 51538.1780 mm3, bounds unchanged;
+    read the solid count and volumes from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a 20x20 V-slot aluminium extrusion, 100 mm long, as one
+    solid body named rail. On the XY plane make ONE sketch named profile_sk with a closed polyline named profile through exactly
+    these 52 corner points in this order, copied as given (s.polyline("profile", PTS, closed=True)): PTS = [(10, 10), (4.58,
+    10), (3.125, 8.545), (3.125, 8.2), (5.5, 8.2), (5.5, 6.560660172), (2.839339828, 3.9), (-2.839339828, 3.9), (-5.5, 6.560660172),
+    (-5.5, 8.2), (-3.125, 8.2), (-3.125, 8.545), (-4.58, 10), (-10, 10), (-10, 4.58), (-8.545, 3.125), (-8.2, 3.125), (-8.2,
+    5.5), (-6.560660172, 5.5), (-3.9, 2.839339828), (-3.9, -2.839339828), (-6.560660172, -5.5), (-8.2, -5.5), (-8.2, -3.125),
+    (-8.545, -3.125), (-10, -4.58), (-10, -10), (-4.58, -10), (-3.125, -8.545), (-3.125, -8.2), (-5.5, -8.2), (-5.5, -6.560660172),
+    (-2.839339828, -3.9), (2.839339828, -3.9), (5.5, -6.560660172), (5.5, -8.2), (3.125, -8.2), (3.125, -8.545), (4.58, -10),
+    (10, -10), (10, -4.58), (8.545, -3.125), (8.2, -3.125), (8.2, -5.5), (6.560660172, -5.5), (3.9, -2.839339828), (3.9, 2.839339828),
+    (6.560660172, 5.5), (8.2, 5.5), (8.2, 3.125), (8.545, 3.125), (10, 4.58)]. In the SAME sketch add a circle named bore,
+    centred (0, 0), radius 2.1. Extrude the sketch 100 mm in +Z as op="new", body rail (the circle becomes the through bore).
+    Volume should be 17179.3927 mm3, one solid, bounds X and Y -10 to 10, Z 0 to 100, with 54 PLANE and 1 CYLINDER faces;
+    read them from the build.'
+  - 'The reference STEP holds the extrusion three times, as three identical solids at the same place. Add two more identical
+    copies as separate bodies, without joining them: keep the existing sketch profile_sk, and add model.extrude("rail_copy_2",
+    "profile_sk", distance=100, op="new", body="rail_2") and model.extrude("rail_copy_3", "profile_sk", distance=100, op="new",
+    body="rail_3"). No other changes. The part now has 3 solids of 17179.3927 mm3 each, total 51538.1780 mm3, bounds unchanged;
+    read the solid count and volumes from the build.'
+  - 'The reference STEP holds the extrusion three times, as three identical solids at the same place. Add two more identical
+    copies as separate bodies, without joining them: keep the existing sketch profile_sk, and add model.extrude("rail_copy_2",
+    "profile_sk", distance=100, op="new", body="rail_2") and model.extrude("rail_copy_3", "profile_sk", distance=100, op="new",
+    body="rail_3"). No other changes. The part now has 3 solids of 17179.3927 mm3 each, total 51538.1780 mm3, bounds unchanged;
+    read the solid count and volumes from the build.'

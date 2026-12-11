@@ -60,14 +60,25 @@ def load_step(path):
 VOID = 1e90          # an OCCT bounding box with no content reads +-1e100
 
 
+def _exact_box(part) -> list[float]:
+    """Optimal box from the geometry only: no triangulation, no shape tolerance."""
+    from OCP.Bnd import Bnd_Box
+    from OCP.BRepBndLib import BRepBndLib
+    box = Bnd_Box()
+    BRepBndLib.AddOptimal_s(part.wrapped, box, False, False)
+    if box.IsVoid():
+        return [VOID * 10, VOID * 10, VOID * 10, -VOID * 10, -VOID * 10, -VOID * 10]
+    lo, hi = box.CornerMin(), box.CornerMax()
+    return [lo.X(), lo.Y(), lo.Z(), hi.X(), hi.Y(), hi.Z()]
+
+
 def real_bounds(s) -> list[float]:
-    """Bounding box from the real solids (union of per-solid boxes). Shape.BoundingBox() on a compound of coincident
+    """Bounding box from the real solids (union of per-solid optimal boxes). Shape.BoundingBox() on a compound of coincident
     solids can return +-1e100; a solid or compound whose optimal box is void falls back to its tessellated points."""
     parts = list(s.Solids()) or [s]
     lo, hi = [float('inf')] * 3, [float('-inf')] * 3
     for part in parts:
-        bb = part.BoundingBox()
-        v = [bb.xmin, bb.ymin, bb.zmin, bb.xmax, bb.ymax, bb.zmax]
+        v = _exact_box(part)  # From the surfaces, not the tolerances (a STEP solid read 0.0026 mm past its faces).
         if any(abs(x) >= VOID for x in v):
             pts = [(p.x, p.y, p.z) for p in _samples(part)] or [(0.0, 0.0, 0.0)]
             v = [min(p[i] for p in pts) for i in range(3)] + [max(p[i] for p in pts) for i in range(3)]
