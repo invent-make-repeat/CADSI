@@ -1,0 +1,416 @@
+id: replica_ptr32_25_twin_rod_cylinder
+title: PTR-32-25 twin-rod pneumatic cylinder, 7 solids (T-slot aluminium barrel profile with sensor grooves and tie-rod holes;
+  front and rear heads with rounded corners, spigots, chamfered tie-rod holes and ports; piston with twin rods and drilled
+  pilots; rod end plate with edge rounds, counterbores and chamfered holes; two hex socket cap screws)
+prompt: 'Start a new part and replace the placeholder completely. Build a 32 mm bore, 25 mm stroke twin-rod pneumatic cylinder
+  as seven separate solid bodies, axis along +X, in world coordinates (mm). First the extruded aluminium barrel profile as
+  body "barrel": a construction plane from "YZ" with offset -59.5 (it sits at world X -59.5; sketch x = world Y, sketch y
+  = world Z; extrusions go toward +X) with the profile outline (T-slots on three sides, two sensor grooves on the +Y side,
+  square corners for now) as one closed polyline, extruded 67 (X -59.5 to 7.5) with op="new", body="barrel"; then on the same
+  plane in a second sketch the four corner waste regions, each two lines and an arc, each its own call (s.arc takes centre,
+  radius, start angle, end angle in degrees, counter-clockwise), extruded 67 as a cut on barrel to leave radius 6 corners;
+  then cut from barrel the radius 16 bore and the four radius 2.55 tie-rod holes, cylinders along (1, 0, 0): from steve import
+  Model; model = Model(); model.plane("barrel_plane", on="YZ", offset=-59.5); with model.sketch("barrel_sk", on="barrel_plane")
+  as s:; s.polyline("barrel_outline", [(22.25, 22.25), (9.4, 22.25), (9.4, 20.75), (10, 20.75), (10, 17.45), (3.5, 17.45),
+  (3.5, 20.75), (4.1, 20.75), (4.1, 22.25), (-4.1, 22.25), (-4.1, 20.75), (-3.5, 20.75), (-3.5, 17.45), (-10, 17.45), (-10,
+  20.75), (-9.4, 20.75), (-9.4, 22.25), (-22.25, 22.25), (-22.25, 9.4), (-20.75, 9.4), (-20.75, 10), (-17.45, 10), (-17.45,
+  3.5), (-20.75, 3.5), (-20.75, 4.1), (-22.25, 4.1), (-22.25, -4.1), (-20.75, -4.1), (-20.75, -3.5), (-17.45, -3.5), (-17.45,
+  -10), (-20.75, -10), (-20.75, -9.4), (-22.25, -9.4), (-22.25, -22.25), (-9.4, -22.25), (-9.4, -20.75), (-10, -20.75), (-10,
+  -17.45), (-3.5, -17.45), (-3.5, -20.75), (-4.1, -20.75), (-4.1, -22.25), (4.1, -22.25), (4.1, -20.75), (3.5, -20.75), (3.5,
+  -17.45), (10, -17.45), (10, -20.75), (9.4, -20.75), (9.4, -22.25), (22.25, -22.25), (22.25, -12), (18.25, -11), (18.25,
+  -9), (22.25, -8), (22.25, 8), (18.25, 9), (18.25, 11), (22.25, 12)], closed=True); model.extrude("barrel_body", "barrel_sk",
+  distance=67, op="new", body="barrel"); with model.sketch("barrel_corner_sk", on="barrel_plane") as s:; s.line("barrel_corner_1_a",
+  (22.25, 16.25), (22.25, 22.25)); s.line("barrel_corner_1_b", (22.25, 22.25), (16.25, 22.25)); s.arc("barrel_corner_1_arc",
+  (16.25, 16.25), 6, 0, 90); s.line("barrel_corner_2_a", (-22.25, 16.25), (-22.25, 22.25)); s.line("barrel_corner_2_b", (-22.25,
+  22.25), (-16.25, 22.25)); s.arc("barrel_corner_2_arc", (-16.25, 16.25), 6, 90, 180); s.line("barrel_corner_3_a", (-22.25,
+  -16.25), (-22.25, -22.25)); s.line("barrel_corner_3_b", (-22.25, -22.25), (-16.25, -22.25)); s.arc("barrel_corner_3_arc",
+  (-16.25, -16.25), 6, 180, 270); s.line("barrel_corner_4_a", (22.25, -16.25), (22.25, -22.25)); s.line("barrel_corner_4_b",
+  (22.25, -22.25), (16.25, -22.25)); s.arc("barrel_corner_4_arc", (16.25, -16.25), 6, 270, 360); model.extrude("barrel_corners",
+  "barrel_corner_sk", distance=67, op="cut", body="barrel"); model.cylinder("barrel_bore", radius=16, height=69, at=(-60.5,
+  0, 0), direction=(1, 0, 0), op="cut", body="barrel"); model.cylinder("barrel_tie_hole_1", radius=2.55, height=69, at=(-60.5,
+  16.25, 16.25), direction=(1, 0, 0), op="cut", body="barrel"); model.cylinder("barrel_tie_hole_2", radius=2.55, height=69,
+  at=(-60.5, -16.25, 16.25), direction=(1, 0, 0), op="cut", body="barrel"); model.cylinder("barrel_tie_hole_3", radius=2.55,
+  height=69, at=(-60.5, -16.25, -16.25), direction=(1, 0, 0), op="cut", body="barrel"); model.cylinder("barrel_tie_hole_4",
+  radius=2.55, height=69, at=(-60.5, 16.25, -16.25), direction=(1, 0, 0), op="cut", body="barrel") and result = model.result().
+  Use exactly these numbers; no other features. Volume should be 57820.1150 mm3, one solid, bounds X -59.5000 to 7.5000, Y
+  -22.2500 to 22.2500, Z -22.2500 to 22.2500, with 9 CYLINDER and 62 PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Electro-pneumatic/Cylinders/PTR-32-25-CYLINDER.STEP,
+  first committed by berserkdesign; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 116_ptr32_25_twin_rod_cylinder.step
+  sha256: ff0025ab958a016729972ab41d13316734d2754db1d04df49f39636691905439
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Electro-pneumatic/Cylinders/PTR-32-25-CYLINDER.STEP
+  author: berserkdesign
+reference: fixtures/replica/refs/116_ptr32_25_twin_rod_cylinder.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a 32 mm bore, 25 mm stroke twin-rod pneumatic cylinder
+    as seven separate solid bodies, axis along +X, in world coordinates (mm). First the extruded aluminium barrel profile
+    as body "barrel": a construction plane from "YZ" with offset -59.5 (it sits at world X -59.5; sketch x = world Y, sketch
+    y = world Z; extrusions go toward +X) with the profile outline (T-slots on three sides, two sensor grooves on the +Y side,
+    square corners for now) as one closed polyline, extruded 67 (X -59.5 to 7.5) with op="new", body="barrel"; then on the
+    same plane in a second sketch the four corner waste regions, each two lines and an arc, each its own call (s.arc takes
+    centre, radius, start angle, end angle in degrees, counter-clockwise), extruded 67 as a cut on barrel to leave radius
+    6 corners; then cut from barrel the radius 16 bore and the four radius 2.55 tie-rod holes, cylinders along (1, 0, 0):
+    from steve import Model; model = Model(); model.plane("barrel_plane", on="YZ", offset=-59.5); with model.sketch("barrel_sk",
+    on="barrel_plane") as s:; s.polyline("barrel_outline", [(22.25, 22.25), (9.4, 22.25), (9.4, 20.75), (10, 20.75), (10,
+    17.45), (3.5, 17.45), (3.5, 20.75), (4.1, 20.75), (4.1, 22.25), (-4.1, 22.25), (-4.1, 20.75), (-3.5, 20.75), (-3.5, 17.45),
+    (-10, 17.45), (-10, 20.75), (-9.4, 20.75), (-9.4, 22.25), (-22.25, 22.25), (-22.25, 9.4), (-20.75, 9.4), (-20.75, 10),
+    (-17.45, 10), (-17.45, 3.5), (-20.75, 3.5), (-20.75, 4.1), (-22.25, 4.1), (-22.25, -4.1), (-20.75, -4.1), (-20.75, -3.5),
+    (-17.45, -3.5), (-17.45, -10), (-20.75, -10), (-20.75, -9.4), (-22.25, -9.4), (-22.25, -22.25), (-9.4, -22.25), (-9.4,
+    -20.75), (-10, -20.75), (-10, -17.45), (-3.5, -17.45), (-3.5, -20.75), (-4.1, -20.75), (-4.1, -22.25), (4.1, -22.25),
+    (4.1, -20.75), (3.5, -20.75), (3.5, -17.45), (10, -17.45), (10, -20.75), (9.4, -20.75), (9.4, -22.25), (22.25, -22.25),
+    (22.25, -12), (18.25, -11), (18.25, -9), (22.25, -8), (22.25, 8), (18.25, 9), (18.25, 11), (22.25, 12)], closed=True);
+    model.extrude("barrel_body", "barrel_sk", distance=67, op="new", body="barrel"); with model.sketch("barrel_corner_sk",
+    on="barrel_plane") as s:; s.line("barrel_corner_1_a", (22.25, 16.25), (22.25, 22.25)); s.line("barrel_corner_1_b", (22.25,
+    22.25), (16.25, 22.25)); s.arc("barrel_corner_1_arc", (16.25, 16.25), 6, 0, 90); s.line("barrel_corner_2_a", (-22.25,
+    16.25), (-22.25, 22.25)); s.line("barrel_corner_2_b", (-22.25, 22.25), (-16.25, 22.25)); s.arc("barrel_corner_2_arc",
+    (-16.25, 16.25), 6, 90, 180); s.line("barrel_corner_3_a", (-22.25, -16.25), (-22.25, -22.25)); s.line("barrel_corner_3_b",
+    (-22.25, -22.25), (-16.25, -22.25)); s.arc("barrel_corner_3_arc", (-16.25, -16.25), 6, 180, 270); s.line("barrel_corner_4_a",
+    (22.25, -16.25), (22.25, -22.25)); s.line("barrel_corner_4_b", (22.25, -22.25), (16.25, -22.25)); s.arc("barrel_corner_4_arc",
+    (16.25, -16.25), 6, 270, 360); model.extrude("barrel_corners", "barrel_corner_sk", distance=67, op="cut", body="barrel");
+    model.cylinder("barrel_bore", radius=16, height=69, at=(-60.5, 0, 0), direction=(1, 0, 0), op="cut", body="barrel"); model.cylinder("barrel_tie_hole_1",
+    radius=2.55, height=69, at=(-60.5, 16.25, 16.25), direction=(1, 0, 0), op="cut", body="barrel"); model.cylinder("barrel_tie_hole_2",
+    radius=2.55, height=69, at=(-60.5, -16.25, 16.25), direction=(1, 0, 0), op="cut", body="barrel"); model.cylinder("barrel_tie_hole_3",
+    radius=2.55, height=69, at=(-60.5, -16.25, -16.25), direction=(1, 0, 0), op="cut", body="barrel"); model.cylinder("barrel_tie_hole_4",
+    radius=2.55, height=69, at=(-60.5, 16.25, -16.25), direction=(1, 0, 0), op="cut", body="barrel") and result = model.result().
+    Use exactly these numbers; no other features. Volume should be 57820.1150 mm3, one solid, bounds X -59.5000 to 7.5000,
+    Y -22.2500 to 22.2500, Z -22.2500 to 22.2500, with 9 CYLINDER and 62 PLANE faces; read them from the build.'
+- prompt: 'Add the front (rod side) head as a new body "head_front" (touching the barrel, do not combine): a box 29 x 45 x
+    45 with its lowest corner at (-88.5, -22.5, -22.5) (centered=False) with op="new", body="head_front"; a construction plane
+    from "YZ" with offset -88.5 (sketch x = world Y, sketch y = world Z) with the four corner waste regions, each two lines
+    and an arc, each its own call (s.arc takes centre, radius, start angle, end angle in degrees, counter-clockwise), extruded
+    29 as a cut on head_front to leave radius 6.25 corners; the radius 16 spigot, a cylinder at (-59.5, 0, 0) along (1, 0,
+    0), height 7.5, joined; then all cuts from head_front only: two radius 4 rod bores through, each with a 0.3 x 45 degree
+    entry chamfer cone; four flat-bottomed radius 2.5 tie-rod holes 13 deep from the X -88.5 face, each with a 0.5 x 45 degree
+    chamfer cone; and the flat-bottomed radius 4.25 port down from the top Y face to Y 12.5 with its 0.5 x 45 degree chamfer
+    cone: model.box("head_front_block", 29, 45, 45, at=(-88.5, -22.5, -22.5), centered=False, op="new", body="head_front");
+    model.plane("head_front_plane", on="YZ", offset=-88.5); with model.sketch("head_front_corner_sk", on="head_front_plane")
+    as s:; s.line("head_front_corner_1_a", (22.5, 16.25), (22.5, 22.5)); s.line("head_front_corner_1_b", (22.5, 22.5), (16.25,
+    22.5)); s.arc("head_front_corner_1_arc", (16.25, 16.25), 6.25, 0, 90); s.line("head_front_corner_2_a", (-22.5, 16.25),
+    (-22.5, 22.5)); s.line("head_front_corner_2_b", (-22.5, 22.5), (-16.25, 22.5)); s.arc("head_front_corner_2_arc", (-16.25,
+    16.25), 6.25, 90, 180); s.line("head_front_corner_3_a", (-22.5, -16.25), (-22.5, -22.5)); s.line("head_front_corner_3_b",
+    (-22.5, -22.5), (-16.25, -22.5)); s.arc("head_front_corner_3_arc", (-16.25, -16.25), 6.25, 180, 270); s.line("head_front_corner_4_a",
+    (22.5, -16.25), (22.5, -22.5)); s.line("head_front_corner_4_b", (22.5, -22.5), (16.25, -22.5)); s.arc("head_front_corner_4_arc",
+    (16.25, -16.25), 6.25, 270, 360); model.extrude("head_front_corners", "head_front_corner_sk", distance=29, op="cut", body="head_front");
+    model.cylinder("head_front_spigot", radius=16, height=7.5, at=(-59.5, 0, 0), direction=(1, 0, 0), op="join", body="head_front");
+    model.cylinder("front_rod_bore_top", radius=4, height=38.5, at=(-89.5, 0, 8.4), direction=(1, 0, 0), op="cut", body="head_front");
+    model.cone("front_rod_bore_top_chamfer", radius1=4.3, radius2=4, height=0.3, at=(-88.5, 0, 8.4), direction=(1, 0, 0),
+    op="cut", body="head_front"); model.cylinder("front_rod_bore_bottom", radius=4, height=38.5, at=(-89.5, 0, -8.4), direction=(1,
+    0, 0), op="cut", body="head_front"); model.cone("front_rod_bore_bottom_chamfer", radius1=4.3, radius2=4, height=0.3, at=(-88.5,
+    0, -8.4), direction=(1, 0, 0), op="cut", body="head_front"); model.cylinder("front_tie_hole_1", radius=2.5, height=14,
+    at=(-89.5, 16.25, 16.25), direction=(1, 0, 0), op="cut", body="head_front"); model.cone("front_tie_hole_1_chamfer", radius1=3,
+    radius2=2.5, height=0.5, at=(-88.5, 16.25, 16.25), direction=(1, 0, 0), op="cut", body="head_front"); model.cylinder("front_tie_hole_2",
+    radius=2.5, height=14, at=(-89.5, -16.25, 16.25), direction=(1, 0, 0), op="cut", body="head_front"); model.cone("front_tie_hole_2_chamfer",
+    radius1=3, radius2=2.5, height=0.5, at=(-88.5, -16.25, 16.25), direction=(1, 0, 0), op="cut", body="head_front"); model.cylinder("front_tie_hole_3",
+    radius=2.5, height=14, at=(-89.5, -16.25, -16.25), direction=(1, 0, 0), op="cut", body="head_front"); model.cone("front_tie_hole_3_chamfer",
+    radius1=3, radius2=2.5, height=0.5, at=(-88.5, -16.25, -16.25), direction=(1, 0, 0), op="cut", body="head_front"); model.cylinder("front_tie_hole_4",
+    radius=2.5, height=14, at=(-89.5, 16.25, -16.25), direction=(1, 0, 0), op="cut", body="head_front"); model.cone("front_tie_hole_4_chamfer",
+    radius1=3, radius2=2.5, height=0.5, at=(-88.5, 16.25, -16.25), direction=(1, 0, 0), op="cut", body="head_front"); model.cylinder("front_port",
+    radius=4.25, height=11, at=(-76.5, 12.5, 0), direction=(0, 1, 0), op="cut", body="head_front"); model.cone("front_port_chamfer",
+    radius1=4.75, radius2=4.25, height=0.5, at=(-76.5, 22.5, 0), direction=(0, -1, 0), op="cut", body="head_front"). Use exactly
+    these numbers; no other features. Volume should be 116332.5454 mm3, 2 solids, with 7 CONE and 21 CYLINDER and 74 PLANE
+    faces; read them from the build.'
+- prompt: 'Add the rear head as a new body "head_rear" (touching the barrel, do not combine): on the XY plane (sketch x =
+    world X, sketch y = radius from the X axis) its closed half-profile (radius 16 spigot X 0 to 7.5, radius 14.9 boss to
+    X 40.5 with a radius 0.5 round on its end edge) as lines and an arc, each its own call (s.arc takes centre, radius, start
+    angle, end angle in degrees, counter-clockwise), revolved 360 degrees about X with op="new", body="head_rear"; a box 29
+    x 45 x 45 with its lowest corner at (7.5, -22.5, -22.5) (centered=False) joined to head_rear; a construction plane from
+    "YZ" with offset 7.5 (sketch x = world Y, sketch y = world Z) with the four corner waste regions, each two lines and an
+    arc, each its own call, extruded 29 as a cut on head_rear to leave radius 6.25 corners; then cuts from head_rear only:
+    four flat-bottomed radius 2.5 tie-rod holes 13 deep from the X 36.5 face, each with a 0.5 x 45 degree chamfer cone, and
+    the flat-bottomed radius 4.25 port from the top Y face down to Y 0 with its 0.5 x 45 degree chamfer cone: with model.sketch("head_rear_sk",
+    on="XY") as s:; s.line("rear_l1", (0, 0), (0, 16)); s.line("rear_l2", (0, 16), (7.5, 16)); s.line("rear_l3", (7.5, 16),
+    (7.5, 14.9)); s.line("rear_l4", (7.5, 14.9), (40, 14.9)); s.arc("rear_round", (40, 14.4), 0.5, 0, 90); s.line("rear_l5",
+    (40.5, 14.4), (40.5, 0)); s.line("rear_l6", (40.5, 0), (0, 0)); model.revolve("head_rear_round", "head_rear_sk", axis="X",
+    angle=360, op="new", body="head_rear"); model.box("head_rear_block", 29, 45, 45, at=(7.5, -22.5, -22.5), centered=False,
+    op="join", body="head_rear"); model.plane("head_rear_plane", on="YZ", offset=7.5); with model.sketch("head_rear_corner_sk",
+    on="head_rear_plane") as s:; s.line("head_rear_corner_1_a", (22.5, 16.25), (22.5, 22.5)); s.line("head_rear_corner_1_b",
+    (22.5, 22.5), (16.25, 22.5)); s.arc("head_rear_corner_1_arc", (16.25, 16.25), 6.25, 0, 90); s.line("head_rear_corner_2_a",
+    (-22.5, 16.25), (-22.5, 22.5)); s.line("head_rear_corner_2_b", (-22.5, 22.5), (-16.25, 22.5)); s.arc("head_rear_corner_2_arc",
+    (-16.25, 16.25), 6.25, 90, 180); s.line("head_rear_corner_3_a", (-22.5, -16.25), (-22.5, -22.5)); s.line("head_rear_corner_3_b",
+    (-22.5, -22.5), (-16.25, -22.5)); s.arc("head_rear_corner_3_arc", (-16.25, -16.25), 6.25, 180, 270); s.line("head_rear_corner_4_a",
+    (22.5, -16.25), (22.5, -22.5)); s.line("head_rear_corner_4_b", (22.5, -22.5), (16.25, -22.5)); s.arc("head_rear_corner_4_arc",
+    (16.25, -16.25), 6.25, 270, 360); model.extrude("head_rear_corners", "head_rear_corner_sk", distance=29, op="cut", body="head_rear");
+    model.cylinder("rear_tie_hole_1", radius=2.5, height=14, at=(23.5, 16.25, 16.25), direction=(1, 0, 0), op="cut", body="head_rear");
+    model.cone("rear_tie_hole_1_chamfer", radius1=3, radius2=2.5, height=0.5, at=(36.5, 16.25, 16.25), direction=(-1, 0, 0),
+    op="cut", body="head_rear"); model.cylinder("rear_tie_hole_2", radius=2.5, height=14, at=(23.5, -16.25, 16.25), direction=(1,
+    0, 0), op="cut", body="head_rear"); model.cone("rear_tie_hole_2_chamfer", radius1=3, radius2=2.5, height=0.5, at=(36.5,
+    -16.25, 16.25), direction=(-1, 0, 0), op="cut", body="head_rear"); model.cylinder("rear_tie_hole_3", radius=2.5, height=14,
+    at=(23.5, -16.25, -16.25), direction=(1, 0, 0), op="cut", body="head_rear"); model.cone("rear_tie_hole_3_chamfer", radius1=3,
+    radius2=2.5, height=0.5, at=(36.5, -16.25, -16.25), direction=(-1, 0, 0), op="cut", body="head_rear"); model.cylinder("rear_tie_hole_4",
+    radius=2.5, height=14, at=(23.5, 16.25, -16.25), direction=(1, 0, 0), op="cut", body="head_rear"); model.cone("rear_tie_hole_4_chamfer",
+    radius1=3, radius2=2.5, height=0.5, at=(36.5, 16.25, -16.25), direction=(-1, 0, 0), op="cut", body="head_rear"); model.cylinder("rear_port",
+    radius=4.25, height=23, at=(24.5, 0, 0), direction=(0, 1, 0), op="cut", body="head_rear"); model.cone("rear_port_chamfer",
+    radius1=4.75, radius2=4.25, height=0.5, at=(24.5, 22.5, 0), direction=(0, -1, 0), op="cut", body="head_rear"). Use exactly
+    these numbers; no other features. Volume should be 180592.2367 mm3, 3 solids, with 12 CONE and 32 CYLINDER and 1 TORUS
+    and 87 PLANE faces; read them from the build.'
+- prompt: 'Add the piston with its two piston rods as one new body "piston" (inside the barrel and heads, do not combine with
+    them): a radius 16 cylinder at (-27, 0, 0) along (1, 0, 0), height 27 with op="new", body="piston"; two radius 4 rods
+    at Z 8.4 and Z -8.4, cylinders along (1, 0, 0) from X -106.2 to -27, each with a 0.3 x 45 degree end chamfer cone at X
+    -106.5, all joined to piston; then cut from piston only a radius 1.65 tapped-hole pilot 16 deep in each rod end (to X
+    -90.5) with its 118 degree drill-point cone: model.cylinder("piston_disc", radius=16, height=27, at=(-27, 0, 0), direction=(1,
+    0, 0), op="new", body="piston"); model.cylinder("rod_top", radius=4, height=79.2, at=(-106.2, 0, 8.4), direction=(1, 0,
+    0), op="join", body="piston"); model.cone("rod_top_chamfer", radius1=3.7, radius2=4, height=0.3, at=(-106.5, 0, 8.4),
+    direction=(1, 0, 0), op="join", body="piston"); model.cylinder("rod_bottom", radius=4, height=79.2, at=(-106.2, 0, -8.4),
+    direction=(1, 0, 0), op="join", body="piston"); model.cone("rod_bottom_chamfer", radius1=3.7, radius2=4, height=0.3, at=(-106.5,
+    0, -8.4), direction=(1, 0, 0), op="join", body="piston"); model.cylinder("rod_top_pilot", radius=1.65, height=17, at=(-107.5,
+    0, 8.4), direction=(1, 0, 0), op="cut", body="piston"); model.cone("rod_top_pilot_tip", radius1=1.65, radius2=0, height=0.9914200214,
+    at=(-90.5, 0, 8.4), direction=(1, 0, 0), op="cut", body="piston"); model.cylinder("rod_bottom_pilot", radius=1.65, height=17,
+    at=(-107.5, 0, -8.4), direction=(1, 0, 0), op="cut", body="piston"); model.cone("rod_bottom_pilot_tip", radius1=1.65,
+    radius2=0, height=0.9914200214, at=(-90.5, 0, -8.4), direction=(1, 0, 0), op="cut", body="piston"). Use exactly these
+    numbers; no other features. Volume should be 210017.5828 mm3, 4 solids, with 16 CONE and 37 CYLINDER and 1 TORUS and 91
+    PLANE faces; read them from the build.'
+- prompt: 'Add the rod end plate (yoke) as a new body "end_plate" (touching the rods, do not combine): on the XY plane (sketch
+    x = world X, sketch y = radius from the X axis) its closed half-profile with three small edge rounds as lines and arcs,
+    each its own call (s.arc takes centre, radius, start angle, end angle in degrees, counter-clockwise), revolved 360 degrees
+    about X with op="new", body="end_plate"; then all cuts from end_plate only: at Z 8.4 and Z -8.4 a radius 4 rod pocket
+    from X -106.5 to the X -100.5 face with a 0.3 x 45 degree chamfer cone, a radius 3.75 counterbore from the X -115.5 face
+    to X -111 with a 0.3 x 45 degree chamfer cone, and a radius 2.25 screw hole between them with 0.2 x 45 degree chamfer
+    cones at both ends; and two radius 2.5 through holes at Y 9.5 and Y -9.5, each with 0.2 x 45 degree chamfer cones at both
+    faces: with model.sketch("end_plate_sk", on="XY") as s:; s.line("plate_l1", (-115.5, 0), (-115.5, 15.8)); s.arc("plate_round_1",
+    (-115.3, 15.8), 0.2, 90, 180); s.line("plate_l2", (-115.3, 16), (-111.5, 16)); s.line("plate_l3", (-111.5, 16), (-111.5,
+    17.3)); s.arc("plate_round_2", (-111.3, 17.3), 0.2, 90, 180); s.line("plate_l4", (-111.3, 17.5), (-101, 17.5)); s.arc("plate_round_3",
+    (-101, 17), 0.5, 0, 90); s.line("plate_l5", (-100.5, 17), (-100.5, 0)); s.line("plate_l6", (-100.5, 0), (-115.5, 0));
+    model.revolve("end_plate_round", "end_plate_sk", axis="X", angle=360, op="new", body="end_plate"); model.cylinder("plate_pocket_top",
+    radius=4, height=7, at=(-106.5, 0, 8.4), direction=(1, 0, 0), op="cut", body="end_plate"); model.cone("plate_pocket_top_chamfer",
+    radius1=4.3, radius2=4, height=0.3, at=(-100.5, 0, 8.4), direction=(-1, 0, 0), op="cut", body="end_plate"); model.cylinder("plate_counterbore_top",
+    radius=3.75, height=5.5, at=(-116.5, 0, 8.4), direction=(1, 0, 0), op="cut", body="end_plate"); model.cone("plate_counterbore_top_chamfer",
+    radius1=4.05, radius2=3.75, height=0.3, at=(-115.5, 0, 8.4), direction=(1, 0, 0), op="cut", body="end_plate"); model.cylinder("plate_screw_hole_top",
+    radius=2.25, height=6, at=(-111.5, 0, 8.4), direction=(1, 0, 0), op="cut", body="end_plate"); model.cone("plate_screw_hole_top_chamfer_1",
+    radius1=2.45, radius2=2.25, height=0.2, at=(-111, 0, 8.4), direction=(1, 0, 0), op="cut", body="end_plate"); model.cone("plate_screw_hole_top_chamfer_2",
+    radius1=2.45, radius2=2.25, height=0.2, at=(-106.5, 0, 8.4), direction=(-1, 0, 0), op="cut", body="end_plate"); model.cylinder("plate_pocket_bottom",
+    radius=4, height=7, at=(-106.5, 0, -8.4), direction=(1, 0, 0), op="cut", body="end_plate"); model.cone("plate_pocket_bottom_chamfer",
+    radius1=4.3, radius2=4, height=0.3, at=(-100.5, 0, -8.4), direction=(-1, 0, 0), op="cut", body="end_plate"); model.cylinder("plate_counterbore_bottom",
+    radius=3.75, height=5.5, at=(-116.5, 0, -8.4), direction=(1, 0, 0), op="cut", body="end_plate"); model.cone("plate_counterbore_bottom_chamfer",
+    radius1=4.05, radius2=3.75, height=0.3, at=(-115.5, 0, -8.4), direction=(1, 0, 0), op="cut", body="end_plate"); model.cylinder("plate_screw_hole_bottom",
+    radius=2.25, height=6, at=(-111.5, 0, -8.4), direction=(1, 0, 0), op="cut", body="end_plate"); model.cone("plate_screw_hole_bottom_chamfer_1",
+    radius1=2.45, radius2=2.25, height=0.2, at=(-111, 0, -8.4), direction=(1, 0, 0), op="cut", body="end_plate"); model.cone("plate_screw_hole_bottom_chamfer_2",
+    radius1=2.45, radius2=2.25, height=0.2, at=(-106.5, 0, -8.4), direction=(-1, 0, 0), op="cut", body="end_plate"); model.cylinder("plate_hole_left",
+    radius=2.5, height=17, at=(-116.5, 9.5, 0), direction=(1, 0, 0), op="cut", body="end_plate"); model.cone("plate_hole_left_chamfer_1",
+    radius1=2.7, radius2=2.5, height=0.2, at=(-115.5, 9.5, 0), direction=(1, 0, 0), op="cut", body="end_plate"); model.cone("plate_hole_left_chamfer_2",
+    radius1=2.7, radius2=2.5, height=0.2, at=(-100.5, 9.5, 0), direction=(-1, 0, 0), op="cut", body="end_plate"); model.cylinder("plate_hole_right",
+    radius=2.5, height=17, at=(-116.5, -9.5, 0), direction=(1, 0, 0), op="cut", body="end_plate"); model.cone("plate_hole_right_chamfer_1",
+    radius1=2.7, radius2=2.5, height=0.2, at=(-115.5, -9.5, 0), direction=(1, 0, 0), op="cut", body="end_plate"); model.cone("plate_hole_right_chamfer_2",
+    radius1=2.7, radius2=2.5, height=0.2, at=(-100.5, -9.5, 0), direction=(-1, 0, 0), op="cut", body="end_plate"). Use exactly
+    these numbers; no other features. Volume should be 222070.2191 mm3, 5 solids, with 28 CONE and 47 CYLINDER and 4 TORUS
+    and 98 PLANE faces; read them from the build.'
+- prompt: 'Add the two M4 socket head cap screws as two separate new bodies "screw_top" (axis at Z 8.4) and "screw_bottom"
+    (axis at Z -8.4), not combined with anything; for each: a radius 3.5 head cylinder from X -114.85 to -111.15 with op="new"
+    for the first piece, 0.15 x 45 degree chamfer cones at both head ends (X -115 and X -111) joined, a radius 2 shank from
+    X -111 to -96.5 with a 0.5 x 45 degree end chamfer cone to X -96 joined; then cut from that screw only the hex socket:
+    a construction plane from "YZ" with offset -115 (sketch x = world Y, sketch y = world Z) with the hexagon as one closed
+    polyline through exactly these corners, extruded 2 (X -115 to -113) as a cut, and its 120 degree drill-point cone of radius1
+    1.5 at X -113: model.cylinder("screw_top_head", radius=3.5, height=3.7, at=(-114.85, 0, 8.4), direction=(1, 0, 0), op="new",
+    body="screw_top"); model.cone("screw_top_head_chamfer_1", radius1=3.35, radius2=3.5, height=0.15, at=(-115, 0, 8.4), direction=(1,
+    0, 0), op="join", body="screw_top"); model.cone("screw_top_head_chamfer_2", radius1=3.35, radius2=3.5, height=0.15, at=(-111,
+    0, 8.4), direction=(-1, 0, 0), op="join", body="screw_top"); model.cylinder("screw_top_shank", radius=2, height=14.5,
+    at=(-111, 0, 8.4), direction=(1, 0, 0), op="join", body="screw_top"); model.cone("screw_top_tip", radius1=2, radius2=1.5,
+    height=0.5, at=(-96.5, 0, 8.4), direction=(1, 0, 0), op="join", body="screw_top"); model.plane("screw_top_socket_plane",
+    on="YZ", offset=-115); with model.sketch("screw_top_socket_sk", on="screw_top_socket_plane") as s:; s.polyline("screw_top_hex",
+    [(-1.4941419, 7.5239064), (0.0116484, 6.6679884), (1.5057903, 7.544082), (1.4941419, 9.2760936), (-0.0116484, 10.1320116),
+    (-1.5057903, 9.255918)], closed=True); model.extrude("screw_top_socket", "screw_top_socket_sk", distance=2, op="cut",
+    body="screw_top"); model.cone("screw_top_socket_tip", radius1=1.5, radius2=0, height=0.8660254038, at=(-113, 0, 8.4),
+    direction=(1, 0, 0), op="cut", body="screw_top"); model.cylinder("screw_bottom_head", radius=3.5, height=3.7, at=(-114.85,
+    0, -8.4), direction=(1, 0, 0), op="new", body="screw_bottom"); model.cone("screw_bottom_head_chamfer_1", radius1=3.35,
+    radius2=3.5, height=0.15, at=(-115, 0, -8.4), direction=(1, 0, 0), op="join", body="screw_bottom"); model.cone("screw_bottom_head_chamfer_2",
+    radius1=3.35, radius2=3.5, height=0.15, at=(-111, 0, -8.4), direction=(-1, 0, 0), op="join", body="screw_bottom"); model.cylinder("screw_bottom_shank",
+    radius=2, height=14.5, at=(-111, 0, -8.4), direction=(1, 0, 0), op="join", body="screw_bottom"); model.cone("screw_bottom_tip",
+    radius1=2, radius2=1.5, height=0.5, at=(-96.5, 0, -8.4), direction=(1, 0, 0), op="join", body="screw_bottom"); model.plane("screw_bottom_socket_plane",
+    on="YZ", offset=-115); with model.sketch("screw_bottom_socket_sk", on="screw_bottom_socket_plane") as s:; s.polyline("screw_bottom_hex",
+    [(-1.6698603, -8.8599638), (-0.4365898, -10.0761233), (1.2332705, -9.6161595), (1.6698603, -7.9400362), (0.4365898, -6.7238767),
+    (-1.2332705, -7.1838405)], closed=True); model.extrude("screw_bottom_socket", "screw_bottom_socket_sk", distance=2, op="cut",
+    body="screw_bottom"); model.cone("screw_bottom_socket_tip", radius1=1.5, radius2=0, height=0.8660254038, at=(-113, 0,
+    -8.4), direction=(1, 0, 0), op="cut", body="screw_bottom"). Use exactly these numbers; no other features. Volume should
+    be 222715.9731 mm3, 7 solids, with 36 CONE and 51 CYLINDER and 4 TORUS and 128 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a 32 mm bore, 25 mm stroke twin-rod pneumatic cylinder
+    as seven separate solid bodies, axis along +X, in world coordinates (mm). First the extruded aluminium barrel profile
+    as body "barrel": a construction plane from "YZ" with offset -59.5 (it sits at world X -59.5; sketch x = world Y, sketch
+    y = world Z; extrusions go toward +X) with the profile outline (T-slots on three sides, two sensor grooves on the +Y side,
+    square corners for now) as one closed polyline, extruded 67 (X -59.5 to 7.5) with op="new", body="barrel"; then on the
+    same plane in a second sketch the four corner waste regions, each two lines and an arc, each its own call (s.arc takes
+    centre, radius, start angle, end angle in degrees, counter-clockwise), extruded 67 as a cut on barrel to leave radius
+    6 corners; then cut from barrel the radius 16 bore and the four radius 2.55 tie-rod holes, cylinders along (1, 0, 0):
+    from steve import Model; model = Model(); model.plane("barrel_plane", on="YZ", offset=-59.5); with model.sketch("barrel_sk",
+    on="barrel_plane") as s:; s.polyline("barrel_outline", [(22.25, 22.25), (9.4, 22.25), (9.4, 20.75), (10, 20.75), (10,
+    17.45), (3.5, 17.45), (3.5, 20.75), (4.1, 20.75), (4.1, 22.25), (-4.1, 22.25), (-4.1, 20.75), (-3.5, 20.75), (-3.5, 17.45),
+    (-10, 17.45), (-10, 20.75), (-9.4, 20.75), (-9.4, 22.25), (-22.25, 22.25), (-22.25, 9.4), (-20.75, 9.4), (-20.75, 10),
+    (-17.45, 10), (-17.45, 3.5), (-20.75, 3.5), (-20.75, 4.1), (-22.25, 4.1), (-22.25, -4.1), (-20.75, -4.1), (-20.75, -3.5),
+    (-17.45, -3.5), (-17.45, -10), (-20.75, -10), (-20.75, -9.4), (-22.25, -9.4), (-22.25, -22.25), (-9.4, -22.25), (-9.4,
+    -20.75), (-10, -20.75), (-10, -17.45), (-3.5, -17.45), (-3.5, -20.75), (-4.1, -20.75), (-4.1, -22.25), (4.1, -22.25),
+    (4.1, -20.75), (3.5, -20.75), (3.5, -17.45), (10, -17.45), (10, -20.75), (9.4, -20.75), (9.4, -22.25), (22.25, -22.25),
+    (22.25, -12), (18.25, -11), (18.25, -9), (22.25, -8), (22.25, 8), (18.25, 9), (18.25, 11), (22.25, 12)], closed=True);
+    model.extrude("barrel_body", "barrel_sk", distance=67, op="new", body="barrel"); with model.sketch("barrel_corner_sk",
+    on="barrel_plane") as s:; s.line("barrel_corner_1_a", (22.25, 16.25), (22.25, 22.25)); s.line("barrel_corner_1_b", (22.25,
+    22.25), (16.25, 22.25)); s.arc("barrel_corner_1_arc", (16.25, 16.25), 6, 0, 90); s.line("barrel_corner_2_a", (-22.25,
+    16.25), (-22.25, 22.25)); s.line("barrel_corner_2_b", (-22.25, 22.25), (-16.25, 22.25)); s.arc("barrel_corner_2_arc",
+    (-16.25, 16.25), 6, 90, 180); s.line("barrel_corner_3_a", (-22.25, -16.25), (-22.25, -22.25)); s.line("barrel_corner_3_b",
+    (-22.25, -22.25), (-16.25, -22.25)); s.arc("barrel_corner_3_arc", (-16.25, -16.25), 6, 180, 270); s.line("barrel_corner_4_a",
+    (22.25, -16.25), (22.25, -22.25)); s.line("barrel_corner_4_b", (22.25, -22.25), (16.25, -22.25)); s.arc("barrel_corner_4_arc",
+    (16.25, -16.25), 6, 270, 360); model.extrude("barrel_corners", "barrel_corner_sk", distance=67, op="cut", body="barrel");
+    model.cylinder("barrel_bore", radius=16, height=69, at=(-60.5, 0, 0), direction=(1, 0, 0), op="cut", body="barrel"); model.cylinder("barrel_tie_hole_1",
+    radius=2.55, height=69, at=(-60.5, 16.25, 16.25), direction=(1, 0, 0), op="cut", body="barrel"); model.cylinder("barrel_tie_hole_2",
+    radius=2.55, height=69, at=(-60.5, -16.25, 16.25), direction=(1, 0, 0), op="cut", body="barrel"); model.cylinder("barrel_tie_hole_3",
+    radius=2.55, height=69, at=(-60.5, -16.25, -16.25), direction=(1, 0, 0), op="cut", body="barrel"); model.cylinder("barrel_tie_hole_4",
+    radius=2.55, height=69, at=(-60.5, 16.25, -16.25), direction=(1, 0, 0), op="cut", body="barrel") and result = model.result().
+    Use exactly these numbers; no other features. Volume should be 57820.1150 mm3, one solid, bounds X -59.5000 to 7.5000,
+    Y -22.2500 to 22.2500, Z -22.2500 to 22.2500, with 9 CYLINDER and 62 PLANE faces; read them from the build.'
+  - 'Add the front (rod side) head as a new body "head_front" (touching the barrel, do not combine): a box 29 x 45 x 45 with
+    its lowest corner at (-88.5, -22.5, -22.5) (centered=False) with op="new", body="head_front"; a construction plane from
+    "YZ" with offset -88.5 (sketch x = world Y, sketch y = world Z) with the four corner waste regions, each two lines and
+    an arc, each its own call (s.arc takes centre, radius, start angle, end angle in degrees, counter-clockwise), extruded
+    29 as a cut on head_front to leave radius 6.25 corners; the radius 16 spigot, a cylinder at (-59.5, 0, 0) along (1, 0,
+    0), height 7.5, joined; then all cuts from head_front only: two radius 4 rod bores through, each with a 0.3 x 45 degree
+    entry chamfer cone; four flat-bottomed radius 2.5 tie-rod holes 13 deep from the X -88.5 face, each with a 0.5 x 45 degree
+    chamfer cone; and the flat-bottomed radius 4.25 port down from the top Y face to Y 12.5 with its 0.5 x 45 degree chamfer
+    cone: model.box("head_front_block", 29, 45, 45, at=(-88.5, -22.5, -22.5), centered=False, op="new", body="head_front");
+    model.plane("head_front_plane", on="YZ", offset=-88.5); with model.sketch("head_front_corner_sk", on="head_front_plane")
+    as s:; s.line("head_front_corner_1_a", (22.5, 16.25), (22.5, 22.5)); s.line("head_front_corner_1_b", (22.5, 22.5), (16.25,
+    22.5)); s.arc("head_front_corner_1_arc", (16.25, 16.25), 6.25, 0, 90); s.line("head_front_corner_2_a", (-22.5, 16.25),
+    (-22.5, 22.5)); s.line("head_front_corner_2_b", (-22.5, 22.5), (-16.25, 22.5)); s.arc("head_front_corner_2_arc", (-16.25,
+    16.25), 6.25, 90, 180); s.line("head_front_corner_3_a", (-22.5, -16.25), (-22.5, -22.5)); s.line("head_front_corner_3_b",
+    (-22.5, -22.5), (-16.25, -22.5)); s.arc("head_front_corner_3_arc", (-16.25, -16.25), 6.25, 180, 270); s.line("head_front_corner_4_a",
+    (22.5, -16.25), (22.5, -22.5)); s.line("head_front_corner_4_b", (22.5, -22.5), (16.25, -22.5)); s.arc("head_front_corner_4_arc",
+    (16.25, -16.25), 6.25, 270, 360); model.extrude("head_front_corners", "head_front_corner_sk", distance=29, op="cut", body="head_front");
+    model.cylinder("head_front_spigot", radius=16, height=7.5, at=(-59.5, 0, 0), direction=(1, 0, 0), op="join", body="head_front");
+    model.cylinder("front_rod_bore_top", radius=4, height=38.5, at=(-89.5, 0, 8.4), direction=(1, 0, 0), op="cut", body="head_front");
+    model.cone("front_rod_bore_top_chamfer", radius1=4.3, radius2=4, height=0.3, at=(-88.5, 0, 8.4), direction=(1, 0, 0),
+    op="cut", body="head_front"); model.cylinder("front_rod_bore_bottom", radius=4, height=38.5, at=(-89.5, 0, -8.4), direction=(1,
+    0, 0), op="cut", body="head_front"); model.cone("front_rod_bore_bottom_chamfer", radius1=4.3, radius2=4, height=0.3, at=(-88.5,
+    0, -8.4), direction=(1, 0, 0), op="cut", body="head_front"); model.cylinder("front_tie_hole_1", radius=2.5, height=14,
+    at=(-89.5, 16.25, 16.25), direction=(1, 0, 0), op="cut", body="head_front"); model.cone("front_tie_hole_1_chamfer", radius1=3,
+    radius2=2.5, height=0.5, at=(-88.5, 16.25, 16.25), direction=(1, 0, 0), op="cut", body="head_front"); model.cylinder("front_tie_hole_2",
+    radius=2.5, height=14, at=(-89.5, -16.25, 16.25), direction=(1, 0, 0), op="cut", body="head_front"); model.cone("front_tie_hole_2_chamfer",
+    radius1=3, radius2=2.5, height=0.5, at=(-88.5, -16.25, 16.25), direction=(1, 0, 0), op="cut", body="head_front"); model.cylinder("front_tie_hole_3",
+    radius=2.5, height=14, at=(-89.5, -16.25, -16.25), direction=(1, 0, 0), op="cut", body="head_front"); model.cone("front_tie_hole_3_chamfer",
+    radius1=3, radius2=2.5, height=0.5, at=(-88.5, -16.25, -16.25), direction=(1, 0, 0), op="cut", body="head_front"); model.cylinder("front_tie_hole_4",
+    radius=2.5, height=14, at=(-89.5, 16.25, -16.25), direction=(1, 0, 0), op="cut", body="head_front"); model.cone("front_tie_hole_4_chamfer",
+    radius1=3, radius2=2.5, height=0.5, at=(-88.5, 16.25, -16.25), direction=(1, 0, 0), op="cut", body="head_front"); model.cylinder("front_port",
+    radius=4.25, height=11, at=(-76.5, 12.5, 0), direction=(0, 1, 0), op="cut", body="head_front"); model.cone("front_port_chamfer",
+    radius1=4.75, radius2=4.25, height=0.5, at=(-76.5, 22.5, 0), direction=(0, -1, 0), op="cut", body="head_front"). Use exactly
+    these numbers; no other features. Volume should be 116332.5454 mm3, 2 solids, with 7 CONE and 21 CYLINDER and 74 PLANE
+    faces; read them from the build.'
+  - 'Add the rear head as a new body "head_rear" (touching the barrel, do not combine): on the XY plane (sketch x = world
+    X, sketch y = radius from the X axis) its closed half-profile (radius 16 spigot X 0 to 7.5, radius 14.9 boss to X 40.5
+    with a radius 0.5 round on its end edge) as lines and an arc, each its own call (s.arc takes centre, radius, start angle,
+    end angle in degrees, counter-clockwise), revolved 360 degrees about X with op="new", body="head_rear"; a box 29 x 45
+    x 45 with its lowest corner at (7.5, -22.5, -22.5) (centered=False) joined to head_rear; a construction plane from "YZ"
+    with offset 7.5 (sketch x = world Y, sketch y = world Z) with the four corner waste regions, each two lines and an arc,
+    each its own call, extruded 29 as a cut on head_rear to leave radius 6.25 corners; then cuts from head_rear only: four
+    flat-bottomed radius 2.5 tie-rod holes 13 deep from the X 36.5 face, each with a 0.5 x 45 degree chamfer cone, and the
+    flat-bottomed radius 4.25 port from the top Y face down to Y 0 with its 0.5 x 45 degree chamfer cone: with model.sketch("head_rear_sk",
+    on="XY") as s:; s.line("rear_l1", (0, 0), (0, 16)); s.line("rear_l2", (0, 16), (7.5, 16)); s.line("rear_l3", (7.5, 16),
+    (7.5, 14.9)); s.line("rear_l4", (7.5, 14.9), (40, 14.9)); s.arc("rear_round", (40, 14.4), 0.5, 0, 90); s.line("rear_l5",
+    (40.5, 14.4), (40.5, 0)); s.line("rear_l6", (40.5, 0), (0, 0)); model.revolve("head_rear_round", "head_rear_sk", axis="X",
+    angle=360, op="new", body="head_rear"); model.box("head_rear_block", 29, 45, 45, at=(7.5, -22.5, -22.5), centered=False,
+    op="join", body="head_rear"); model.plane("head_rear_plane", on="YZ", offset=7.5); with model.sketch("head_rear_corner_sk",
+    on="head_rear_plane") as s:; s.line("head_rear_corner_1_a", (22.5, 16.25), (22.5, 22.5)); s.line("head_rear_corner_1_b",
+    (22.5, 22.5), (16.25, 22.5)); s.arc("head_rear_corner_1_arc", (16.25, 16.25), 6.25, 0, 90); s.line("head_rear_corner_2_a",
+    (-22.5, 16.25), (-22.5, 22.5)); s.line("head_rear_corner_2_b", (-22.5, 22.5), (-16.25, 22.5)); s.arc("head_rear_corner_2_arc",
+    (-16.25, 16.25), 6.25, 90, 180); s.line("head_rear_corner_3_a", (-22.5, -16.25), (-22.5, -22.5)); s.line("head_rear_corner_3_b",
+    (-22.5, -22.5), (-16.25, -22.5)); s.arc("head_rear_corner_3_arc", (-16.25, -16.25), 6.25, 180, 270); s.line("head_rear_corner_4_a",
+    (22.5, -16.25), (22.5, -22.5)); s.line("head_rear_corner_4_b", (22.5, -22.5), (16.25, -22.5)); s.arc("head_rear_corner_4_arc",
+    (16.25, -16.25), 6.25, 270, 360); model.extrude("head_rear_corners", "head_rear_corner_sk", distance=29, op="cut", body="head_rear");
+    model.cylinder("rear_tie_hole_1", radius=2.5, height=14, at=(23.5, 16.25, 16.25), direction=(1, 0, 0), op="cut", body="head_rear");
+    model.cone("rear_tie_hole_1_chamfer", radius1=3, radius2=2.5, height=0.5, at=(36.5, 16.25, 16.25), direction=(-1, 0, 0),
+    op="cut", body="head_rear"); model.cylinder("rear_tie_hole_2", radius=2.5, height=14, at=(23.5, -16.25, 16.25), direction=(1,
+    0, 0), op="cut", body="head_rear"); model.cone("rear_tie_hole_2_chamfer", radius1=3, radius2=2.5, height=0.5, at=(36.5,
+    -16.25, 16.25), direction=(-1, 0, 0), op="cut", body="head_rear"); model.cylinder("rear_tie_hole_3", radius=2.5, height=14,
+    at=(23.5, -16.25, -16.25), direction=(1, 0, 0), op="cut", body="head_rear"); model.cone("rear_tie_hole_3_chamfer", radius1=3,
+    radius2=2.5, height=0.5, at=(36.5, -16.25, -16.25), direction=(-1, 0, 0), op="cut", body="head_rear"); model.cylinder("rear_tie_hole_4",
+    radius=2.5, height=14, at=(23.5, 16.25, -16.25), direction=(1, 0, 0), op="cut", body="head_rear"); model.cone("rear_tie_hole_4_chamfer",
+    radius1=3, radius2=2.5, height=0.5, at=(36.5, 16.25, -16.25), direction=(-1, 0, 0), op="cut", body="head_rear"); model.cylinder("rear_port",
+    radius=4.25, height=23, at=(24.5, 0, 0), direction=(0, 1, 0), op="cut", body="head_rear"); model.cone("rear_port_chamfer",
+    radius1=4.75, radius2=4.25, height=0.5, at=(24.5, 22.5, 0), direction=(0, -1, 0), op="cut", body="head_rear"). Use exactly
+    these numbers; no other features. Volume should be 180592.2367 mm3, 3 solids, with 12 CONE and 32 CYLINDER and 1 TORUS
+    and 87 PLANE faces; read them from the build.'
+  - 'Add the piston with its two piston rods as one new body "piston" (inside the barrel and heads, do not combine with them):
+    a radius 16 cylinder at (-27, 0, 0) along (1, 0, 0), height 27 with op="new", body="piston"; two radius 4 rods at Z 8.4
+    and Z -8.4, cylinders along (1, 0, 0) from X -106.2 to -27, each with a 0.3 x 45 degree end chamfer cone at X -106.5,
+    all joined to piston; then cut from piston only a radius 1.65 tapped-hole pilot 16 deep in each rod end (to X -90.5) with
+    its 118 degree drill-point cone: model.cylinder("piston_disc", radius=16, height=27, at=(-27, 0, 0), direction=(1, 0,
+    0), op="new", body="piston"); model.cylinder("rod_top", radius=4, height=79.2, at=(-106.2, 0, 8.4), direction=(1, 0, 0),
+    op="join", body="piston"); model.cone("rod_top_chamfer", radius1=3.7, radius2=4, height=0.3, at=(-106.5, 0, 8.4), direction=(1,
+    0, 0), op="join", body="piston"); model.cylinder("rod_bottom", radius=4, height=79.2, at=(-106.2, 0, -8.4), direction=(1,
+    0, 0), op="join", body="piston"); model.cone("rod_bottom_chamfer", radius1=3.7, radius2=4, height=0.3, at=(-106.5, 0,
+    -8.4), direction=(1, 0, 0), op="join", body="piston"); model.cylinder("rod_top_pilot", radius=1.65, height=17, at=(-107.5,
+    0, 8.4), direction=(1, 0, 0), op="cut", body="piston"); model.cone("rod_top_pilot_tip", radius1=1.65, radius2=0, height=0.9914200214,
+    at=(-90.5, 0, 8.4), direction=(1, 0, 0), op="cut", body="piston"); model.cylinder("rod_bottom_pilot", radius=1.65, height=17,
+    at=(-107.5, 0, -8.4), direction=(1, 0, 0), op="cut", body="piston"); model.cone("rod_bottom_pilot_tip", radius1=1.65,
+    radius2=0, height=0.9914200214, at=(-90.5, 0, -8.4), direction=(1, 0, 0), op="cut", body="piston"). Use exactly these
+    numbers; no other features. Volume should be 210017.5828 mm3, 4 solids, with 16 CONE and 37 CYLINDER and 1 TORUS and 91
+    PLANE faces; read them from the build.'
+  - 'Add the rod end plate (yoke) as a new body "end_plate" (touching the rods, do not combine): on the XY plane (sketch x
+    = world X, sketch y = radius from the X axis) its closed half-profile with three small edge rounds as lines and arcs,
+    each its own call (s.arc takes centre, radius, start angle, end angle in degrees, counter-clockwise), revolved 360 degrees
+    about X with op="new", body="end_plate"; then all cuts from end_plate only: at Z 8.4 and Z -8.4 a radius 4 rod pocket
+    from X -106.5 to the X -100.5 face with a 0.3 x 45 degree chamfer cone, a radius 3.75 counterbore from the X -115.5 face
+    to X -111 with a 0.3 x 45 degree chamfer cone, and a radius 2.25 screw hole between them with 0.2 x 45 degree chamfer
+    cones at both ends; and two radius 2.5 through holes at Y 9.5 and Y -9.5, each with 0.2 x 45 degree chamfer cones at both
+    faces: with model.sketch("end_plate_sk", on="XY") as s:; s.line("plate_l1", (-115.5, 0), (-115.5, 15.8)); s.arc("plate_round_1",
+    (-115.3, 15.8), 0.2, 90, 180); s.line("plate_l2", (-115.3, 16), (-111.5, 16)); s.line("plate_l3", (-111.5, 16), (-111.5,
+    17.3)); s.arc("plate_round_2", (-111.3, 17.3), 0.2, 90, 180); s.line("plate_l4", (-111.3, 17.5), (-101, 17.5)); s.arc("plate_round_3",
+    (-101, 17), 0.5, 0, 90); s.line("plate_l5", (-100.5, 17), (-100.5, 0)); s.line("plate_l6", (-100.5, 0), (-115.5, 0));
+    model.revolve("end_plate_round", "end_plate_sk", axis="X", angle=360, op="new", body="end_plate"); model.cylinder("plate_pocket_top",
+    radius=4, height=7, at=(-106.5, 0, 8.4), direction=(1, 0, 0), op="cut", body="end_plate"); model.cone("plate_pocket_top_chamfer",
+    radius1=4.3, radius2=4, height=0.3, at=(-100.5, 0, 8.4), direction=(-1, 0, 0), op="cut", body="end_plate"); model.cylinder("plate_counterbore_top",
+    radius=3.75, height=5.5, at=(-116.5, 0, 8.4), direction=(1, 0, 0), op="cut", body="end_plate"); model.cone("plate_counterbore_top_chamfer",
+    radius1=4.05, radius2=3.75, height=0.3, at=(-115.5, 0, 8.4), direction=(1, 0, 0), op="cut", body="end_plate"); model.cylinder("plate_screw_hole_top",
+    radius=2.25, height=6, at=(-111.5, 0, 8.4), direction=(1, 0, 0), op="cut", body="end_plate"); model.cone("plate_screw_hole_top_chamfer_1",
+    radius1=2.45, radius2=2.25, height=0.2, at=(-111, 0, 8.4), direction=(1, 0, 0), op="cut", body="end_plate"); model.cone("plate_screw_hole_top_chamfer_2",
+    radius1=2.45, radius2=2.25, height=0.2, at=(-106.5, 0, 8.4), direction=(-1, 0, 0), op="cut", body="end_plate"); model.cylinder("plate_pocket_bottom",
+    radius=4, height=7, at=(-106.5, 0, -8.4), direction=(1, 0, 0), op="cut", body="end_plate"); model.cone("plate_pocket_bottom_chamfer",
+    radius1=4.3, radius2=4, height=0.3, at=(-100.5, 0, -8.4), direction=(-1, 0, 0), op="cut", body="end_plate"); model.cylinder("plate_counterbore_bottom",
+    radius=3.75, height=5.5, at=(-116.5, 0, -8.4), direction=(1, 0, 0), op="cut", body="end_plate"); model.cone("plate_counterbore_bottom_chamfer",
+    radius1=4.05, radius2=3.75, height=0.3, at=(-115.5, 0, -8.4), direction=(1, 0, 0), op="cut", body="end_plate"); model.cylinder("plate_screw_hole_bottom",
+    radius=2.25, height=6, at=(-111.5, 0, -8.4), direction=(1, 0, 0), op="cut", body="end_plate"); model.cone("plate_screw_hole_bottom_chamfer_1",
+    radius1=2.45, radius2=2.25, height=0.2, at=(-111, 0, -8.4), direction=(1, 0, 0), op="cut", body="end_plate"); model.cone("plate_screw_hole_bottom_chamfer_2",
+    radius1=2.45, radius2=2.25, height=0.2, at=(-106.5, 0, -8.4), direction=(-1, 0, 0), op="cut", body="end_plate"); model.cylinder("plate_hole_left",
+    radius=2.5, height=17, at=(-116.5, 9.5, 0), direction=(1, 0, 0), op="cut", body="end_plate"); model.cone("plate_hole_left_chamfer_1",
+    radius1=2.7, radius2=2.5, height=0.2, at=(-115.5, 9.5, 0), direction=(1, 0, 0), op="cut", body="end_plate"); model.cone("plate_hole_left_chamfer_2",
+    radius1=2.7, radius2=2.5, height=0.2, at=(-100.5, 9.5, 0), direction=(-1, 0, 0), op="cut", body="end_plate"); model.cylinder("plate_hole_right",
+    radius=2.5, height=17, at=(-116.5, -9.5, 0), direction=(1, 0, 0), op="cut", body="end_plate"); model.cone("plate_hole_right_chamfer_1",
+    radius1=2.7, radius2=2.5, height=0.2, at=(-115.5, -9.5, 0), direction=(1, 0, 0), op="cut", body="end_plate"); model.cone("plate_hole_right_chamfer_2",
+    radius1=2.7, radius2=2.5, height=0.2, at=(-100.5, -9.5, 0), direction=(-1, 0, 0), op="cut", body="end_plate"). Use exactly
+    these numbers; no other features. Volume should be 222070.2191 mm3, 5 solids, with 28 CONE and 47 CYLINDER and 4 TORUS
+    and 98 PLANE faces; read them from the build.'
+  - 'Add the two M4 socket head cap screws as two separate new bodies "screw_top" (axis at Z 8.4) and "screw_bottom" (axis
+    at Z -8.4), not combined with anything; for each: a radius 3.5 head cylinder from X -114.85 to -111.15 with op="new" for
+    the first piece, 0.15 x 45 degree chamfer cones at both head ends (X -115 and X -111) joined, a radius 2 shank from X
+    -111 to -96.5 with a 0.5 x 45 degree end chamfer cone to X -96 joined; then cut from that screw only the hex socket: a
+    construction plane from "YZ" with offset -115 (sketch x = world Y, sketch y = world Z) with the hexagon as one closed
+    polyline through exactly these corners, extruded 2 (X -115 to -113) as a cut, and its 120 degree drill-point cone of radius1
+    1.5 at X -113: model.cylinder("screw_top_head", radius=3.5, height=3.7, at=(-114.85, 0, 8.4), direction=(1, 0, 0), op="new",
+    body="screw_top"); model.cone("screw_top_head_chamfer_1", radius1=3.35, radius2=3.5, height=0.15, at=(-115, 0, 8.4), direction=(1,
+    0, 0), op="join", body="screw_top"); model.cone("screw_top_head_chamfer_2", radius1=3.35, radius2=3.5, height=0.15, at=(-111,
+    0, 8.4), direction=(-1, 0, 0), op="join", body="screw_top"); model.cylinder("screw_top_shank", radius=2, height=14.5,
+    at=(-111, 0, 8.4), direction=(1, 0, 0), op="join", body="screw_top"); model.cone("screw_top_tip", radius1=2, radius2=1.5,
+    height=0.5, at=(-96.5, 0, 8.4), direction=(1, 0, 0), op="join", body="screw_top"); model.plane("screw_top_socket_plane",
+    on="YZ", offset=-115); with model.sketch("screw_top_socket_sk", on="screw_top_socket_plane") as s:; s.polyline("screw_top_hex",
+    [(-1.4941419, 7.5239064), (0.0116484, 6.6679884), (1.5057903, 7.544082), (1.4941419, 9.2760936), (-0.0116484, 10.1320116),
+    (-1.5057903, 9.255918)], closed=True); model.extrude("screw_top_socket", "screw_top_socket_sk", distance=2, op="cut",
+    body="screw_top"); model.cone("screw_top_socket_tip", radius1=1.5, radius2=0, height=0.8660254038, at=(-113, 0, 8.4),
+    direction=(1, 0, 0), op="cut", body="screw_top"); model.cylinder("screw_bottom_head", radius=3.5, height=3.7, at=(-114.85,
+    0, -8.4), direction=(1, 0, 0), op="new", body="screw_bottom"); model.cone("screw_bottom_head_chamfer_1", radius1=3.35,
+    radius2=3.5, height=0.15, at=(-115, 0, -8.4), direction=(1, 0, 0), op="join", body="screw_bottom"); model.cone("screw_bottom_head_chamfer_2",
+    radius1=3.35, radius2=3.5, height=0.15, at=(-111, 0, -8.4), direction=(-1, 0, 0), op="join", body="screw_bottom"); model.cylinder("screw_bottom_shank",
+    radius=2, height=14.5, at=(-111, 0, -8.4), direction=(1, 0, 0), op="join", body="screw_bottom"); model.cone("screw_bottom_tip",
+    radius1=2, radius2=1.5, height=0.5, at=(-96.5, 0, -8.4), direction=(1, 0, 0), op="join", body="screw_bottom"); model.plane("screw_bottom_socket_plane",
+    on="YZ", offset=-115); with model.sketch("screw_bottom_socket_sk", on="screw_bottom_socket_plane") as s:; s.polyline("screw_bottom_hex",
+    [(-1.6698603, -8.8599638), (-0.4365898, -10.0761233), (1.2332705, -9.6161595), (1.6698603, -7.9400362), (0.4365898, -6.7238767),
+    (-1.2332705, -7.1838405)], closed=True); model.extrude("screw_bottom_socket", "screw_bottom_socket_sk", distance=2, op="cut",
+    body="screw_bottom"); model.cone("screw_bottom_socket_tip", radius1=1.5, radius2=0, height=0.8660254038, at=(-113, 0,
+    -8.4), direction=(1, 0, 0), op="cut", body="screw_bottom"). Use exactly these numbers; no other features. Volume should
+    be 222715.9731 mm3, 7 solids, with 36 CONE and 51 CYLINDER and 4 TORUS and 128 PLANE faces; read them from the build.'
