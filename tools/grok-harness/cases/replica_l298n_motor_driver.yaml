@@ -1,0 +1,281 @@
+id: replica_l298n_motor_driver
+title: 'L298N dual H-bridge motor driver module, 76 solids (PCB with corner holes; slotted heatsink; driver tab with hole
+  and washer; three screw terminal blocks with wire windows and screw bores; seven slotted terminal screws; two capacitors
+  with top recesses and discs; 58 box parts: chips, pins, jumpers, resistors, LEDs, connector housings)'
+prompt: 'Start a new part and replace the placeholder completely. Build an L298N dual H-bridge motor driver module as 76 separate
+  solid bodies, in world coordinates (mm); every body is its own op="new" body with the body name given, never combined with
+  another. First the board "pcb" (box with four radius 1.6 corner holes cut from pcb only), the slotted heatsink "heatsink"
+  (block with six fin slots cut from heatsink only), the driver chip tab "driver_tab" (plate with a radius 1.6 hole along
+  Y cut from it only) and the washer "tab_washer": from steve import Model; model = Model(); model.box("pcb_board", 43, 43,
+  1.6, at=(0, 0, 0), centered=False, op="new", body="pcb"); model.cylinder("pcb_hole_1", radius=1.6, height=3.6, at=(3, 3,
+  -1), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_hole_2", radius=1.6, height=3.6, at=(40, 3, -1), direction=(0,
+  0, 1), op="cut", body="pcb"); model.cylinder("pcb_hole_3", radius=1.6, height=3.6, at=(3, 40, -1), direction=(0, 0, 1),
+  op="cut", body="pcb"); model.cylinder("pcb_hole_4", radius=1.6, height=3.6, at=(40, 40, -1), direction=(0, 0, 1), op="cut",
+  body="pcb"); model.box("heatsink_block", 23, 16, 25, at=(10, 23, 1.6), centered=False, op="new", body="heatsink"); model.box("heatsink_slot_1",
+  2.2, 14, 24, at=(11.4, 26, 3.6), centered=False, op="cut", body="heatsink"); model.box("heatsink_slot_2", 2.2, 14, 24, at=(15,
+  26, 3.6), centered=False, op="cut", body="heatsink"); model.box("heatsink_slot_3", 2.2, 14, 24, at=(18.6, 26, 3.6), centered=False,
+  op="cut", body="heatsink"); model.box("heatsink_slot_4", 2.2, 14, 24, at=(22.2, 26, 3.6), centered=False, op="cut", body="heatsink");
+  model.box("heatsink_slot_5", 2.2, 14, 24, at=(25.8, 26, 3.6), centered=False, op="cut", body="heatsink"); model.box("heatsink_slot_6",
+  2.2, 14, 24, at=(29.4, 26, 3.6), centered=False, op="cut", body="heatsink"); model.box("driver_tab_plate", 20, 1.6, 6.5,
+  at=(11.5, 21.4, 17.3), centered=False, op="new", body="driver_tab"); model.cylinder("driver_tab_hole", radius=1.6, height=3,
+  at=(21.5, 20.7, 20.8), direction=(0, 1, 0), op="cut", body="driver_tab"); model.cylinder("tab_washer_cyl", radius=2.6, height=1.6,
+  at=(21.5, 19.8, 20.8), direction=(0, 1, 0), op="new", body="tab_washer") and result = model.result(). Use exactly these
+  numbers; no other features. Volume should be 8389.2396 mm3, 4 solids, bounds X 0.0000 to 43.0000, Y 0.0000 to 43.0000, Z
+  0.0000 to 26.6000, with 6 CYLINDER and 44 PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Electrical Parts/Motor Drivers/L298N/L298N.step,
+  first committed by Charles Fox; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 121_l298n_motor_driver.step
+  sha256: 85a25934934a49eaca09fd8db0e59b1eb5095bb3705ac0943f9bdb4e9be82af5
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Electrical Parts/Motor Drivers/L298N/L298N.step
+  author: Charles Fox
+reference: fixtures/replica/refs/121_l298n_motor_driver.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build an L298N dual H-bridge motor driver module as 76
+    separate solid bodies, in world coordinates (mm); every body is its own op="new" body with the body name given, never
+    combined with another. First the board "pcb" (box with four radius 1.6 corner holes cut from pcb only), the slotted heatsink
+    "heatsink" (block with six fin slots cut from heatsink only), the driver chip tab "driver_tab" (plate with a radius 1.6
+    hole along Y cut from it only) and the washer "tab_washer": from steve import Model; model = Model(); model.box("pcb_board",
+    43, 43, 1.6, at=(0, 0, 0), centered=False, op="new", body="pcb"); model.cylinder("pcb_hole_1", radius=1.6, height=3.6,
+    at=(3, 3, -1), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_hole_2", radius=1.6, height=3.6, at=(40,
+    3, -1), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_hole_3", radius=1.6, height=3.6, at=(3, 40, -1),
+    direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_hole_4", radius=1.6, height=3.6, at=(40, 40, -1), direction=(0,
+    0, 1), op="cut", body="pcb"); model.box("heatsink_block", 23, 16, 25, at=(10, 23, 1.6), centered=False, op="new", body="heatsink");
+    model.box("heatsink_slot_1", 2.2, 14, 24, at=(11.4, 26, 3.6), centered=False, op="cut", body="heatsink"); model.box("heatsink_slot_2",
+    2.2, 14, 24, at=(15, 26, 3.6), centered=False, op="cut", body="heatsink"); model.box("heatsink_slot_3", 2.2, 14, 24, at=(18.6,
+    26, 3.6), centered=False, op="cut", body="heatsink"); model.box("heatsink_slot_4", 2.2, 14, 24, at=(22.2, 26, 3.6), centered=False,
+    op="cut", body="heatsink"); model.box("heatsink_slot_5", 2.2, 14, 24, at=(25.8, 26, 3.6), centered=False, op="cut", body="heatsink");
+    model.box("heatsink_slot_6", 2.2, 14, 24, at=(29.4, 26, 3.6), centered=False, op="cut", body="heatsink"); model.box("driver_tab_plate",
+    20, 1.6, 6.5, at=(11.5, 21.4, 17.3), centered=False, op="new", body="driver_tab"); model.cylinder("driver_tab_hole", radius=1.6,
+    height=3, at=(21.5, 20.7, 20.8), direction=(0, 1, 0), op="cut", body="driver_tab"); model.cylinder("tab_washer_cyl", radius=2.6,
+    height=1.6, at=(21.5, 19.8, 20.8), direction=(0, 1, 0), op="new", body="tab_washer") and result = model.result(). Use
+    exactly these numbers; no other features. Volume should be 8389.2396 mm3, 4 solids, bounds X 0.0000 to 43.0000, Y 0.0000
+    to 43.0000, Z 0.0000 to 26.6000, with 6 CYLINDER and 44 PLANE faces; read them from the build.'
+- prompt: 'Add the three screw terminal blocks (wire windows and screw bores cut from each block only), the seven slotted
+    terminal screws (each a radius 1.4 cylinder with a slot box cut from that screw only), two capacitors with top recesses
+    and their two top discs, each a separate new body (do not combine): model.box("terminal_block_3_body", 15.24, 7.6, 10,
+    at=(3.5, 0.5, 1.6), centered=False, op="new", body="terminal_block_3"); model.box("terminal_block_3_window_1", 3.5, 4.9,
+    3.5, at=(4.29, 0, 3.1), centered=False, op="cut", body="terminal_block_3"); model.box("terminal_block_3_window_2", 3.5,
+    4.9, 3.5, at=(9.37, 0, 3.1), centered=False, op="cut", body="terminal_block_3"); model.box("terminal_block_3_window_3",
+    3.5, 4.9, 3.5, at=(14.45, 0, 3.1), centered=False, op="cut", body="terminal_block_3"); model.cylinder("terminal_block_3_bore_1",
+    radius=1.5, height=4, at=(6.04, 5.1, 8.6), direction=(0, 0, 1), op="cut", body="terminal_block_3"); model.cylinder("terminal_block_3_bore_2",
+    radius=1.5, height=4, at=(11.12, 5.1, 8.6), direction=(0, 0, 1), op="cut", body="terminal_block_3"); model.cylinder("terminal_block_3_bore_3",
+    radius=1.5, height=4, at=(16.2, 5.1, 8.6), direction=(0, 0, 1), op="cut", body="terminal_block_3"); model.box("terminal_block_2_left_body",
+    7.6, 10.16, 10, at=(0.5, 13, 1.6), centered=False, op="new", body="terminal_block_2_left"); model.box("terminal_block_2_left_window_1",
+    4.9, 3.5, 3.5, at=(0, 13.79, 3.1), centered=False, op="cut", body="terminal_block_2_left"); model.box("terminal_block_2_left_window_2",
+    4.9, 3.5, 3.5, at=(0, 18.87, 3.1), centered=False, op="cut", body="terminal_block_2_left"); model.cylinder("terminal_block_2_left_bore_1",
+    radius=1.5, height=4, at=(5.1, 15.54, 8.6), direction=(0, 0, 1), op="cut", body="terminal_block_2_left"); model.cylinder("terminal_block_2_left_bore_2",
+    radius=1.5, height=4, at=(5.1, 20.62, 8.6), direction=(0, 0, 1), op="cut", body="terminal_block_2_left"); model.box("terminal_block_2_right_body",
+    7.6, 10.16, 10, at=(34.9, 13, 1.6), centered=False, op="new", body="terminal_block_2_right"); model.box("terminal_block_2_right_window_1",
+    4.9, 3.5, 3.5, at=(38.1, 13.79, 3.1), centered=False, op="cut", body="terminal_block_2_right"); model.box("terminal_block_2_right_window_2",
+    4.9, 3.5, 3.5, at=(38.1, 18.87, 3.1), centered=False, op="cut", body="terminal_block_2_right"); model.cylinder("terminal_block_2_right_bore_1",
+    radius=1.5, height=4, at=(37.9, 15.54, 8.6), direction=(0, 0, 1), op="cut", body="terminal_block_2_right"); model.cylinder("terminal_block_2_right_bore_2",
+    radius=1.5, height=4, at=(37.9, 20.62, 8.6), direction=(0, 0, 1), op="cut", body="terminal_block_2_right"); model.cylinder("capacitor_1_can",
+    radius=4, height=10.7, at=(13, 13.5, 1.9), direction=(0, 0, 1), op="new", body="capacitor_1"); model.cylinder("capacitor_1_recess",
+    radius=3.4, height=1, at=(13, 13.5, 12.3), direction=(0, 0, 1), op="cut", body="capacitor_1"); model.cylinder("capacitor_disc_1_cyl",
+    radius=3.4, height=0.1, at=(13, 13.5, 12.3), direction=(0, 0, 1), op="new", body="capacitor_disc_1"); model.cylinder("capacitor_2_can",
+    radius=4, height=10.7, at=(30, 13.5, 1.9), direction=(0, 0, 1), op="new", body="capacitor_2"); model.cylinder("capacitor_2_recess",
+    radius=3.4, height=1, at=(30, 13.5, 12.3), direction=(0, 0, 1), op="cut", body="capacitor_2"); model.cylinder("capacitor_disc_2_cyl",
+    radius=3.4, height=0.1, at=(30, 13.5, 12.3), direction=(0, 0, 1), op="new", body="capacitor_disc_2"); model.cylinder("terminal_screw_1_head",
+    radius=1.4, height=3, at=(6.04, 5.1, 8.1), direction=(0, 0, 1), op="new", body="terminal_screw_1"); model.box("terminal_screw_1_slot",
+    4, 0.4, 1, at=(4.04, 4.9, 10.6), centered=False, op="cut", body="terminal_screw_1"); model.cylinder("terminal_screw_2_head",
+    radius=1.4, height=3, at=(11.12, 5.1, 8.1), direction=(0, 0, 1), op="new", body="terminal_screw_2"); model.box("terminal_screw_2_slot",
+    4, 0.4, 1, at=(9.12, 4.9, 10.6), centered=False, op="cut", body="terminal_screw_2"); model.cylinder("terminal_screw_3_head",
+    radius=1.4, height=3, at=(16.2, 5.1, 8.1), direction=(0, 0, 1), op="new", body="terminal_screw_3"); model.box("terminal_screw_3_slot",
+    4, 0.4, 1, at=(14.2, 4.9, 10.6), centered=False, op="cut", body="terminal_screw_3"); model.cylinder("terminal_screw_4_head",
+    radius=1.4, height=3, at=(5.1, 20.62, 8.1), direction=(0, 0, 1), op="new", body="terminal_screw_4"); model.box("terminal_screw_4_slot",
+    0.4, 4, 1, at=(4.9, 18.62, 10.6), centered=False, op="cut", body="terminal_screw_4"); model.cylinder("terminal_screw_5_head",
+    radius=1.4, height=3, at=(5.1, 15.54, 8.1), direction=(0, 0, 1), op="new", body="terminal_screw_5"); model.box("terminal_screw_5_slot",
+    0.4, 4, 1, at=(4.9, 13.54, 10.6), centered=False, op="cut", body="terminal_screw_5"); model.cylinder("terminal_screw_6_head",
+    radius=1.4, height=3, at=(37.9, 15.54, 8.1), direction=(0, 0, 1), op="new", body="terminal_screw_6"); model.box("terminal_screw_6_slot",
+    0.4, 4, 1, at=(37.7, 13.54, 10.6), centered=False, op="cut", body="terminal_screw_6"); model.cylinder("terminal_screw_7_head",
+    radius=1.4, height=3, at=(37.9, 20.62, 8.1), direction=(0, 0, 1), op="new", body="terminal_screw_7"); model.box("terminal_screw_7_slot",
+    0.4, 4, 1, at=(37.7, 18.62, 10.6), centered=False, op="cut", body="terminal_screw_7"). Use exactly these numbers; no other
+    features. Volume should be 11752.6153 mm3, 18 solids, with 26 CYLINDER and 156 PLANE faces; read them from the build.'
+- prompt: 'Add these 20 small parts (chips, pins, jumpers, resistors, LEDs and connector housings) as separate new boxes,
+    each its own body named as given (do not combine): model.box("part_1", 20, 5, 10.7, at=(11.5, 18, 6.6), centered=False,
+    op="new", body="part_1"); model.box("part_2", 0.5, 0.4, 6.7, at=(12.36, 20.5, 0), centered=False, op="new", body="part_2");
+    model.box("part_3", 0.5, 0.4, 6.7, at=(13.63, 18.5, 0), centered=False, op="new", body="part_3"); model.box("part_4",
+    0.5, 0.4, 6.7, at=(14.9, 20.5, 0), centered=False, op="new", body="part_4"); model.box("part_5", 0.5, 0.4, 6.7, at=(16.17,
+    18.5, 0), centered=False, op="new", body="part_5"); model.box("part_6", 0.5, 0.4, 6.7, at=(17.44, 20.5, 0), centered=False,
+    op="new", body="part_6"); model.box("part_7", 0.5, 0.4, 6.7, at=(18.71, 18.5, 0), centered=False, op="new", body="part_7");
+    model.box("part_8", 0.5, 0.4, 6.7, at=(19.98, 20.5, 0), centered=False, op="new", body="part_8"); model.box("part_9",
+    0.5, 0.4, 6.7, at=(21.25, 18.5, 0), centered=False, op="new", body="part_9"); model.box("part_10", 0.5, 0.4, 6.7, at=(22.52,
+    20.5, 0), centered=False, op="new", body="part_10"); model.box("part_11", 0.5, 0.4, 6.7, at=(23.79, 18.5, 0), centered=False,
+    op="new", body="part_11"); model.box("part_12", 0.5, 0.4, 6.7, at=(25.06, 20.5, 0), centered=False, op="new", body="part_12");
+    model.box("part_13", 0.5, 0.4, 6.7, at=(26.33, 18.5, 0), centered=False, op="new", body="part_13"); model.box("part_14",
+    0.5, 0.4, 6.7, at=(27.6, 20.5, 0), centered=False, op="new", body="part_14"); model.box("part_15", 0.5, 0.4, 6.7, at=(28.87,
+    18.5, 0), centered=False, op="new", body="part_15"); model.box("part_16", 0.5, 0.4, 6.7, at=(30.14, 20.5, 0), centered=False,
+    op="new", body="part_16"); model.box("part_17", 15.24, 2.54, 2.5, at=(20.73, 2.73, 1.6), centered=False, op="new", body="part_17");
+    model.box("part_18", 0.64, 0.64, 14.5, at=(21.68, 3.68, -1.4), centered=False, op="new", body="part_18"); model.box("part_19",
+    0.64, 0.64, 14.5, at=(24.22, 3.68, -1.4), centered=False, op="new", body="part_19"); model.box("part_20", 0.64, 0.64,
+    14.5, at=(26.76, 3.68, -1.4), centered=False, op="new", body="part_20"). Use exactly these numbers; no other features.
+    Volume should be 12957.3069 mm3, 38 solids, with 26 CYLINDER and 276 PLANE faces; read them from the build.'
+- prompt: 'Add these 20 small parts (chips, pins, jumpers, resistors, LEDs and connector housings) as separate new boxes,
+    each its own body named as given (do not combine): model.box("part_21", 0.64, 0.64, 14.5, at=(29.3, 3.68, -1.4), centered=False,
+    op="new", body="part_21"); model.box("part_22", 0.64, 0.64, 14.5, at=(31.84, 3.68, -1.4), centered=False, op="new", body="part_22");
+    model.box("part_23", 0.64, 0.64, 14.5, at=(34.38, 3.68, -1.4), centered=False, op="new", body="part_23"); model.box("part_24",
+    2.54, 2.54, 2.5, at=(20.73, 5.27, 1.6), centered=False, op="new", body="part_24"); model.box("part_25", 0.64, 0.64, 14.5,
+    at=(21.68, 6.22, -1.4), centered=False, op="new", body="part_25"); model.box("part_26", 2.54, 2.54, 2.5, at=(33.43, 5.27,
+    1.6), centered=False, op="new", body="part_26"); model.box("part_27", 0.64, 0.64, 14.5, at=(34.38, 6.22, -1.4), centered=False,
+    op="new", body="part_27"); model.box("part_28", 2.54, 5.08, 6, at=(20.73, 2.73, 4.1), centered=False, op="new", body="part_28");
+    model.box("part_29", 2.54, 5.08, 6, at=(33.43, 2.73, 4.1), centered=False, op="new", body="part_29"); model.box("part_30",
+    5.08, 2.54, 2.5, at=(1.73, 9.23, 1.6), centered=False, op="new", body="part_30"); model.box("part_31", 0.64, 0.64, 14.5,
+    at=(2.68, 10.18, -1.4), centered=False, op="new", body="part_31"); model.box("part_32", 0.64, 0.64, 14.5, at=(5.22, 10.18,
+    -1.4), centered=False, op="new", body="part_32"); model.box("part_33", 5.08, 2.54, 6, at=(1.73, 9.23, 4.1), centered=False,
+    op="new", body="part_33"); model.box("part_34", 6.6, 6.1, 2.3, at=(18, 10, 1.6), centered=False, op="new", body="part_34");
+    model.box("part_35", 5.4, 1.2, 0.5, at=(18.6, 16.1, 1.6), centered=False, op="new", body="part_35"); model.box("part_36",
+    0.8, 1.4, 0.5, at=(18.9, 8.6, 1.6), centered=False, op="new", body="part_36"); model.box("part_37", 0.8, 1.4, 0.5, at=(23,
+    8.6, 1.6), centered=False, op="new", body="part_37"); model.box("part_38", 4.3, 2.6, 2, at=(3, 25, 1.6), centered=False,
+    op="new", body="part_38"); model.box("part_39", 0.6, 2.62, 2, at=(3.4, 24.99, 1.61), centered=False, op="new", body="part_39");
+    model.box("part_40", 4.3, 2.6, 2, at=(35.7, 25, 1.6), centered=False, op="new", body="part_40"). Use exactly these numbers;
+    no other features. Volume should be 13440.4769 mm3, 58 solids, with 26 CYLINDER and 396 PLANE faces; read them from the
+    build.'
+- prompt: 'Add these 18 small parts (chips, pins, jumpers, resistors, LEDs and connector housings) as separate new boxes,
+    each its own body named as given (do not combine): model.box("part_41", 0.6, 2.62, 2, at=(36.1, 24.99, 1.61), centered=False,
+    op="new", body="part_41"); model.box("part_42", 4.3, 2.6, 2, at=(3, 28.2, 1.6), centered=False, op="new", body="part_42");
+    model.box("part_43", 0.6, 2.62, 2, at=(3.4, 28.19, 1.61), centered=False, op="new", body="part_43"); model.box("part_44",
+    4.3, 2.6, 2, at=(35.7, 28.2, 1.6), centered=False, op="new", body="part_44"); model.box("part_45", 0.6, 2.62, 2, at=(36.1,
+    28.19, 1.61), centered=False, op="new", body="part_45"); model.box("part_46", 4.3, 2.6, 2, at=(3, 31.4, 1.6), centered=False,
+    op="new", body="part_46"); model.box("part_47", 0.6, 2.62, 2, at=(3.4, 31.39, 1.61), centered=False, op="new", body="part_47");
+    model.box("part_48", 4.3, 2.6, 2, at=(35.7, 31.4, 1.6), centered=False, op="new", body="part_48"); model.box("part_49",
+    0.6, 2.62, 2, at=(36.1, 31.39, 1.61), centered=False, op="new", body="part_49"); model.box("part_50", 4.3, 2.6, 2, at=(3,
+    34.6, 1.6), centered=False, op="new", body="part_50"); model.box("part_51", 0.6, 2.62, 2, at=(3.4, 34.59, 1.61), centered=False,
+    op="new", body="part_51"); model.box("part_52", 4.3, 2.6, 2, at=(35.7, 34.6, 1.6), centered=False, op="new", body="part_52");
+    model.box("part_53", 0.6, 2.62, 2, at=(36.1, 34.59, 1.61), centered=False, op="new", body="part_53"); model.box("part_54",
+    1.6, 0.8, 0.8, at=(36, 9, 1.6), centered=False, op="new", body="part_54"); model.box("part_55", 1.6, 0.8, 0.5, at=(36,
+    11, 1.6), centered=False, op="new", body="part_55"); model.box("part_56", 1.6, 0.8, 0.5, at=(38.5, 9, 1.6), centered=False,
+    op="new", body="part_56"); model.box("part_57", 1.6, 0.8, 0.5, at=(38.5, 11, 1.6), centered=False, op="new", body="part_57");
+    model.box("part_58", 2, 1.25, 0.9, at=(25.5, 8.3, 1.6), centered=False, op="new", body="part_58"). Use exactly these numbers;
+    no other features. Volume should be 13601.8389 mm3, 76 solids, with 26 CYLINDER and 504 PLANE faces; read them from the
+    build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build an L298N dual H-bridge motor driver module as 76 separate
+    solid bodies, in world coordinates (mm); every body is its own op="new" body with the body name given, never combined
+    with another. First the board "pcb" (box with four radius 1.6 corner holes cut from pcb only), the slotted heatsink "heatsink"
+    (block with six fin slots cut from heatsink only), the driver chip tab "driver_tab" (plate with a radius 1.6 hole along
+    Y cut from it only) and the washer "tab_washer": from steve import Model; model = Model(); model.box("pcb_board", 43,
+    43, 1.6, at=(0, 0, 0), centered=False, op="new", body="pcb"); model.cylinder("pcb_hole_1", radius=1.6, height=3.6, at=(3,
+    3, -1), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_hole_2", radius=1.6, height=3.6, at=(40, 3, -1),
+    direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_hole_3", radius=1.6, height=3.6, at=(3, 40, -1), direction=(0,
+    0, 1), op="cut", body="pcb"); model.cylinder("pcb_hole_4", radius=1.6, height=3.6, at=(40, 40, -1), direction=(0, 0, 1),
+    op="cut", body="pcb"); model.box("heatsink_block", 23, 16, 25, at=(10, 23, 1.6), centered=False, op="new", body="heatsink");
+    model.box("heatsink_slot_1", 2.2, 14, 24, at=(11.4, 26, 3.6), centered=False, op="cut", body="heatsink"); model.box("heatsink_slot_2",
+    2.2, 14, 24, at=(15, 26, 3.6), centered=False, op="cut", body="heatsink"); model.box("heatsink_slot_3", 2.2, 14, 24, at=(18.6,
+    26, 3.6), centered=False, op="cut", body="heatsink"); model.box("heatsink_slot_4", 2.2, 14, 24, at=(22.2, 26, 3.6), centered=False,
+    op="cut", body="heatsink"); model.box("heatsink_slot_5", 2.2, 14, 24, at=(25.8, 26, 3.6), centered=False, op="cut", body="heatsink");
+    model.box("heatsink_slot_6", 2.2, 14, 24, at=(29.4, 26, 3.6), centered=False, op="cut", body="heatsink"); model.box("driver_tab_plate",
+    20, 1.6, 6.5, at=(11.5, 21.4, 17.3), centered=False, op="new", body="driver_tab"); model.cylinder("driver_tab_hole", radius=1.6,
+    height=3, at=(21.5, 20.7, 20.8), direction=(0, 1, 0), op="cut", body="driver_tab"); model.cylinder("tab_washer_cyl", radius=2.6,
+    height=1.6, at=(21.5, 19.8, 20.8), direction=(0, 1, 0), op="new", body="tab_washer") and result = model.result(). Use
+    exactly these numbers; no other features. Volume should be 8389.2396 mm3, 4 solids, bounds X 0.0000 to 43.0000, Y 0.0000
+    to 43.0000, Z 0.0000 to 26.6000, with 6 CYLINDER and 44 PLANE faces; read them from the build.'
+  - 'Add the three screw terminal blocks (wire windows and screw bores cut from each block only), the seven slotted terminal
+    screws (each a radius 1.4 cylinder with a slot box cut from that screw only), two capacitors with top recesses and their
+    two top discs, each a separate new body (do not combine): model.box("terminal_block_3_body", 15.24, 7.6, 10, at=(3.5,
+    0.5, 1.6), centered=False, op="new", body="terminal_block_3"); model.box("terminal_block_3_window_1", 3.5, 4.9, 3.5, at=(4.29,
+    0, 3.1), centered=False, op="cut", body="terminal_block_3"); model.box("terminal_block_3_window_2", 3.5, 4.9, 3.5, at=(9.37,
+    0, 3.1), centered=False, op="cut", body="terminal_block_3"); model.box("terminal_block_3_window_3", 3.5, 4.9, 3.5, at=(14.45,
+    0, 3.1), centered=False, op="cut", body="terminal_block_3"); model.cylinder("terminal_block_3_bore_1", radius=1.5, height=4,
+    at=(6.04, 5.1, 8.6), direction=(0, 0, 1), op="cut", body="terminal_block_3"); model.cylinder("terminal_block_3_bore_2",
+    radius=1.5, height=4, at=(11.12, 5.1, 8.6), direction=(0, 0, 1), op="cut", body="terminal_block_3"); model.cylinder("terminal_block_3_bore_3",
+    radius=1.5, height=4, at=(16.2, 5.1, 8.6), direction=(0, 0, 1), op="cut", body="terminal_block_3"); model.box("terminal_block_2_left_body",
+    7.6, 10.16, 10, at=(0.5, 13, 1.6), centered=False, op="new", body="terminal_block_2_left"); model.box("terminal_block_2_left_window_1",
+    4.9, 3.5, 3.5, at=(0, 13.79, 3.1), centered=False, op="cut", body="terminal_block_2_left"); model.box("terminal_block_2_left_window_2",
+    4.9, 3.5, 3.5, at=(0, 18.87, 3.1), centered=False, op="cut", body="terminal_block_2_left"); model.cylinder("terminal_block_2_left_bore_1",
+    radius=1.5, height=4, at=(5.1, 15.54, 8.6), direction=(0, 0, 1), op="cut", body="terminal_block_2_left"); model.cylinder("terminal_block_2_left_bore_2",
+    radius=1.5, height=4, at=(5.1, 20.62, 8.6), direction=(0, 0, 1), op="cut", body="terminal_block_2_left"); model.box("terminal_block_2_right_body",
+    7.6, 10.16, 10, at=(34.9, 13, 1.6), centered=False, op="new", body="terminal_block_2_right"); model.box("terminal_block_2_right_window_1",
+    4.9, 3.5, 3.5, at=(38.1, 13.79, 3.1), centered=False, op="cut", body="terminal_block_2_right"); model.box("terminal_block_2_right_window_2",
+    4.9, 3.5, 3.5, at=(38.1, 18.87, 3.1), centered=False, op="cut", body="terminal_block_2_right"); model.cylinder("terminal_block_2_right_bore_1",
+    radius=1.5, height=4, at=(37.9, 15.54, 8.6), direction=(0, 0, 1), op="cut", body="terminal_block_2_right"); model.cylinder("terminal_block_2_right_bore_2",
+    radius=1.5, height=4, at=(37.9, 20.62, 8.6), direction=(0, 0, 1), op="cut", body="terminal_block_2_right"); model.cylinder("capacitor_1_can",
+    radius=4, height=10.7, at=(13, 13.5, 1.9), direction=(0, 0, 1), op="new", body="capacitor_1"); model.cylinder("capacitor_1_recess",
+    radius=3.4, height=1, at=(13, 13.5, 12.3), direction=(0, 0, 1), op="cut", body="capacitor_1"); model.cylinder("capacitor_disc_1_cyl",
+    radius=3.4, height=0.1, at=(13, 13.5, 12.3), direction=(0, 0, 1), op="new", body="capacitor_disc_1"); model.cylinder("capacitor_2_can",
+    radius=4, height=10.7, at=(30, 13.5, 1.9), direction=(0, 0, 1), op="new", body="capacitor_2"); model.cylinder("capacitor_2_recess",
+    radius=3.4, height=1, at=(30, 13.5, 12.3), direction=(0, 0, 1), op="cut", body="capacitor_2"); model.cylinder("capacitor_disc_2_cyl",
+    radius=3.4, height=0.1, at=(30, 13.5, 12.3), direction=(0, 0, 1), op="new", body="capacitor_disc_2"); model.cylinder("terminal_screw_1_head",
+    radius=1.4, height=3, at=(6.04, 5.1, 8.1), direction=(0, 0, 1), op="new", body="terminal_screw_1"); model.box("terminal_screw_1_slot",
+    4, 0.4, 1, at=(4.04, 4.9, 10.6), centered=False, op="cut", body="terminal_screw_1"); model.cylinder("terminal_screw_2_head",
+    radius=1.4, height=3, at=(11.12, 5.1, 8.1), direction=(0, 0, 1), op="new", body="terminal_screw_2"); model.box("terminal_screw_2_slot",
+    4, 0.4, 1, at=(9.12, 4.9, 10.6), centered=False, op="cut", body="terminal_screw_2"); model.cylinder("terminal_screw_3_head",
+    radius=1.4, height=3, at=(16.2, 5.1, 8.1), direction=(0, 0, 1), op="new", body="terminal_screw_3"); model.box("terminal_screw_3_slot",
+    4, 0.4, 1, at=(14.2, 4.9, 10.6), centered=False, op="cut", body="terminal_screw_3"); model.cylinder("terminal_screw_4_head",
+    radius=1.4, height=3, at=(5.1, 20.62, 8.1), direction=(0, 0, 1), op="new", body="terminal_screw_4"); model.box("terminal_screw_4_slot",
+    0.4, 4, 1, at=(4.9, 18.62, 10.6), centered=False, op="cut", body="terminal_screw_4"); model.cylinder("terminal_screw_5_head",
+    radius=1.4, height=3, at=(5.1, 15.54, 8.1), direction=(0, 0, 1), op="new", body="terminal_screw_5"); model.box("terminal_screw_5_slot",
+    0.4, 4, 1, at=(4.9, 13.54, 10.6), centered=False, op="cut", body="terminal_screw_5"); model.cylinder("terminal_screw_6_head",
+    radius=1.4, height=3, at=(37.9, 15.54, 8.1), direction=(0, 0, 1), op="new", body="terminal_screw_6"); model.box("terminal_screw_6_slot",
+    0.4, 4, 1, at=(37.7, 13.54, 10.6), centered=False, op="cut", body="terminal_screw_6"); model.cylinder("terminal_screw_7_head",
+    radius=1.4, height=3, at=(37.9, 20.62, 8.1), direction=(0, 0, 1), op="new", body="terminal_screw_7"); model.box("terminal_screw_7_slot",
+    0.4, 4, 1, at=(37.7, 18.62, 10.6), centered=False, op="cut", body="terminal_screw_7"). Use exactly these numbers; no other
+    features. Volume should be 11752.6153 mm3, 18 solids, with 26 CYLINDER and 156 PLANE faces; read them from the build.'
+  - 'Add these 20 small parts (chips, pins, jumpers, resistors, LEDs and connector housings) as separate new boxes, each its
+    own body named as given (do not combine): model.box("part_1", 20, 5, 10.7, at=(11.5, 18, 6.6), centered=False, op="new",
+    body="part_1"); model.box("part_2", 0.5, 0.4, 6.7, at=(12.36, 20.5, 0), centered=False, op="new", body="part_2"); model.box("part_3",
+    0.5, 0.4, 6.7, at=(13.63, 18.5, 0), centered=False, op="new", body="part_3"); model.box("part_4", 0.5, 0.4, 6.7, at=(14.9,
+    20.5, 0), centered=False, op="new", body="part_4"); model.box("part_5", 0.5, 0.4, 6.7, at=(16.17, 18.5, 0), centered=False,
+    op="new", body="part_5"); model.box("part_6", 0.5, 0.4, 6.7, at=(17.44, 20.5, 0), centered=False, op="new", body="part_6");
+    model.box("part_7", 0.5, 0.4, 6.7, at=(18.71, 18.5, 0), centered=False, op="new", body="part_7"); model.box("part_8",
+    0.5, 0.4, 6.7, at=(19.98, 20.5, 0), centered=False, op="new", body="part_8"); model.box("part_9", 0.5, 0.4, 6.7, at=(21.25,
+    18.5, 0), centered=False, op="new", body="part_9"); model.box("part_10", 0.5, 0.4, 6.7, at=(22.52, 20.5, 0), centered=False,
+    op="new", body="part_10"); model.box("part_11", 0.5, 0.4, 6.7, at=(23.79, 18.5, 0), centered=False, op="new", body="part_11");
+    model.box("part_12", 0.5, 0.4, 6.7, at=(25.06, 20.5, 0), centered=False, op="new", body="part_12"); model.box("part_13",
+    0.5, 0.4, 6.7, at=(26.33, 18.5, 0), centered=False, op="new", body="part_13"); model.box("part_14", 0.5, 0.4, 6.7, at=(27.6,
+    20.5, 0), centered=False, op="new", body="part_14"); model.box("part_15", 0.5, 0.4, 6.7, at=(28.87, 18.5, 0), centered=False,
+    op="new", body="part_15"); model.box("part_16", 0.5, 0.4, 6.7, at=(30.14, 20.5, 0), centered=False, op="new", body="part_16");
+    model.box("part_17", 15.24, 2.54, 2.5, at=(20.73, 2.73, 1.6), centered=False, op="new", body="part_17"); model.box("part_18",
+    0.64, 0.64, 14.5, at=(21.68, 3.68, -1.4), centered=False, op="new", body="part_18"); model.box("part_19", 0.64, 0.64,
+    14.5, at=(24.22, 3.68, -1.4), centered=False, op="new", body="part_19"); model.box("part_20", 0.64, 0.64, 14.5, at=(26.76,
+    3.68, -1.4), centered=False, op="new", body="part_20"). Use exactly these numbers; no other features. Volume should be
+    12957.3069 mm3, 38 solids, with 26 CYLINDER and 276 PLANE faces; read them from the build.'
+  - 'Add these 20 small parts (chips, pins, jumpers, resistors, LEDs and connector housings) as separate new boxes, each its
+    own body named as given (do not combine): model.box("part_21", 0.64, 0.64, 14.5, at=(29.3, 3.68, -1.4), centered=False,
+    op="new", body="part_21"); model.box("part_22", 0.64, 0.64, 14.5, at=(31.84, 3.68, -1.4), centered=False, op="new", body="part_22");
+    model.box("part_23", 0.64, 0.64, 14.5, at=(34.38, 3.68, -1.4), centered=False, op="new", body="part_23"); model.box("part_24",
+    2.54, 2.54, 2.5, at=(20.73, 5.27, 1.6), centered=False, op="new", body="part_24"); model.box("part_25", 0.64, 0.64, 14.5,
+    at=(21.68, 6.22, -1.4), centered=False, op="new", body="part_25"); model.box("part_26", 2.54, 2.54, 2.5, at=(33.43, 5.27,
+    1.6), centered=False, op="new", body="part_26"); model.box("part_27", 0.64, 0.64, 14.5, at=(34.38, 6.22, -1.4), centered=False,
+    op="new", body="part_27"); model.box("part_28", 2.54, 5.08, 6, at=(20.73, 2.73, 4.1), centered=False, op="new", body="part_28");
+    model.box("part_29", 2.54, 5.08, 6, at=(33.43, 2.73, 4.1), centered=False, op="new", body="part_29"); model.box("part_30",
+    5.08, 2.54, 2.5, at=(1.73, 9.23, 1.6), centered=False, op="new", body="part_30"); model.box("part_31", 0.64, 0.64, 14.5,
+    at=(2.68, 10.18, -1.4), centered=False, op="new", body="part_31"); model.box("part_32", 0.64, 0.64, 14.5, at=(5.22, 10.18,
+    -1.4), centered=False, op="new", body="part_32"); model.box("part_33", 5.08, 2.54, 6, at=(1.73, 9.23, 4.1), centered=False,
+    op="new", body="part_33"); model.box("part_34", 6.6, 6.1, 2.3, at=(18, 10, 1.6), centered=False, op="new", body="part_34");
+    model.box("part_35", 5.4, 1.2, 0.5, at=(18.6, 16.1, 1.6), centered=False, op="new", body="part_35"); model.box("part_36",
+    0.8, 1.4, 0.5, at=(18.9, 8.6, 1.6), centered=False, op="new", body="part_36"); model.box("part_37", 0.8, 1.4, 0.5, at=(23,
+    8.6, 1.6), centered=False, op="new", body="part_37"); model.box("part_38", 4.3, 2.6, 2, at=(3, 25, 1.6), centered=False,
+    op="new", body="part_38"); model.box("part_39", 0.6, 2.62, 2, at=(3.4, 24.99, 1.61), centered=False, op="new", body="part_39");
+    model.box("part_40", 4.3, 2.6, 2, at=(35.7, 25, 1.6), centered=False, op="new", body="part_40"). Use exactly these numbers;
+    no other features. Volume should be 13440.4769 mm3, 58 solids, with 26 CYLINDER and 396 PLANE faces; read them from the
+    build.'
+  - 'Add these 18 small parts (chips, pins, jumpers, resistors, LEDs and connector housings) as separate new boxes, each its
+    own body named as given (do not combine): model.box("part_41", 0.6, 2.62, 2, at=(36.1, 24.99, 1.61), centered=False, op="new",
+    body="part_41"); model.box("part_42", 4.3, 2.6, 2, at=(3, 28.2, 1.6), centered=False, op="new", body="part_42"); model.box("part_43",
+    0.6, 2.62, 2, at=(3.4, 28.19, 1.61), centered=False, op="new", body="part_43"); model.box("part_44", 4.3, 2.6, 2, at=(35.7,
+    28.2, 1.6), centered=False, op="new", body="part_44"); model.box("part_45", 0.6, 2.62, 2, at=(36.1, 28.19, 1.61), centered=False,
+    op="new", body="part_45"); model.box("part_46", 4.3, 2.6, 2, at=(3, 31.4, 1.6), centered=False, op="new", body="part_46");
+    model.box("part_47", 0.6, 2.62, 2, at=(3.4, 31.39, 1.61), centered=False, op="new", body="part_47"); model.box("part_48",
+    4.3, 2.6, 2, at=(35.7, 31.4, 1.6), centered=False, op="new", body="part_48"); model.box("part_49", 0.6, 2.62, 2, at=(36.1,
+    31.39, 1.61), centered=False, op="new", body="part_49"); model.box("part_50", 4.3, 2.6, 2, at=(3, 34.6, 1.6), centered=False,
+    op="new", body="part_50"); model.box("part_51", 0.6, 2.62, 2, at=(3.4, 34.59, 1.61), centered=False, op="new", body="part_51");
+    model.box("part_52", 4.3, 2.6, 2, at=(35.7, 34.6, 1.6), centered=False, op="new", body="part_52"); model.box("part_53",
+    0.6, 2.62, 2, at=(36.1, 34.59, 1.61), centered=False, op="new", body="part_53"); model.box("part_54", 1.6, 0.8, 0.8, at=(36,
+    9, 1.6), centered=False, op="new", body="part_54"); model.box("part_55", 1.6, 0.8, 0.5, at=(36, 11, 1.6), centered=False,
+    op="new", body="part_55"); model.box("part_56", 1.6, 0.8, 0.5, at=(38.5, 9, 1.6), centered=False, op="new", body="part_56");
+    model.box("part_57", 1.6, 0.8, 0.5, at=(38.5, 11, 1.6), centered=False, op="new", body="part_57"); model.box("part_58",
+    2, 1.25, 0.9, at=(25.5, 8.3, 1.6), centered=False, op="new", body="part_58"). Use exactly these numbers; no other features.
+    Volume should be 13601.8389 mm3, 76 solids, with 26 CYLINDER and 504 PLANE faces; read them from the build.'
