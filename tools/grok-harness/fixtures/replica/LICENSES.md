@@ -116,5 +116,7 @@ Only the STEP geometry was used; no FCStd or other feature-tree files were opene
 | 109_nema17_stepper_47mm.step (sha256 996781e9f418f679b19151cf6b7414298053b84f59e6c7636fa95779228e1194) | Electrical Parts/Motors/Stepper/NEMA/Old/NEMA-17_Stepper_Motor_47mm.step | Charles Fox | 2026-12-11 |
 | 110_dc_motor_6v_servo.step (sha256 ea927ac2bf1b2cfdde57368e0da4880f1c6cd74139a5ce943b347e75e88c2bc0) | Electrical Parts/Motors/DC motor/Motors/Motor-CC-6V-Servo.step | Charles Fox | 2026-12-11 |
 | 111_connector_housing_2p.step (sha256 843b8286017bc0074e8b9e6f9ecd670e9aa314ebed3b94dfd97e213498689f06) | Electronics Parts/Connectors/power-connectors/housing-2-54mm-2p.step | hasecilu | 2026-12-11 |
+| 112_pm16_50_cylinder.step (sha256 b0489489157997c635128bc027489270bf4dd4460e2c4346c3c6a40d161932fc) | Electro-pneumatic/Cylinders/PM-16-50-CYLINDER.STEP | berserkdesign | 2026-12-11 |
+| 113_pm8_50_cylinder.step (sha256 1c3dbf59c5df984158f6f22c2a6d6d049bfe1ab1a512e87f4af9df551092ee0b) | Electro-pneumatic/Cylinders/PM-8-50-CYLINDER.STEP | berserkdesign | 2026-12-11 |
 
 Author = the account that first committed that STEP file to FreeCAD-library (GitHub commit history). Where the part's directory README names a different creator (the cement mixer truck parts, models 67-81: Martijn Cramer), both are credited.

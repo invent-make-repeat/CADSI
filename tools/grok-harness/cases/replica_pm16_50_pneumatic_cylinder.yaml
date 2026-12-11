@@ -1,0 +1,138 @@
+id: replica_pm16_50_pneumatic_cylinder
+title: PM 16 x 50 pneumatic cylinder (barrel, two machined end caps with grooves and 60 degree port chamfers, piston rod with
+  ramped flats)
+prompt: 'Start a new part and replace the placeholder completely. Build a 16 mm bore, 50 mm stroke pneumatic cylinder as four
+  separate solid bodies, axis along +X, in world coordinates (mm). First the barrel tube: on the XY plane (sketch x = world
+  X, sketch y = radius from the X axis) the rectangle profile as one closed polyline, revolved 360 degrees about X with op="new",
+  body="barrel"; then the rear end cap: its closed half-profile as one polyline (cones are drawn as straight segments), revolved
+  360 degrees about X with op="new", body="cap_rear" (touching the barrel, do not combine): from steve import Model; model
+  = Model(); with model.sketch("barrel_sk", on="XY") as s:; s.polyline("barrel_profile", [(28.5, 8), (110.5, 8), (110.5, 8.635),
+  (28.5, 8.635)], closed=True); model.revolve("barrel", "barrel_sk", axis="X", angle=360, op="new", body="barrel"); with model.sketch("cap_rear_sk",
+  on="XY") as s:; s.polyline("cap_rear_profile", [(0, 0), (0, 7.7113248654), (0.5, 8), (13.807179677, 8), (14.5, 6.8), (14.5,
+  6.65), (16.5, 6.65), (16.5, 7.8845299462), (16.7, 8), (18, 8), (18, 9.5), (27, 9.5), (27, 8.5), (28.5, 8.5), (28.5, 8.1),
+  (34, 8.1), (34, 0)], closed=True); model.revolve("cap_rear", "cap_rear_sk", axis="X", angle=360, op="new", body="cap_rear")
+  and result = model.result(). Use exactly these numbers; no other features. Volume should be 10217.9241 mm3, 2 solids, bounds
+  X 0.0000 to 110.5000, Y -9.5000 to 9.5000, Z -9.5000 to 9.5000, with 3 CONE and 8 CYLINDER and 9 PLANE faces; read them
+  from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Electro-pneumatic/Cylinders/PM-16-50-CYLINDER.STEP,
+  first committed by berserkdesign; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 112_pm16_50_cylinder.step
+  sha256: b0489489157997c635128bc027489270bf4dd4460e2c4346c3c6a40d161932fc
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Electro-pneumatic/Cylinders/PM-16-50-CYLINDER.STEP
+  author: berserkdesign
+reference: fixtures/replica/refs/112_pm16_50_cylinder.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a 16 mm bore, 50 mm stroke pneumatic cylinder as
+    four separate solid bodies, axis along +X, in world coordinates (mm). First the barrel tube: on the XY plane (sketch x
+    = world X, sketch y = radius from the X axis) the rectangle profile as one closed polyline, revolved 360 degrees about
+    X with op="new", body="barrel"; then the rear end cap: its closed half-profile as one polyline (cones are drawn as straight
+    segments), revolved 360 degrees about X with op="new", body="cap_rear" (touching the barrel, do not combine): from steve
+    import Model; model = Model(); with model.sketch("barrel_sk", on="XY") as s:; s.polyline("barrel_profile", [(28.5, 8),
+    (110.5, 8), (110.5, 8.635), (28.5, 8.635)], closed=True); model.revolve("barrel", "barrel_sk", axis="X", angle=360, op="new",
+    body="barrel"); with model.sketch("cap_rear_sk", on="XY") as s:; s.polyline("cap_rear_profile", [(0, 0), (0, 7.7113248654),
+    (0.5, 8), (13.807179677, 8), (14.5, 6.8), (14.5, 6.65), (16.5, 6.65), (16.5, 7.8845299462), (16.7, 8), (18, 8), (18, 9.5),
+    (27, 9.5), (27, 8.5), (28.5, 8.5), (28.5, 8.1), (34, 8.1), (34, 0)], closed=True); model.revolve("cap_rear", "cap_rear_sk",
+    axis="X", angle=360, op="new", body="cap_rear") and result = model.result(). Use exactly these numbers; no other features.
+    Volume should be 10217.9241 mm3, 2 solids, bounds X 0.0000 to 110.5000, Y -9.5000 to 9.5000, Z -9.5000 to 9.5000, with
+    3 CONE and 8 CYLINDER and 9 PLANE faces; read them from the build.'
+- prompt: 'Machine the rear cap, all cuts from cap_rear only: two wrench flats, boxes 23.2 x 30 x 10 with their lowest corners
+    at (-1, -15, 6) and (-1, -15, -16) (centered=False, X -1 to 22.2); the port flat, a box 40 x 10 x 30 with its lowest corner
+    at (-1, 8.5, -15) (centered=False, Y 8.5 to 18.5); the flat-bottomed blind port, a radius 2.15 cylinder at (23, -1.5,
+    0) along (0, 1, 0), height 15, with its 60 degree chamfer, a cone of radius1 2.65 and radius2 2.15, height 0.2886751346,
+    at (23, 8.5, 0) along (0, -1, 0); the cross hole, a radius 3 cylinder at (13.2, 0, -10) along (0, 0, 1), height 20 (no
+    chamfers): model.box("wrench_flat_top", 23.2, 30, 10, at=(-1, -15, 6), centered=False, op="cut", body="cap_rear"); model.box("wrench_flat_bottom",
+    23.2, 30, 10, at=(-1, -15, -16), centered=False, op="cut", body="cap_rear"); model.box("rear_port_flat", 40, 10, 30, at=(-1,
+    8.5, -15), centered=False, op="cut", body="cap_rear"); model.cylinder("rear_port", radius=2.15, height=15, at=(23, -1.5,
+    0), direction=(0, 1, 0), op="cut", body="cap_rear"); model.cone("rear_port_chamfer", radius1=2.65, radius2=2.15, height=0.2886751346,
+    at=(23, 8.5, 0), direction=(0, -1, 0), op="cut", body="cap_rear"); model.cylinder("cross_hole", radius=3, height=20, at=(13.2,
+    0, -10), direction=(0, 0, 1), op="cut", body="cap_rear"). Use exactly these numbers; no other features. Volume should
+    be 8915.4933 mm3, 2 solids, with 7 CONE and 13 CYLINDER and 18 PLANE faces; read them from the build.'
+- prompt: 'Add the front (rod) end cap as a new body: on the XY plane (sketch x = world X, sketch y = radius) its closed half-profile
+    with the radius 3 rod bore and its 45 degree bore chamfer as one polyline, revolved 360 degrees about X with op="new",
+    body="cap_front" (touching the barrel, do not combine); then cut from cap_front only the port flat, a box 15 x 10 x 30
+    with its lowest corner at (110, 8.5, -15) (centered=False), and the port, a radius 2.15 cylinder at (116, 0, 0) along
+    (0, 1, 0), height 15, with its chamfer cone of radius1 2.65 and radius2 2.15, height 0.2886751346, at (116, 8.5, 0) along
+    (0, -1, 0): with model.sketch("cap_front_sk", on="XY") as s:; s.polyline("cap_front_profile", [(105, 3), (105, 8.1), (110.5,
+    8.1), (110.5, 8.5), (112, 8.5), (112, 9.3), (112.2, 9.5), (120.8, 9.5), (121, 9.3), (121, 8), (122.3, 8), (122.5, 7.8845299462),
+    (122.5, 6.65), (124.5, 6.65), (124.5, 6.8), (125.192820323, 8), (138.5, 8), (139, 7.5), (139, 3.5), (138.5, 3)], closed=True);
+    model.revolve("cap_front", "cap_front_sk", axis="X", angle=360, op="new", body="cap_front"); model.box("front_port_flat",
+    15, 10, 30, at=(110, 8.5, -15), centered=False, op="cut", body="cap_front"); model.cylinder("front_port", radius=2.15,
+    height=15, at=(116, 0, 0), direction=(0, 1, 0), op="cut", body="cap_front"); model.cone("front_port_chamfer", radius1=2.65,
+    radius2=2.15, height=0.2886751346, at=(116, 8.5, 0), direction=(0, -1, 0), op="cut", body="cap_front"). Use exactly these
+    numbers; no other features. Volume should be 15308.3920 mm3, 3 solids, with 14 CONE and 21 CYLINDER and 26 PLANE faces;
+    read them from the build.'
+- prompt: 'Add the piston and rod as one new body: on the XY plane (sketch x = world X, sketch y = radius) its closed half-profile
+    as one polyline, revolved 360 degrees about X with op="new", body="rod" (touching the caps and barrel, do not combine);
+    then cut the two wrench flats at the rod end from rod only: on the XZ plane (sketch x = world X, sketch y = world Z) two
+    closed polylines, extruded 20 with both=True (Y -10 to 10) as cuts on rod: with model.sketch("rod_sk", on="XY") as s:;
+    s.polyline("rod_profile", [(34, 0), (34, 8), (55, 8), (55, 3), (140, 3), (140, 2.98), (142.1345446129, 2.98), (143, 2.665),
+    (143.335, 3), (158.5, 3), (159, 2.5), (159, 0)], closed=True); model.revolve("rod", "rod_sk", axis="X", angle=360, op="new",
+    body="rod"); with model.sketch("rod_flats_sk", on="XZ") as s:; s.polyline("rod_flat_top", [(140, 2.98), (140.5, 2.5),
+    (143, 2.5), (143, 4), (140, 4)], closed=True); s.polyline("rod_flat_bottom", [(140, -2.98), (140, -4), (143, -4), (143,
+    -2.5), (140.5, -2.5)], closed=True); model.extrude("rod_flats", "rod_flats_sk", distance=20, both=True, op="cut", body="rod").
+    Use exactly these numbers; no other features. Volume should be 22459.4917 mm3, 4 solids, with 18 CONE and 26 CYLINDER
+    and 36 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a 16 mm bore, 50 mm stroke pneumatic cylinder as four
+    separate solid bodies, axis along +X, in world coordinates (mm). First the barrel tube: on the XY plane (sketch x = world
+    X, sketch y = radius from the X axis) the rectangle profile as one closed polyline, revolved 360 degrees about X with
+    op="new", body="barrel"; then the rear end cap: its closed half-profile as one polyline (cones are drawn as straight segments),
+    revolved 360 degrees about X with op="new", body="cap_rear" (touching the barrel, do not combine): from steve import Model;
+    model = Model(); with model.sketch("barrel_sk", on="XY") as s:; s.polyline("barrel_profile", [(28.5, 8), (110.5, 8), (110.5,
+    8.635), (28.5, 8.635)], closed=True); model.revolve("barrel", "barrel_sk", axis="X", angle=360, op="new", body="barrel");
+    with model.sketch("cap_rear_sk", on="XY") as s:; s.polyline("cap_rear_profile", [(0, 0), (0, 7.7113248654), (0.5, 8),
+    (13.807179677, 8), (14.5, 6.8), (14.5, 6.65), (16.5, 6.65), (16.5, 7.8845299462), (16.7, 8), (18, 8), (18, 9.5), (27,
+    9.5), (27, 8.5), (28.5, 8.5), (28.5, 8.1), (34, 8.1), (34, 0)], closed=True); model.revolve("cap_rear", "cap_rear_sk",
+    axis="X", angle=360, op="new", body="cap_rear") and result = model.result(). Use exactly these numbers; no other features.
+    Volume should be 10217.9241 mm3, 2 solids, bounds X 0.0000 to 110.5000, Y -9.5000 to 9.5000, Z -9.5000 to 9.5000, with
+    3 CONE and 8 CYLINDER and 9 PLANE faces; read them from the build.'
+  - 'Machine the rear cap, all cuts from cap_rear only: two wrench flats, boxes 23.2 x 30 x 10 with their lowest corners at
+    (-1, -15, 6) and (-1, -15, -16) (centered=False, X -1 to 22.2); the port flat, a box 40 x 10 x 30 with its lowest corner
+    at (-1, 8.5, -15) (centered=False, Y 8.5 to 18.5); the flat-bottomed blind port, a radius 2.15 cylinder at (23, -1.5,
+    0) along (0, 1, 0), height 15, with its 60 degree chamfer, a cone of radius1 2.65 and radius2 2.15, height 0.2886751346,
+    at (23, 8.5, 0) along (0, -1, 0); the cross hole, a radius 3 cylinder at (13.2, 0, -10) along (0, 0, 1), height 20 (no
+    chamfers): model.box("wrench_flat_top", 23.2, 30, 10, at=(-1, -15, 6), centered=False, op="cut", body="cap_rear"); model.box("wrench_flat_bottom",
+    23.2, 30, 10, at=(-1, -15, -16), centered=False, op="cut", body="cap_rear"); model.box("rear_port_flat", 40, 10, 30, at=(-1,
+    8.5, -15), centered=False, op="cut", body="cap_rear"); model.cylinder("rear_port", radius=2.15, height=15, at=(23, -1.5,
+    0), direction=(0, 1, 0), op="cut", body="cap_rear"); model.cone("rear_port_chamfer", radius1=2.65, radius2=2.15, height=0.2886751346,
+    at=(23, 8.5, 0), direction=(0, -1, 0), op="cut", body="cap_rear"); model.cylinder("cross_hole", radius=3, height=20, at=(13.2,
+    0, -10), direction=(0, 0, 1), op="cut", body="cap_rear"). Use exactly these numbers; no other features. Volume should
+    be 8915.4933 mm3, 2 solids, with 7 CONE and 13 CYLINDER and 18 PLANE faces; read them from the build.'
+  - 'Add the front (rod) end cap as a new body: on the XY plane (sketch x = world X, sketch y = radius) its closed half-profile
+    with the radius 3 rod bore and its 45 degree bore chamfer as one polyline, revolved 360 degrees about X with op="new",
+    body="cap_front" (touching the barrel, do not combine); then cut from cap_front only the port flat, a box 15 x 10 x 30
+    with its lowest corner at (110, 8.5, -15) (centered=False), and the port, a radius 2.15 cylinder at (116, 0, 0) along
+    (0, 1, 0), height 15, with its chamfer cone of radius1 2.65 and radius2 2.15, height 0.2886751346, at (116, 8.5, 0) along
+    (0, -1, 0): with model.sketch("cap_front_sk", on="XY") as s:; s.polyline("cap_front_profile", [(105, 3), (105, 8.1), (110.5,
+    8.1), (110.5, 8.5), (112, 8.5), (112, 9.3), (112.2, 9.5), (120.8, 9.5), (121, 9.3), (121, 8), (122.3, 8), (122.5, 7.8845299462),
+    (122.5, 6.65), (124.5, 6.65), (124.5, 6.8), (125.192820323, 8), (138.5, 8), (139, 7.5), (139, 3.5), (138.5, 3)], closed=True);
+    model.revolve("cap_front", "cap_front_sk", axis="X", angle=360, op="new", body="cap_front"); model.box("front_port_flat",
+    15, 10, 30, at=(110, 8.5, -15), centered=False, op="cut", body="cap_front"); model.cylinder("front_port", radius=2.15,
+    height=15, at=(116, 0, 0), direction=(0, 1, 0), op="cut", body="cap_front"); model.cone("front_port_chamfer", radius1=2.65,
+    radius2=2.15, height=0.2886751346, at=(116, 8.5, 0), direction=(0, -1, 0), op="cut", body="cap_front"). Use exactly these
+    numbers; no other features. Volume should be 15308.3920 mm3, 3 solids, with 14 CONE and 21 CYLINDER and 26 PLANE faces;
+    read them from the build.'
+  - 'Add the piston and rod as one new body: on the XY plane (sketch x = world X, sketch y = radius) its closed half-profile
+    as one polyline, revolved 360 degrees about X with op="new", body="rod" (touching the caps and barrel, do not combine);
+    then cut the two wrench flats at the rod end from rod only: on the XZ plane (sketch x = world X, sketch y = world Z) two
+    closed polylines, extruded 20 with both=True (Y -10 to 10) as cuts on rod: with model.sketch("rod_sk", on="XY") as s:;
+    s.polyline("rod_profile", [(34, 0), (34, 8), (55, 8), (55, 3), (140, 3), (140, 2.98), (142.1345446129, 2.98), (143, 2.665),
+    (143.335, 3), (158.5, 3), (159, 2.5), (159, 0)], closed=True); model.revolve("rod", "rod_sk", axis="X", angle=360, op="new",
+    body="rod"); with model.sketch("rod_flats_sk", on="XZ") as s:; s.polyline("rod_flat_top", [(140, 2.98), (140.5, 2.5),
+    (143, 2.5), (143, 4), (140, 4)], closed=True); s.polyline("rod_flat_bottom", [(140, -2.98), (140, -4), (143, -4), (143,
+    -2.5), (140.5, -2.5)], closed=True); model.extrude("rod_flats", "rod_flats_sk", distance=20, both=True, op="cut", body="rod").
+    Use exactly these numbers; no other features. Volume should be 22459.4917 mm3, 4 solids, with 18 CONE and 26 CYLINDER
+    and 36 PLANE faces; read them from the build.'
