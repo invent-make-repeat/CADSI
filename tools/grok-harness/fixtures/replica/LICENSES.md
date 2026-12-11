@@ -126,5 +126,6 @@ Only the STEP geometry was used; no FCStd or other feature-tree files were opene
 | 119_dhb12_motor_driver.step (sha256 38b693833f2df73ad20c9b847e2e775398014a7919ee83b5f074089886a900ae) | Electrical Parts/Motor Drivers/DHB12/DHB12.stp | Charles Fox | 2026-12-11 |
 | 120_rj45_jack_leds.step (sha256 1c430c2abe7df54f29d923e5e92e44ced0508bc61c06973bae3b51f862ae8ed9) | Electronics Parts/Connectors/Ethernet-connectors/rj45-ethernet-PCB-with-leds.step | hasecilu | 2026-12-11 |
 | 121_l298n_motor_driver.step (sha256 85a25934934a49eaca09fd8db0e59b1eb5095bb3705ac0943f9bdb4e9be82af5) | Electrical Parts/Motor Drivers/L298N/L298N.step | Charles Fox | 2026-12-11 |
+| 122_esp32_devkit_v1.step (sha256 c58e2a1de15576d2d4560bbedc95aeec77d2db2c6172ff86b96b7f19a0a32e56) | Computing/SingleBoardComputers/ESP32/ESP32_DOIT_DevKit_v1/ESP32_DOIT_DevKit_V1.step | Charles Fox | 2026-12-11 |
 
 Author = the account that first committed that STEP file to FreeCAD-library (GitHub commit history). Where the part's directory README names a different creator (the cement mixer truck parts, models 67-81: Martijn Cramer), both are credited.

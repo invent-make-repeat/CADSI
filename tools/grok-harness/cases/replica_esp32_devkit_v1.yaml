@@ -1,0 +1,295 @@
+id: replica_esp32_devkit_v1
+title: ESP32 DOIT DevKit V1 board, 41 solids (PCB with rounded corners and thirty pin holes; a coincident square-cornered
+  board body with the same holes; module shield, antenna, chips, buttons, LEDs, USB connector and header pins as box parts)
+prompt: 'Start a new part and replace the placeholder completely. Build an ESP32 DOIT DevKit V1 board as 41 separate solid
+  bodies, in world coordinates (mm); every body is its own op="new" body with the body name given, never combined with another.
+  First the board "pcb": on the XY plane its 51.5 x 28.3 outline with four radius 3 corner rounds as lines and arcs, each
+  its own call (s.arc takes centre, radius, start angle, end angle in degrees, counter-clockwise), extruded 1.6 with op="new",
+  body="pcb", then thirty radius 0.5 pin holes (two rows of fifteen at 2.54 pitch) cut from pcb only: from steve import Model;
+  model = Model(); with model.sketch("pcb_sk", on="XY") as s:; s.line("pcb_e1", (3, 0), (48.5, 0)); s.arc("pcb_r1", (48.5,
+  3), 3, -90, 0); s.line("pcb_e2", (51.5, 3), (51.5, 25.3)); s.arc("pcb_r2", (48.5, 25.3), 3, 0, 90); s.line("pcb_e3", (48.5,
+  28.3), (3, 28.3)); s.arc("pcb_r3", (3, 25.3), 3, 90, 180); s.line("pcb_e4", (0, 25.3), (0, 3)); s.arc("pcb_r4", (3, 3),
+  3, 180, 270); model.extrude("pcb_board", "pcb_sk", distance=1.6, op="new", body="pcb"); model.cylinder("pcb_pin_hole_1",
+  radius=0.5, height=2.6, at=(7, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_2",
+  radius=0.5, height=2.6, at=(7, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_3",
+  radius=0.5, height=2.6, at=(9.54, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_4",
+  radius=0.5, height=2.6, at=(9.54, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_5",
+  radius=0.5, height=2.6, at=(12.08, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_6",
+  radius=0.5, height=2.6, at=(12.08, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_7",
+  radius=0.5, height=2.6, at=(14.62, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_8",
+  radius=0.5, height=2.6, at=(14.62, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_9",
+  radius=0.5, height=2.6, at=(17.16, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_10",
+  radius=0.5, height=2.6, at=(17.16, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_11",
+  radius=0.5, height=2.6, at=(19.7, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_12",
+  radius=0.5, height=2.6, at=(19.7, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_13",
+  radius=0.5, height=2.6, at=(22.24, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_14",
+  radius=0.5, height=2.6, at=(22.24, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_15",
+  radius=0.5, height=2.6, at=(24.78, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_16",
+  radius=0.5, height=2.6, at=(24.78, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_17",
+  radius=0.5, height=2.6, at=(27.32, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_18",
+  radius=0.5, height=2.6, at=(27.32, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_19",
+  radius=0.5, height=2.6, at=(29.86, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_20",
+  radius=0.5, height=2.6, at=(29.86, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_21",
+  radius=0.5, height=2.6, at=(32.4, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_22",
+  radius=0.5, height=2.6, at=(32.4, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_23",
+  radius=0.5, height=2.6, at=(34.94, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_24",
+  radius=0.5, height=2.6, at=(34.94, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_25",
+  radius=0.5, height=2.6, at=(37.48, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_26",
+  radius=0.5, height=2.6, at=(37.48, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_27",
+  radius=0.5, height=2.6, at=(40.02, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_28",
+  radius=0.5, height=2.6, at=(40.02, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_29",
+  radius=0.5, height=2.6, at=(42.56, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_30",
+  radius=0.5, height=2.6, at=(42.56, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb") and result = model.result().
+  Use exactly these numbers; no other features. Volume should be 2281.8598 mm3, one solid, bounds X 0.0000 to 51.5000, Y 0.0000
+  to 28.3000, Z 0.0000 to 1.6000, with 34 CYLINDER and 6 PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Computing/SingleBoardComputers/ESP32/ESP32_DOIT_DevKit_v1/ESP32_DOIT_DevKit_V1.step,
+  first committed by Charles Fox; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 122_esp32_devkit_v1.step
+  sha256: c58e2a1de15576d2d4560bbedc95aeec77d2db2c6172ff86b96b7f19a0a32e56
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Computing/SingleBoardComputers/ESP32/ESP32_DOIT_DevKit_v1/ESP32_DOIT_DevKit_V1.step
+  author: Charles Fox
+reference: fixtures/replica/refs/122_esp32_devkit_v1.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build an ESP32 DOIT DevKit V1 board as 41 separate solid
+    bodies, in world coordinates (mm); every body is its own op="new" body with the body name given, never combined with another.
+    First the board "pcb": on the XY plane its 51.5 x 28.3 outline with four radius 3 corner rounds as lines and arcs, each
+    its own call (s.arc takes centre, radius, start angle, end angle in degrees, counter-clockwise), extruded 1.6 with op="new",
+    body="pcb", then thirty radius 0.5 pin holes (two rows of fifteen at 2.54 pitch) cut from pcb only: from steve import
+    Model; model = Model(); with model.sketch("pcb_sk", on="XY") as s:; s.line("pcb_e1", (3, 0), (48.5, 0)); s.arc("pcb_r1",
+    (48.5, 3), 3, -90, 0); s.line("pcb_e2", (51.5, 3), (51.5, 25.3)); s.arc("pcb_r2", (48.5, 25.3), 3, 0, 90); s.line("pcb_e3",
+    (48.5, 28.3), (3, 28.3)); s.arc("pcb_r3", (3, 25.3), 3, 90, 180); s.line("pcb_e4", (0, 25.3), (0, 3)); s.arc("pcb_r4",
+    (3, 3), 3, 180, 270); model.extrude("pcb_board", "pcb_sk", distance=1.6, op="new", body="pcb"); model.cylinder("pcb_pin_hole_1",
+    radius=0.5, height=2.6, at=(7, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_2",
+    radius=0.5, height=2.6, at=(7, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_3",
+    radius=0.5, height=2.6, at=(9.54, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_4",
+    radius=0.5, height=2.6, at=(9.54, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_5",
+    radius=0.5, height=2.6, at=(12.08, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_6",
+    radius=0.5, height=2.6, at=(12.08, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_7",
+    radius=0.5, height=2.6, at=(14.62, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_8",
+    radius=0.5, height=2.6, at=(14.62, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_9",
+    radius=0.5, height=2.6, at=(17.16, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_10",
+    radius=0.5, height=2.6, at=(17.16, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_11",
+    radius=0.5, height=2.6, at=(19.7, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_12",
+    radius=0.5, height=2.6, at=(19.7, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_13",
+    radius=0.5, height=2.6, at=(22.24, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_14",
+    radius=0.5, height=2.6, at=(22.24, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_15",
+    radius=0.5, height=2.6, at=(24.78, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_16",
+    radius=0.5, height=2.6, at=(24.78, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_17",
+    radius=0.5, height=2.6, at=(27.32, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_18",
+    radius=0.5, height=2.6, at=(27.32, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_19",
+    radius=0.5, height=2.6, at=(29.86, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_20",
+    radius=0.5, height=2.6, at=(29.86, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_21",
+    radius=0.5, height=2.6, at=(32.4, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_22",
+    radius=0.5, height=2.6, at=(32.4, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_23",
+    radius=0.5, height=2.6, at=(34.94, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_24",
+    radius=0.5, height=2.6, at=(34.94, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_25",
+    radius=0.5, height=2.6, at=(37.48, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_26",
+    radius=0.5, height=2.6, at=(37.48, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_27",
+    radius=0.5, height=2.6, at=(40.02, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_28",
+    radius=0.5, height=2.6, at=(40.02, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_29",
+    radius=0.5, height=2.6, at=(42.56, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_30",
+    radius=0.5, height=2.6, at=(42.56, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb") and result = model.result().
+    Use exactly these numbers; no other features. Volume should be 2281.8598 mm3, one solid, bounds X 0.0000 to 51.5000, Y
+    0.0000 to 28.3000, Z 0.0000 to 1.6000, with 34 CYLINDER and 6 PLANE faces; read them from the build.'
+- prompt: 'Add a second board body "pcb_square" in exactly the same place (intentionally coincident with pcb, keep both):
+    a 51.5 x 28.3 x 1.6 box with square corners and the same thirty radius 0.5 pin holes cut from pcb_square only: model.box("pcb_square_body",
+    51.5, 28.3, 1.6, at=(0, 0, 0), centered=False, op="new", body="pcb_square"); model.cylinder("pcb_square_pin_hole_1", radius=0.5,
+    height=2.6, at=(7, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_2",
+    radius=0.5, height=2.6, at=(7, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_3",
+    radius=0.5, height=2.6, at=(9.54, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_4",
+    radius=0.5, height=2.6, at=(9.54, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_5",
+    radius=0.5, height=2.6, at=(12.08, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_6",
+    radius=0.5, height=2.6, at=(12.08, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_7",
+    radius=0.5, height=2.6, at=(14.62, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_8",
+    radius=0.5, height=2.6, at=(14.62, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_9",
+    radius=0.5, height=2.6, at=(17.16, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_10",
+    radius=0.5, height=2.6, at=(17.16, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_11",
+    radius=0.5, height=2.6, at=(19.7, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_12",
+    radius=0.5, height=2.6, at=(19.7, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_13",
+    radius=0.5, height=2.6, at=(22.24, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_14",
+    radius=0.5, height=2.6, at=(22.24, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_15",
+    radius=0.5, height=2.6, at=(24.78, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_16",
+    radius=0.5, height=2.6, at=(24.78, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_17",
+    radius=0.5, height=2.6, at=(27.32, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_18",
+    radius=0.5, height=2.6, at=(27.32, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_19",
+    radius=0.5, height=2.6, at=(29.86, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_20",
+    radius=0.5, height=2.6, at=(29.86, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_21",
+    radius=0.5, height=2.6, at=(32.4, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_22",
+    radius=0.5, height=2.6, at=(32.4, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_23",
+    radius=0.5, height=2.6, at=(34.94, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_24",
+    radius=0.5, height=2.6, at=(34.94, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_25",
+    radius=0.5, height=2.6, at=(37.48, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_26",
+    radius=0.5, height=2.6, at=(37.48, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_27",
+    radius=0.5, height=2.6, at=(40.02, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_28",
+    radius=0.5, height=2.6, at=(40.02, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_29",
+    radius=0.5, height=2.6, at=(42.56, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_30",
+    radius=0.5, height=2.6, at=(42.56, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"). Use exactly these
+    numbers; no other features. Volume should be 4576.0807 mm3, 2 solids, with 64 CYLINDER and 12 PLANE faces; read them from
+    the build.'
+- prompt: 'Add these 20 parts (module shield, antenna, chips, buttons, LEDs, USB connector and header pins) as separate new
+    boxes, each its own body named as given (do not combine): model.box("part_1", 0.64, 0.64, 10.9, at=(21.92, 26.53, -8.5),
+    centered=False, op="new", body="part_1"); model.box("part_2", 25.5, 18, 0.8, at=(26, 5.15, 1.6), centered=False, op="new",
+    body="part_2"); model.box("part_3", 17, 16, 2.3, at=(26.5, 6.15, 2.4), centered=False, op="new", body="part_3"); model.box("part_4",
+    5.9, 7.5, 2.6, at=(-1, 10.4, 1.6), centered=False, op="new", body="part_4"); model.box("part_5", 3.5, 4.2, 1.8, at=(1,
+    3, 1.6), centered=False, op="new", body="part_5"); model.box("part_6", 3.5, 4.2, 1.8, at=(1, 21.1, 1.6), centered=False,
+    op="new", body="part_6"); model.box("part_7", 5, 5, 0.9, at=(11, 11.65, 1.6), centered=False, op="new", body="part_7");
+    model.box("part_8", 3.5, 6.5, 1.6, at=(18, 10.9, 1.6), centered=False, op="new", body="part_8"); model.box("part_9", 38.1,
+    2.54, 2.5, at=(5.73, 0.18, -2.5), centered=False, op="new", body="part_9"); model.box("part_10", 0.64, 0.64, 10.9, at=(6.68,
+    1.13, -8.5), centered=False, op="new", body="part_10"); model.box("part_11", 0.64, 0.64, 10.9, at=(9.22, 1.13, -8.5),
+    centered=False, op="new", body="part_11"); model.box("part_12", 0.64, 0.64, 10.9, at=(11.76, 1.13, -8.5), centered=False,
+    op="new", body="part_12"); model.box("part_13", 0.64, 0.64, 10.9, at=(14.3, 1.13, -8.5), centered=False, op="new", body="part_13");
+    model.box("part_14", 0.64, 0.64, 10.9, at=(16.84, 1.13, -8.5), centered=False, op="new", body="part_14"); model.box("part_15",
+    0.64, 0.64, 10.9, at=(19.38, 1.13, -8.5), centered=False, op="new", body="part_15"); model.box("part_16", 0.64, 0.64,
+    10.9, at=(21.92, 1.13, -8.5), centered=False, op="new", body="part_16"); model.box("part_17", 0.64, 0.64, 10.9, at=(24.46,
+    1.13, -8.5), centered=False, op="new", body="part_17"); model.box("part_18", 0.64, 0.64, 10.9, at=(27, 1.13, -8.5), centered=False,
+    op="new", body="part_18"); model.box("part_19", 0.64, 0.64, 10.9, at=(29.54, 1.13, -8.5), centered=False, op="new", body="part_19");
+    model.box("part_20", 0.64, 0.64, 10.9, at=(32.08, 1.13, -8.5), centered=False, op="new", body="part_20"). Use exactly
+    these numbers; no other features. Volume should be 6091.2614 mm3, 22 solids, with 64 CYLINDER and 132 PLANE faces; read
+    them from the build.'
+- prompt: 'Add these 19 parts (module shield, antenna, chips, buttons, LEDs, USB connector and header pins) as separate new
+    boxes, each its own body named as given (do not combine): model.box("part_21", 0.64, 0.64, 10.9, at=(34.62, 1.13, -8.5),
+    centered=False, op="new", body="part_21"); model.box("part_22", 0.64, 0.64, 10.9, at=(37.16, 1.13, -8.5), centered=False,
+    op="new", body="part_22"); model.box("part_23", 0.64, 0.64, 10.9, at=(39.7, 1.13, -8.5), centered=False, op="new", body="part_23");
+    model.box("part_24", 0.64, 0.64, 10.9, at=(42.24, 1.13, -8.5), centered=False, op="new", body="part_24"); model.box("part_25",
+    38.1, 2.54, 2.5, at=(5.73, 25.58, -2.5), centered=False, op="new", body="part_25"); model.box("part_26", 0.64, 0.64, 10.9,
+    at=(6.68, 26.53, -8.5), centered=False, op="new", body="part_26"); model.box("part_27", 0.64, 0.64, 10.9, at=(9.22, 26.53,
+    -8.5), centered=False, op="new", body="part_27"); model.box("part_28", 0.64, 0.64, 10.9, at=(11.76, 26.53, -8.5), centered=False,
+    op="new", body="part_28"); model.box("part_29", 0.64, 0.64, 10.9, at=(14.3, 26.53, -8.5), centered=False, op="new", body="part_29");
+    model.box("part_30", 0.64, 0.64, 10.9, at=(16.84, 26.53, -8.5), centered=False, op="new", body="part_30"); model.box("part_31",
+    0.64, 0.64, 10.9, at=(19.38, 26.53, -8.5), centered=False, op="new", body="part_31"); model.box("part_32", 0.64, 0.64,
+    10.9, at=(24.46, 26.53, -8.5), centered=False, op="new", body="part_32"); model.box("part_33", 0.64, 0.64, 10.9, at=(27,
+    26.53, -8.5), centered=False, op="new", body="part_33"); model.box("part_34", 0.64, 0.64, 10.9, at=(29.54, 26.53, -8.5),
+    centered=False, op="new", body="part_34"); model.box("part_35", 0.64, 0.64, 10.9, at=(32.08, 26.53, -8.5), centered=False,
+    op="new", body="part_35"); model.box("part_36", 0.64, 0.64, 10.9, at=(34.62, 26.53, -8.5), centered=False, op="new", body="part_36");
+    model.box("part_37", 0.64, 0.64, 10.9, at=(37.16, 26.53, -8.5), centered=False, op="new", body="part_37"); model.box("part_38",
+    0.64, 0.64, 10.9, at=(39.7, 26.53, -8.5), centered=False, op="new", body="part_38"); model.box("part_39", 0.64, 0.64,
+    10.9, at=(42.24, 26.53, -8.5), centered=False, op="new", body="part_39"). Use exactly these numbers; no other features.
+    Volume should be 6413.5599 mm3, 41 solids, with 64 CYLINDER and 246 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build an ESP32 DOIT DevKit V1 board as 41 separate solid bodies,
+    in world coordinates (mm); every body is its own op="new" body with the body name given, never combined with another.
+    First the board "pcb": on the XY plane its 51.5 x 28.3 outline with four radius 3 corner rounds as lines and arcs, each
+    its own call (s.arc takes centre, radius, start angle, end angle in degrees, counter-clockwise), extruded 1.6 with op="new",
+    body="pcb", then thirty radius 0.5 pin holes (two rows of fifteen at 2.54 pitch) cut from pcb only: from steve import
+    Model; model = Model(); with model.sketch("pcb_sk", on="XY") as s:; s.line("pcb_e1", (3, 0), (48.5, 0)); s.arc("pcb_r1",
+    (48.5, 3), 3, -90, 0); s.line("pcb_e2", (51.5, 3), (51.5, 25.3)); s.arc("pcb_r2", (48.5, 25.3), 3, 0, 90); s.line("pcb_e3",
+    (48.5, 28.3), (3, 28.3)); s.arc("pcb_r3", (3, 25.3), 3, 90, 180); s.line("pcb_e4", (0, 25.3), (0, 3)); s.arc("pcb_r4",
+    (3, 3), 3, 180, 270); model.extrude("pcb_board", "pcb_sk", distance=1.6, op="new", body="pcb"); model.cylinder("pcb_pin_hole_1",
+    radius=0.5, height=2.6, at=(7, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_2",
+    radius=0.5, height=2.6, at=(7, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_3",
+    radius=0.5, height=2.6, at=(9.54, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_4",
+    radius=0.5, height=2.6, at=(9.54, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_5",
+    radius=0.5, height=2.6, at=(12.08, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_6",
+    radius=0.5, height=2.6, at=(12.08, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_7",
+    radius=0.5, height=2.6, at=(14.62, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_8",
+    radius=0.5, height=2.6, at=(14.62, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_9",
+    radius=0.5, height=2.6, at=(17.16, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_10",
+    radius=0.5, height=2.6, at=(17.16, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_11",
+    radius=0.5, height=2.6, at=(19.7, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_12",
+    radius=0.5, height=2.6, at=(19.7, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_13",
+    radius=0.5, height=2.6, at=(22.24, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_14",
+    radius=0.5, height=2.6, at=(22.24, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_15",
+    radius=0.5, height=2.6, at=(24.78, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_16",
+    radius=0.5, height=2.6, at=(24.78, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_17",
+    radius=0.5, height=2.6, at=(27.32, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_18",
+    radius=0.5, height=2.6, at=(27.32, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_19",
+    radius=0.5, height=2.6, at=(29.86, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_20",
+    radius=0.5, height=2.6, at=(29.86, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_21",
+    radius=0.5, height=2.6, at=(32.4, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_22",
+    radius=0.5, height=2.6, at=(32.4, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_23",
+    radius=0.5, height=2.6, at=(34.94, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_24",
+    radius=0.5, height=2.6, at=(34.94, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_25",
+    radius=0.5, height=2.6, at=(37.48, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_26",
+    radius=0.5, height=2.6, at=(37.48, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_27",
+    radius=0.5, height=2.6, at=(40.02, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_28",
+    radius=0.5, height=2.6, at=(40.02, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_29",
+    radius=0.5, height=2.6, at=(42.56, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_pin_hole_30",
+    radius=0.5, height=2.6, at=(42.56, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb") and result = model.result().
+    Use exactly these numbers; no other features. Volume should be 2281.8598 mm3, one solid, bounds X 0.0000 to 51.5000, Y
+    0.0000 to 28.3000, Z 0.0000 to 1.6000, with 34 CYLINDER and 6 PLANE faces; read them from the build.'
+  - 'Add a second board body "pcb_square" in exactly the same place (intentionally coincident with pcb, keep both): a 51.5
+    x 28.3 x 1.6 box with square corners and the same thirty radius 0.5 pin holes cut from pcb_square only: model.box("pcb_square_body",
+    51.5, 28.3, 1.6, at=(0, 0, 0), centered=False, op="new", body="pcb_square"); model.cylinder("pcb_square_pin_hole_1", radius=0.5,
+    height=2.6, at=(7, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_2",
+    radius=0.5, height=2.6, at=(7, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_3",
+    radius=0.5, height=2.6, at=(9.54, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_4",
+    radius=0.5, height=2.6, at=(9.54, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_5",
+    radius=0.5, height=2.6, at=(12.08, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_6",
+    radius=0.5, height=2.6, at=(12.08, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_7",
+    radius=0.5, height=2.6, at=(14.62, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_8",
+    radius=0.5, height=2.6, at=(14.62, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_9",
+    radius=0.5, height=2.6, at=(17.16, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_10",
+    radius=0.5, height=2.6, at=(17.16, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_11",
+    radius=0.5, height=2.6, at=(19.7, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_12",
+    radius=0.5, height=2.6, at=(19.7, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_13",
+    radius=0.5, height=2.6, at=(22.24, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_14",
+    radius=0.5, height=2.6, at=(22.24, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_15",
+    radius=0.5, height=2.6, at=(24.78, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_16",
+    radius=0.5, height=2.6, at=(24.78, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_17",
+    radius=0.5, height=2.6, at=(27.32, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_18",
+    radius=0.5, height=2.6, at=(27.32, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_19",
+    radius=0.5, height=2.6, at=(29.86, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_20",
+    radius=0.5, height=2.6, at=(29.86, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_21",
+    radius=0.5, height=2.6, at=(32.4, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_22",
+    radius=0.5, height=2.6, at=(32.4, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_23",
+    radius=0.5, height=2.6, at=(34.94, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_24",
+    radius=0.5, height=2.6, at=(34.94, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_25",
+    radius=0.5, height=2.6, at=(37.48, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_26",
+    radius=0.5, height=2.6, at=(37.48, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_27",
+    radius=0.5, height=2.6, at=(40.02, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_28",
+    radius=0.5, height=2.6, at=(40.02, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_29",
+    radius=0.5, height=2.6, at=(42.56, 1.45, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"); model.cylinder("pcb_square_pin_hole_30",
+    radius=0.5, height=2.6, at=(42.56, 26.85, -0.5), direction=(0, 0, 1), op="cut", body="pcb_square"). Use exactly these
+    numbers; no other features. Volume should be 4576.0807 mm3, 2 solids, with 64 CYLINDER and 12 PLANE faces; read them from
+    the build.'
+  - 'Add these 20 parts (module shield, antenna, chips, buttons, LEDs, USB connector and header pins) as separate new boxes,
+    each its own body named as given (do not combine): model.box("part_1", 0.64, 0.64, 10.9, at=(21.92, 26.53, -8.5), centered=False,
+    op="new", body="part_1"); model.box("part_2", 25.5, 18, 0.8, at=(26, 5.15, 1.6), centered=False, op="new", body="part_2");
+    model.box("part_3", 17, 16, 2.3, at=(26.5, 6.15, 2.4), centered=False, op="new", body="part_3"); model.box("part_4", 5.9,
+    7.5, 2.6, at=(-1, 10.4, 1.6), centered=False, op="new", body="part_4"); model.box("part_5", 3.5, 4.2, 1.8, at=(1, 3, 1.6),
+    centered=False, op="new", body="part_5"); model.box("part_6", 3.5, 4.2, 1.8, at=(1, 21.1, 1.6), centered=False, op="new",
+    body="part_6"); model.box("part_7", 5, 5, 0.9, at=(11, 11.65, 1.6), centered=False, op="new", body="part_7"); model.box("part_8",
+    3.5, 6.5, 1.6, at=(18, 10.9, 1.6), centered=False, op="new", body="part_8"); model.box("part_9", 38.1, 2.54, 2.5, at=(5.73,
+    0.18, -2.5), centered=False, op="new", body="part_9"); model.box("part_10", 0.64, 0.64, 10.9, at=(6.68, 1.13, -8.5), centered=False,
+    op="new", body="part_10"); model.box("part_11", 0.64, 0.64, 10.9, at=(9.22, 1.13, -8.5), centered=False, op="new", body="part_11");
+    model.box("part_12", 0.64, 0.64, 10.9, at=(11.76, 1.13, -8.5), centered=False, op="new", body="part_12"); model.box("part_13",
+    0.64, 0.64, 10.9, at=(14.3, 1.13, -8.5), centered=False, op="new", body="part_13"); model.box("part_14", 0.64, 0.64, 10.9,
+    at=(16.84, 1.13, -8.5), centered=False, op="new", body="part_14"); model.box("part_15", 0.64, 0.64, 10.9, at=(19.38, 1.13,
+    -8.5), centered=False, op="new", body="part_15"); model.box("part_16", 0.64, 0.64, 10.9, at=(21.92, 1.13, -8.5), centered=False,
+    op="new", body="part_16"); model.box("part_17", 0.64, 0.64, 10.9, at=(24.46, 1.13, -8.5), centered=False, op="new", body="part_17");
+    model.box("part_18", 0.64, 0.64, 10.9, at=(27, 1.13, -8.5), centered=False, op="new", body="part_18"); model.box("part_19",
+    0.64, 0.64, 10.9, at=(29.54, 1.13, -8.5), centered=False, op="new", body="part_19"); model.box("part_20", 0.64, 0.64,
+    10.9, at=(32.08, 1.13, -8.5), centered=False, op="new", body="part_20"). Use exactly these numbers; no other features.
+    Volume should be 6091.2614 mm3, 22 solids, with 64 CYLINDER and 132 PLANE faces; read them from the build.'
+  - 'Add these 19 parts (module shield, antenna, chips, buttons, LEDs, USB connector and header pins) as separate new boxes,
+    each its own body named as given (do not combine): model.box("part_21", 0.64, 0.64, 10.9, at=(34.62, 1.13, -8.5), centered=False,
+    op="new", body="part_21"); model.box("part_22", 0.64, 0.64, 10.9, at=(37.16, 1.13, -8.5), centered=False, op="new", body="part_22");
+    model.box("part_23", 0.64, 0.64, 10.9, at=(39.7, 1.13, -8.5), centered=False, op="new", body="part_23"); model.box("part_24",
+    0.64, 0.64, 10.9, at=(42.24, 1.13, -8.5), centered=False, op="new", body="part_24"); model.box("part_25", 38.1, 2.54,
+    2.5, at=(5.73, 25.58, -2.5), centered=False, op="new", body="part_25"); model.box("part_26", 0.64, 0.64, 10.9, at=(6.68,
+    26.53, -8.5), centered=False, op="new", body="part_26"); model.box("part_27", 0.64, 0.64, 10.9, at=(9.22, 26.53, -8.5),
+    centered=False, op="new", body="part_27"); model.box("part_28", 0.64, 0.64, 10.9, at=(11.76, 26.53, -8.5), centered=False,
+    op="new", body="part_28"); model.box("part_29", 0.64, 0.64, 10.9, at=(14.3, 26.53, -8.5), centered=False, op="new", body="part_29");
+    model.box("part_30", 0.64, 0.64, 10.9, at=(16.84, 26.53, -8.5), centered=False, op="new", body="part_30"); model.box("part_31",
+    0.64, 0.64, 10.9, at=(19.38, 26.53, -8.5), centered=False, op="new", body="part_31"); model.box("part_32", 0.64, 0.64,
+    10.9, at=(24.46, 26.53, -8.5), centered=False, op="new", body="part_32"); model.box("part_33", 0.64, 0.64, 10.9, at=(27,
+    26.53, -8.5), centered=False, op="new", body="part_33"); model.box("part_34", 0.64, 0.64, 10.9, at=(29.54, 26.53, -8.5),
+    centered=False, op="new", body="part_34"); model.box("part_35", 0.64, 0.64, 10.9, at=(32.08, 26.53, -8.5), centered=False,
+    op="new", body="part_35"); model.box("part_36", 0.64, 0.64, 10.9, at=(34.62, 26.53, -8.5), centered=False, op="new", body="part_36");
+    model.box("part_37", 0.64, 0.64, 10.9, at=(37.16, 26.53, -8.5), centered=False, op="new", body="part_37"); model.box("part_38",
+    0.64, 0.64, 10.9, at=(39.7, 26.53, -8.5), centered=False, op="new", body="part_38"); model.box("part_39", 0.64, 0.64,
+    10.9, at=(42.24, 26.53, -8.5), centered=False, op="new", body="part_39"). Use exactly these numbers; no other features.
+    Volume should be 6413.5599 mm3, 41 solids, with 64 CYLINDER and 246 PLANE faces; read them from the build.'
