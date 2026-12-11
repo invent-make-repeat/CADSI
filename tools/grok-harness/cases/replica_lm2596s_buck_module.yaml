@@ -1,0 +1,211 @@
+id: replica_lm2596s_buck_module
+title: LM2596S buck converter module, 19 solids (PCB with corner and terminal holes; square and round solder pads with holes;
+  regulator chip with chamfered top edges, tab, five L-shaped leads and diode; power inductor with rounded corners and top
+  recess; two electrolytic capacitors revolved with rounded tops and sleeve grooves cut by a torus; trimmer with slotted knob)
+prompt: 'Start a new part and replace the placeholder completely. Build an LM2596S buck converter module as 19 separate solid
+  bodies, in world coordinates (mm); every body is its own op="new" body with the body name given, never combined with another.
+  First the board "pcb" (a 43.2 x 21 x 1.6 box with four radius 0.5 corner holes and two radius 1.5 holes cut from pcb only),
+  then four square solder pads "pad_1" to "pad_4" (each a 2 x 2 x 0.05 box on top of the board with a radius 0.5 hole cut
+  from that pad only) and two round pads "ring_1" and "ring_2" (each a radius 2.3 disc 0.05 thick with a radius 1.5 hole cut
+  from that ring only): from steve import Model; model = Model(); model.box("pcb_board", 43.2, 21, 1.6, at=(0, 0, 0), centered=False,
+  op="new", body="pcb"); model.cylinder("pcb_hole_1", radius=0.5, height=3.6, at=(1.8, 1.8, -1), direction=(0, 0, 1), op="cut",
+  body="pcb"); model.cylinder("pcb_hole_2", radius=0.5, height=3.6, at=(41, 1.8, -1), direction=(0, 0, 1), op="cut", body="pcb");
+  model.cylinder("pcb_hole_3", radius=0.5, height=3.6, at=(1.8, 19.2, -1), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_hole_4",
+  radius=0.5, height=3.6, at=(41, 18.8, -1), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_hole_5", radius=1.5,
+  height=3.6, at=(35.8, 2.3, -1), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_hole_6", radius=1.5, height=3.6,
+  at=(6.65, 18.6, -1), direction=(0, 0, 1), op="cut", body="pcb"); model.box("pad_1_plate", 2, 2, 0.05, at=(0.8, 0.8, 1.6),
+  centered=False, op="new", body="pad_1"); model.cylinder("pad_1_hole", radius=0.5, height=0.25, at=(1.8, 1.8, 1.5), direction=(0,
+  0, 1), op="cut", body="pad_1"); model.box("pad_2_plate", 2, 2, 0.05, at=(40, 0.8, 1.6), centered=False, op="new", body="pad_2");
+  model.cylinder("pad_2_hole", radius=0.5, height=0.25, at=(41, 1.8, 1.5), direction=(0, 0, 1), op="cut", body="pad_2"); model.box("pad_3_plate",
+  2, 2, 0.05, at=(0.8, 18.2, 1.6), centered=False, op="new", body="pad_3"); model.cylinder("pad_3_hole", radius=0.5, height=0.25,
+  at=(1.8, 19.2, 1.5), direction=(0, 0, 1), op="cut", body="pad_3"); model.box("pad_4_plate", 2, 2, 0.05, at=(40, 17.8, 1.6),
+  centered=False, op="new", body="pad_4"); model.cylinder("pad_4_hole", radius=0.5, height=0.25, at=(41, 18.8, 1.5), direction=(0,
+  0, 1), op="cut", body="pad_4"); model.cylinder("ring_1_disc", radius=2.3, height=0.05, at=(6.65, 18.6, 1.6), direction=(0,
+  0, 1), op="new", body="ring_1"); model.cylinder("ring_1_hole", radius=1.5, height=0.25, at=(6.65, 18.6, 1.5), direction=(0,
+  0, 1), op="cut", body="ring_1"); model.cylinder("ring_2_disc", radius=2.3, height=0.05, at=(35.8, 2.3, 1.6), direction=(0,
+  0, 1), op="new", body="ring_2"); model.cylinder("ring_2_hole", radius=1.5, height=0.25, at=(35.8, 2.3, 1.5), direction=(0,
+  0, 1), op="cut", body="ring_2") and result = model.result(). Use exactly these numbers; no other features. Volume should
+  be 1425.4719 mm3, 7 solids, bounds X 0.0000 to 43.2000, Y 0.0000 to 21.0000, Z 0.0000 to 1.6500, with 14 CYLINDER and 34
+  PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Electrical Parts/DCDC/LM2596S_Buck_Module_43x21/LM2596S_Buck_Module_43x21.step,
+  first committed by Charles Fox; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 123_lm2596s_buck_module.step
+  sha256: 4ad7291653f18a9c09d8a97448975505411b3a69896e8a7a61cde73ebecb6331
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Electrical Parts/DCDC/LM2596S_Buck_Module_43x21/LM2596S_Buck_Module_43x21.step
+  author: Charles Fox
+reference: fixtures/replica/refs/123_lm2596s_buck_module.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build an LM2596S buck converter module as 19 separate
+    solid bodies, in world coordinates (mm); every body is its own op="new" body with the body name given, never combined
+    with another. First the board "pcb" (a 43.2 x 21 x 1.6 box with four radius 0.5 corner holes and two radius 1.5 holes
+    cut from pcb only), then four square solder pads "pad_1" to "pad_4" (each a 2 x 2 x 0.05 box on top of the board with
+    a radius 0.5 hole cut from that pad only) and two round pads "ring_1" and "ring_2" (each a radius 2.3 disc 0.05 thick
+    with a radius 1.5 hole cut from that ring only): from steve import Model; model = Model(); model.box("pcb_board", 43.2,
+    21, 1.6, at=(0, 0, 0), centered=False, op="new", body="pcb"); model.cylinder("pcb_hole_1", radius=0.5, height=3.6, at=(1.8,
+    1.8, -1), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_hole_2", radius=0.5, height=3.6, at=(41, 1.8,
+    -1), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_hole_3", radius=0.5, height=3.6, at=(1.8, 19.2, -1),
+    direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_hole_4", radius=0.5, height=3.6, at=(41, 18.8, -1), direction=(0,
+    0, 1), op="cut", body="pcb"); model.cylinder("pcb_hole_5", radius=1.5, height=3.6, at=(35.8, 2.3, -1), direction=(0, 0,
+    1), op="cut", body="pcb"); model.cylinder("pcb_hole_6", radius=1.5, height=3.6, at=(6.65, 18.6, -1), direction=(0, 0,
+    1), op="cut", body="pcb"); model.box("pad_1_plate", 2, 2, 0.05, at=(0.8, 0.8, 1.6), centered=False, op="new", body="pad_1");
+    model.cylinder("pad_1_hole", radius=0.5, height=0.25, at=(1.8, 1.8, 1.5), direction=(0, 0, 1), op="cut", body="pad_1");
+    model.box("pad_2_plate", 2, 2, 0.05, at=(40, 0.8, 1.6), centered=False, op="new", body="pad_2"); model.cylinder("pad_2_hole",
+    radius=0.5, height=0.25, at=(41, 1.8, 1.5), direction=(0, 0, 1), op="cut", body="pad_2"); model.box("pad_3_plate", 2,
+    2, 0.05, at=(0.8, 18.2, 1.6), centered=False, op="new", body="pad_3"); model.cylinder("pad_3_hole", radius=0.5, height=0.25,
+    at=(1.8, 19.2, 1.5), direction=(0, 0, 1), op="cut", body="pad_3"); model.box("pad_4_plate", 2, 2, 0.05, at=(40, 17.8,
+    1.6), centered=False, op="new", body="pad_4"); model.cylinder("pad_4_hole", radius=0.5, height=0.25, at=(41, 18.8, 1.5),
+    direction=(0, 0, 1), op="cut", body="pad_4"); model.cylinder("ring_1_disc", radius=2.3, height=0.05, at=(6.65, 18.6, 1.6),
+    direction=(0, 0, 1), op="new", body="ring_1"); model.cylinder("ring_1_hole", radius=1.5, height=0.25, at=(6.65, 18.6,
+    1.5), direction=(0, 0, 1), op="cut", body="ring_1"); model.cylinder("ring_2_disc", radius=2.3, height=0.05, at=(35.8,
+    2.3, 1.6), direction=(0, 0, 1), op="new", body="ring_2"); model.cylinder("ring_2_hole", radius=1.5, height=0.25, at=(35.8,
+    2.3, 1.5), direction=(0, 0, 1), op="cut", body="ring_2") and result = model.result(). Use exactly these numbers; no other
+    features. Volume should be 1425.4719 mm3, 7 solids, bounds X 0.0000 to 43.2000, Y 0.0000 to 21.0000, Z 0.0000 to 1.6500,
+    with 14 CYLINDER and 34 PLANE faces; read them from the build.'
+- prompt: 'Add the regulator chip and its parts, each a separate new body (do not combine). The chip body "regulator": on
+    a construction plane from "XZ" with offset -19 (the XZ plane normal points to -Y, so it sits at world Y 19 and the extrusion
+    runs toward -Y; sketch x = world X, sketch y = world Z) its side outline with 0.4 x 45 degree chamfers on the two top
+    edges as one closed polyline, extruded 9 (Y 19 down to Y 10) with op="new", body="regulator"; then on a construction plane
+    from "YZ" with offset 9.25 (it sits at world X 9.25; sketch x = world Y, sketch y = world Z; extrusions go toward +X)
+    two triangles as closed polylines, extruded 10.9 as a cut on regulator only, to chamfer its other two top edges 0.4 x
+    45 degrees. Then the tab "regulator_tab" box, the five L-shaped leads "lead_1" to "lead_5" (each a flat foot box plus
+    a riser box joined into that lead), and the diode "diode" box: model.plane("regulator_plane", on="XZ", offset=-19); with
+    model.sketch("regulator_sk", on="regulator_plane") as s:; s.polyline("regulator_outline", [(9.65, 1.6), (19.75, 1.6),
+    (19.75, 5.6), (19.35, 6), (10.05, 6), (9.65, 5.6)], closed=True); model.extrude("regulator_body", "regulator_sk", distance=9,
+    op="new", body="regulator"); model.plane("regulator_chamfer_plane", on="YZ", offset=9.25); with model.sketch("regulator_chamfer_sk",
+    on="regulator_chamfer_plane") as s:; s.polyline("regulator_chamfer_front", [(9.6, 5.2), (10.8, 6.4), (9.6, 6.4)], closed=True);
+    s.polyline("regulator_chamfer_back", [(19.4, 5.2), (19.4, 6.4), (18.2, 6.4)], closed=True); model.extrude("regulator_chamfers",
+    "regulator_chamfer_sk", distance=10.9, op="cut", body="regulator"); model.box("regulator_tab_plate", 10.4, 1.4, 1.3, at=(9.5,
+    19, 1.6), centered=False, op="new", body="regulator_tab"); model.box("lead_1_foot", 0.8, 3.6, 0.5, at=(10.9, 6.4, 1.6),
+    centered=False, op="new", body="lead_1"); model.box("lead_1_riser", 0.8, 1, 1.5, at=(10.9, 9, 2.1), centered=False, op="join",
+    body="lead_1"); model.box("lead_2_foot", 0.8, 3.6, 0.5, at=(12.6, 6.4, 1.6), centered=False, op="new", body="lead_2");
+    model.box("lead_2_riser", 0.8, 1, 1.5, at=(12.6, 9, 2.1), centered=False, op="join", body="lead_2"); model.box("lead_3_foot",
+    0.8, 3.6, 0.5, at=(14.3, 6.4, 1.6), centered=False, op="new", body="lead_3"); model.box("lead_3_riser", 0.8, 1, 1.5, at=(14.3,
+    9, 2.1), centered=False, op="join", body="lead_3"); model.box("lead_4_foot", 0.8, 3.6, 0.5, at=(16, 6.4, 1.6), centered=False,
+    op="new", body="lead_4"); model.box("lead_4_riser", 0.8, 1, 1.5, at=(16, 9, 2.1), centered=False, op="join", body="lead_4");
+    model.box("lead_5_foot", 0.8, 3.6, 0.5, at=(17.7, 6.4, 1.6), centered=False, op="new", body="lead_5"); model.box("lead_5_riser",
+    0.8, 1, 1.5, at=(17.7, 9, 2.1), centered=False, op="join", body="lead_5"); model.box("diode_body", 4.4, 2.6, 2.1, at=(10.3,
+    0.7, 1.6), centered=False, op="new", body="diode"). Use exactly these numbers; no other features. Volume should be 1878.6133
+    mm3, 15 solids, with 14 CYLINDER and 96 PLANE faces; read them from the build.'
+- prompt: 'Add the power inductor, the two electrolytic capacitors and the trimmer, each a separate new body (do not combine).
+    The inductor "inductor": on a construction plane from "XY" with offset 1.6 a 12 x 12 outline with four radius 1.5 corner
+    rounds as lines and arcs, each its own call (s.arc takes centre, radius, start angle, end angle in degrees, counter-clockwise),
+    extruded 7 with op="new", body="inductor", and a radius 5 recess 0.3 deep cut from its top, from inductor only. Each capacitor
+    "cap_1" / "cap_2": on a construction plane from "XZ" through its centre (offset -10.6 sits at world Y 10.6, offset -10.1
+    at Y 10.1; sketch x = world X, sketch y = world Z) its closed half-profile (radius 4 body from Z 1.9 up to Z 13.1, a radius
+    0.5 round on the top edge) as lines and an arc, each its own call, revolved 360 degrees about the vertical axis through
+    its centre with op="new"; then a torus (major radius 4.2, minor radius 0.45) at Z 3.6 cut from that capacitor only to
+    make the sleeve groove. The trimmer "trimmer": a box with a radius 1.1 knob 0.8 tall joined on top and a 0.5 wide, 0.4
+    deep screwdriver slot cut across the knob, from trimmer only: model.plane("inductor_plane", on="XY", offset=1.6); with
+    model.sketch("inductor_sk", on="inductor_plane") as s:; s.line("inductor_e1", (22.6, 1), (31.6, 1)); s.arc("inductor_r1",
+    (31.6, 2.5), 1.5, -90, 0); s.line("inductor_e2", (33.1, 2.5), (33.1, 11.5)); s.arc("inductor_r2", (31.6, 11.5), 1.5, 0,
+    90); s.line("inductor_e3", (31.6, 13), (22.6, 13)); s.arc("inductor_r3", (22.6, 11.5), 1.5, 90, 180); s.line("inductor_e4",
+    (21.1, 11.5), (21.1, 2.5)); s.arc("inductor_r4", (22.6, 2.5), 1.5, 180, 270); model.extrude("inductor_body", "inductor_sk",
+    distance=7, op="new", body="inductor"); model.cylinder("inductor_recess", radius=5, height=1, at=(27.1, 7, 8.3), direction=(0,
+    0, 1), op="cut", body="inductor"); model.plane("cap_1_plane", on="XZ", offset=-10.6); with model.sketch("cap_1_sk", on="cap_1_plane")
+    as s:; s.line("cap_1_l1", (4.45, 1.9), (8.45, 1.9)); s.line("cap_1_l2", (8.45, 1.9), (8.45, 13.1)); s.arc("cap_1_round",
+    (7.95, 13.1), 0.5, 0, 90); s.line("cap_1_l3", (7.95, 13.6), (4.45, 13.6)); s.line("cap_1_l4", (4.45, 13.6), (4.45, 1.9));
+    model.revolve("cap_1_body", "cap_1_sk", axis=((4.45, 10.6, 0), (0, 0, 1)), angle=360, op="new", body="cap_1"); model.torus("cap_1_groove",
+    major_radius=4.2, minor_radius=0.45, at=(4.45, 10.6, 3.6), direction=(0, 0, 1), op="cut", body="cap_1"); model.plane("cap_2_plane",
+    on="XZ", offset=-10.1); with model.sketch("cap_2_sk", on="cap_2_plane") as s:; s.line("cap_2_l1", (38.6, 1.9), (42.6,
+    1.9)); s.line("cap_2_l2", (42.6, 1.9), (42.6, 13.1)); s.arc("cap_2_round", (42.1, 13.1), 0.5, 0, 90); s.line("cap_2_l3",
+    (42.1, 13.6), (38.6, 13.6)); s.line("cap_2_l4", (38.6, 13.6), (38.6, 1.9)); model.revolve("cap_2_body", "cap_2_sk", axis=((38.6,
+    10.1, 0), (0, 0, 1)), angle=360, op="new", body="cap_2"); model.torus("cap_2_groove", major_radius=4.2, minor_radius=0.45,
+    at=(38.6, 10.1, 3.6), direction=(0, 0, 1), op="cut", body="cap_2"); model.box("trimmer_body", 9.5, 4.8, 10, at=(23.75,
+    14.7, 1.6), centered=False, op="new", body="trimmer"); model.cylinder("trimmer_knob", radius=1.1, height=0.8, at=(25.25,
+    17.1, 11.6), direction=(0, 0, 1), op="join", body="trimmer"); model.box("trimmer_slot", 0.5, 3.2, 0.9, at=(25, 15.5, 12),
+    centered=False, op="cut", body="trimmer"). Use exactly these numbers; no other features. Volume should be 4474.6651 mm3,
+    19 solids, with 24 CYLINDER and 4 TORUS and 118 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build an LM2596S buck converter module as 19 separate solid
+    bodies, in world coordinates (mm); every body is its own op="new" body with the body name given, never combined with another.
+    First the board "pcb" (a 43.2 x 21 x 1.6 box with four radius 0.5 corner holes and two radius 1.5 holes cut from pcb only),
+    then four square solder pads "pad_1" to "pad_4" (each a 2 x 2 x 0.05 box on top of the board with a radius 0.5 hole cut
+    from that pad only) and two round pads "ring_1" and "ring_2" (each a radius 2.3 disc 0.05 thick with a radius 1.5 hole
+    cut from that ring only): from steve import Model; model = Model(); model.box("pcb_board", 43.2, 21, 1.6, at=(0, 0, 0),
+    centered=False, op="new", body="pcb"); model.cylinder("pcb_hole_1", radius=0.5, height=3.6, at=(1.8, 1.8, -1), direction=(0,
+    0, 1), op="cut", body="pcb"); model.cylinder("pcb_hole_2", radius=0.5, height=3.6, at=(41, 1.8, -1), direction=(0, 0,
+    1), op="cut", body="pcb"); model.cylinder("pcb_hole_3", radius=0.5, height=3.6, at=(1.8, 19.2, -1), direction=(0, 0, 1),
+    op="cut", body="pcb"); model.cylinder("pcb_hole_4", radius=0.5, height=3.6, at=(41, 18.8, -1), direction=(0, 0, 1), op="cut",
+    body="pcb"); model.cylinder("pcb_hole_5", radius=1.5, height=3.6, at=(35.8, 2.3, -1), direction=(0, 0, 1), op="cut", body="pcb");
+    model.cylinder("pcb_hole_6", radius=1.5, height=3.6, at=(6.65, 18.6, -1), direction=(0, 0, 1), op="cut", body="pcb");
+    model.box("pad_1_plate", 2, 2, 0.05, at=(0.8, 0.8, 1.6), centered=False, op="new", body="pad_1"); model.cylinder("pad_1_hole",
+    radius=0.5, height=0.25, at=(1.8, 1.8, 1.5), direction=(0, 0, 1), op="cut", body="pad_1"); model.box("pad_2_plate", 2,
+    2, 0.05, at=(40, 0.8, 1.6), centered=False, op="new", body="pad_2"); model.cylinder("pad_2_hole", radius=0.5, height=0.25,
+    at=(41, 1.8, 1.5), direction=(0, 0, 1), op="cut", body="pad_2"); model.box("pad_3_plate", 2, 2, 0.05, at=(0.8, 18.2, 1.6),
+    centered=False, op="new", body="pad_3"); model.cylinder("pad_3_hole", radius=0.5, height=0.25, at=(1.8, 19.2, 1.5), direction=(0,
+    0, 1), op="cut", body="pad_3"); model.box("pad_4_plate", 2, 2, 0.05, at=(40, 17.8, 1.6), centered=False, op="new", body="pad_4");
+    model.cylinder("pad_4_hole", radius=0.5, height=0.25, at=(41, 18.8, 1.5), direction=(0, 0, 1), op="cut", body="pad_4");
+    model.cylinder("ring_1_disc", radius=2.3, height=0.05, at=(6.65, 18.6, 1.6), direction=(0, 0, 1), op="new", body="ring_1");
+    model.cylinder("ring_1_hole", radius=1.5, height=0.25, at=(6.65, 18.6, 1.5), direction=(0, 0, 1), op="cut", body="ring_1");
+    model.cylinder("ring_2_disc", radius=2.3, height=0.05, at=(35.8, 2.3, 1.6), direction=(0, 0, 1), op="new", body="ring_2");
+    model.cylinder("ring_2_hole", radius=1.5, height=0.25, at=(35.8, 2.3, 1.5), direction=(0, 0, 1), op="cut", body="ring_2")
+    and result = model.result(). Use exactly these numbers; no other features. Volume should be 1425.4719 mm3, 7 solids, bounds
+    X 0.0000 to 43.2000, Y 0.0000 to 21.0000, Z 0.0000 to 1.6500, with 14 CYLINDER and 34 PLANE faces; read them from the
+    build.'
+  - 'Add the regulator chip and its parts, each a separate new body (do not combine). The chip body "regulator": on a construction
+    plane from "XZ" with offset -19 (the XZ plane normal points to -Y, so it sits at world Y 19 and the extrusion runs toward
+    -Y; sketch x = world X, sketch y = world Z) its side outline with 0.4 x 45 degree chamfers on the two top edges as one
+    closed polyline, extruded 9 (Y 19 down to Y 10) with op="new", body="regulator"; then on a construction plane from "YZ"
+    with offset 9.25 (it sits at world X 9.25; sketch x = world Y, sketch y = world Z; extrusions go toward +X) two triangles
+    as closed polylines, extruded 10.9 as a cut on regulator only, to chamfer its other two top edges 0.4 x 45 degrees. Then
+    the tab "regulator_tab" box, the five L-shaped leads "lead_1" to "lead_5" (each a flat foot box plus a riser box joined
+    into that lead), and the diode "diode" box: model.plane("regulator_plane", on="XZ", offset=-19); with model.sketch("regulator_sk",
+    on="regulator_plane") as s:; s.polyline("regulator_outline", [(9.65, 1.6), (19.75, 1.6), (19.75, 5.6), (19.35, 6), (10.05,
+    6), (9.65, 5.6)], closed=True); model.extrude("regulator_body", "regulator_sk", distance=9, op="new", body="regulator");
+    model.plane("regulator_chamfer_plane", on="YZ", offset=9.25); with model.sketch("regulator_chamfer_sk", on="regulator_chamfer_plane")
+    as s:; s.polyline("regulator_chamfer_front", [(9.6, 5.2), (10.8, 6.4), (9.6, 6.4)], closed=True); s.polyline("regulator_chamfer_back",
+    [(19.4, 5.2), (19.4, 6.4), (18.2, 6.4)], closed=True); model.extrude("regulator_chamfers", "regulator_chamfer_sk", distance=10.9,
+    op="cut", body="regulator"); model.box("regulator_tab_plate", 10.4, 1.4, 1.3, at=(9.5, 19, 1.6), centered=False, op="new",
+    body="regulator_tab"); model.box("lead_1_foot", 0.8, 3.6, 0.5, at=(10.9, 6.4, 1.6), centered=False, op="new", body="lead_1");
+    model.box("lead_1_riser", 0.8, 1, 1.5, at=(10.9, 9, 2.1), centered=False, op="join", body="lead_1"); model.box("lead_2_foot",
+    0.8, 3.6, 0.5, at=(12.6, 6.4, 1.6), centered=False, op="new", body="lead_2"); model.box("lead_2_riser", 0.8, 1, 1.5, at=(12.6,
+    9, 2.1), centered=False, op="join", body="lead_2"); model.box("lead_3_foot", 0.8, 3.6, 0.5, at=(14.3, 6.4, 1.6), centered=False,
+    op="new", body="lead_3"); model.box("lead_3_riser", 0.8, 1, 1.5, at=(14.3, 9, 2.1), centered=False, op="join", body="lead_3");
+    model.box("lead_4_foot", 0.8, 3.6, 0.5, at=(16, 6.4, 1.6), centered=False, op="new", body="lead_4"); model.box("lead_4_riser",
+    0.8, 1, 1.5, at=(16, 9, 2.1), centered=False, op="join", body="lead_4"); model.box("lead_5_foot", 0.8, 3.6, 0.5, at=(17.7,
+    6.4, 1.6), centered=False, op="new", body="lead_5"); model.box("lead_5_riser", 0.8, 1, 1.5, at=(17.7, 9, 2.1), centered=False,
+    op="join", body="lead_5"); model.box("diode_body", 4.4, 2.6, 2.1, at=(10.3, 0.7, 1.6), centered=False, op="new", body="diode").
+    Use exactly these numbers; no other features. Volume should be 1878.6133 mm3, 15 solids, with 14 CYLINDER and 96 PLANE
+    faces; read them from the build.'
+  - 'Add the power inductor, the two electrolytic capacitors and the trimmer, each a separate new body (do not combine). The
+    inductor "inductor": on a construction plane from "XY" with offset 1.6 a 12 x 12 outline with four radius 1.5 corner rounds
+    as lines and arcs, each its own call (s.arc takes centre, radius, start angle, end angle in degrees, counter-clockwise),
+    extruded 7 with op="new", body="inductor", and a radius 5 recess 0.3 deep cut from its top, from inductor only. Each capacitor
+    "cap_1" / "cap_2": on a construction plane from "XZ" through its centre (offset -10.6 sits at world Y 10.6, offset -10.1
+    at Y 10.1; sketch x = world X, sketch y = world Z) its closed half-profile (radius 4 body from Z 1.9 up to Z 13.1, a radius
+    0.5 round on the top edge) as lines and an arc, each its own call, revolved 360 degrees about the vertical axis through
+    its centre with op="new"; then a torus (major radius 4.2, minor radius 0.45) at Z 3.6 cut from that capacitor only to
+    make the sleeve groove. The trimmer "trimmer": a box with a radius 1.1 knob 0.8 tall joined on top and a 0.5 wide, 0.4
+    deep screwdriver slot cut across the knob, from trimmer only: model.plane("inductor_plane", on="XY", offset=1.6); with
+    model.sketch("inductor_sk", on="inductor_plane") as s:; s.line("inductor_e1", (22.6, 1), (31.6, 1)); s.arc("inductor_r1",
+    (31.6, 2.5), 1.5, -90, 0); s.line("inductor_e2", (33.1, 2.5), (33.1, 11.5)); s.arc("inductor_r2", (31.6, 11.5), 1.5, 0,
+    90); s.line("inductor_e3", (31.6, 13), (22.6, 13)); s.arc("inductor_r3", (22.6, 11.5), 1.5, 90, 180); s.line("inductor_e4",
+    (21.1, 11.5), (21.1, 2.5)); s.arc("inductor_r4", (22.6, 2.5), 1.5, 180, 270); model.extrude("inductor_body", "inductor_sk",
+    distance=7, op="new", body="inductor"); model.cylinder("inductor_recess", radius=5, height=1, at=(27.1, 7, 8.3), direction=(0,
+    0, 1), op="cut", body="inductor"); model.plane("cap_1_plane", on="XZ", offset=-10.6); with model.sketch("cap_1_sk", on="cap_1_plane")
+    as s:; s.line("cap_1_l1", (4.45, 1.9), (8.45, 1.9)); s.line("cap_1_l2", (8.45, 1.9), (8.45, 13.1)); s.arc("cap_1_round",
+    (7.95, 13.1), 0.5, 0, 90); s.line("cap_1_l3", (7.95, 13.6), (4.45, 13.6)); s.line("cap_1_l4", (4.45, 13.6), (4.45, 1.9));
+    model.revolve("cap_1_body", "cap_1_sk", axis=((4.45, 10.6, 0), (0, 0, 1)), angle=360, op="new", body="cap_1"); model.torus("cap_1_groove",
+    major_radius=4.2, minor_radius=0.45, at=(4.45, 10.6, 3.6), direction=(0, 0, 1), op="cut", body="cap_1"); model.plane("cap_2_plane",
+    on="XZ", offset=-10.1); with model.sketch("cap_2_sk", on="cap_2_plane") as s:; s.line("cap_2_l1", (38.6, 1.9), (42.6,
+    1.9)); s.line("cap_2_l2", (42.6, 1.9), (42.6, 13.1)); s.arc("cap_2_round", (42.1, 13.1), 0.5, 0, 90); s.line("cap_2_l3",
+    (42.1, 13.6), (38.6, 13.6)); s.line("cap_2_l4", (38.6, 13.6), (38.6, 1.9)); model.revolve("cap_2_body", "cap_2_sk", axis=((38.6,
+    10.1, 0), (0, 0, 1)), angle=360, op="new", body="cap_2"); model.torus("cap_2_groove", major_radius=4.2, minor_radius=0.45,
+    at=(38.6, 10.1, 3.6), direction=(0, 0, 1), op="cut", body="cap_2"); model.box("trimmer_body", 9.5, 4.8, 10, at=(23.75,
+    14.7, 1.6), centered=False, op="new", body="trimmer"); model.cylinder("trimmer_knob", radius=1.1, height=0.8, at=(25.25,
+    17.1, 11.6), direction=(0, 0, 1), op="join", body="trimmer"); model.box("trimmer_slot", 0.5, 3.2, 0.9, at=(25, 15.5, 12),
+    centered=False, op="cut", body="trimmer"). Use exactly these numbers; no other features. Volume should be 4474.6651 mm3,
+    19 solids, with 24 CYLINDER and 4 TORUS and 118 PLANE faces; read them from the build.'
