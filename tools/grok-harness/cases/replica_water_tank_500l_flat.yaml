@@ -1,0 +1,72 @@
+id: replica_water_tank_500l_flat
+title: 500 L flat water tank with six roof sector pockets
+prompt: 'Start a new part and replace the placeholder completely. Build a 500 L flat water tank as one solid, axis along +Z,
+  in world coordinates (mm): on the XZ plane (sketch x = world X = radius, sketch y = world Z) this closed half-profile as
+  one polyline (the 4.5 degree tapered wall and the conical roof are straight segments), revolved 360 degrees about Z with
+  op="new", body="tank": from steve import Model; import math; model = Model(); with model.sketch("tank_sk", on="XZ") as s:;
+  s.polyline("tank_profile", [(0, 0), (655, 0), (681.7585803204, 340), (760, 340), (760, 390), (140, 550), (0, 550)], closed=True);
+  model.revolve("tank", "tank_sk", axis="Z", angle=360, op="new", body="tank") and result = model.result(). Use exactly these
+  numbers; no other features. Volume should be 685854030.1876 mm3, one solid, bounds X -760.0000 to 760.0000, Y -760.0000
+  to 760.0000, Z 0.0000 to 550.0000, with 2 CONE and 1 CYLINDER and 3 PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Pipes and tubes/Water tank 500L
+  flat.step, first committed by BERSERK; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 105_water_tank_500l.step
+  sha256: 755ea120c52d96d5b16662eaa392566fde45178a5a82aaa5541b40359fc18bc5
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Pipes and tubes/Water tank 500L flat.step
+  author: BERSERK
+reference: fixtures/replica/refs/105_water_tank_500l.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a 500 L flat water tank as one solid, axis along
+    +Z, in world coordinates (mm): on the XZ plane (sketch x = world X = radius, sketch y = world Z) this closed half-profile
+    as one polyline (the 4.5 degree tapered wall and the conical roof are straight segments), revolved 360 degrees about Z
+    with op="new", body="tank": from steve import Model; import math; model = Model(); with model.sketch("tank_sk", on="XZ")
+    as s:; s.polyline("tank_profile", [(0, 0), (655, 0), (681.7585803204, 340), (760, 340), (760, 390), (140, 550), (0, 550)],
+    closed=True); model.revolve("tank", "tank_sk", axis="Z", angle=360, op="new", body="tank") and result = model.result().
+    Use exactly these numbers; no other features. Volume should be 685854030.1876 mm3, one solid, bounds X -760.0000 to 760.0000,
+    Y -760.0000 to 760.0000, Z 0.0000 to 550.0000, with 2 CONE and 1 CYLINDER and 3 PLANE faces; read them from the build.'
+- prompt: 'Cut six 40 degree sector pockets into the roof down to Z 420, leaving a radius 150 central boss: make a construction
+    plane from "XY" with offset 420 (world Z 420) and on one sketch draw, for each centre angle a = 0, 60, 120, 180, 240 and
+    300 degrees, a closed annular sector of lines and arcs about the origin (s.arc takes centre, radius, start angle, end
+    angle in degrees, counter-clockwise): the radius 150 arc from a - 20 to a + 20, the radial line at a + 20 out to radius
+    900, the radius 900 arc from a - 20 to a + 20 and the radial line at a - 20 back in; extrude it 200 (Z 420 to 620) as
+    a cut on tank: model.plane("pocket_plane", on="XY", offset=420); with model.sketch("pocket_sk", on="pocket_plane") as
+    s:; for k in range(6):; a = 60 * k; lo, hi = math.radians(a - 20), math.radians(a + 20); s.arc(f"pocket_{k}_inner", (0,
+    0), 150, a - 20, a + 20); s.line(f"pocket_{k}_side_hi", (150 * math.cos(hi), 150 * math.sin(hi)), (900 * math.cos(hi),
+    900 * math.sin(hi))); s.arc(f"pocket_{k}_outer", (0, 0), 900, a - 20, a + 20); s.line(f"pocket_{k}_side_lo", (900 * math.cos(lo),
+    900 * math.sin(lo)), (150 * math.cos(lo), 150 * math.sin(lo))); model.extrude("roof_pockets", "pocket_sk", distance=200,
+    op="cut", body="tank"). Use exactly these numbers; no other features. Volume should be 644402856.3187 mm3, one solid,
+    with 2 CONE and 7 CYLINDER and 21 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a 500 L flat water tank as one solid, axis along +Z, in
+    world coordinates (mm): on the XZ plane (sketch x = world X = radius, sketch y = world Z) this closed half-profile as
+    one polyline (the 4.5 degree tapered wall and the conical roof are straight segments), revolved 360 degrees about Z with
+    op="new", body="tank": from steve import Model; import math; model = Model(); with model.sketch("tank_sk", on="XZ") as
+    s:; s.polyline("tank_profile", [(0, 0), (655, 0), (681.7585803204, 340), (760, 340), (760, 390), (140, 550), (0, 550)],
+    closed=True); model.revolve("tank", "tank_sk", axis="Z", angle=360, op="new", body="tank") and result = model.result().
+    Use exactly these numbers; no other features. Volume should be 685854030.1876 mm3, one solid, bounds X -760.0000 to 760.0000,
+    Y -760.0000 to 760.0000, Z 0.0000 to 550.0000, with 2 CONE and 1 CYLINDER and 3 PLANE faces; read them from the build.'
+  - 'Cut six 40 degree sector pockets into the roof down to Z 420, leaving a radius 150 central boss: make a construction
+    plane from "XY" with offset 420 (world Z 420) and on one sketch draw, for each centre angle a = 0, 60, 120, 180, 240 and
+    300 degrees, a closed annular sector of lines and arcs about the origin (s.arc takes centre, radius, start angle, end
+    angle in degrees, counter-clockwise): the radius 150 arc from a - 20 to a + 20, the radial line at a + 20 out to radius
+    900, the radius 900 arc from a - 20 to a + 20 and the radial line at a - 20 back in; extrude it 200 (Z 420 to 620) as
+    a cut on tank: model.plane("pocket_plane", on="XY", offset=420); with model.sketch("pocket_sk", on="pocket_plane") as
+    s:; for k in range(6):; a = 60 * k; lo, hi = math.radians(a - 20), math.radians(a + 20); s.arc(f"pocket_{k}_inner", (0,
+    0), 150, a - 20, a + 20); s.line(f"pocket_{k}_side_hi", (150 * math.cos(hi), 150 * math.sin(hi)), (900 * math.cos(hi),
+    900 * math.sin(hi))); s.arc(f"pocket_{k}_outer", (0, 0), 900, a - 20, a + 20); s.line(f"pocket_{k}_side_lo", (900 * math.cos(lo),
+    900 * math.sin(lo)), (150 * math.cos(lo), 150 * math.sin(lo))); model.extrude("roof_pockets", "pocket_sk", distance=200,
+    op="cut", body="tank"). Use exactly these numbers; no other features. Volume should be 644402856.3187 mm3, one solid,
+    with 2 CONE and 7 CYLINDER and 21 PLANE faces; read them from the build.'
