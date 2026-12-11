@@ -1,0 +1,135 @@
+id: replica_nema17_26mm_connector
+title: NEMA 17 stepper motor 26 mm with side 6-pin connector (corner bands, octagon stator, annular pilot boss, D shaft, tapped
+  holes)
+prompt: 'Start a new part and replace the placeholder completely. Build a NEMA 17 stepper motor, 26 mm body, with its side
+  connector as one solid, body "motor", axis along +Z, in world coordinates (mm). On the XY plane a closed square polyline
+  X/Y -21.15 to 21.15 extruded 9.6 (Z 0 to 9.6) with op="new", body="motor"; on a construction plane from "XY" at offset 18.6
+  the same square extruded 7.75 (Z 18.6 to 26.35) with op="join"; then intersect the motor with a radius 26.9173735717 cylinder
+  along +Z from (0, 0, -1), height 30 (op="intersect", body="motor"), which rounds the square corners; then the stator as
+  a new body on a construction plane from "XY" at offset 9.6: a closed chamfered-octagon polyline extruded 9 (Z 9.6 to 18.6)
+  with op="new", body="stator", joined into motor with model.combine (op="join"): from steve import Model; model = Model();
+  with model.sketch("rear_cap_sk", on="XY") as s:; s.polyline("rear_cap_sq", [(-21.15, -21.15), (21.15, -21.15), (21.15, 21.15),
+  (-21.15, 21.15)], closed=True); model.extrude("rear_cap", "rear_cap_sk", distance=9.6, op="new", body="motor"); model.plane("front_cap_plane",
+  on="XY", offset=18.6); with model.sketch("front_cap_sk", on="front_cap_plane") as s:; s.polyline("front_cap_sq", [(-21.15,
+  -21.15), (21.15, -21.15), (21.15, 21.15), (-21.15, 21.15)], closed=True); model.extrude("front_cap", "front_cap_sk", distance=7.75,
+  op="join", body="motor"); model.cylinder("cap_round", radius=26.9173735717, height=30, at=(0, 0, -1), direction=(0, 0, 1),
+  op="intersect", body="motor"); model.plane("stator_plane", on="XY", offset=9.6); with model.sketch("stator_sk", on="stator_plane")
+  as s:; s.polyline("stator_oct", [(21, -13.75), (21, 13.75), (13.75, 21), (-13.75, 21), (-21, 13.75), (-21, -13.75), (-13.75,
+  -21), (13.75, -21)], closed=True); model.extrude("stator", "stator_sk", distance=9, op="new", body="stator"); model.combine("stator_join",
+  "motor", ["stator"], op="join") and result = model.result(). Use exactly these numbers; no other features. Volume should
+  be 45326.9922 mm3, one solid, bounds X -21.1500 to 21.1500, Y -21.1500 to 21.1500, Z 0.0000 to 26.3500, with 8 CYLINDER
+  and 20 PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Electrical Parts/Motors/Stepper/NEMA/Old/NEMA-17_Stepper_Motor_26mm_with_connector.stp,
+  first committed by Charles Fox; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 114_nema17_26mm_connector.step
+  sha256: c604e1543066cf88239a170307eacb7eff2116032e53262de910b1de68053e16
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Electrical Parts/Motors/Stepper/NEMA/Old/NEMA-17_Stepper_Motor_26mm_with_connector.stp
+  author: Charles Fox
+reference: fixtures/replica/refs/114_nema17_26mm_connector.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a NEMA 17 stepper motor, 26 mm body, with its side
+    connector as one solid, body "motor", axis along +Z, in world coordinates (mm). On the XY plane a closed square polyline
+    X/Y -21.15 to 21.15 extruded 9.6 (Z 0 to 9.6) with op="new", body="motor"; on a construction plane from "XY" at offset
+    18.6 the same square extruded 7.75 (Z 18.6 to 26.35) with op="join"; then intersect the motor with a radius 26.9173735717
+    cylinder along +Z from (0, 0, -1), height 30 (op="intersect", body="motor"), which rounds the square corners; then the
+    stator as a new body on a construction plane from "XY" at offset 9.6: a closed chamfered-octagon polyline extruded 9 (Z
+    9.6 to 18.6) with op="new", body="stator", joined into motor with model.combine (op="join"): from steve import Model;
+    model = Model(); with model.sketch("rear_cap_sk", on="XY") as s:; s.polyline("rear_cap_sq", [(-21.15, -21.15), (21.15,
+    -21.15), (21.15, 21.15), (-21.15, 21.15)], closed=True); model.extrude("rear_cap", "rear_cap_sk", distance=9.6, op="new",
+    body="motor"); model.plane("front_cap_plane", on="XY", offset=18.6); with model.sketch("front_cap_sk", on="front_cap_plane")
+    as s:; s.polyline("front_cap_sq", [(-21.15, -21.15), (21.15, -21.15), (21.15, 21.15), (-21.15, 21.15)], closed=True);
+    model.extrude("front_cap", "front_cap_sk", distance=7.75, op="join", body="motor"); model.cylinder("cap_round", radius=26.9173735717,
+    height=30, at=(0, 0, -1), direction=(0, 0, 1), op="intersect", body="motor"); model.plane("stator_plane", on="XY", offset=9.6);
+    with model.sketch("stator_sk", on="stator_plane") as s:; s.polyline("stator_oct", [(21, -13.75), (21, 13.75), (13.75,
+    21), (-13.75, 21), (-21, 13.75), (-21, -13.75), (-13.75, -21), (13.75, -21)], closed=True); model.extrude("stator", "stator_sk",
+    distance=9, op="new", body="stator"); model.combine("stator_join", "motor", ["stator"], op="join") and result = model.result().
+    Use exactly these numbers; no other features. Volume should be 45326.9922 mm3, one solid, bounds X -21.1500 to 21.1500,
+    Y -21.1500 to 21.1500, Z 0.0000 to 26.3500, with 8 CYLINDER and 20 PLANE faces; read them from the build.'
+- prompt: 'Front and rear details on motor: the annular pilot boss, a radius 11 cylinder at (0, 0, 26.35) along +Z, height
+    2, joined, then a radius 5 cylinder at (0, 0, 26.35) along +Z, height 3, cut (recess inside the boss down to Z 26.35);
+    the shaft, a radius 2.5 cylinder at (0, 0, 26.35) along +Z, height 20, joined; the D flat, a box 1 x 6 x 18 with its lowest
+    corner at (-3, -3, 29.35) (centered=False), cut; three flat-bottomed front holes, radius 1.225 cylinders at (15.5, 15.5),
+    (15.5, -15.5) and (-15.5, -15.5) from Z 21.85 along +Z, height 5, cut; the fourth front hole at (-15.5, 15.5), a radius
+    1.225 cylinder from Z 22.25, height 4.6, cut, with its tapered bottom, a cone of radius1 0.825 and radius2 1.225, height
+    0.4, at (-15.5, 15.5, 21.85) along +Z, cut; four rear holes, radius 1.5 cylinders at (+-15.5, +-15.5, -1) along +Z, height
+    4 (to Z 3), cut; the rear recess, a radius 4.5 cylinder at (0, 0, -1) along +Z, height 4 (to Z 3), cut: model.cylinder("pilot_boss",
+    radius=11, height=2, at=(0, 0, 26.35), direction=(0, 0, 1), op="join", body="motor"); model.cylinder("boss_recess", radius=5,
+    height=3, at=(0, 0, 26.35), direction=(0, 0, 1), op="cut", body="motor"); model.cylinder("shaft", radius=2.5, height=20,
+    at=(0, 0, 26.35), direction=(0, 0, 1), op="join", body="motor"); model.box("d_flat", 1, 6, 18, at=(-3, -3, 29.35), centered=False,
+    op="cut", body="motor"); for i, (x, y) in enumerate([(15.5, 15.5), (15.5, -15.5), (-15.5, -15.5)]):; model.cylinder(f"front_hole_{i}",
+    radius=1.225, height=5, at=(x, y, 21.85), direction=(0, 0, 1), op="cut", body="motor"); model.cylinder("front_hole_3",
+    radius=1.225, height=4.6, at=(-15.5, 15.5, 22.25), direction=(0, 0, 1), op="cut", body="motor"); model.cone("front_hole_3_bottom",
+    radius1=0.825, radius2=1.225, height=0.4, at=(-15.5, 15.5, 21.85), direction=(0, 0, 1), op="cut", body="motor"); for i,
+    (x, y) in enumerate([(15.5, 15.5), (15.5, -15.5), (-15.5, -15.5), (-15.5, 15.5)]):; model.cylinder(f"rear_hole_{i}", radius=1.5,
+    height=4, at=(x, y, -1), direction=(0, 0, 1), op="cut", body="motor"); model.cylinder("rear_recess", radius=4.5, height=4,
+    at=(0, 0, -1), direction=(0, 0, 1), op="cut", body="motor"). Use exactly these numbers; no other features. Volume should
+    be 45945.5207 mm3, one solid, with 1 CONE and 20 CYLINDER and 34 PLANE faces; read them from the build.'
+- prompt: 'The side connector on motor, all boxes with centered=False given by their lowest corner: the shell, box 5.85 x
+    15 x 6.1 at (21, -7.5, 3.6) (X 21 to 26.85, Y -7.5 to 7.5, Z 3.6 to 9.7), joined; the socket cavity, box 5.6 x 13 x 3.7
+    at (22.25, -6.5, 4.8), cut; the key slot through the top, box 5.6 x 6.454753425 x 2 at (22.25, -3.2273767125, 8.5), cut;
+    then six 0.5 x 0.5 pins, boxes 3.9 x 0.5 x 0.5 at (22.25, y, 6.65) for y = -5.3, -3.3, -1.3, 0.7, 2.7, 4.7, joined: model.box("conn_shell",
+    5.85, 15, 6.1, at=(21, -7.5, 3.6), centered=False, op="join", body="motor"); model.box("conn_cavity", 5.6, 13, 3.7, at=(22.25,
+    -6.5, 4.8), centered=False, op="cut", body="motor"); model.box("conn_key", 5.6, 6.454753425, 2, at=(22.25, -3.2273767125,
+    8.5), centered=False, op="cut", body="motor"); for i, y in enumerate([-5.3, -3.3, -1.3, 0.7, 2.7, 4.7]):; model.box(f"pin_{i}",
+    3.9, 0.5, 0.5, at=(22.25, y, 6.65), centered=False, op="join", body="motor"). Use exactly these numbers; no other features.
+    Volume should be 46216.2555 mm3, one solid, with 1 CONE and 20 CYLINDER and 77 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a NEMA 17 stepper motor, 26 mm body, with its side connector
+    as one solid, body "motor", axis along +Z, in world coordinates (mm). On the XY plane a closed square polyline X/Y -21.15
+    to 21.15 extruded 9.6 (Z 0 to 9.6) with op="new", body="motor"; on a construction plane from "XY" at offset 18.6 the same
+    square extruded 7.75 (Z 18.6 to 26.35) with op="join"; then intersect the motor with a radius 26.9173735717 cylinder along
+    +Z from (0, 0, -1), height 30 (op="intersect", body="motor"), which rounds the square corners; then the stator as a new
+    body on a construction plane from "XY" at offset 9.6: a closed chamfered-octagon polyline extruded 9 (Z 9.6 to 18.6) with
+    op="new", body="stator", joined into motor with model.combine (op="join"): from steve import Model; model = Model(); with
+    model.sketch("rear_cap_sk", on="XY") as s:; s.polyline("rear_cap_sq", [(-21.15, -21.15), (21.15, -21.15), (21.15, 21.15),
+    (-21.15, 21.15)], closed=True); model.extrude("rear_cap", "rear_cap_sk", distance=9.6, op="new", body="motor"); model.plane("front_cap_plane",
+    on="XY", offset=18.6); with model.sketch("front_cap_sk", on="front_cap_plane") as s:; s.polyline("front_cap_sq", [(-21.15,
+    -21.15), (21.15, -21.15), (21.15, 21.15), (-21.15, 21.15)], closed=True); model.extrude("front_cap", "front_cap_sk", distance=7.75,
+    op="join", body="motor"); model.cylinder("cap_round", radius=26.9173735717, height=30, at=(0, 0, -1), direction=(0, 0,
+    1), op="intersect", body="motor"); model.plane("stator_plane", on="XY", offset=9.6); with model.sketch("stator_sk", on="stator_plane")
+    as s:; s.polyline("stator_oct", [(21, -13.75), (21, 13.75), (13.75, 21), (-13.75, 21), (-21, 13.75), (-21, -13.75), (-13.75,
+    -21), (13.75, -21)], closed=True); model.extrude("stator", "stator_sk", distance=9, op="new", body="stator"); model.combine("stator_join",
+    "motor", ["stator"], op="join") and result = model.result(). Use exactly these numbers; no other features. Volume should
+    be 45326.9922 mm3, one solid, bounds X -21.1500 to 21.1500, Y -21.1500 to 21.1500, Z 0.0000 to 26.3500, with 8 CYLINDER
+    and 20 PLANE faces; read them from the build.'
+  - 'Front and rear details on motor: the annular pilot boss, a radius 11 cylinder at (0, 0, 26.35) along +Z, height 2, joined,
+    then a radius 5 cylinder at (0, 0, 26.35) along +Z, height 3, cut (recess inside the boss down to Z 26.35); the shaft,
+    a radius 2.5 cylinder at (0, 0, 26.35) along +Z, height 20, joined; the D flat, a box 1 x 6 x 18 with its lowest corner
+    at (-3, -3, 29.35) (centered=False), cut; three flat-bottomed front holes, radius 1.225 cylinders at (15.5, 15.5), (15.5,
+    -15.5) and (-15.5, -15.5) from Z 21.85 along +Z, height 5, cut; the fourth front hole at (-15.5, 15.5), a radius 1.225
+    cylinder from Z 22.25, height 4.6, cut, with its tapered bottom, a cone of radius1 0.825 and radius2 1.225, height 0.4,
+    at (-15.5, 15.5, 21.85) along +Z, cut; four rear holes, radius 1.5 cylinders at (+-15.5, +-15.5, -1) along +Z, height
+    4 (to Z 3), cut; the rear recess, a radius 4.5 cylinder at (0, 0, -1) along +Z, height 4 (to Z 3), cut: model.cylinder("pilot_boss",
+    radius=11, height=2, at=(0, 0, 26.35), direction=(0, 0, 1), op="join", body="motor"); model.cylinder("boss_recess", radius=5,
+    height=3, at=(0, 0, 26.35), direction=(0, 0, 1), op="cut", body="motor"); model.cylinder("shaft", radius=2.5, height=20,
+    at=(0, 0, 26.35), direction=(0, 0, 1), op="join", body="motor"); model.box("d_flat", 1, 6, 18, at=(-3, -3, 29.35), centered=False,
+    op="cut", body="motor"); for i, (x, y) in enumerate([(15.5, 15.5), (15.5, -15.5), (-15.5, -15.5)]):; model.cylinder(f"front_hole_{i}",
+    radius=1.225, height=5, at=(x, y, 21.85), direction=(0, 0, 1), op="cut", body="motor"); model.cylinder("front_hole_3",
+    radius=1.225, height=4.6, at=(-15.5, 15.5, 22.25), direction=(0, 0, 1), op="cut", body="motor"); model.cone("front_hole_3_bottom",
+    radius1=0.825, radius2=1.225, height=0.4, at=(-15.5, 15.5, 21.85), direction=(0, 0, 1), op="cut", body="motor"); for i,
+    (x, y) in enumerate([(15.5, 15.5), (15.5, -15.5), (-15.5, -15.5), (-15.5, 15.5)]):; model.cylinder(f"rear_hole_{i}", radius=1.5,
+    height=4, at=(x, y, -1), direction=(0, 0, 1), op="cut", body="motor"); model.cylinder("rear_recess", radius=4.5, height=4,
+    at=(0, 0, -1), direction=(0, 0, 1), op="cut", body="motor"). Use exactly these numbers; no other features. Volume should
+    be 45945.5207 mm3, one solid, with 1 CONE and 20 CYLINDER and 34 PLANE faces; read them from the build.'
+  - 'The side connector on motor, all boxes with centered=False given by their lowest corner: the shell, box 5.85 x 15 x 6.1
+    at (21, -7.5, 3.6) (X 21 to 26.85, Y -7.5 to 7.5, Z 3.6 to 9.7), joined; the socket cavity, box 5.6 x 13 x 3.7 at (22.25,
+    -6.5, 4.8), cut; the key slot through the top, box 5.6 x 6.454753425 x 2 at (22.25, -3.2273767125, 8.5), cut; then six
+    0.5 x 0.5 pins, boxes 3.9 x 0.5 x 0.5 at (22.25, y, 6.65) for y = -5.3, -3.3, -1.3, 0.7, 2.7, 4.7, joined: model.box("conn_shell",
+    5.85, 15, 6.1, at=(21, -7.5, 3.6), centered=False, op="join", body="motor"); model.box("conn_cavity", 5.6, 13, 3.7, at=(22.25,
+    -6.5, 4.8), centered=False, op="cut", body="motor"); model.box("conn_key", 5.6, 6.454753425, 2, at=(22.25, -3.2273767125,
+    8.5), centered=False, op="cut", body="motor"); for i, y in enumerate([-5.3, -3.3, -1.3, 0.7, 2.7, 4.7]):; model.box(f"pin_{i}",
+    3.9, 0.5, 0.5, at=(22.25, y, 6.65), centered=False, op="join", body="motor"). Use exactly these numbers; no other features.
+    Volume should be 46216.2555 mm3, one solid, with 1 CONE and 20 CYLINDER and 77 PLANE faces; read them from the build.'
