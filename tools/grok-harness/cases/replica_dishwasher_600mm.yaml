@@ -1,0 +1,91 @@
+id: replica_dishwasher_600mm
+title: 600 mm dishwasher with plinth notch, control panel and rounded handle
+prompt: 'Start a new part and replace the placeholder completely. Build a 600 mm dishwasher as one solid, in world coordinates
+  (mm): the carcass, a box 596 x 541 x 820 with its lowest corner at (0, 0, 0) (centered=False) with op="new", body="dishwasher";
+  cut the plinth notch, a box 598 x 91 x 170 at (-1, 451, -1) (centered=False, X -1 to 597, Y 451 to 542, Z -1 to 170); and
+  join the control panel, a box 596 x 10 x 120 at (0, 541, 700) (centered=False, Y 541 to 551, Z 700 to 820): from steve import
+  Model; model = Model(); model.box("carcass", 596, 541, 820, at=(0, 0, 0), centered=False, op="new", body="dishwasher");
+  model.box("plinth_notch", 598, 91, 171, at=(-1, 451, -1), centered=False, op="cut", body="dishwasher"); model.box("control_panel",
+  596, 10, 120, at=(0, 541, 700), centered=False, op="join", body="dishwasher") and result = model.result(). Use exactly these
+  numbers; no other features. Volume should be 255993920.0000 mm3, one solid, bounds X 0.0000 to 596.0000, Y 0.0000 to 551.0000,
+  Z 0.0000 to 820.0000, with 10 PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Industrial Design/Appliances/Dishwasher_600mm.step,
+  first committed by BERSERK; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 104_dishwasher_600mm.step
+  sha256: e9fb60df58b3dc74dc84c0bd1ec6c6ca44f61e370cdb294010eb14d2f638d3d0
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Industrial Design/Appliances/Dishwasher_600mm.step
+  author: BERSERK
+reference: fixtures/replica/refs/104_dishwasher_600mm.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a 600 mm dishwasher as one solid, in world coordinates
+    (mm): the carcass, a box 596 x 541 x 820 with its lowest corner at (0, 0, 0) (centered=False) with op="new", body="dishwasher";
+    cut the plinth notch, a box 598 x 91 x 170 at (-1, 451, -1) (centered=False, X -1 to 597, Y 451 to 542, Z -1 to 170);
+    and join the control panel, a box 596 x 10 x 120 at (0, 541, 700) (centered=False, Y 541 to 551, Z 700 to 820): from steve
+    import Model; model = Model(); model.box("carcass", 596, 541, 820, at=(0, 0, 0), centered=False, op="new", body="dishwasher");
+    model.box("plinth_notch", 598, 91, 171, at=(-1, 451, -1), centered=False, op="cut", body="dishwasher"); model.box("control_panel",
+    596, 10, 120, at=(0, 541, 700), centered=False, op="join", body="dishwasher") and result = model.result(). Use exactly
+    these numbers; no other features. Volume should be 255993920.0000 mm3, one solid, bounds X 0.0000 to 596.0000, Y 0.0000
+    to 551.0000, Z 0.0000 to 820.0000, with 10 PLANE faces; read them from the build.'
+- prompt: 'Add the door handle on the control panel, rounded radius 12 on its top and front edges with primitives joined to
+    dishwasher (no fillet feature): three boxes with their lowest corners given (centered=False), 176 x 15 x 18 at (201.49310012474,
+    551, 746.48717081554), 200 x 3 x 18 at (189.49310012474, 551, 746.48717081554) and 176 x 3 x 30 at (201.49310012474, 551,
+    746.48717081554); an X cylinder of radius 12, height 176, at (201.49310012474, 554, 764.48717081554) with direction (1,
+    0, 0); two Z cylinders of radius 12, height 18, at (201.49310012474, 554, 746.48717081554) and (377.49310012474, 554,
+    746.48717081554); two Y cylinders of radius 12, height 3, at (201.49310012474, 551, 764.48717081554) and (377.49310012474,
+    551, 764.48717081554) with direction (0, 1, 0); and two spheres of radius 12 at (201.49310012474, 554, 764.48717081554)
+    and (377.49310012474, 554, 764.48717081554): model.box("handle_core", 176, 15, 18, at=(201.49310012474, 551, 746.48717081554),
+    centered=False, op="join", body="dishwasher"); model.box("handle_sides", 200, 3, 18, at=(189.49310012474, 551, 746.48717081554),
+    centered=False, op="join", body="dishwasher"); model.box("handle_top", 176, 3, 30, at=(201.49310012474, 551, 746.48717081554),
+    centered=False, op="join", body="dishwasher"); model.cylinder("handle_edge_top", radius=12, height=176, at=(201.49310012474,
+    554, 764.48717081554), direction=(1, 0, 0), op="join", body="dishwasher"); model.cylinder("handle_edge_left", radius=12,
+    height=18, at=(201.49310012474, 554, 746.48717081554), direction=(0, 0, 1), op="join", body="dishwasher"); model.cylinder("handle_edge_right",
+    radius=12, height=18, at=(377.49310012474, 554, 746.48717081554), direction=(0, 0, 1), op="join", body="dishwasher");
+    model.cylinder("handle_corner_left", radius=12, height=3, at=(201.49310012474, 551, 764.48717081554), direction=(0, 1,
+    0), op="join", body="dishwasher"); model.cylinder("handle_corner_right", radius=12, height=3, at=(377.49310012474, 551,
+    764.48717081554), direction=(0, 1, 0), op="join", body="dishwasher"); model.sphere("handle_ball_left", radius=12, at=(201.49310012474,
+    554, 764.48717081554), op="join", body="dishwasher"); model.sphere("handle_ball_right", radius=12, at=(377.49310012474,
+    554, 764.48717081554), op="join", body="dishwasher"). Use exactly these numbers; no other features. Volume should be 256075536.7765
+    mm3, one solid, with 5 CYLINDER and 2 SPHERE and 15 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a 600 mm dishwasher as one solid, in world coordinates
+    (mm): the carcass, a box 596 x 541 x 820 with its lowest corner at (0, 0, 0) (centered=False) with op="new", body="dishwasher";
+    cut the plinth notch, a box 598 x 91 x 170 at (-1, 451, -1) (centered=False, X -1 to 597, Y 451 to 542, Z -1 to 170);
+    and join the control panel, a box 596 x 10 x 120 at (0, 541, 700) (centered=False, Y 541 to 551, Z 700 to 820): from steve
+    import Model; model = Model(); model.box("carcass", 596, 541, 820, at=(0, 0, 0), centered=False, op="new", body="dishwasher");
+    model.box("plinth_notch", 598, 91, 171, at=(-1, 451, -1), centered=False, op="cut", body="dishwasher"); model.box("control_panel",
+    596, 10, 120, at=(0, 541, 700), centered=False, op="join", body="dishwasher") and result = model.result(). Use exactly
+    these numbers; no other features. Volume should be 255993920.0000 mm3, one solid, bounds X 0.0000 to 596.0000, Y 0.0000
+    to 551.0000, Z 0.0000 to 820.0000, with 10 PLANE faces; read them from the build.'
+  - 'Add the door handle on the control panel, rounded radius 12 on its top and front edges with primitives joined to dishwasher
+    (no fillet feature): three boxes with their lowest corners given (centered=False), 176 x 15 x 18 at (201.49310012474,
+    551, 746.48717081554), 200 x 3 x 18 at (189.49310012474, 551, 746.48717081554) and 176 x 3 x 30 at (201.49310012474, 551,
+    746.48717081554); an X cylinder of radius 12, height 176, at (201.49310012474, 554, 764.48717081554) with direction (1,
+    0, 0); two Z cylinders of radius 12, height 18, at (201.49310012474, 554, 746.48717081554) and (377.49310012474, 554,
+    746.48717081554); two Y cylinders of radius 12, height 3, at (201.49310012474, 551, 764.48717081554) and (377.49310012474,
+    551, 764.48717081554) with direction (0, 1, 0); and two spheres of radius 12 at (201.49310012474, 554, 764.48717081554)
+    and (377.49310012474, 554, 764.48717081554): model.box("handle_core", 176, 15, 18, at=(201.49310012474, 551, 746.48717081554),
+    centered=False, op="join", body="dishwasher"); model.box("handle_sides", 200, 3, 18, at=(189.49310012474, 551, 746.48717081554),
+    centered=False, op="join", body="dishwasher"); model.box("handle_top", 176, 3, 30, at=(201.49310012474, 551, 746.48717081554),
+    centered=False, op="join", body="dishwasher"); model.cylinder("handle_edge_top", radius=12, height=176, at=(201.49310012474,
+    554, 764.48717081554), direction=(1, 0, 0), op="join", body="dishwasher"); model.cylinder("handle_edge_left", radius=12,
+    height=18, at=(201.49310012474, 554, 746.48717081554), direction=(0, 0, 1), op="join", body="dishwasher"); model.cylinder("handle_edge_right",
+    radius=12, height=18, at=(377.49310012474, 554, 746.48717081554), direction=(0, 0, 1), op="join", body="dishwasher");
+    model.cylinder("handle_corner_left", radius=12, height=3, at=(201.49310012474, 551, 764.48717081554), direction=(0, 1,
+    0), op="join", body="dishwasher"); model.cylinder("handle_corner_right", radius=12, height=3, at=(377.49310012474, 551,
+    764.48717081554), direction=(0, 1, 0), op="join", body="dishwasher"); model.sphere("handle_ball_left", radius=12, at=(201.49310012474,
+    554, 764.48717081554), op="join", body="dishwasher"); model.sphere("handle_ball_right", radius=12, at=(377.49310012474,
+    554, 764.48717081554), op="join", body="dishwasher"). Use exactly these numbers; no other features. Volume should be 256075536.7765
+    mm3, one solid, with 5 CYLINDER and 2 SPHERE and 15 PLANE faces; read them from the build.'
