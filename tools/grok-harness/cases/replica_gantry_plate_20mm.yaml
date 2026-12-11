@@ -1,0 +1,112 @@
+id: replica_gantry_plate_20mm
+title: V-slot gantry plate 20 mm
+prompt: 'Start a new part and replace the placeholder completely. Build a 20 mm V-slot gantry plate as one solid, in world
+  coordinates (mm). On the XY plane (sketch x = world X, sketch y = world Y) draw the 65.5 mm square outline with radius 3
+  corners as lines and arcs, each its own call, in this order (s.arc takes centre, radius, start angle, end angle in degrees,
+  counter-clockwise), and extrude it 3 (Z 0 to 3): from steve import Model; model = Model(); with model.sketch("plate_sk",
+  on="XY") as s:; s.line("edge_bottom", (-29.75, -32.75), (29.75, -32.75)); s.arc("corner_br", (29.75, -29.75), 3, 270, 360);
+  s.line("edge_right", (32.75, -29.75), (32.75, 29.75)); s.arc("corner_tr", (29.75, 29.75), 3, 0, 90); s.line("edge_top",
+  (29.75, 32.75), (-29.75, 32.75)); s.arc("corner_tl", (-29.75, 29.75), 3, 90, 180); s.line("edge_left", (-32.75, 29.75),
+  (-32.75, -29.75)); s.arc("corner_bl", (-29.75, -29.75), 3, 180, 270); model.extrude("plate", "plate_sk", distance=3) and
+  result = model.result(). Use exactly these numbers; no other features. Volume should be 12847.5730 mm3, one solid, bounds
+  X -32.7500 to 32.7500, Y -32.7500 to 32.7500, Z 0.0000 to 3.0000, with 4 CYLINDER and 6 PLANE faces; read them from the
+  build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Mountings/Gantry_plate/Gantry_plate_20mm_v_slot.step,
+  first committed by hasecilu; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 97_gantry_plate_20mm.step
+  sha256: d936ffdb6d4454e20d12dbfced4d1e6919f55af160b0aac447860457bc623960
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Mountings/Gantry_plate/Gantry_plate_20mm_v_slot.step
+  author: hasecilu
+reference: fixtures/replica/refs/97_gantry_plate_20mm.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a 20 mm V-slot gantry plate as one solid, in world
+    coordinates (mm). On the XY plane (sketch x = world X, sketch y = world Y) draw the 65.5 mm square outline with radius
+    3 corners as lines and arcs, each its own call, in this order (s.arc takes centre, radius, start angle, end angle in degrees,
+    counter-clockwise), and extrude it 3 (Z 0 to 3): from steve import Model; model = Model(); with model.sketch("plate_sk",
+    on="XY") as s:; s.line("edge_bottom", (-29.75, -32.75), (29.75, -32.75)); s.arc("corner_br", (29.75, -29.75), 3, 270,
+    360); s.line("edge_right", (32.75, -29.75), (32.75, 29.75)); s.arc("corner_tr", (29.75, 29.75), 3, 0, 90); s.line("edge_top",
+    (29.75, 32.75), (-29.75, 32.75)); s.arc("corner_tl", (-29.75, 29.75), 3, 90, 180); s.line("edge_left", (-32.75, 29.75),
+    (-32.75, -29.75)); s.arc("corner_bl", (-29.75, -29.75), 3, 180, 270); model.extrude("plate", "plate_sk", distance=3) and
+    result = model.result(). Use exactly these numbers; no other features. Volume should be 12847.5730 mm3, one solid, bounds
+    X -32.7500 to 32.7500, Y -32.7500 to 32.7500, Z 0.0000 to 3.0000, with 4 CYLINDER and 6 PLANE faces; read them from the
+    build.'
+- prompt: 'Cut the slots right through: on a construction plane 1 below XY (offset -1, sketch x = world X, sketch y = world
+    Y) draw two radius 2.5 slots, from (-10, 20) to (10, 20) and from (-10, -20) to (10, -20), and six radius 1.5 slots, from
+    (16.9, 27.7) to (23.4, 27.7), from (-3.25, 27.7) to (3.25, 27.7), from (-23.4, 27.7) to (-16.9, 27.7), from (-23.4, -27.7)
+    to (-16.9, -27.7), from (-3.25, -27.7) to (3.25, -27.7), from (16.9, -27.7) to (23.4, -27.7), and extrude them 5 in +Z
+    as a cut: model.plane("cut_plane", on="XY", offset=-1); with model.sketch("slots_sk", on="cut_plane") as s:; s.slot("wide_slot_top",
+    (-10, 20), (10, 20), 2.5); s.slot("wide_slot_bottom", (-10, -20), (10, -20), 2.5); s.slot("small_slot_1", (16.9, 27.7),
+    (23.4, 27.7), 1.5); s.slot("small_slot_2", (-3.25, 27.7), (3.25, 27.7), 1.5); s.slot("small_slot_3", (-23.4, 27.7), (-16.9,
+    27.7), 1.5); s.slot("small_slot_4", (-23.4, -27.7), (-16.9, -27.7), 1.5); s.slot("small_slot_5", (-3.25, -27.7), (3.25,
+    -27.7), 1.5); s.slot("small_slot_6", (16.9, -27.7), (23.4, -27.7), 1.5); model.extrude("slots", "slots_sk", distance=5,
+    op="cut"). Use exactly these numbers; no other features. Volume should be 11651.5288 mm3, one solid, with 20 CYLINDER
+    and 22 PLANE faces; read them from the build.'
+- prompt: 'Cut the round holes right through, cylinders along +Z from Z -1 with height 5: three radius 3.6 eccentric-spacer
+    holes at (-19.85, 20), (-19.85, 0) and (-19.85, -20), and twelve radius 2.55 holes at (19.85, -20), (19.85, 20), (19.85,
+    10), (19.85, 0), (19.85, -10), (-19.85, 10), (-19.85, -10), (0, 10), (0, 0), (-10, 0), (10, 0), (0, -10): model.cylinder("spacer_hole_1",
+    radius=3.6, height=5, at=(-19.85, 20, -1), direction=(0, 0, 1), op="cut"); model.cylinder("spacer_hole_2", radius=3.6,
+    height=5, at=(-19.85, 0, -1), direction=(0, 0, 1), op="cut"); model.cylinder("spacer_hole_3", radius=3.6, height=5, at=(-19.85,
+    -20, -1), direction=(0, 0, 1), op="cut"); model.cylinder("m5_hole_1", radius=2.55, height=5, at=(19.85, -20, -1), direction=(0,
+    0, 1), op="cut"); model.cylinder("m5_hole_2", radius=2.55, height=5, at=(19.85, 20, -1), direction=(0, 0, 1), op="cut");
+    model.cylinder("m5_hole_3", radius=2.55, height=5, at=(19.85, 10, -1), direction=(0, 0, 1), op="cut"); model.cylinder("m5_hole_4",
+    radius=2.55, height=5, at=(19.85, 0, -1), direction=(0, 0, 1), op="cut"); model.cylinder("m5_hole_5", radius=2.55, height=5,
+    at=(19.85, -10, -1), direction=(0, 0, 1), op="cut"); model.cylinder("m5_hole_6", radius=2.55, height=5, at=(-19.85, 10,
+    -1), direction=(0, 0, 1), op="cut"); model.cylinder("m5_hole_7", radius=2.55, height=5, at=(-19.85, -10, -1), direction=(0,
+    0, 1), op="cut"); model.cylinder("m5_hole_8", radius=2.55, height=5, at=(0, 10, -1), direction=(0, 0, 1), op="cut"); model.cylinder("m5_hole_9",
+    radius=2.55, height=5, at=(0, 0, -1), direction=(0, 0, 1), op="cut"); model.cylinder("m5_hole_10", radius=2.55, height=5,
+    at=(-10, 0, -1), direction=(0, 0, 1), op="cut"); model.cylinder("m5_hole_11", radius=2.55, height=5, at=(10, 0, -1), direction=(0,
+    0, 1), op="cut"); model.cylinder("m5_hole_12", radius=2.55, height=5, at=(0, -10, -1), direction=(0, 0, 1), op="cut").
+    Use exactly these numbers; no other features. Volume should be 10549.6780 mm3, one solid, with 35 CYLINDER and 22 PLANE
+    faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a 20 mm V-slot gantry plate as one solid, in world coordinates
+    (mm). On the XY plane (sketch x = world X, sketch y = world Y) draw the 65.5 mm square outline with radius 3 corners as
+    lines and arcs, each its own call, in this order (s.arc takes centre, radius, start angle, end angle in degrees, counter-clockwise),
+    and extrude it 3 (Z 0 to 3): from steve import Model; model = Model(); with model.sketch("plate_sk", on="XY") as s:; s.line("edge_bottom",
+    (-29.75, -32.75), (29.75, -32.75)); s.arc("corner_br", (29.75, -29.75), 3, 270, 360); s.line("edge_right", (32.75, -29.75),
+    (32.75, 29.75)); s.arc("corner_tr", (29.75, 29.75), 3, 0, 90); s.line("edge_top", (29.75, 32.75), (-29.75, 32.75)); s.arc("corner_tl",
+    (-29.75, 29.75), 3, 90, 180); s.line("edge_left", (-32.75, 29.75), (-32.75, -29.75)); s.arc("corner_bl", (-29.75, -29.75),
+    3, 180, 270); model.extrude("plate", "plate_sk", distance=3) and result = model.result(). Use exactly these numbers; no
+    other features. Volume should be 12847.5730 mm3, one solid, bounds X -32.7500 to 32.7500, Y -32.7500 to 32.7500, Z 0.0000
+    to 3.0000, with 4 CYLINDER and 6 PLANE faces; read them from the build.'
+  - 'Cut the slots right through: on a construction plane 1 below XY (offset -1, sketch x = world X, sketch y = world Y) draw
+    two radius 2.5 slots, from (-10, 20) to (10, 20) and from (-10, -20) to (10, -20), and six radius 1.5 slots, from (16.9,
+    27.7) to (23.4, 27.7), from (-3.25, 27.7) to (3.25, 27.7), from (-23.4, 27.7) to (-16.9, 27.7), from (-23.4, -27.7) to
+    (-16.9, -27.7), from (-3.25, -27.7) to (3.25, -27.7), from (16.9, -27.7) to (23.4, -27.7), and extrude them 5 in +Z as
+    a cut: model.plane("cut_plane", on="XY", offset=-1); with model.sketch("slots_sk", on="cut_plane") as s:; s.slot("wide_slot_top",
+    (-10, 20), (10, 20), 2.5); s.slot("wide_slot_bottom", (-10, -20), (10, -20), 2.5); s.slot("small_slot_1", (16.9, 27.7),
+    (23.4, 27.7), 1.5); s.slot("small_slot_2", (-3.25, 27.7), (3.25, 27.7), 1.5); s.slot("small_slot_3", (-23.4, 27.7), (-16.9,
+    27.7), 1.5); s.slot("small_slot_4", (-23.4, -27.7), (-16.9, -27.7), 1.5); s.slot("small_slot_5", (-3.25, -27.7), (3.25,
+    -27.7), 1.5); s.slot("small_slot_6", (16.9, -27.7), (23.4, -27.7), 1.5); model.extrude("slots", "slots_sk", distance=5,
+    op="cut"). Use exactly these numbers; no other features. Volume should be 11651.5288 mm3, one solid, with 20 CYLINDER
+    and 22 PLANE faces; read them from the build.'
+  - 'Cut the round holes right through, cylinders along +Z from Z -1 with height 5: three radius 3.6 eccentric-spacer holes
+    at (-19.85, 20), (-19.85, 0) and (-19.85, -20), and twelve radius 2.55 holes at (19.85, -20), (19.85, 20), (19.85, 10),
+    (19.85, 0), (19.85, -10), (-19.85, 10), (-19.85, -10), (0, 10), (0, 0), (-10, 0), (10, 0), (0, -10): model.cylinder("spacer_hole_1",
+    radius=3.6, height=5, at=(-19.85, 20, -1), direction=(0, 0, 1), op="cut"); model.cylinder("spacer_hole_2", radius=3.6,
+    height=5, at=(-19.85, 0, -1), direction=(0, 0, 1), op="cut"); model.cylinder("spacer_hole_3", radius=3.6, height=5, at=(-19.85,
+    -20, -1), direction=(0, 0, 1), op="cut"); model.cylinder("m5_hole_1", radius=2.55, height=5, at=(19.85, -20, -1), direction=(0,
+    0, 1), op="cut"); model.cylinder("m5_hole_2", radius=2.55, height=5, at=(19.85, 20, -1), direction=(0, 0, 1), op="cut");
+    model.cylinder("m5_hole_3", radius=2.55, height=5, at=(19.85, 10, -1), direction=(0, 0, 1), op="cut"); model.cylinder("m5_hole_4",
+    radius=2.55, height=5, at=(19.85, 0, -1), direction=(0, 0, 1), op="cut"); model.cylinder("m5_hole_5", radius=2.55, height=5,
+    at=(19.85, -10, -1), direction=(0, 0, 1), op="cut"); model.cylinder("m5_hole_6", radius=2.55, height=5, at=(-19.85, 10,
+    -1), direction=(0, 0, 1), op="cut"); model.cylinder("m5_hole_7", radius=2.55, height=5, at=(-19.85, -10, -1), direction=(0,
+    0, 1), op="cut"); model.cylinder("m5_hole_8", radius=2.55, height=5, at=(0, 10, -1), direction=(0, 0, 1), op="cut"); model.cylinder("m5_hole_9",
+    radius=2.55, height=5, at=(0, 0, -1), direction=(0, 0, 1), op="cut"); model.cylinder("m5_hole_10", radius=2.55, height=5,
+    at=(-10, 0, -1), direction=(0, 0, 1), op="cut"); model.cylinder("m5_hole_11", radius=2.55, height=5, at=(10, 0, -1), direction=(0,
+    0, 1), op="cut"); model.cylinder("m5_hole_12", radius=2.55, height=5, at=(0, -10, -1), direction=(0, 0, 1), op="cut").
+    Use exactly these numbers; no other features. Volume should be 10549.6780 mm3, one solid, with 35 CYLINDER and 22 PLANE
+    faces; read them from the build.'
