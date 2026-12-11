@@ -98,5 +98,6 @@ Only the STEP geometry was used; no FCStd or other feature-tree files were opene
 | 91_ballpoint_pen_asm.step (sha256 0dff0fe2c88f228bd14d9541fc28e97eff7948c3924df5d58f1e0f53f31d7d9e) | Generic objects/Scale Models/Bourjault ballpoint/Complex model/asm_bourjault_ballpoint.stp | Martijn Cramer | 2026-12-11 |
 | 92_hdd_35_sata.step (sha256 6a921d4e91bdb31c0b8fbe03a902bc6e787a1e79c3493c0623740b14d652c4ad) | Computing/Storage/HDD/3-5inch-Disk-Drive-SATA.step | Артём | 2026-12-11 |
 | 93_mcb_din_breaker.step (sha256 58325292174a9bdb2d1d7397c930e6c5230701db28e7b55f7f85e33cdf79c604) | Electrical Parts/Breakers/Schneider_EZ9F16110_MCB/Schneider_EZ9F16110_MCB.step | Charles Fox | 2026-12-11 |
+| 94_sae380_joist_hanger.step (sha256 5806dcc25cde93402d9b0c5c6b588362e875d3e3f15a6e2458d633efb2dd4c41) | Industrial Design/Connectors/Ironsmith Parts/SAE380_80_2.step | BERSERK | 2026-12-11 |
 
 Author = the account that first committed that STEP file to FreeCAD-library (GitHub commit history). Where the part's directory README names a different creator (the cement mixer truck parts, models 67-81: Martijn Cramer), both are credited.
