@@ -1,0 +1,139 @@
+id: replica_generic_drawers_1000
+title: Three-drawer cabinet with rounded edges and dished knobs
+prompt: 'Start a new part and replace the placeholder completely. Build a drawer cabinet as one solid, in world coordinates
+  (mm). First the carcass with its top, side and front edges rounded radius 20 by primitives (no fillet feature), all joined
+  into body cabinet: three boxes with their lowest corners given (centered=False), 1000 x 580 x 880 at (0, 20, 0) with op="new",
+  body="cabinet", 960 x 600 x 880 at (20, 0, 0) and 960 x 580 x 900 at (20, 20, 0); two Z cylinders of radius 20, height 880,
+  at (20, 20, 0) and (980, 20, 0); one X cylinder of radius 20, height 960, at (20, 20, 880) with direction (1, 0, 0); two
+  Y cylinders of radius 20, height 580, at (20, 20, 880) and (980, 20, 880) with direction (0, 1, 0); two spheres of radius
+  20 at (20, 20, 880) and (980, 20, 880); then cut the back recess, a box 950 x 26 x 850 at (25, 575, 25) (centered=False,
+  reaching Y 601): from steve import Model; model = Model(); model.box("side_slab", 1000, 580, 880, at=(0, 20, 0), centered=False,
+  op="new", body="cabinet"); model.box("front_slab", 960, 600, 880, at=(20, 0, 0), centered=False, op="join", body="cabinet");
+  model.box("top_slab", 960, 580, 900, at=(20, 20, 0), centered=False, op="join", body="cabinet"); model.cylinder("edge_front_left",
+  radius=20, height=880, at=(20, 20, 0), direction=(0, 0, 1), op="join", body="cabinet"); model.cylinder("edge_front_right",
+  radius=20, height=880, at=(980, 20, 0), direction=(0, 0, 1), op="join", body="cabinet"); model.cylinder("edge_top_front",
+  radius=20, height=960, at=(20, 20, 880), direction=(1, 0, 0), op="join", body="cabinet"); model.cylinder("edge_top_left",
+  radius=20, height=580, at=(20, 20, 880), direction=(0, 1, 0), op="join", body="cabinet"); model.cylinder("edge_top_right",
+  radius=20, height=580, at=(980, 20, 880), direction=(0, 1, 0), op="join", body="cabinet"); model.sphere("corner_left", radius=20,
+  at=(20, 20, 880), op="join", body="cabinet"); model.sphere("corner_right", radius=20, at=(980, 20, 880), op="join", body="cabinet");
+  model.box("back_recess", 950, 26, 850, at=(25, 575, 25), centered=False, op="cut", body="cabinet") and result = model.result().
+  Use exactly these numbers; no other features. Volume should be 519471815.5300 mm3, one solid, bounds X 0.0000 to 1000.0000,
+  Y 0.0000 to 600.0000, Z 0.0000 to 900.0000, with 5 CYLINDER and 2 SPHERE and 11 PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Industrial Design/Storage/GenericDrawers_1000x600x900mm.step,
+  first committed by BERSERK; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 102_generic_drawers_1000.step
+  sha256: 239ae90bc6e4a258e296dca0d1b54f308ba0421e4c0702e9cf28247097635bf8
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Industrial Design/Storage/GenericDrawers_1000x600x900mm.step
+  author: BERSERK
+reference: fixtures/replica/refs/102_generic_drawers_1000.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a drawer cabinet as one solid, in world coordinates
+    (mm). First the carcass with its top, side and front edges rounded radius 20 by primitives (no fillet feature), all joined
+    into body cabinet: three boxes with their lowest corners given (centered=False), 1000 x 580 x 880 at (0, 20, 0) with op="new",
+    body="cabinet", 960 x 600 x 880 at (20, 0, 0) and 960 x 580 x 900 at (20, 20, 0); two Z cylinders of radius 20, height
+    880, at (20, 20, 0) and (980, 20, 0); one X cylinder of radius 20, height 960, at (20, 20, 880) with direction (1, 0,
+    0); two Y cylinders of radius 20, height 580, at (20, 20, 880) and (980, 20, 880) with direction (0, 1, 0); two spheres
+    of radius 20 at (20, 20, 880) and (980, 20, 880); then cut the back recess, a box 950 x 26 x 850 at (25, 575, 25) (centered=False,
+    reaching Y 601): from steve import Model; model = Model(); model.box("side_slab", 1000, 580, 880, at=(0, 20, 0), centered=False,
+    op="new", body="cabinet"); model.box("front_slab", 960, 600, 880, at=(20, 0, 0), centered=False, op="join", body="cabinet");
+    model.box("top_slab", 960, 580, 900, at=(20, 20, 0), centered=False, op="join", body="cabinet"); model.cylinder("edge_front_left",
+    radius=20, height=880, at=(20, 20, 0), direction=(0, 0, 1), op="join", body="cabinet"); model.cylinder("edge_front_right",
+    radius=20, height=880, at=(980, 20, 0), direction=(0, 0, 1), op="join", body="cabinet"); model.cylinder("edge_top_front",
+    radius=20, height=960, at=(20, 20, 880), direction=(1, 0, 0), op="join", body="cabinet"); model.cylinder("edge_top_left",
+    radius=20, height=580, at=(20, 20, 880), direction=(0, 1, 0), op="join", body="cabinet"); model.cylinder("edge_top_right",
+    radius=20, height=580, at=(980, 20, 880), direction=(0, 1, 0), op="join", body="cabinet"); model.sphere("corner_left",
+    radius=20, at=(20, 20, 880), op="join", body="cabinet"); model.sphere("corner_right", radius=20, at=(980, 20, 880), op="join",
+    body="cabinet"); model.box("back_recess", 950, 26, 850, at=(25, 575, 25), centered=False, op="cut", body="cabinet") and
+    result = model.result(). Use exactly these numbers; no other features. Volume should be 519471815.5300 mm3, one solid,
+    bounds X 0.0000 to 1000.0000, Y 0.0000 to 600.0000, Z 0.0000 to 900.0000, with 5 CYLINDER and 2 SPHERE and 11 PLANE faces;
+    read them from the build.'
+- prompt: 'Add the three drawer fronts as a separate body fronts, each the intersection of two rounded profiles (radius 5
+    on the front edges, no corner patches). Make a construction plane from "YZ" with offset 25 (it sits at world X 25; sketch
+    x = world Y, sketch y = world Z; extrusions go toward +X) and on it draw, for each drawer z0 to z1 = 50 to 250, 300 to
+    500 and 550 to 850, lines and arcs, each its own call, in this order (s.arc takes centre, radius, start angle, end angle
+    in degrees, counter-clockwise), and extrude the sketch 950 (X 25 to 975) with op="new", body="fronts"; then on the XY
+    plane (sketch x = world X, sketch y = world Y) one rounded outline extruded 900 (Z 0 to 900) with op="intersect", body="fronts";
+    then combine fronts into cabinet with model.combine("fronts_join", "cabinet", ["fronts"], op="join"): model.plane("fronts_plane",
+    on="YZ", offset=25); with model.sketch("fronts_yz_sk", on="fronts_plane") as s:; for i, (z0, z1) in enumerate(((50, 250),
+    (300, 500), (550, 850)), start=1):; s.line(f"front_{i}_bottom", (-15, z0), (0, z0)); s.line(f"front_{i}_back", (0, z0),
+    (0, z1)); s.line(f"front_{i}_top", (0, z1), (-15, z1)); s.arc(f"front_{i}_round_top", (-15, z1 - 5), 5, 90, 180); s.line(f"front_{i}_face",
+    (-20, z1 - 5), (-20, z0 + 5)); s.arc(f"front_{i}_round_bottom", (-15, z0 + 5), 5, 180, 270); model.extrude("fronts_body",
+    "fronts_yz_sk", distance=950, op="new", body="fronts"); with model.sketch("fronts_xy_sk", on="XY") as s:; s.line("fronts_face",
+    (30, -20), (970, -20)); s.arc("fronts_round_right", (970, -15), 5, 270, 360); s.line("fronts_right", (975, -15), (975,
+    0)); s.line("fronts_back", (975, 0), (25, 0)); s.line("fronts_left", (25, 0), (25, -15)); s.arc("fronts_round_left", (30,
+    -15), 5, 180, 270); model.extrude("fronts_trim", "fronts_xy_sk", distance=900, op="intersect", body="fronts"); model.combine("fronts_join",
+    "cabinet", ["fronts"], op="join"). Use exactly these numbers; no other features. Volume should be 532733867.5095 mm3,
+    one solid, with 17 CYLINDER and 2 SPHERE and 26 PLANE faces; read them from the build.'
+- prompt: 'Add the three dished knobs joined to cabinet, at x = 500 and z = 150, 400 and 750: for each a Y cylinder of radius
+    50 from Y -20 to -25 (height 5 at (500, -20, z) with direction (0, -1, 0)), a cylinder of radius 35 from Y -25 to -40
+    (height 15 at (500, -25, z) with direction (0, -1, 0)) and a torus of major radius 35 and minor radius 15 centred at (500,
+    -25, z) with direction (0, 1, 0), all as joins to cabinet; then cut the dish from each, a cylinder of radius 35 and height
+    6 at (500, -41, z) with direction (0, 1, 0) (Y -41 to -35) as a cut from cabinet: for i, z in enumerate((150, 400, 750),
+    start=1):; model.cylinder(f"knob_{i}_base", radius=50, height=5, at=(500, -20, z), direction=(0, -1, 0), op="join", body="cabinet");
+    model.cylinder(f"knob_{i}_core", radius=35, height=15, at=(500, -25, z), direction=(0, -1, 0), op="join", body="cabinet");
+    model.torus(f"knob_{i}_round", major_radius=35, minor_radius=15, at=(500, -25, z), direction=(0, 1, 0), op="join", body="cabinet");
+    model.cylinder(f"knob_{i}_dish", radius=35, height=6, at=(500, -41, z), direction=(0, 1, 0), op="cut", body="cabinet").
+    Use exactly these numbers; no other features. Volume should be 533104921.2164 mm3, one solid, with 23 CYLINDER and 2 SPHERE
+    and 3 TORUS and 29 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a drawer cabinet as one solid, in world coordinates (mm).
+    First the carcass with its top, side and front edges rounded radius 20 by primitives (no fillet feature), all joined into
+    body cabinet: three boxes with their lowest corners given (centered=False), 1000 x 580 x 880 at (0, 20, 0) with op="new",
+    body="cabinet", 960 x 600 x 880 at (20, 0, 0) and 960 x 580 x 900 at (20, 20, 0); two Z cylinders of radius 20, height
+    880, at (20, 20, 0) and (980, 20, 0); one X cylinder of radius 20, height 960, at (20, 20, 880) with direction (1, 0,
+    0); two Y cylinders of radius 20, height 580, at (20, 20, 880) and (980, 20, 880) with direction (0, 1, 0); two spheres
+    of radius 20 at (20, 20, 880) and (980, 20, 880); then cut the back recess, a box 950 x 26 x 850 at (25, 575, 25) (centered=False,
+    reaching Y 601): from steve import Model; model = Model(); model.box("side_slab", 1000, 580, 880, at=(0, 20, 0), centered=False,
+    op="new", body="cabinet"); model.box("front_slab", 960, 600, 880, at=(20, 0, 0), centered=False, op="join", body="cabinet");
+    model.box("top_slab", 960, 580, 900, at=(20, 20, 0), centered=False, op="join", body="cabinet"); model.cylinder("edge_front_left",
+    radius=20, height=880, at=(20, 20, 0), direction=(0, 0, 1), op="join", body="cabinet"); model.cylinder("edge_front_right",
+    radius=20, height=880, at=(980, 20, 0), direction=(0, 0, 1), op="join", body="cabinet"); model.cylinder("edge_top_front",
+    radius=20, height=960, at=(20, 20, 880), direction=(1, 0, 0), op="join", body="cabinet"); model.cylinder("edge_top_left",
+    radius=20, height=580, at=(20, 20, 880), direction=(0, 1, 0), op="join", body="cabinet"); model.cylinder("edge_top_right",
+    radius=20, height=580, at=(980, 20, 880), direction=(0, 1, 0), op="join", body="cabinet"); model.sphere("corner_left",
+    radius=20, at=(20, 20, 880), op="join", body="cabinet"); model.sphere("corner_right", radius=20, at=(980, 20, 880), op="join",
+    body="cabinet"); model.box("back_recess", 950, 26, 850, at=(25, 575, 25), centered=False, op="cut", body="cabinet") and
+    result = model.result(). Use exactly these numbers; no other features. Volume should be 519471815.5300 mm3, one solid,
+    bounds X 0.0000 to 1000.0000, Y 0.0000 to 600.0000, Z 0.0000 to 900.0000, with 5 CYLINDER and 2 SPHERE and 11 PLANE faces;
+    read them from the build.'
+  - 'Add the three drawer fronts as a separate body fronts, each the intersection of two rounded profiles (radius 5 on the
+    front edges, no corner patches). Make a construction plane from "YZ" with offset 25 (it sits at world X 25; sketch x =
+    world Y, sketch y = world Z; extrusions go toward +X) and on it draw, for each drawer z0 to z1 = 50 to 250, 300 to 500
+    and 550 to 850, lines and arcs, each its own call, in this order (s.arc takes centre, radius, start angle, end angle in
+    degrees, counter-clockwise), and extrude the sketch 950 (X 25 to 975) with op="new", body="fronts"; then on the XY plane
+    (sketch x = world X, sketch y = world Y) one rounded outline extruded 900 (Z 0 to 900) with op="intersect", body="fronts";
+    then combine fronts into cabinet with model.combine("fronts_join", "cabinet", ["fronts"], op="join"): model.plane("fronts_plane",
+    on="YZ", offset=25); with model.sketch("fronts_yz_sk", on="fronts_plane") as s:; for i, (z0, z1) in enumerate(((50, 250),
+    (300, 500), (550, 850)), start=1):; s.line(f"front_{i}_bottom", (-15, z0), (0, z0)); s.line(f"front_{i}_back", (0, z0),
+    (0, z1)); s.line(f"front_{i}_top", (0, z1), (-15, z1)); s.arc(f"front_{i}_round_top", (-15, z1 - 5), 5, 90, 180); s.line(f"front_{i}_face",
+    (-20, z1 - 5), (-20, z0 + 5)); s.arc(f"front_{i}_round_bottom", (-15, z0 + 5), 5, 180, 270); model.extrude("fronts_body",
+    "fronts_yz_sk", distance=950, op="new", body="fronts"); with model.sketch("fronts_xy_sk", on="XY") as s:; s.line("fronts_face",
+    (30, -20), (970, -20)); s.arc("fronts_round_right", (970, -15), 5, 270, 360); s.line("fronts_right", (975, -15), (975,
+    0)); s.line("fronts_back", (975, 0), (25, 0)); s.line("fronts_left", (25, 0), (25, -15)); s.arc("fronts_round_left", (30,
+    -15), 5, 180, 270); model.extrude("fronts_trim", "fronts_xy_sk", distance=900, op="intersect", body="fronts"); model.combine("fronts_join",
+    "cabinet", ["fronts"], op="join"). Use exactly these numbers; no other features. Volume should be 532733867.5095 mm3,
+    one solid, with 17 CYLINDER and 2 SPHERE and 26 PLANE faces; read them from the build.'
+  - 'Add the three dished knobs joined to cabinet, at x = 500 and z = 150, 400 and 750: for each a Y cylinder of radius 50
+    from Y -20 to -25 (height 5 at (500, -20, z) with direction (0, -1, 0)), a cylinder of radius 35 from Y -25 to -40 (height
+    15 at (500, -25, z) with direction (0, -1, 0)) and a torus of major radius 35 and minor radius 15 centred at (500, -25,
+    z) with direction (0, 1, 0), all as joins to cabinet; then cut the dish from each, a cylinder of radius 35 and height
+    6 at (500, -41, z) with direction (0, 1, 0) (Y -41 to -35) as a cut from cabinet: for i, z in enumerate((150, 400, 750),
+    start=1):; model.cylinder(f"knob_{i}_base", radius=50, height=5, at=(500, -20, z), direction=(0, -1, 0), op="join", body="cabinet");
+    model.cylinder(f"knob_{i}_core", radius=35, height=15, at=(500, -25, z), direction=(0, -1, 0), op="join", body="cabinet");
+    model.torus(f"knob_{i}_round", major_radius=35, minor_radius=15, at=(500, -25, z), direction=(0, 1, 0), op="join", body="cabinet");
+    model.cylinder(f"knob_{i}_dish", radius=35, height=6, at=(500, -41, z), direction=(0, 1, 0), op="cut", body="cabinet").
+    Use exactly these numbers; no other features. Volume should be 533104921.2164 mm3, one solid, with 23 CYLINDER and 2 SPHERE
+    and 3 TORUS and 29 PLANE faces; read them from the build.'
