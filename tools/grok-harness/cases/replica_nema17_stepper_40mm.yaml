@@ -1,0 +1,113 @@
+id: replica_nema17_stepper_40mm
+title: NEMA 17 stepper motor 40 mm
+prompt: 'Start a new part and replace the placeholder completely. Build a NEMA 17 stepper motor (40 mm body) as one solid,
+  axis along +Z, in world coordinates (mm). First the body: on the XY plane (sketch x = world X, sketch y = world Y) a rectangle
+  from (-21.15, -21.15) to (21.15, 21.15) extruded 9.6 (Z 0 to 9.6) as the rear cap; on a construction plane 9.6 above XY
+  an octagon polyline extruded 22.75 as a join (Z 9.6 to 32.35); on a construction plane 32.35 above XY the same rectangle
+  extruded 7.75 as a join (Z 32.35 to 40.1); then round the cap corners by intersecting with a radius 26.9173735717 cylinder
+  along +Z from (0, 0, -1), height 42: from steve import Model; model = Model(); with model.sketch("rear_cap_sk", on="XY")
+  as s:; s.rect("rear_cap_rect", (-21.15, -21.15), (21.15, 21.15)); model.extrude("rear_cap", "rear_cap_sk", distance=9.6);
+  model.plane("stator_plane", on="XY", offset=9.6); with model.sketch("stator_sk", on="stator_plane") as s:; s.polyline("stator_octagon",
+  [(21, -13.75), (21, 13.75), (13.75, 21), (-13.75, 21), (-21, 13.75), (-21, -13.75), (-13.75, -21), (13.75, -21)], closed=True);
+  model.extrude("stator", "stator_sk", distance=22.75, op="join"); model.plane("front_cap_plane", on="XY", offset=32.35);
+  with model.sketch("front_cap_sk", on="front_cap_plane") as s:; s.rect("front_cap_rect", (-21.15, -21.15), (21.15, 21.15));
+  model.extrude("front_cap", "front_cap_sk", distance=7.75, op="join"); model.cylinder("corner_round", radius=26.9173735717,
+  height=42, at=(0, 0, -1), direction=(0, 0, 1), op="intersect") and result = model.result(). Use exactly these numbers; no
+  other features. Volume should be 68136.5235 mm3, one solid, bounds X -21.1500 to 21.1500, Y -21.1500 to 21.1500, Z 0.0000
+  to 40.1000, with 8 CYLINDER and 20 PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Electrical Parts/Motors/Stepper/NEMA/Old/NEMA-17_Stepper_Motor_40mm.step,
+  first committed by Charles Fox; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 96_nema17_stepper_40mm.step
+  sha256: 7a192833722ef5216bf7916c97870b6d4677db237143e3275305d5e846cc0521
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Electrical Parts/Motors/Stepper/NEMA/Old/NEMA-17_Stepper_Motor_40mm.step
+  author: Charles Fox
+reference: fixtures/replica/refs/96_nema17_stepper_40mm.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a NEMA 17 stepper motor (40 mm body) as one solid,
+    axis along +Z, in world coordinates (mm). First the body: on the XY plane (sketch x = world X, sketch y = world Y) a rectangle
+    from (-21.15, -21.15) to (21.15, 21.15) extruded 9.6 (Z 0 to 9.6) as the rear cap; on a construction plane 9.6 above XY
+    an octagon polyline extruded 22.75 as a join (Z 9.6 to 32.35); on a construction plane 32.35 above XY the same rectangle
+    extruded 7.75 as a join (Z 32.35 to 40.1); then round the cap corners by intersecting with a radius 26.9173735717 cylinder
+    along +Z from (0, 0, -1), height 42: from steve import Model; model = Model(); with model.sketch("rear_cap_sk", on="XY")
+    as s:; s.rect("rear_cap_rect", (-21.15, -21.15), (21.15, 21.15)); model.extrude("rear_cap", "rear_cap_sk", distance=9.6);
+    model.plane("stator_plane", on="XY", offset=9.6); with model.sketch("stator_sk", on="stator_plane") as s:; s.polyline("stator_octagon",
+    [(21, -13.75), (21, 13.75), (13.75, 21), (-13.75, 21), (-21, 13.75), (-21, -13.75), (-13.75, -21), (13.75, -21)], closed=True);
+    model.extrude("stator", "stator_sk", distance=22.75, op="join"); model.plane("front_cap_plane", on="XY", offset=32.35);
+    with model.sketch("front_cap_sk", on="front_cap_plane") as s:; s.rect("front_cap_rect", (-21.15, -21.15), (21.15, 21.15));
+    model.extrude("front_cap", "front_cap_sk", distance=7.75, op="join"); model.cylinder("corner_round", radius=26.9173735717,
+    height=42, at=(0, 0, -1), direction=(0, 0, 1), op="intersect") and result = model.result(). Use exactly these numbers;
+    no other features. Volume should be 68136.5235 mm3, one solid, bounds X -21.1500 to 21.1500, Y -21.1500 to 21.1500, Z
+    0.0000 to 40.1000, with 8 CYLINDER and 20 PLANE faces; read them from the build.'
+- prompt: 'Add the front pilot boss and the shaft, joined: on the XZ plane (sketch x = world X, sketch y = world Z) a closed
+    polyline revolved 360 degrees about axis "Z" as a join (a ring from radius 5 to 11, Z 40.1 to 42.1, with a 0.4 x 45 degree
+    outer chamfer); then a radius 2.5 shaft cylinder along +Z from (0, 0, 40.1), height 20, as a join; then cut the D flat:
+    on a construction plane 43.1 above XY a rectangle from (-3, -3) to (-2, 3) extruded 18 as a cut (Z 43.1 to 61.1): with
+    model.sketch("boss_sk", on="XZ") as s:; s.polyline("boss_profile", [(5, 40.1), (11, 40.1), (11, 41.7), (10.6, 42.1), (5,
+    42.1)], closed=True); model.revolve("pilot_boss", "boss_sk", axis="Z", angle=360, op="join"); model.cylinder("shaft",
+    radius=2.5, height=20, at=(0, 0, 40.1), direction=(0, 0, 1), op="join"); model.plane("flat_plane", on="XY", offset=43.1);
+    with model.sketch("flat_sk", on="flat_plane") as s:; s.rect("flat_rect", (-3, -3), (-2, 3)); model.extrude("d_flat", "flat_sk",
+    distance=18, op="cut"). Use exactly these numbers; no other features. Volume should be 69109.5742 mm3, one solid, with
+    1 CONE and 11 CYLINDER and 25 PLANE faces; read them from the build.'
+- prompt: 'Cut the mounting holes: four radius 1.225 front holes 4.5 deep, cylinders along +Z from Z 35.6 with height 5, at
+    (15.5, 15.5), (-15.5, 15.5), (-15.5, -15.5) and (15.5, -15.5); in the rear face a radius 4.5 centre recess and four radius
+    1.5 holes, all 3 deep, cylinders along +Z from Z -1 with height 4, at (0, 0) and the same four corners: model.cylinder("front_hole_1",
+    radius=1.225, height=5, at=(15.5, 15.5, 35.6), direction=(0, 0, 1), op="cut"); model.cylinder("front_hole_2", radius=1.225,
+    height=5, at=(-15.5, 15.5, 35.6), direction=(0, 0, 1), op="cut"); model.cylinder("front_hole_3", radius=1.225, height=5,
+    at=(-15.5, -15.5, 35.6), direction=(0, 0, 1), op="cut"); model.cylinder("front_hole_4", radius=1.225, height=5, at=(15.5,
+    -15.5, 35.6), direction=(0, 0, 1), op="cut"); model.cylinder("rear_recess", radius=4.5, height=4, at=(0, 0, -1), direction=(0,
+    0, 1), op="cut"); model.cylinder("rear_hole_1", radius=1.5, height=4, at=(15.5, 15.5, -1), direction=(0, 0, 1), op="cut");
+    model.cylinder("rear_hole_2", radius=1.5, height=4, at=(-15.5, 15.5, -1), direction=(0, 0, 1), op="cut"); model.cylinder("rear_hole_3",
+    radius=1.5, height=4, at=(-15.5, -15.5, -1), direction=(0, 0, 1), op="cut"); model.cylinder("rear_hole_4", radius=1.5,
+    height=4, at=(15.5, -15.5, -1), direction=(0, 0, 1), op="cut"). Use exactly these numbers; no other features. Volume should
+    be 68749.0411 mm3, one solid, with 1 CONE and 20 CYLINDER and 34 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a NEMA 17 stepper motor (40 mm body) as one solid, axis
+    along +Z, in world coordinates (mm). First the body: on the XY plane (sketch x = world X, sketch y = world Y) a rectangle
+    from (-21.15, -21.15) to (21.15, 21.15) extruded 9.6 (Z 0 to 9.6) as the rear cap; on a construction plane 9.6 above XY
+    an octagon polyline extruded 22.75 as a join (Z 9.6 to 32.35); on a construction plane 32.35 above XY the same rectangle
+    extruded 7.75 as a join (Z 32.35 to 40.1); then round the cap corners by intersecting with a radius 26.9173735717 cylinder
+    along +Z from (0, 0, -1), height 42: from steve import Model; model = Model(); with model.sketch("rear_cap_sk", on="XY")
+    as s:; s.rect("rear_cap_rect", (-21.15, -21.15), (21.15, 21.15)); model.extrude("rear_cap", "rear_cap_sk", distance=9.6);
+    model.plane("stator_plane", on="XY", offset=9.6); with model.sketch("stator_sk", on="stator_plane") as s:; s.polyline("stator_octagon",
+    [(21, -13.75), (21, 13.75), (13.75, 21), (-13.75, 21), (-21, 13.75), (-21, -13.75), (-13.75, -21), (13.75, -21)], closed=True);
+    model.extrude("stator", "stator_sk", distance=22.75, op="join"); model.plane("front_cap_plane", on="XY", offset=32.35);
+    with model.sketch("front_cap_sk", on="front_cap_plane") as s:; s.rect("front_cap_rect", (-21.15, -21.15), (21.15, 21.15));
+    model.extrude("front_cap", "front_cap_sk", distance=7.75, op="join"); model.cylinder("corner_round", radius=26.9173735717,
+    height=42, at=(0, 0, -1), direction=(0, 0, 1), op="intersect") and result = model.result(). Use exactly these numbers;
+    no other features. Volume should be 68136.5235 mm3, one solid, bounds X -21.1500 to 21.1500, Y -21.1500 to 21.1500, Z
+    0.0000 to 40.1000, with 8 CYLINDER and 20 PLANE faces; read them from the build.'
+  - 'Add the front pilot boss and the shaft, joined: on the XZ plane (sketch x = world X, sketch y = world Z) a closed polyline
+    revolved 360 degrees about axis "Z" as a join (a ring from radius 5 to 11, Z 40.1 to 42.1, with a 0.4 x 45 degree outer
+    chamfer); then a radius 2.5 shaft cylinder along +Z from (0, 0, 40.1), height 20, as a join; then cut the D flat: on a
+    construction plane 43.1 above XY a rectangle from (-3, -3) to (-2, 3) extruded 18 as a cut (Z 43.1 to 61.1): with model.sketch("boss_sk",
+    on="XZ") as s:; s.polyline("boss_profile", [(5, 40.1), (11, 40.1), (11, 41.7), (10.6, 42.1), (5, 42.1)], closed=True);
+    model.revolve("pilot_boss", "boss_sk", axis="Z", angle=360, op="join"); model.cylinder("shaft", radius=2.5, height=20,
+    at=(0, 0, 40.1), direction=(0, 0, 1), op="join"); model.plane("flat_plane", on="XY", offset=43.1); with model.sketch("flat_sk",
+    on="flat_plane") as s:; s.rect("flat_rect", (-3, -3), (-2, 3)); model.extrude("d_flat", "flat_sk", distance=18, op="cut").
+    Use exactly these numbers; no other features. Volume should be 69109.5742 mm3, one solid, with 1 CONE and 11 CYLINDER
+    and 25 PLANE faces; read them from the build.'
+  - 'Cut the mounting holes: four radius 1.225 front holes 4.5 deep, cylinders along +Z from Z 35.6 with height 5, at (15.5,
+    15.5), (-15.5, 15.5), (-15.5, -15.5) and (15.5, -15.5); in the rear face a radius 4.5 centre recess and four radius 1.5
+    holes, all 3 deep, cylinders along +Z from Z -1 with height 4, at (0, 0) and the same four corners: model.cylinder("front_hole_1",
+    radius=1.225, height=5, at=(15.5, 15.5, 35.6), direction=(0, 0, 1), op="cut"); model.cylinder("front_hole_2", radius=1.225,
+    height=5, at=(-15.5, 15.5, 35.6), direction=(0, 0, 1), op="cut"); model.cylinder("front_hole_3", radius=1.225, height=5,
+    at=(-15.5, -15.5, 35.6), direction=(0, 0, 1), op="cut"); model.cylinder("front_hole_4", radius=1.225, height=5, at=(15.5,
+    -15.5, 35.6), direction=(0, 0, 1), op="cut"); model.cylinder("rear_recess", radius=4.5, height=4, at=(0, 0, -1), direction=(0,
+    0, 1), op="cut"); model.cylinder("rear_hole_1", radius=1.5, height=4, at=(15.5, 15.5, -1), direction=(0, 0, 1), op="cut");
+    model.cylinder("rear_hole_2", radius=1.5, height=4, at=(-15.5, 15.5, -1), direction=(0, 0, 1), op="cut"); model.cylinder("rear_hole_3",
+    radius=1.5, height=4, at=(-15.5, -15.5, -1), direction=(0, 0, 1), op="cut"); model.cylinder("rear_hole_4", radius=1.5,
+    height=4, at=(15.5, -15.5, -1), direction=(0, 0, 1), op="cut"). Use exactly these numbers; no other features. Volume should
+    be 68749.0411 mm3, one solid, with 1 CONE and 20 CYLINDER and 34 PLANE faces; read them from the build.'

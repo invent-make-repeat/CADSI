@@ -100,5 +100,6 @@ Only the STEP geometry was used; no FCStd or other feature-tree files were opene
 | 93_mcb_din_breaker.step (sha256 58325292174a9bdb2d1d7397c930e6c5230701db28e7b55f7f85e33cdf79c604) | Electrical Parts/Breakers/Schneider_EZ9F16110_MCB/Schneider_EZ9F16110_MCB.step | Charles Fox | 2026-12-11 |
 | 94_sae380_joist_hanger.step (sha256 5806dcc25cde93402d9b0c5c6b588362e875d3e3f15a6e2458d633efb2dd4c41) | Industrial Design/Connectors/Ironsmith Parts/SAE380_80_2.step | BERSERK | 2026-12-11 |
 | 95_sait250_ijoist_hanger.step (sha256 3cafcbf16bf08fb8b3a6bd5296fb2e7fdeca25eddcb4e640dcd4feb0690daa83) | Industrial Design/Connectors/Ironsmith Parts/SAIT250_L64_H93.step | BERSERK | 2026-12-11 |
+| 96_nema17_stepper_40mm.step (sha256 7a192833722ef5216bf7916c97870b6d4677db237143e3275305d5e846cc0521) | Electrical Parts/Motors/Stepper/NEMA/Old/NEMA-17_Stepper_Motor_40mm.step | Charles Fox | 2026-12-11 |
 
 Author = the account that first committed that STEP file to FreeCAD-library (GitHub commit history). Where the part's directory README names a different creator (the cement mixer truck parts, models 67-81: Martijn Cramer), both are credited.
