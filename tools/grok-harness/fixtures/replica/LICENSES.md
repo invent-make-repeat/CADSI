@@ -112,5 +112,6 @@ Only the STEP geometry was used; no FCStd or other feature-tree files were opene
 | 104_dishwasher_600mm.step (sha256 e9fb60df58b3dc74dc84c0bd1ec6c6ca44f61e370cdb294010eb14d2f638d3d0) | Industrial Design/Appliances/Dishwasher_600mm.step | BERSERK | 2026-12-11 |
 | 107_computer_desk_100x50.step (sha256 9c8d7c728ea579b686234e41b37e89078a2df8fcf52fd014e8b754179298bda8) | Industrial Design/Tables/ComputerDesk (100 x 50 x 75 cm WDH).step | RaduBorzea | 2026-12-11 |
 | 106_round_rocker_switch.step (sha256 9ee434f17030e0cf3c6aaef1960fdab925a3558bfea87b1eda0ad7a74063d3c8) | Electronics Parts/Switch/Box/RoundRockerSwitch2Pins.step | hasecilu | 2026-12-11 |
+| 108_saet200_joist_hanger.step (sha256 23678a2dfb23b9ac549c8c49b709f2cf64db70e6fb17812379831b523b73cc3a) | Industrial Design/Connectors/Ironsmith Parts/SAET200_L64_H83.step | BERSERK | 2026-12-11 |
 
 Author = the account that first committed that STEP file to FreeCAD-library (GitHub commit history). Where the part's directory README names a different creator (the cement mixer truck parts, models 67-81: Martijn Cramer), both are credited.

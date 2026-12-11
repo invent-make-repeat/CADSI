@@ -1,0 +1,52 @@
+from steve import Model
+import math
+model = Model()
+with model.sketch("plate_sk", on="XZ") as s:
+    s.line("p01", (-32, 42), (-68, 42))
+    s.line("p02", (-68, 42), (-78, 32))
+    s.line("p03", (-78, 32), (-78, -8))
+    s.arc("p04", (-68, -8), 10, 180, 242.4686086041)
+    s.line("p05", (-72.6223452225, -16.8675771575), (-34, -37))
+    s.line("p06", (-34, -37), (-34, -42))
+    s.line("p07", (-34, -42), (34, -42))
+    s.line("p08", (34, -42), (34, -37))
+    s.line("p09", (34, -37), (72.6223452225, -16.8675771575))
+    s.arc("p10", (68, -8), 10, -62.4686086041, 0)
+    s.line("p11", (78, -8), (78, 32))
+    s.line("p12", (78, 32), (68, 42))
+    s.line("p13", (68, 42), (32, 42))
+    s.line("p14", (32, 42), (32, -40))
+    s.line("p15", (32, -40), (27, -40))
+    s.line("p16", (27, -40), (22, -35))
+    s.line("p17", (22, -35), (12, -35))
+    s.line("p18", (12, -35), (7, -30))
+    s.line("p19", (7, -30), (-7, -30))
+    s.line("p20", (-7, -30), (-12, -35))
+    s.line("p21", (-12, -35), (-22, -35))
+    s.line("p22", (-22, -35), (-27, -40))
+    s.line("p23", (-27, -40), (-32, -40))
+    s.line("p24", (-32, -40), (-32, 42))
+model.extrude("plate", "plate_sk", distance=2, op="new", body="hanger")
+for name, off in [("wall_pos", 32), ("wall_neg", -34)]:
+    model.plane(f"{name}_plane", on="YZ", offset=off)
+    with model.sketch(f"{name}_sk", on=f"{name}_plane") as s:
+        s.line(f"{name}_w1", (-2, 42), (-12, 42))
+        s.line(f"{name}_w2", (-12, 42), (-22, 32))
+        s.line(f"{name}_w3", (-22, 32), (-22, -2))
+        s.arc(f"{name}_w4", (-32, -2), 10, -56.8605685186, 0)
+        s.line(f"{name}_w5", (-26.5332164265, -10.3734268588), (-52, -27))
+        s.line(f"{name}_w6", (-52, -27), (-52, -42))
+        s.line(f"{name}_w7", (-52, -42), (-2, -42))
+        s.line(f"{name}_w8", (-2, -42), (-2, 42))
+    model.extrude(name, f"{name}_sk", distance=2, op="join", body="hanger")
+model.plane("seat_plane", on="XY", offset=-42)
+with model.sketch("seat_sk", on="seat_plane") as s:
+    s.polyline("seat", [(-34, -52), (34, -52), (34, -2), (-34, -2)], closed=True)
+model.extrude("seat", "seat_sk", distance=2, op="join", body="hanger")
+for i, (x, z) in enumerate([(x, z) for x in (48, -48) for z in (32, 16.5, 1.5, -14)] + [(x, z) for x in (64, -64) for z in (25, -7)]):
+    model.cylinder(f"nail_{i}", radius=3, height=2, at=(x, 0, z), direction=(0, -1, 0), op="cut", body="hanger")
+for x in (62, -62):
+    model.cylinder(f"bolt_{'pos' if x > 0 else 'neg'}", radius=6, height=2, at=(x, 0, 10), direction=(0, -1, 0), op="cut", body="hanger")
+for z in (7, 17, 27):
+    model.cylinder(f"wall_hole_{z}", radius=2, height=70, at=(-35, -17, z), direction=(1, 0, 0), op="cut", body="hanger")
+result = model.result()
