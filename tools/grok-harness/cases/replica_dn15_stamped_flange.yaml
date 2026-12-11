@@ -1,0 +1,73 @@
+id: replica_dn15_stamped_flange
+title: DN15 stamped sheet-metal pipe flange
+prompt: 'Start a new part and replace the placeholder completely. Build a DN15 stamped sheet-metal pipe flange, axis along
+  +Y, in world coordinates (mm). First the pressed body: on the XY plane (sketch x = radius from the Y axis, sketch y = world
+  Y) draw one closed half-profile of lines and six round arcs, each its own call, in this order (s.arc takes centre, radius,
+  start angle, end angle in degrees, counter-clockwise), and revolve it 360 degrees about Y as body flange: from steve import
+  Model; model = Model(); with model.sketch("flange_sk", on="XY") as s:; s.line("l1", (12.5, 3), (13.465731, 0)); s.line("l2",
+  (13.465731, 0), (21.209745, 0)); s.arc("a1", (21.209745, 0.790255), 0.790255, 270, 360); s.line("l3", (22, 0.790255), (22,
+  7.709745)); s.arc("a2", (22.790255, 7.709745), 0.790255, 90, 180); s.line("l4", (22.790255, 8.5), (43.709745, 8.5)); s.arc("a3",
+  (43.709745, 7.709745), 0.790255, 0, 90); s.line("l5", (44.5, 7.709745), (44.5, 0)); s.line("l6", (44.5, 0), (47.5, 0));
+  s.line("l7", (47.5, 0), (47.5, 10.5)); s.arc("a4", (46.5, 10.5), 1, 0, 90); s.line("l8", (46.5, 11.5), (20, 11.5)); s.arc("a5",
+  (20, 10.5), 1, 90, 180); s.line("l9", (19, 10.5), (19, 3)); s.line("l10", (19, 3), (12.5, 3)); model.revolve("flange_body",
+  "flange_sk", axis="Y", body="flange") and result = model.result(). Use exactly these numbers; no other features. Volume
+  should be 30277.9960 mm3, one solid, bounds X -47.5000 to 47.5000, Y 0.0000 to 11.5000, Z -47.5000 to 47.5000, with 1 CONE
+  and 4 CYLINDER and 5 TORUS and 5 PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Pipes and tubes/DN15_Stamped_Flange.step,
+  first committed by BERSERK; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 89_dn15_stamped_flange.step
+  sha256: f19ee0e81d9dfac1e491cae243c698e7f74932d8a5521d83e4e62f8baf35f5e5
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Pipes and tubes/DN15_Stamped_Flange.step
+  author: BERSERK
+reference: fixtures/replica/refs/89_dn15_stamped_flange.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a DN15 stamped sheet-metal pipe flange, axis along
+    +Y, in world coordinates (mm). First the pressed body: on the XY plane (sketch x = radius from the Y axis, sketch y =
+    world Y) draw one closed half-profile of lines and six round arcs, each its own call, in this order (s.arc takes centre,
+    radius, start angle, end angle in degrees, counter-clockwise), and revolve it 360 degrees about Y as body flange: from
+    steve import Model; model = Model(); with model.sketch("flange_sk", on="XY") as s:; s.line("l1", (12.5, 3), (13.465731,
+    0)); s.line("l2", (13.465731, 0), (21.209745, 0)); s.arc("a1", (21.209745, 0.790255), 0.790255, 270, 360); s.line("l3",
+    (22, 0.790255), (22, 7.709745)); s.arc("a2", (22.790255, 7.709745), 0.790255, 90, 180); s.line("l4", (22.790255, 8.5),
+    (43.709745, 8.5)); s.arc("a3", (43.709745, 7.709745), 0.790255, 0, 90); s.line("l5", (44.5, 7.709745), (44.5, 0)); s.line("l6",
+    (44.5, 0), (47.5, 0)); s.line("l7", (47.5, 0), (47.5, 10.5)); s.arc("a4", (46.5, 10.5), 1, 0, 90); s.line("l8", (46.5,
+    11.5), (20, 11.5)); s.arc("a5", (20, 10.5), 1, 90, 180); s.line("l9", (19, 10.5), (19, 3)); s.line("l10", (19, 3), (12.5,
+    3)); model.revolve("flange_body", "flange_sk", axis="Y", body="flange") and result = model.result(). Use exactly these
+    numbers; no other features. Volume should be 30277.9960 mm3, one solid, bounds X -47.5000 to 47.5000, Y 0.0000 to 11.5000,
+    Z -47.5000 to 47.5000, with 1 CONE and 4 CYLINDER and 5 TORUS and 5 PLANE faces; read them from the build.'
+- prompt: 'Cut the four 13.5 mm bolt holes through the flange plate along +Y: cylinder cuts of radius 6.75 from Y 7.5, height
+    5, direction (0, 1, 0), at (32.5, 7.5, 0), (0, 7.5, 32.5), (-32.5, 7.5, 0) and (0, 7.5, -32.5): for i, (x, z) in enumerate([(32.5,
+    0), (0, 32.5), (-32.5, 0), (0, -32.5)]):; model.cylinder(f"bolt_hole_{i}", radius=6.75, height=5, at=(x, 7.5, z), direction=(0,
+    1, 0), op="cut", body="flange"). Use exactly these numbers; no other features. Volume should be 28560.3302 mm3, one solid,
+    with 1 CONE and 8 CYLINDER and 5 TORUS and 5 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a DN15 stamped sheet-metal pipe flange, axis along +Y,
+    in world coordinates (mm). First the pressed body: on the XY plane (sketch x = radius from the Y axis, sketch y = world
+    Y) draw one closed half-profile of lines and six round arcs, each its own call, in this order (s.arc takes centre, radius,
+    start angle, end angle in degrees, counter-clockwise), and revolve it 360 degrees about Y as body flange: from steve import
+    Model; model = Model(); with model.sketch("flange_sk", on="XY") as s:; s.line("l1", (12.5, 3), (13.465731, 0)); s.line("l2",
+    (13.465731, 0), (21.209745, 0)); s.arc("a1", (21.209745, 0.790255), 0.790255, 270, 360); s.line("l3", (22, 0.790255),
+    (22, 7.709745)); s.arc("a2", (22.790255, 7.709745), 0.790255, 90, 180); s.line("l4", (22.790255, 8.5), (43.709745, 8.5));
+    s.arc("a3", (43.709745, 7.709745), 0.790255, 0, 90); s.line("l5", (44.5, 7.709745), (44.5, 0)); s.line("l6", (44.5, 0),
+    (47.5, 0)); s.line("l7", (47.5, 0), (47.5, 10.5)); s.arc("a4", (46.5, 10.5), 1, 0, 90); s.line("l8", (46.5, 11.5), (20,
+    11.5)); s.arc("a5", (20, 10.5), 1, 90, 180); s.line("l9", (19, 10.5), (19, 3)); s.line("l10", (19, 3), (12.5, 3)); model.revolve("flange_body",
+    "flange_sk", axis="Y", body="flange") and result = model.result(). Use exactly these numbers; no other features. Volume
+    should be 30277.9960 mm3, one solid, bounds X -47.5000 to 47.5000, Y 0.0000 to 11.5000, Z -47.5000 to 47.5000, with 1
+    CONE and 4 CYLINDER and 5 TORUS and 5 PLANE faces; read them from the build.'
+  - 'Cut the four 13.5 mm bolt holes through the flange plate along +Y: cylinder cuts of radius 6.75 from Y 7.5, height 5,
+    direction (0, 1, 0), at (32.5, 7.5, 0), (0, 7.5, 32.5), (-32.5, 7.5, 0) and (0, 7.5, -32.5): for i, (x, z) in enumerate([(32.5,
+    0), (0, 32.5), (-32.5, 0), (0, -32.5)]):; model.cylinder(f"bolt_hole_{i}", radius=6.75, height=5, at=(x, 7.5, z), direction=(0,
+    1, 0), op="cut", body="flange"). Use exactly these numbers; no other features. Volume should be 28560.3302 mm3, one solid,
+    with 1 CONE and 8 CYLINDER and 5 TORUS and 5 PLANE faces; read them from the build.'

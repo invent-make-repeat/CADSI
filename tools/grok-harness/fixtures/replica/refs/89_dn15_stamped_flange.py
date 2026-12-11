@@ -1,0 +1,22 @@
+from steve import Model
+model = Model()
+with model.sketch("flange_sk", on="XY") as s:
+    s.line("l1", (12.5, 3), (13.465731, 0))
+    s.line("l2", (13.465731, 0), (21.209745, 0))
+    s.arc("a1", (21.209745, 0.790255), 0.790255, 270, 360)
+    s.line("l3", (22, 0.790255), (22, 7.709745))
+    s.arc("a2", (22.790255, 7.709745), 0.790255, 90, 180)
+    s.line("l4", (22.790255, 8.5), (43.709745, 8.5))
+    s.arc("a3", (43.709745, 7.709745), 0.790255, 0, 90)
+    s.line("l5", (44.5, 7.709745), (44.5, 0))
+    s.line("l6", (44.5, 0), (47.5, 0))
+    s.line("l7", (47.5, 0), (47.5, 10.5))
+    s.arc("a4", (46.5, 10.5), 1, 0, 90)
+    s.line("l8", (46.5, 11.5), (20, 11.5))
+    s.arc("a5", (20, 10.5), 1, 90, 180)
+    s.line("l9", (19, 10.5), (19, 3))
+    s.line("l10", (19, 3), (12.5, 3))
+model.revolve("flange_body", "flange_sk", axis="Y", body="flange")
+for i, (x, z) in enumerate([(32.5, 0), (0, 32.5), (-32.5, 0), (0, -32.5)]):
+    model.cylinder(f"bolt_hole_{i}", radius=6.75, height=5, at=(x, 7.5, z), direction=(0, 1, 0), op="cut", body="flange")
+result = model.result()
