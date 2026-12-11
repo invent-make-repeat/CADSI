@@ -110,5 +110,6 @@ Only the STEP geometry was used; no FCStd or other feature-tree files were opene
 | 103_pm25_50_cylinder.step (sha256 48b5dac31fff8e8d1031a180069aaa9f5cb1658dafd35f9df31c484ca74a9f02) | Electro-pneumatic/Cylinders/PM-25-50-CYLINDER.STEP | berserkdesign | 2026-12-11 |
 | 105_water_tank_500l.step (sha256 755ea120c52d96d5b16662eaa392566fde45178a5a82aaa5541b40359fc18bc5) | Pipes and tubes/Water tank 500L flat.step | BERSERK | 2026-12-11 |
 | 104_dishwasher_600mm.step (sha256 e9fb60df58b3dc74dc84c0bd1ec6c6ca44f61e370cdb294010eb14d2f638d3d0) | Industrial Design/Appliances/Dishwasher_600mm.step | BERSERK | 2026-12-11 |
+| 107_computer_desk_100x50.step (sha256 9c8d7c728ea579b686234e41b37e89078a2df8fcf52fd014e8b754179298bda8) | Industrial Design/Tables/ComputerDesk (100 x 50 x 75 cm WDH).step | RaduBorzea | 2026-12-11 |
 
 Author = the account that first committed that STEP file to FreeCAD-library (GitHub commit history). Where the part's directory README names a different creator (the cement mixer truck parts, models 67-81: Martijn Cramer), both are credited.
