@@ -1,0 +1,60 @@
+id: replica_gt2_pulley_v3_20t
+title: 'Replica: GT2 20-tooth flanged timing pulley V3 (revolved blank, 20 grooves)'
+prompt: 'Start a new part and replace the placeholder completely. Build a GT2 20-tooth timing pulley (flanged, 18 mm flanges,
+  5 mm bore) as one solid body named pulley, in world coordinates, axis along Z. First the blank: revolve ONE closed polyline
+  drawn on the XZ plane (sketch x = world X = radius, sketch y = world Z) 360 degrees about the world Z axis: from steve import
+  Model; model = Model(); with model.sketch("pulley_profile", on="XZ") as s:; s.polyline("pulley_outline", points=[(2.5, 0),
+  (9, 0), (9, 0.5), (8.8, 0.7), (6.7, 0.7), (6.7, 8.3), (8.8, 8.3), (9, 8.5), (9, 9), (2.5, 9)], closed=True); model.revolve("pulley_blank",
+  "pulley_profile", axis="Z", body="pulley") and result = model.result(). Use exactly these numbers; no other features. Volume
+  should be 1249.0951 mm3, one solid, bounds X -9.0000 to 9.0000, Y -9.0000 to 9.0000, Z 0.0000 to 9.0000, with 2 CONE and
+  4 CYLINDER and 4 PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Pulleys/GT2Pulley-V3.stp,
+  first committed by Jose Vega; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 82_gt2_pulley_v3.step
+  sha256: 9a7827cce2e6c1bad3154993864db49871dbd5938b4688bbd087beac5d27b473
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Mechanical Parts/Pulleys/GT2Pulley-V3.stp
+  author: Jose Vega
+reference: fixtures/replica/refs/82_gt2_pulley_v3.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a GT2 20-tooth timing pulley (flanged, 18 mm flanges,
+    5 mm bore) as one solid body named pulley, in world coordinates, axis along Z. First the blank: revolve ONE closed polyline
+    drawn on the XZ plane (sketch x = world X = radius, sketch y = world Z) 360 degrees about the world Z axis: from steve
+    import Model; model = Model(); with model.sketch("pulley_profile", on="XZ") as s:; s.polyline("pulley_outline", points=[(2.5,
+    0), (9, 0), (9, 0.5), (8.8, 0.7), (6.7, 0.7), (6.7, 8.3), (8.8, 8.3), (9, 8.5), (9, 9), (2.5, 9)], closed=True); model.revolve("pulley_blank",
+    "pulley_profile", axis="Z", body="pulley") and result = model.result(). Use exactly these numbers; no other features.
+    Volume should be 1249.0951 mm3, one solid, bounds X -9.0000 to 9.0000, Y -9.0000 to 9.0000, Z 0.0000 to 9.0000, with 2
+    CONE and 4 CYLINDER and 4 PLANE faces; read them from the build.'
+- prompt: 'Cut the 20 belt-tooth grooves: 20 cylinder cuts of radius 0.6 along Z from Z = 0.7, height 7.6 (exactly between
+    the flanges, Z 0.7 to 8.3), centred on the 6.7 mm hub radius every 18 degrees starting on +X (feature ids groove_0 to
+    groove_19): import math; for i in range(20):; model.cylinder(f"groove_{i}", radius=0.6, height=7.6, at=(6.7 * math.cos(math.radians(18
+    * i)), 6.7 * math.sin(math.radians(18 * i)), 0.7), direction=(0, 0, 1), op="cut", body="pulley"). Use exactly these numbers;
+    no other features. Volume should be 1164.7749 mm3, one solid, with 2 CONE and 43 CYLINDER and 4 PLANE faces; read them
+    from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a GT2 20-tooth timing pulley (flanged, 18 mm flanges,
+    5 mm bore) as one solid body named pulley, in world coordinates, axis along Z. First the blank: revolve ONE closed polyline
+    drawn on the XZ plane (sketch x = world X = radius, sketch y = world Z) 360 degrees about the world Z axis: from steve
+    import Model; model = Model(); with model.sketch("pulley_profile", on="XZ") as s:; s.polyline("pulley_outline", points=[(2.5,
+    0), (9, 0), (9, 0.5), (8.8, 0.7), (6.7, 0.7), (6.7, 8.3), (8.8, 8.3), (9, 8.5), (9, 9), (2.5, 9)], closed=True); model.revolve("pulley_blank",
+    "pulley_profile", axis="Z", body="pulley") and result = model.result(). Use exactly these numbers; no other features.
+    Volume should be 1249.0951 mm3, one solid, bounds X -9.0000 to 9.0000, Y -9.0000 to 9.0000, Z 0.0000 to 9.0000, with 2
+    CONE and 4 CYLINDER and 4 PLANE faces; read them from the build.'
+  - 'Cut the 20 belt-tooth grooves: 20 cylinder cuts of radius 0.6 along Z from Z = 0.7, height 7.6 (exactly between the flanges,
+    Z 0.7 to 8.3), centred on the 6.7 mm hub radius every 18 degrees starting on +X (feature ids groove_0 to groove_19): import
+    math; for i in range(20):; model.cylinder(f"groove_{i}", radius=0.6, height=7.6, at=(6.7 * math.cos(math.radians(18 *
+    i)), 6.7 * math.sin(math.radians(18 * i)), 0.7), direction=(0, 0, 1), op="cut", body="pulley"). Use exactly these numbers;
+    no other features. Volume should be 1164.7749 mm3, one solid, with 2 CONE and 43 CYLINDER and 4 PLANE faces; read them
+    from the build.'
