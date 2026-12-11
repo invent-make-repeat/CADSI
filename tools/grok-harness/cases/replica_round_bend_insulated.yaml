@@ -1,0 +1,91 @@
+id: replica_round_bend_insulated
+title: Insulated round duct bend (duct, jacket, 2 flanges; 4 solids)
+prompt: 'Start a new part and replace the placeholder completely. Build an insulated round duct bend as four separate solid
+  bodies, in world coordinates (mm). The bend turns 90 degrees about the vertical axis through (0, -150, 0). First the duct
+  wall: on the YZ plane (sketch x = world Y, sketch y = world Z) draw a circle of radius 75 centred at (0, 0) and revolve
+  it -90 degrees about the axis through (0, -150, 0) along (0, 0, 1) as a new body duct (it sweeps from the X 0 plane round
+  to the Y -150 plane, toward +X); then hollow it: a second sketch on YZ with a circle of radius 72 at (0, 0), revolved the
+  same way as a cut on duct only: from steve import Model; model = Model(); with model.sketch("duct_sk", on="YZ") as s:; s.circle("duct_outer",
+  (0, 0), 75); model.revolve("duct", "duct_sk", axis=((0, -150, 0), (0, 0, 1)), angle=-90, op="new", body="duct"); with model.sketch("duct_bore_sk",
+  on="YZ") as s:; s.circle("duct_inner", (0, 0), 72); model.revolve("duct_bore", "duct_bore_sk", axis=((0, -150, 0), (0, 0,
+  1)), angle=-90, op="cut", body="duct") and result = model.result(). Use exactly these numbers; no other features. Volume
+  should be 326437.1656 mm3, one solid, bounds X 0.0000 to 225.0000, Y -150.0000 to 75.0000, Z -75.0000 to 75.0000, with 2
+  TORUS and 2 PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/HVAC/Pipes/Conections/Round_bend_reduction.step,
+  first committed by Francisco-Rosa; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 88_round_bend_insulated.step
+  sha256: 07867eddb5d779a34a0b913510a10bb261c3aa402e812de985ce2e1439767093
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/HVAC/Pipes/Conections/Round_bend_reduction.step
+  author: Francisco-Rosa
+reference: fixtures/replica/refs/88_round_bend_insulated.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build an insulated round duct bend as four separate solid
+    bodies, in world coordinates (mm). The bend turns 90 degrees about the vertical axis through (0, -150, 0). First the duct
+    wall: on the YZ plane (sketch x = world Y, sketch y = world Z) draw a circle of radius 75 centred at (0, 0) and revolve
+    it -90 degrees about the axis through (0, -150, 0) along (0, 0, 1) as a new body duct (it sweeps from the X 0 plane round
+    to the Y -150 plane, toward +X); then hollow it: a second sketch on YZ with a circle of radius 72 at (0, 0), revolved
+    the same way as a cut on duct only: from steve import Model; model = Model(); with model.sketch("duct_sk", on="YZ") as
+    s:; s.circle("duct_outer", (0, 0), 75); model.revolve("duct", "duct_sk", axis=((0, -150, 0), (0, 0, 1)), angle=-90, op="new",
+    body="duct"); with model.sketch("duct_bore_sk", on="YZ") as s:; s.circle("duct_inner", (0, 0), 72); model.revolve("duct_bore",
+    "duct_bore_sk", axis=((0, -150, 0), (0, 0, 1)), angle=-90, op="cut", body="duct") and result = model.result(). Use exactly
+    these numbers; no other features. Volume should be 326437.1656 mm3, one solid, bounds X 0.0000 to 225.0000, Y -150.0000
+    to 75.0000, Z -75.0000 to 75.0000, with 2 TORUS and 2 PLANE faces; read them from the build.'
+- prompt: 'Add the insulation jacket as a second new body jacket over the duct (a separate solid that touches the duct, do
+    not combine): on YZ a circle of radius 100.4 at (0, 0) revolved -90 degrees about the same axis with op="new", body="jacket";
+    then a circle of radius 75 at (0, 0) on YZ revolved the same way as a cut on jacket only: with model.sketch("jacket_sk",
+    on="YZ") as s:; s.circle("jacket_outer", (0, 0), 100.4); model.revolve("jacket", "jacket_sk", axis=((0, -150, 0), (0,
+    0, 1)), angle=-90, op="new", body="jacket"); with model.sketch("jacket_bore_sk", on="YZ") as s:; s.circle("jacket_inner",
+    (0, 0), 75); model.revolve("jacket_bore", "jacket_bore_sk", axis=((0, -150, 0), (0, 0, 1)), angle=-90, op="cut", body="jacket").
+    Use exactly these numbers; no other features. Volume should be 3624237.1713 mm3, 2 solids, with 4 TORUS and 4 PLANE faces;
+    read them from the build.'
+- prompt: 'Add the two 3 mm end flanges as two more new bodies: flange_a, a cylinder of radius 90 at (0, 0, 0) along (1, 0,
+    0), height 3 (X 0 to 3) with op="new", body="flange_a", with a radius 75 cylinder cut from flange_a only at (-1, 0, 0)
+    along (1, 0, 0), height 5; and flange_b, a cylinder of radius 90 at (150, -150, 0) along (0, 1, 0), height 3 (Y -150 to
+    -147) with op="new", body="flange_b", with a radius 75 cylinder cut from flange_b only at (150, -151, 0) along (0, 1,
+    0), height 5: model.cylinder("flange_a", radius=90, height=3, at=(0, 0, 0), direction=(1, 0, 0), op="new", body="flange_a");
+    model.cylinder("flange_a_bore", radius=75, height=5, at=(-1, 0, 0), direction=(1, 0, 0), op="cut", body="flange_a"); model.cylinder("flange_b",
+    radius=90, height=3, at=(150, -150, 0), direction=(0, 1, 0), op="new", body="flange_b"); model.cylinder("flange_b_bore",
+    radius=75, height=5, at=(150, -151, 0), direction=(0, 1, 0), op="cut", body="flange_b"). Use exactly these numbers; no
+    other features. Volume should be 3670889.8222 mm3, 4 solids, with 4 CYLINDER and 4 TORUS and 8 PLANE faces; read them
+    from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build an insulated round duct bend as four separate solid bodies,
+    in world coordinates (mm). The bend turns 90 degrees about the vertical axis through (0, -150, 0). First the duct wall:
+    on the YZ plane (sketch x = world Y, sketch y = world Z) draw a circle of radius 75 centred at (0, 0) and revolve it -90
+    degrees about the axis through (0, -150, 0) along (0, 0, 1) as a new body duct (it sweeps from the X 0 plane round to
+    the Y -150 plane, toward +X); then hollow it: a second sketch on YZ with a circle of radius 72 at (0, 0), revolved the
+    same way as a cut on duct only: from steve import Model; model = Model(); with model.sketch("duct_sk", on="YZ") as s:;
+    s.circle("duct_outer", (0, 0), 75); model.revolve("duct", "duct_sk", axis=((0, -150, 0), (0, 0, 1)), angle=-90, op="new",
+    body="duct"); with model.sketch("duct_bore_sk", on="YZ") as s:; s.circle("duct_inner", (0, 0), 72); model.revolve("duct_bore",
+    "duct_bore_sk", axis=((0, -150, 0), (0, 0, 1)), angle=-90, op="cut", body="duct") and result = model.result(). Use exactly
+    these numbers; no other features. Volume should be 326437.1656 mm3, one solid, bounds X 0.0000 to 225.0000, Y -150.0000
+    to 75.0000, Z -75.0000 to 75.0000, with 2 TORUS and 2 PLANE faces; read them from the build.'
+  - 'Add the insulation jacket as a second new body jacket over the duct (a separate solid that touches the duct, do not combine):
+    on YZ a circle of radius 100.4 at (0, 0) revolved -90 degrees about the same axis with op="new", body="jacket"; then a
+    circle of radius 75 at (0, 0) on YZ revolved the same way as a cut on jacket only: with model.sketch("jacket_sk", on="YZ")
+    as s:; s.circle("jacket_outer", (0, 0), 100.4); model.revolve("jacket", "jacket_sk", axis=((0, -150, 0), (0, 0, 1)), angle=-90,
+    op="new", body="jacket"); with model.sketch("jacket_bore_sk", on="YZ") as s:; s.circle("jacket_inner", (0, 0), 75); model.revolve("jacket_bore",
+    "jacket_bore_sk", axis=((0, -150, 0), (0, 0, 1)), angle=-90, op="cut", body="jacket"). Use exactly these numbers; no other
+    features. Volume should be 3624237.1713 mm3, 2 solids, with 4 TORUS and 4 PLANE faces; read them from the build.'
+  - 'Add the two 3 mm end flanges as two more new bodies: flange_a, a cylinder of radius 90 at (0, 0, 0) along (1, 0, 0),
+    height 3 (X 0 to 3) with op="new", body="flange_a", with a radius 75 cylinder cut from flange_a only at (-1, 0, 0) along
+    (1, 0, 0), height 5; and flange_b, a cylinder of radius 90 at (150, -150, 0) along (0, 1, 0), height 3 (Y -150 to -147)
+    with op="new", body="flange_b", with a radius 75 cylinder cut from flange_b only at (150, -151, 0) along (0, 1, 0), height
+    5: model.cylinder("flange_a", radius=90, height=3, at=(0, 0, 0), direction=(1, 0, 0), op="new", body="flange_a"); model.cylinder("flange_a_bore",
+    radius=75, height=5, at=(-1, 0, 0), direction=(1, 0, 0), op="cut", body="flange_a"); model.cylinder("flange_b", radius=90,
+    height=3, at=(150, -150, 0), direction=(0, 1, 0), op="new", body="flange_b"); model.cylinder("flange_b_bore", radius=75,
+    height=5, at=(150, -151, 0), direction=(0, 1, 0), op="cut", body="flange_b"). Use exactly these numbers; no other features.
+    Volume should be 3670889.8222 mm3, 4 solids, with 4 CYLINDER and 4 TORUS and 8 PLANE faces; read them from the build.'

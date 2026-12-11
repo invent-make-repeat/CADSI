@@ -92,5 +92,6 @@ Only the STEP geometry was used; no FCStd or other feature-tree files were opene
 | 84_hinge_200.step (sha256 4efbf875eb7c01566c4fc91fe116514cc4e3c769c450ebe1b0b62895320de193) | Industrial Design/Hinge/Rustic hinge/Hinge_200.step | BERSERK | 2026-12-11 |
 | 86_servo_horn_2arm_small.step (sha256 1ccd0967044c8eb219e02624d89574915bf1d26595e9bd82af81c0c6cee0008a) | Electrical Parts/Servos/SpringRC-SM-S4303R/SM-S4303R-2-arms-small-horn.stp | obijuan | 2026-12-11 |
 | 87_pvc_elbow_32mm.step (sha256 3bd297829ca3d8895a43006648cabbf6022fde21092868355e5cd4b9c7dc8502) | Pipes and tubes/PVC 90d Elbow 32mm.step | BERSERK | 2026-12-11 |
+| 88_round_bend_insulated.step (sha256 07867eddb5d779a34a0b913510a10bb261c3aa402e812de985ce2e1439767093) | HVAC/Pipes/Conections/Round_bend_reduction.step | Francisco-Rosa | 2026-12-11 |
 
 Author = the account that first committed that STEP file to FreeCAD-library (GitHub commit history). Where the part's directory README names a different creator (the cement mixer truck parts, models 67-81: Martijn Cramer), both are credited.
