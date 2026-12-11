@@ -1,0 +1,115 @@
+id: replica_sm_s4303r_two_arm_horn
+title: SpringRC SM-S4303R two-arm small servo horn
+prompt: 'Start a new part and replace the placeholder completely. Build a two-arm servo horn, axis along Z, in world coordinates
+  (mm). First the flat arm plate: one sketch on XY made of lines and arcs, each its own call, in this order (s.arc takes centre,
+  radius, start angle, end angle in degrees, counter-clockwise), extruded 1.9 in +Z (Z 0 to 1.9) as body horn: from steve
+  import Model; model = Model(); with model.sketch("arm_sk", on="XY") as s:; s.arc("tip_r", (16.85, 0), 2.45, 278.1647147471,
+  441.8352852529); s.line("edge_ur", (17.1979474298, 2.4251665069), (5.5240798353, 4.1)); s.arc("fil_ur", (5.5240798353, 5.6),
+  1.5, 208.0277768856, 270); s.arc("hub_top", (0, 0), 6.45, 49.3706712165, 130.6293287835); s.arc("fil_ul", (-5.5240798353,
+  5.6), 1.5, 270, 331.9722231144); s.line("edge_ul", (-5.5240798353, 4.1), (-17.1979474298, 2.4251665069)); s.arc("tip_l",
+  (-16.85, 0), 2.45, 98.1647147471, 261.8352852529); s.line("edge_ll", (-17.1979474298, -2.4251665069), (-5.5240798353, -4.1));
+  s.arc("fil_ll", (-5.5240798353, -5.6), 1.5, 28.0277768856, 90); s.arc("hub_bot", (0, 0), 6.45, 229.3706712165, 310.6293287835);
+  s.arc("fil_lr", (5.5240798353, -5.6), 1.5, 90, 151.9722231144); s.line("edge_lr", (5.5240798353, -4.1), (17.1979474298,
+  -2.4251665069)); model.extrude("arm_plate", "arm_sk", distance=1.9, op="new", body="horn") and result = model.result().
+  Use exactly these numbers; no other features. Volume should be 552.6219 mm3, one solid, bounds X -19.3000 to 19.3000, Y
+  -6.4500 to 6.4500, Z 0.0000 to 1.9000, with 8 CYLINDER and 6 PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Electrical Parts/Servos/SpringRC-SM-S4303R/SM-S4303R-2-arms-small-horn.stp,
+  first committed by obijuan; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 86_servo_horn_2arm_small.step
+  sha256: 1ccd0967044c8eb219e02624d89574915bf1d26595e9bd82af81c0c6cee0008a
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Electrical Parts/Servos/SpringRC-SM-S4303R/SM-S4303R-2-arms-small-horn.stp
+  author: obijuan
+reference: fixtures/replica/refs/86_servo_horn_2arm_small.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a two-arm servo horn, axis along Z, in world coordinates
+    (mm). First the flat arm plate: one sketch on XY made of lines and arcs, each its own call, in this order (s.arc takes
+    centre, radius, start angle, end angle in degrees, counter-clockwise), extruded 1.9 in +Z (Z 0 to 1.9) as body horn: from
+    steve import Model; model = Model(); with model.sketch("arm_sk", on="XY") as s:; s.arc("tip_r", (16.85, 0), 2.45, 278.1647147471,
+    441.8352852529); s.line("edge_ur", (17.1979474298, 2.4251665069), (5.5240798353, 4.1)); s.arc("fil_ur", (5.5240798353,
+    5.6), 1.5, 208.0277768856, 270); s.arc("hub_top", (0, 0), 6.45, 49.3706712165, 130.6293287835); s.arc("fil_ul", (-5.5240798353,
+    5.6), 1.5, 270, 331.9722231144); s.line("edge_ul", (-5.5240798353, 4.1), (-17.1979474298, 2.4251665069)); s.arc("tip_l",
+    (-16.85, 0), 2.45, 98.1647147471, 261.8352852529); s.line("edge_ll", (-17.1979474298, -2.4251665069), (-5.5240798353,
+    -4.1)); s.arc("fil_ll", (-5.5240798353, -5.6), 1.5, 28.0277768856, 90); s.arc("hub_bot", (0, 0), 6.45, 229.3706712165,
+    310.6293287835); s.arc("fil_lr", (5.5240798353, -5.6), 1.5, 90, 151.9722231144); s.line("edge_lr", (5.5240798353, -4.1),
+    (17.1979474298, -2.4251665069)); model.extrude("arm_plate", "arm_sk", distance=1.9, op="new", body="horn") and result
+    = model.result(). Use exactly these numbers; no other features. Volume should be 552.6219 mm3, one solid, bounds X -19.3000
+    to 19.3000, Y -6.4500 to 6.4500, Z 0.0000 to 1.9000, with 8 CYLINDER and 6 PLANE faces; read them from the build.'
+- prompt: 'Add the splined-hub boss under the plate, joined to horn: on the XZ plane (sketch x = radius, sketch y = world
+    Z, so negative y is below the plate) draw a closed profile of lines and one 0.1 mm edge-round arc, each its own call,
+    in this order, and revolve it 360 about Z as a join: with model.sketch("boss_sk", on="XZ") as s:; s.line("b1", (2.95,
+    0), (5.2, 0)); s.line("b2", (5.2, 0), (4.9, -0.3)); s.line("b3", (4.9, -0.3), (4.9, -0.7)); s.line("b4", (4.9, -0.7),
+    (4.6, -1)); s.line("b5", (4.6, -1), (4.485, -1)); s.line("b6", (4.485, -1), (4.185, -1.3)); s.line("b7", (4.185, -1.3),
+    (4.185, -3.8)); s.arc("b8", (4.085, -3.8), 0.1, 270, 360); s.line("b9", (4.085, -3.9), (3.05, -3.9)); s.line("b10", (3.05,
+    -3.9), (2.95, -3.8)); s.line("b11", (2.95, -3.8), (2.95, 0)); model.revolve("boss", "boss_sk", axis="Z", op="join", body="horn").
+    Use exactly these numbers; no other features. Volume should be 682.1104 mm3, one solid, with 4 CONE and 11 CYLINDER and
+    1 TORUS and 9 PLANE faces; read them from the build.'
+- prompt: 'Cut the shallow hub pocket into the top of the plate: a cylinder cut of radius 4.45 along +Z centred at X 0.021849,
+    Y -0.030682 (slightly off-centre, use these exact numbers), from Z 1.2 up (height 1.7, to Z 2.9): model.cylinder("pocket",
+    radius=4.45, height=1.7, at=(0.021849, -0.030682, 1.2), direction=(0, 0, 1), op="cut", body="horn"). Use exactly these
+    numbers; no other features. Volume should be 638.5624 mm3, one solid, with 4 CONE and 12 CYLINDER and 1 TORUS and 10 PLANE
+    faces; read them from the build.'
+- prompt: 'Add the raised screw ring inside the pocket and the screw bore: join a cylinder of radius 3.45 at (0, 0, 1.2) along
+    +Z, height 0.8 (to Z 2.0); cut a cylinder of radius 3 at (0, 0, 1.2) height 1 (leaving a 0.45 mm wall ring); then cut
+    the 2.9 mm screw bore, a cylinder of radius 1.45 at (0, 0, -1) height 2.5: model.cylinder("ring", radius=3.45, height=0.8,
+    at=(0, 0, 1.2), direction=(0, 0, 1), op="join", body="horn"); model.cylinder("ring_inner", radius=3, height=1, at=(0,
+    0, 1.2), direction=(0, 0, 1), op="cut", body="horn"); model.cylinder("screw_bore", radius=1.45, height=2.5, at=(0, 0,
+    -1), direction=(0, 0, 1), op="cut", body="horn"). Use exactly these numbers; no other features. Volume should be 637.9310
+    mm3, one solid, with 4 CONE and 15 CYLINDER and 1 TORUS and 12 PLANE faces; read them from the build.'
+- prompt: 'Cut the eight 1.6 mm arm holes through the plate along Z: cylinder cuts of radius 0.8 at Y 0, Z -1, height 4, at
+    X -16.85, -13.825, -10.85, -8.325, 8.325, 10.85, 13.825 and 16.85, in a Python loop: for i, x in enumerate([-16.85, -13.825,
+    -10.85, -8.325, 8.325, 10.85, 13.825, 16.85]):; model.cylinder(f"arm_hole_{i}", radius=0.8, height=4, at=(x, 0, -1), direction=(0,
+    0, 1), op="cut", body="horn"). Use exactly these numbers; no other features. Volume should be 607.3695 mm3, one solid,
+    with 4 CONE and 23 CYLINDER and 1 TORUS and 12 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a two-arm servo horn, axis along Z, in world coordinates
+    (mm). First the flat arm plate: one sketch on XY made of lines and arcs, each its own call, in this order (s.arc takes
+    centre, radius, start angle, end angle in degrees, counter-clockwise), extruded 1.9 in +Z (Z 0 to 1.9) as body horn: from
+    steve import Model; model = Model(); with model.sketch("arm_sk", on="XY") as s:; s.arc("tip_r", (16.85, 0), 2.45, 278.1647147471,
+    441.8352852529); s.line("edge_ur", (17.1979474298, 2.4251665069), (5.5240798353, 4.1)); s.arc("fil_ur", (5.5240798353,
+    5.6), 1.5, 208.0277768856, 270); s.arc("hub_top", (0, 0), 6.45, 49.3706712165, 130.6293287835); s.arc("fil_ul", (-5.5240798353,
+    5.6), 1.5, 270, 331.9722231144); s.line("edge_ul", (-5.5240798353, 4.1), (-17.1979474298, 2.4251665069)); s.arc("tip_l",
+    (-16.85, 0), 2.45, 98.1647147471, 261.8352852529); s.line("edge_ll", (-17.1979474298, -2.4251665069), (-5.5240798353,
+    -4.1)); s.arc("fil_ll", (-5.5240798353, -5.6), 1.5, 28.0277768856, 90); s.arc("hub_bot", (0, 0), 6.45, 229.3706712165,
+    310.6293287835); s.arc("fil_lr", (5.5240798353, -5.6), 1.5, 90, 151.9722231144); s.line("edge_lr", (5.5240798353, -4.1),
+    (17.1979474298, -2.4251665069)); model.extrude("arm_plate", "arm_sk", distance=1.9, op="new", body="horn") and result
+    = model.result(). Use exactly these numbers; no other features. Volume should be 552.6219 mm3, one solid, bounds X -19.3000
+    to 19.3000, Y -6.4500 to 6.4500, Z 0.0000 to 1.9000, with 8 CYLINDER and 6 PLANE faces; read them from the build.'
+  - 'Add the splined-hub boss under the plate, joined to horn: on the XZ plane (sketch x = radius, sketch y = world Z, so
+    negative y is below the plate) draw a closed profile of lines and one 0.1 mm edge-round arc, each its own call, in this
+    order, and revolve it 360 about Z as a join: with model.sketch("boss_sk", on="XZ") as s:; s.line("b1", (2.95, 0), (5.2,
+    0)); s.line("b2", (5.2, 0), (4.9, -0.3)); s.line("b3", (4.9, -0.3), (4.9, -0.7)); s.line("b4", (4.9, -0.7), (4.6, -1));
+    s.line("b5", (4.6, -1), (4.485, -1)); s.line("b6", (4.485, -1), (4.185, -1.3)); s.line("b7", (4.185, -1.3), (4.185, -3.8));
+    s.arc("b8", (4.085, -3.8), 0.1, 270, 360); s.line("b9", (4.085, -3.9), (3.05, -3.9)); s.line("b10", (3.05, -3.9), (2.95,
+    -3.8)); s.line("b11", (2.95, -3.8), (2.95, 0)); model.revolve("boss", "boss_sk", axis="Z", op="join", body="horn"). Use
+    exactly these numbers; no other features. Volume should be 682.1104 mm3, one solid, with 4 CONE and 11 CYLINDER and 1
+    TORUS and 9 PLANE faces; read them from the build.'
+  - 'Cut the shallow hub pocket into the top of the plate: a cylinder cut of radius 4.45 along +Z centred at X 0.021849, Y
+    -0.030682 (slightly off-centre, use these exact numbers), from Z 1.2 up (height 1.7, to Z 2.9): model.cylinder("pocket",
+    radius=4.45, height=1.7, at=(0.021849, -0.030682, 1.2), direction=(0, 0, 1), op="cut", body="horn"). Use exactly these
+    numbers; no other features. Volume should be 638.5624 mm3, one solid, with 4 CONE and 12 CYLINDER and 1 TORUS and 10 PLANE
+    faces; read them from the build.'
+  - 'Add the raised screw ring inside the pocket and the screw bore: join a cylinder of radius 3.45 at (0, 0, 1.2) along +Z,
+    height 0.8 (to Z 2.0); cut a cylinder of radius 3 at (0, 0, 1.2) height 1 (leaving a 0.45 mm wall ring); then cut the
+    2.9 mm screw bore, a cylinder of radius 1.45 at (0, 0, -1) height 2.5: model.cylinder("ring", radius=3.45, height=0.8,
+    at=(0, 0, 1.2), direction=(0, 0, 1), op="join", body="horn"); model.cylinder("ring_inner", radius=3, height=1, at=(0,
+    0, 1.2), direction=(0, 0, 1), op="cut", body="horn"); model.cylinder("screw_bore", radius=1.45, height=2.5, at=(0, 0,
+    -1), direction=(0, 0, 1), op="cut", body="horn"). Use exactly these numbers; no other features. Volume should be 637.9310
+    mm3, one solid, with 4 CONE and 15 CYLINDER and 1 TORUS and 12 PLANE faces; read them from the build.'
+  - 'Cut the eight 1.6 mm arm holes through the plate along Z: cylinder cuts of radius 0.8 at Y 0, Z -1, height 4, at X -16.85,
+    -13.825, -10.85, -8.325, 8.325, 10.85, 13.825 and 16.85, in a Python loop: for i, x in enumerate([-16.85, -13.825, -10.85,
+    -8.325, 8.325, 10.85, 13.825, 16.85]):; model.cylinder(f"arm_hole_{i}", radius=0.8, height=4, at=(x, 0, -1), direction=(0,
+    0, 1), op="cut", body="horn"). Use exactly these numbers; no other features. Volume should be 607.3695 mm3, one solid,
+    with 4 CONE and 23 CYLINDER and 1 TORUS and 12 PLANE faces; read them from the build.'
