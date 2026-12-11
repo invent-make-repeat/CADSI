@@ -1,0 +1,170 @@
+id: replica_microswitch_ess05
+title: ESS05 subminiature microswitch, 6 solids (case with rounded top corners, sloped step, trapezoid feet, D-shaped mounting
+  bosses on both faces, through holes and recesses; plunger with rounded top edges; tilted actuator lever with hinge rounds;
+  three solder terminals with chamfered tips and holes)
+prompt: 'Start a new part and replace the placeholder completely. Build an ESS05 style subminiature microswitch as six separate
+  solid bodies, in world coordinates (mm). First the switch case as body "case": on the XZ plane (sketch x = world X, sketch
+  y = world Z) its side outline (two rounded top corners, a 67 degree step on the top, two trapezoid feet on the bottom) as
+  lines and arcs, each its own call (s.arc takes centre, radius, start angle, end angle in degrees, counter-clockwise), extruded
+  6.1 with both=True (Y -3.05 to 3.05) with op="new", body="case": from steve import Model; model = Model(); with model.sketch("case_sk",
+  on="XZ") as s:; s.line("case_l1", (-9.95, -2.5), (-6.75, -2.5)); s.line("case_l2", (-6.75, -2.5), (-6.1, -2.85)); s.line("case_l3",
+  (-6.1, -2.85), (-3.6, -2.85)); s.line("case_l4", (-3.6, -2.85), (-2.95, -2.5)); s.line("case_l5", (-2.95, -2.5), (2.85,
+  -2.5)); s.line("case_l6", (2.85, -2.5), (3.5, -2.85)); s.line("case_l7", (3.5, -2.85), (6, -2.85)); s.line("case_l8", (6,
+  -2.85), (6.65, -2.5)); s.line("case_l9", (6.65, -2.5), (9.85, -2.5)); s.line("case_l10", (9.85, -2.5), (9.85, 6)); s.arc("case_round_right",
+  (8.85, 6), 1, 0, 90); s.line("case_l11", (8.85, 7), (-0.15, 7)); s.line("case_l12", (-0.15, 7), (-0.45, 7.7)); s.line("case_l13",
+  (-0.45, 7.7), (-8.95, 7.7)); s.arc("case_round_left", (-8.95, 6.7), 1, 90, 180); s.line("case_l14", (-9.95, 6.7), (-9.95,
+  -2.5)); model.extrude("case_body", "case_sk", distance=6.1, both=True, op="new", body="case") and result = model.result().
+  Use exactly these numbers; no other features. Volume should be 1199.4479 mm3, one solid, bounds X -9.9500 to 9.8500, Y -3.0500
+  to 3.0500, Z -2.8500 to 7.7000, with 2 CYLINDER and 16 PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Electrical Parts/Endstop/microswitch-ESS05-EGE.step,
+  first committed by Almisuifre; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 117_microswitch_ess05.step
+  sha256: 43f326f0345148481e14703d57453de68aa2f23130780e9ef5aab10f32dadd3e
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Electrical Parts/Endstop/microswitch-ESS05-EGE.step
+  author: Almisuifre
+reference: fixtures/replica/refs/117_microswitch_ess05.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build an ESS05 style subminiature microswitch as six separate
+    solid bodies, in world coordinates (mm). First the switch case as body "case": on the XZ plane (sketch x = world X, sketch
+    y = world Z) its side outline (two rounded top corners, a 67 degree step on the top, two trapezoid feet on the bottom)
+    as lines and arcs, each its own call (s.arc takes centre, radius, start angle, end angle in degrees, counter-clockwise),
+    extruded 6.1 with both=True (Y -3.05 to 3.05) with op="new", body="case": from steve import Model; model = Model(); with
+    model.sketch("case_sk", on="XZ") as s:; s.line("case_l1", (-9.95, -2.5), (-6.75, -2.5)); s.line("case_l2", (-6.75, -2.5),
+    (-6.1, -2.85)); s.line("case_l3", (-6.1, -2.85), (-3.6, -2.85)); s.line("case_l4", (-3.6, -2.85), (-2.95, -2.5)); s.line("case_l5",
+    (-2.95, -2.5), (2.85, -2.5)); s.line("case_l6", (2.85, -2.5), (3.5, -2.85)); s.line("case_l7", (3.5, -2.85), (6, -2.85));
+    s.line("case_l8", (6, -2.85), (6.65, -2.5)); s.line("case_l9", (6.65, -2.5), (9.85, -2.5)); s.line("case_l10", (9.85,
+    -2.5), (9.85, 6)); s.arc("case_round_right", (8.85, 6), 1, 0, 90); s.line("case_l11", (8.85, 7), (-0.15, 7)); s.line("case_l12",
+    (-0.15, 7), (-0.45, 7.7)); s.line("case_l13", (-0.45, 7.7), (-8.95, 7.7)); s.arc("case_round_left", (-8.95, 6.7), 1, 90,
+    180); s.line("case_l14", (-9.95, 6.7), (-9.95, -2.5)); model.extrude("case_body", "case_sk", distance=6.1, both=True,
+    op="new", body="case") and result = model.result(). Use exactly these numbers; no other features. Volume should be 1199.4479
+    mm3, one solid, bounds X -9.9500 to 9.8500, Y -3.0500 to 3.0500, Z -2.8500 to 7.7000, with 2 CYLINDER and 16 PLANE faces;
+    read them from the build.'
+- prompt: 'Add the two mounting bosses on each side face of case, all joined to case: at X 4.75 and X -4.75, a radius 2.1
+    cylinder along (0, 1, 0), height 0.15 at Y 3.05 (Y 3.05 to 3.2) with a box 4.2 x 0.15 x 2.5 below it down to the bottom
+    (centered=False), and the same on the other face from Y -3.2 to -3.05; then cut from case only the two radius 1.2 mounting
+    holes through along (0, 1, 0) and on the -Y face a radius 1.8 recess through each -Y boss to Y -3.05: model.cylinder("boss_right_front",
+    radius=2.1, height=0.15, at=(4.75, 3.05, 0), direction=(0, 1, 0), op="join", body="case"); model.box("boss_right_front_foot",
+    4.2, 0.15, 2.5, at=(2.65, 3.05, -2.5), centered=False, op="join", body="case"); model.cylinder("boss_right_back", radius=2.1,
+    height=0.15, at=(4.75, -3.2, 0), direction=(0, 1, 0), op="join", body="case"); model.box("boss_right_back_foot", 4.2,
+    0.15, 2.5, at=(2.65, -3.2, -2.5), centered=False, op="join", body="case"); model.cylinder("boss_left_front", radius=2.1,
+    height=0.15, at=(-4.75, 3.05, 0), direction=(0, 1, 0), op="join", body="case"); model.box("boss_left_front_foot", 4.2,
+    0.15, 2.5, at=(-6.85, 3.05, -2.5), centered=False, op="join", body="case"); model.cylinder("boss_left_back", radius=2.1,
+    height=0.15, at=(-4.75, -3.2, 0), direction=(0, 1, 0), op="join", body="case"); model.box("boss_left_back_foot", 4.2,
+    0.15, 2.5, at=(-6.85, -3.2, -2.5), centered=False, op="join", body="case"); model.cylinder("mount_hole_right", radius=1.2,
+    height=8, at=(4.75, -4, 0), direction=(0, 1, 0), op="cut", body="case"); model.cylinder("mount_recess_right", radius=1.8,
+    height=0.25, at=(4.75, -3.3, 0), direction=(0, 1, 0), op="cut", body="case"); model.cylinder("mount_hole_left", radius=1.2,
+    height=8, at=(-4.75, -4, 0), direction=(0, 1, 0), op="cut", body="case"); model.cylinder("mount_recess_left", radius=1.8,
+    height=0.25, at=(-4.75, -3.3, 0), direction=(0, 1, 0), op="cut", body="case"). Use exactly these numbers; no other features.
+    Volume should be 1150.3019 mm3, one solid, with 10 CYLINDER and 32 PLANE faces; read them from the build.'
+- prompt: 'Add two more separate new bodies (do not combine with case): the plunger, on the XZ plane (sketch x = world X,
+    sketch y = world Z) its outline with two radius 0.1 top corner rounds as lines and arcs, each its own call (s.arc takes
+    centre, radius, start angle, end angle in degrees, counter-clockwise), extruded 3.2 with both=True (Y -1.6 to 1.6) with
+    op="new", body="plunger"; and the tilted actuator lever, on the XZ plane its outline (with two radius 0.2 rounds at the
+    hinge end) as lines and arcs, each its own call, extruded 3.8 with both=True (Y -1.9 to 1.9) with op="new", body="lever":
+    with model.sketch("plunger_sk", on="XZ") as s:; s.line("plunger_l1", (-3.5, 7.7), (-1.7, 7.7)); s.line("plunger_l2", (-1.7,
+    7.7), (-1.7, 8.6)); s.arc("plunger_round_1", (-1.8, 8.6), 0.1, 0, 90); s.line("plunger_l3", (-1.8, 8.7), (-3.4, 8.7));
+    s.arc("plunger_round_2", (-3.4, 8.6), 0.1, 90, 180); s.line("plunger_l4", (-3.5, 8.6), (-3.5, 7.7)); model.extrude("plunger_body",
+    "plunger_sk", distance=3.2, both=True, op="new", body="plunger"); with model.sketch("lever_sk", on="XZ") as s:; s.line("lever_l1",
+    (-7.815371661, 8.7), (8.937258173, 9.944935446)); s.line("lever_l2", (8.937258173, 9.944935446), (8.959552024, 9.644935446));
+    s.line("lever_l3", (8.959552024, 9.644935446), (-7.49307781, 8.422293851)); s.arc("lever_round_1", (-7.478256112, 8.222843814),
+    0.2, 94.249999989, -175.750000011); s.line("lever_l4", (-7.677706149, 8.208022116), (-7.640713208, 7.710221968)); s.line("lever_l5",
+    (-7.640713208, 7.710221968), (-7.940713208, 7.687928117)); s.line("lever_l6", (-7.940713208, 7.687928117), (-8, 8.485728265));
+    s.arc("lever_round_2", (-7.800549963, 8.500549963), 0.2, 94.249999989, 184.249999989); model.extrude("lever_body", "lever_sk",
+    distance=3.8, both=True, op="new", body="lever"). Use exactly these numbers; no other features. Volume should be 1176.2795
+    mm3, 3 solids, with 14 CYLINDER and 46 PLANE faces; read them from the build.'
+- prompt: 'Add the three solder terminals as three separate new bodies terminal_1, terminal_2, terminal_3 (do not combine):
+    for each, a construction plane from "YZ" at the given X offset (sketch x = world Y, sketch y = world Z; extrusions go
+    toward +X) with the tab outline (two 0.5 x 45 degree bottom corner chamfers) as one closed polyline, extruded 0.6 with
+    op="new", then a radius 0.75 hole at Z -4.9 along (1, 0, 0) cut from that terminal only: model.plane("terminal_1_plane",
+    on="YZ", offset=-8.3); with model.sketch("terminal_1_sk", on="terminal_1_plane") as s:; s.polyline("terminal_1_outline",
+    [(-1.65, -2.5), (-1.65, -6.2), (-1.15, -6.7), (1.15, -6.7), (1.65, -6.2), (1.65, -2.5)], closed=True); model.extrude("terminal_1_tab",
+    "terminal_1_sk", distance=0.6, op="new", body="terminal_1"); model.cylinder("terminal_1_hole", radius=0.75, height=1.6,
+    at=(-8.8, 0, -4.9), direction=(1, 0, 0), op="cut", body="terminal_1"); model.plane("terminal_2_plane", on="YZ", offset=0.5);
+    with model.sketch("terminal_2_sk", on="terminal_2_plane") as s:; s.polyline("terminal_2_outline", [(-1.65, -2.5), (-1.65,
+    -6.2), (-1.15, -6.7), (1.15, -6.7), (1.65, -6.2), (1.65, -2.5)], closed=True); model.extrude("terminal_2_tab", "terminal_2_sk",
+    distance=0.6, op="new", body="terminal_2"); model.cylinder("terminal_2_hole", radius=0.75, height=1.6, at=(0, 0, -4.9),
+    direction=(1, 0, 0), op="cut", body="terminal_2"); model.plane("terminal_3_plane", on="YZ", offset=7.7); with model.sketch("terminal_3_sk",
+    on="terminal_3_plane") as s:; s.polyline("terminal_3_outline", [(-1.65, -2.5), (-1.65, -6.2), (-1.15, -6.7), (1.15, -6.7),
+    (1.65, -6.2), (1.65, -2.5)], closed=True); model.extrude("terminal_3_tab", "terminal_3_sk", distance=0.6, op="new", body="terminal_3");
+    model.cylinder("terminal_3_hole", radius=0.75, height=1.6, at=(7.2, 0, -4.9), direction=(1, 0, 0), op="cut", body="terminal_3").
+    Use exactly these numbers; no other features. Volume should be 1197.5966 mm3, 6 solids, with 17 CYLINDER and 70 PLANE
+    faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build an ESS05 style subminiature microswitch as six separate
+    solid bodies, in world coordinates (mm). First the switch case as body "case": on the XZ plane (sketch x = world X, sketch
+    y = world Z) its side outline (two rounded top corners, a 67 degree step on the top, two trapezoid feet on the bottom)
+    as lines and arcs, each its own call (s.arc takes centre, radius, start angle, end angle in degrees, counter-clockwise),
+    extruded 6.1 with both=True (Y -3.05 to 3.05) with op="new", body="case": from steve import Model; model = Model(); with
+    model.sketch("case_sk", on="XZ") as s:; s.line("case_l1", (-9.95, -2.5), (-6.75, -2.5)); s.line("case_l2", (-6.75, -2.5),
+    (-6.1, -2.85)); s.line("case_l3", (-6.1, -2.85), (-3.6, -2.85)); s.line("case_l4", (-3.6, -2.85), (-2.95, -2.5)); s.line("case_l5",
+    (-2.95, -2.5), (2.85, -2.5)); s.line("case_l6", (2.85, -2.5), (3.5, -2.85)); s.line("case_l7", (3.5, -2.85), (6, -2.85));
+    s.line("case_l8", (6, -2.85), (6.65, -2.5)); s.line("case_l9", (6.65, -2.5), (9.85, -2.5)); s.line("case_l10", (9.85,
+    -2.5), (9.85, 6)); s.arc("case_round_right", (8.85, 6), 1, 0, 90); s.line("case_l11", (8.85, 7), (-0.15, 7)); s.line("case_l12",
+    (-0.15, 7), (-0.45, 7.7)); s.line("case_l13", (-0.45, 7.7), (-8.95, 7.7)); s.arc("case_round_left", (-8.95, 6.7), 1, 90,
+    180); s.line("case_l14", (-9.95, 6.7), (-9.95, -2.5)); model.extrude("case_body", "case_sk", distance=6.1, both=True,
+    op="new", body="case") and result = model.result(). Use exactly these numbers; no other features. Volume should be 1199.4479
+    mm3, one solid, bounds X -9.9500 to 9.8500, Y -3.0500 to 3.0500, Z -2.8500 to 7.7000, with 2 CYLINDER and 16 PLANE faces;
+    read them from the build.'
+  - 'Add the two mounting bosses on each side face of case, all joined to case: at X 4.75 and X -4.75, a radius 2.1 cylinder
+    along (0, 1, 0), height 0.15 at Y 3.05 (Y 3.05 to 3.2) with a box 4.2 x 0.15 x 2.5 below it down to the bottom (centered=False),
+    and the same on the other face from Y -3.2 to -3.05; then cut from case only the two radius 1.2 mounting holes through
+    along (0, 1, 0) and on the -Y face a radius 1.8 recess through each -Y boss to Y -3.05: model.cylinder("boss_right_front",
+    radius=2.1, height=0.15, at=(4.75, 3.05, 0), direction=(0, 1, 0), op="join", body="case"); model.box("boss_right_front_foot",
+    4.2, 0.15, 2.5, at=(2.65, 3.05, -2.5), centered=False, op="join", body="case"); model.cylinder("boss_right_back", radius=2.1,
+    height=0.15, at=(4.75, -3.2, 0), direction=(0, 1, 0), op="join", body="case"); model.box("boss_right_back_foot", 4.2,
+    0.15, 2.5, at=(2.65, -3.2, -2.5), centered=False, op="join", body="case"); model.cylinder("boss_left_front", radius=2.1,
+    height=0.15, at=(-4.75, 3.05, 0), direction=(0, 1, 0), op="join", body="case"); model.box("boss_left_front_foot", 4.2,
+    0.15, 2.5, at=(-6.85, 3.05, -2.5), centered=False, op="join", body="case"); model.cylinder("boss_left_back", radius=2.1,
+    height=0.15, at=(-4.75, -3.2, 0), direction=(0, 1, 0), op="join", body="case"); model.box("boss_left_back_foot", 4.2,
+    0.15, 2.5, at=(-6.85, -3.2, -2.5), centered=False, op="join", body="case"); model.cylinder("mount_hole_right", radius=1.2,
+    height=8, at=(4.75, -4, 0), direction=(0, 1, 0), op="cut", body="case"); model.cylinder("mount_recess_right", radius=1.8,
+    height=0.25, at=(4.75, -3.3, 0), direction=(0, 1, 0), op="cut", body="case"); model.cylinder("mount_hole_left", radius=1.2,
+    height=8, at=(-4.75, -4, 0), direction=(0, 1, 0), op="cut", body="case"); model.cylinder("mount_recess_left", radius=1.8,
+    height=0.25, at=(-4.75, -3.3, 0), direction=(0, 1, 0), op="cut", body="case"). Use exactly these numbers; no other features.
+    Volume should be 1150.3019 mm3, one solid, with 10 CYLINDER and 32 PLANE faces; read them from the build.'
+  - 'Add two more separate new bodies (do not combine with case): the plunger, on the XZ plane (sketch x = world X, sketch
+    y = world Z) its outline with two radius 0.1 top corner rounds as lines and arcs, each its own call (s.arc takes centre,
+    radius, start angle, end angle in degrees, counter-clockwise), extruded 3.2 with both=True (Y -1.6 to 1.6) with op="new",
+    body="plunger"; and the tilted actuator lever, on the XZ plane its outline (with two radius 0.2 rounds at the hinge end)
+    as lines and arcs, each its own call, extruded 3.8 with both=True (Y -1.9 to 1.9) with op="new", body="lever": with model.sketch("plunger_sk",
+    on="XZ") as s:; s.line("plunger_l1", (-3.5, 7.7), (-1.7, 7.7)); s.line("plunger_l2", (-1.7, 7.7), (-1.7, 8.6)); s.arc("plunger_round_1",
+    (-1.8, 8.6), 0.1, 0, 90); s.line("plunger_l3", (-1.8, 8.7), (-3.4, 8.7)); s.arc("plunger_round_2", (-3.4, 8.6), 0.1, 90,
+    180); s.line("plunger_l4", (-3.5, 8.6), (-3.5, 7.7)); model.extrude("plunger_body", "plunger_sk", distance=3.2, both=True,
+    op="new", body="plunger"); with model.sketch("lever_sk", on="XZ") as s:; s.line("lever_l1", (-7.815371661, 8.7), (8.937258173,
+    9.944935446)); s.line("lever_l2", (8.937258173, 9.944935446), (8.959552024, 9.644935446)); s.line("lever_l3", (8.959552024,
+    9.644935446), (-7.49307781, 8.422293851)); s.arc("lever_round_1", (-7.478256112, 8.222843814), 0.2, 94.249999989, -175.750000011);
+    s.line("lever_l4", (-7.677706149, 8.208022116), (-7.640713208, 7.710221968)); s.line("lever_l5", (-7.640713208, 7.710221968),
+    (-7.940713208, 7.687928117)); s.line("lever_l6", (-7.940713208, 7.687928117), (-8, 8.485728265)); s.arc("lever_round_2",
+    (-7.800549963, 8.500549963), 0.2, 94.249999989, 184.249999989); model.extrude("lever_body", "lever_sk", distance=3.8,
+    both=True, op="new", body="lever"). Use exactly these numbers; no other features. Volume should be 1176.2795 mm3, 3 solids,
+    with 14 CYLINDER and 46 PLANE faces; read them from the build.'
+  - 'Add the three solder terminals as three separate new bodies terminal_1, terminal_2, terminal_3 (do not combine): for
+    each, a construction plane from "YZ" at the given X offset (sketch x = world Y, sketch y = world Z; extrusions go toward
+    +X) with the tab outline (two 0.5 x 45 degree bottom corner chamfers) as one closed polyline, extruded 0.6 with op="new",
+    then a radius 0.75 hole at Z -4.9 along (1, 0, 0) cut from that terminal only: model.plane("terminal_1_plane", on="YZ",
+    offset=-8.3); with model.sketch("terminal_1_sk", on="terminal_1_plane") as s:; s.polyline("terminal_1_outline", [(-1.65,
+    -2.5), (-1.65, -6.2), (-1.15, -6.7), (1.15, -6.7), (1.65, -6.2), (1.65, -2.5)], closed=True); model.extrude("terminal_1_tab",
+    "terminal_1_sk", distance=0.6, op="new", body="terminal_1"); model.cylinder("terminal_1_hole", radius=0.75, height=1.6,
+    at=(-8.8, 0, -4.9), direction=(1, 0, 0), op="cut", body="terminal_1"); model.plane("terminal_2_plane", on="YZ", offset=0.5);
+    with model.sketch("terminal_2_sk", on="terminal_2_plane") as s:; s.polyline("terminal_2_outline", [(-1.65, -2.5), (-1.65,
+    -6.2), (-1.15, -6.7), (1.15, -6.7), (1.65, -6.2), (1.65, -2.5)], closed=True); model.extrude("terminal_2_tab", "terminal_2_sk",
+    distance=0.6, op="new", body="terminal_2"); model.cylinder("terminal_2_hole", radius=0.75, height=1.6, at=(0, 0, -4.9),
+    direction=(1, 0, 0), op="cut", body="terminal_2"); model.plane("terminal_3_plane", on="YZ", offset=7.7); with model.sketch("terminal_3_sk",
+    on="terminal_3_plane") as s:; s.polyline("terminal_3_outline", [(-1.65, -2.5), (-1.65, -6.2), (-1.15, -6.7), (1.15, -6.7),
+    (1.65, -6.2), (1.65, -2.5)], closed=True); model.extrude("terminal_3_tab", "terminal_3_sk", distance=0.6, op="new", body="terminal_3");
+    model.cylinder("terminal_3_hole", radius=0.75, height=1.6, at=(7.2, 0, -4.9), direction=(1, 0, 0), op="cut", body="terminal_3").
+    Use exactly these numbers; no other features. Volume should be 1197.5966 mm3, 6 solids, with 17 CYLINDER and 70 PLANE
+    faces; read them from the build.'
