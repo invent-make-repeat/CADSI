@@ -1,0 +1,374 @@
+id: replica_mini_vacuum_pump
+title: Mini 12 V vacuum pump, 7 solids (housing with cavity, side channel, bore window and spigots; cover; motor can; two
+  solder tabs; pump head with conical chamber, gasket recess and valve holes; valve cover with gasket boss, hollow pins, notches
+  and two hose barbs)
+prompt: 'Start a new part and replace the placeholder completely. Build the housing of a mini vacuum pump as one solid body
+  named housing, in world coordinates (mm), all features unioned into housing: on the XY plane (sketch x = world X, sketch
+  y = world Y) the base plate outline as one closed polyline extruded 2.7 (Z 0 to 2.7) with op="new", body="housing"; a box
+  49.2 x 40 x 37.3 with its lowest corner at (4.5, 12.5, 2.7) (centered=False) joined to housing; four radius 1.75 mounting
+  holes cut through the plate; and the L-shaped cover slot: a construction plane from "XY" with offset 2.7, on it the closed
+  L polyline extruded 34.4 (Z 2.7 to 37.1) as a cut on housing: from steve import Model; model = Model(); with model.sketch("plate_sk",
+  on="XY") as s:; s.polyline("plate_outline", [(0, 0), (53.7, 0), (53.7, 61.5), (41.2, 61.5), (41.2, 52.5), (17, 52.5), (17,
+  61.5), (4.5, 61.5), (4.5, 12.5), (0, 12.5)], closed=True); model.extrude("plate", "plate_sk", distance=2.7, op="new", body="housing");
+  model.box("housing_block", 49.2, 40, 37.3, at=(4.5, 12.5, 2.7), centered=False, op="join", body="housing"); model.cylinder("plate_hole_1",
+  radius=1.75, height=5, at=(10.75, 57, -1), direction=(0, 0, 1), op="cut", body="housing"); model.cylinder("plate_hole_2",
+  radius=1.75, height=5, at=(47.45, 57, -1), direction=(0, 0, 1), op="cut", body="housing"); model.cylinder("plate_hole_3",
+  radius=1.75, height=5, at=(47.45, 6.25, -1), direction=(0, 0, 1), op="cut", body="housing"); model.cylinder("plate_hole_4",
+  radius=1.75, height=5, at=(4.5, 6.25, -1), direction=(0, 0, 1), op="cut", body="housing"); model.plane("slot_plane", on="XY",
+  offset=2.7); with model.sketch("slot_sk", on="slot_plane") as s:; s.polyline("slot_outline", [(4.5, 26.5), (5.7, 26.5),
+  (5.7, 51.3), (43.7, 51.3), (43.7, 52.5), (4.5, 52.5)], closed=True); model.extrude("cover_slot", "slot_sk", distance=34.4,
+  op="cut", body="housing") and result = model.result(). Use exactly these numbers; no other features. Volume should be 78394.0468
+  mm3, one solid, bounds X 0.0000 to 53.7000, Y 0.0000 to 61.5000, Z 0.0000 to 40.0000, with 4 CYLINDER and 21 PLANE faces;
+  read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Electrical Parts/Motors/Vacuum
+  Pump/Mini vacuum pump.step, first committed by Charles Fox; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 115_mini_vacuum_pump.step
+  sha256: 9ad0fa0a3bc1a336e4212ebfcde77716f71536d556cd9a0fee3490913c79e6e8
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Electrical Parts/Motors/Vacuum Pump/Mini vacuum pump.step
+  author: Charles Fox
+reference: fixtures/replica/refs/115_mini_vacuum_pump.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build the housing of a mini vacuum pump as one solid body
+    named housing, in world coordinates (mm), all features unioned into housing: on the XY plane (sketch x = world X, sketch
+    y = world Y) the base plate outline as one closed polyline extruded 2.7 (Z 0 to 2.7) with op="new", body="housing"; a
+    box 49.2 x 40 x 37.3 with its lowest corner at (4.5, 12.5, 2.7) (centered=False) joined to housing; four radius 1.75 mounting
+    holes cut through the plate; and the L-shaped cover slot: a construction plane from "XY" with offset 2.7, on it the closed
+    L polyline extruded 34.4 (Z 2.7 to 37.1) as a cut on housing: from steve import Model; model = Model(); with model.sketch("plate_sk",
+    on="XY") as s:; s.polyline("plate_outline", [(0, 0), (53.7, 0), (53.7, 61.5), (41.2, 61.5), (41.2, 52.5), (17, 52.5),
+    (17, 61.5), (4.5, 61.5), (4.5, 12.5), (0, 12.5)], closed=True); model.extrude("plate", "plate_sk", distance=2.7, op="new",
+    body="housing"); model.box("housing_block", 49.2, 40, 37.3, at=(4.5, 12.5, 2.7), centered=False, op="join", body="housing");
+    model.cylinder("plate_hole_1", radius=1.75, height=5, at=(10.75, 57, -1), direction=(0, 0, 1), op="cut", body="housing");
+    model.cylinder("plate_hole_2", radius=1.75, height=5, at=(47.45, 57, -1), direction=(0, 0, 1), op="cut", body="housing");
+    model.cylinder("plate_hole_3", radius=1.75, height=5, at=(47.45, 6.25, -1), direction=(0, 0, 1), op="cut", body="housing");
+    model.cylinder("plate_hole_4", radius=1.75, height=5, at=(4.5, 6.25, -1), direction=(0, 0, 1), op="cut", body="housing");
+    model.plane("slot_plane", on="XY", offset=2.7); with model.sketch("slot_sk", on="slot_plane") as s:; s.polyline("slot_outline",
+    [(4.5, 26.5), (5.7, 26.5), (5.7, 51.3), (43.7, 51.3), (43.7, 52.5), (4.5, 52.5)], closed=True); model.extrude("cover_slot",
+    "slot_sk", distance=34.4, op="cut", body="housing") and result = model.result(). Use exactly these numbers; no other features.
+    Volume should be 78394.0468 mm3, one solid, bounds X 0.0000 to 53.7000, Y 0.0000 to 61.5000, Z 0.0000 to 40.0000, with
+    4 CYLINDER and 21 PLANE faces; read them from the build.'
+- prompt: 'Hollow the housing, all cuts from housing only: a construction plane from "YZ" with offset 5.7 (it sits at world
+    X 5.7; sketch x = world Y, sketch y = world Z; extrusions go toward +X) with the cavity cross-section as one closed polyline
+    extruded 35 (X 5.7 to 40.7) as a cut; a construction plane from "YZ" with offset 40.7 with the side channel cross-section
+    (45 degree corner chamfers) as one closed polyline extruded 3 (X 40.7 to 43.7) as a cut; the motor pocket, a radius 18.75
+    cylinder at (24.95, -1, 19.55) along (0, 1, 0), height 28 (Y -1 to 27); and the radius 5 port from the pocket into the
+    cavity at (24.95, 26, 19.55) along (0, 1, 0), height 3: model.plane("cavity_plane", on="YZ", offset=5.7); with model.sketch("cavity_sk",
+    on="cavity_plane") as s:; s.polyline("cavity_section", [(28, 3.7), (50.3, 3.7), (50.3, 4.7), (51.3, 4.7), (51.3, 35.1),
+    (50.3, 35.1), (50.3, 36.1), (28, 36.1)], closed=True); model.extrude("cavity", "cavity_sk", distance=35, op="cut", body="housing");
+    model.plane("channel_plane", on="YZ", offset=40.7); with model.sketch("channel_sk", on="channel_plane") as s:; s.polyline("channel_section",
+    [(48.5887301628, 3.7), (50.3, 3.7), (50.3, 4.7), (51.3, 4.7), (51.3, 35.1), (50.3, 35.1), (50.3, 36.1), (48.5887301628,
+    36.1), (48.5887301628, 34.8112698372), (49.5, 33.9), (49.5, 5.9), (48.5887301628, 4.9887301628)], closed=True); model.extrude("channel",
+    "channel_sk", distance=3, op="cut", body="housing"); model.cylinder("motor_pocket", radius=18.75, height=28, at=(24.95,
+    -1, 19.55), direction=(0, 1, 0), op="cut", body="housing"); model.cylinder("motor_port", radius=5, height=3, at=(24.95,
+    26, 19.55), direction=(0, 1, 0), op="cut", body="housing"). Use exactly these numbers; no other features. Volume should
+    be 35506.8531 mm3, one solid, with 6 CYLINDER and 37 PLANE faces; read them from the build.'
+- prompt: 'Machine the pump end of the housing, all on housing: an annular groove (cut a radius 19 cylinder at (50.7, 32.5,
+    20) along (1, 0, 0), height 4, then join back a radius 17 cylinder at (50.7, 32.5, 20) along (1, 0, 0), height 3); the
+    radius 16 pump bore cut at (43.7, 32.5, 20) along (1, 0, 0), height 11; then join back the 45 degree bore-end wedge: a
+    construction plane from "XY" with offset 2.7 with a closed polyline extruded 37.3 (Z 2.7 to 40) with op="join"; then the
+    window from the cavity into the bore: on the "channel_plane" from the previous step (YZ at X 40.7) lines and an arc, each
+    its own call (s.arc takes centre, radius, start angle, end angle in degrees, counter-clockwise), extruded 3 (X 40.7 to
+    43.7) as a cut, and a triangular wedge on a construction plane from "XY" with offset 8.4 extruded 23 (Z 8.4 to 31.4) as
+    a cut; and four hollow tube spigots on the X 53.7 face: radius 2 cylinders along (1, 0, 0), height 2, joined, each with
+    a radius 1 hole along (1, 0, 0), height 3 from X 53.7 cut: model.cylinder("groove_outer", radius=19, height=4, at=(50.7,
+    32.5, 20), direction=(1, 0, 0), op="cut", body="housing"); model.cylinder("groove_inner", radius=17, height=3, at=(50.7,
+    32.5, 20), direction=(1, 0, 0), op="join", body="housing"); model.cylinder("pump_bore", radius=16, height=11, at=(43.7,
+    32.5, 20), direction=(1, 0, 0), op="cut", body="housing"); model.plane("wedge_plane", on="XY", offset=2.7); with model.sketch("wedge_sk",
+    on="wedge_plane") as s:; s.polyline("wedge_outline", [(43.7, 12.5), (45.7, 12.5), (45.7, 25), (43.7, 27)], closed=True);
+    model.extrude("bore_wedge", "wedge_sk", distance=37.3, op="join", body="housing"); with model.sketch("window_sk", on="channel_plane")
+    as s:; s.line("window_bottom", (28, 8.4), (43.5199818512, 8.4)); s.arc("window_arc", (32.5, 20), 16, -46.4688478325, 45.4386879565);
+    s.line("window_top", (43.7267537605, 31.4), (28, 31.4)); s.line("window_floor", (28, 31.4), (28, 8.4)); model.extrude("window",
+    "window_sk", distance=3, op="cut", body="housing"); model.plane("window_wedge_plane", on="XY", offset=8.4); with model.sketch("window_wedge_sk",
+    on="window_wedge_plane") as s:; s.polyline("window_wedge_outline", [(42.7, 28), (43.7, 27), (43.7, 28)], closed=True);
+    model.extrude("window_wedge", "window_wedge_sk", distance=23, op="cut", body="housing"); model.cylinder("spigot_1", radius=2,
+    height=2, at=(53.7, 16.05, 3.55), direction=(1, 0, 0), op="join", body="housing"); model.cylinder("spigot_1_hole", radius=1,
+    height=3, at=(53.7, 16.05, 3.55), direction=(1, 0, 0), op="cut", body="housing"); model.cylinder("spigot_2", radius=2,
+    height=2, at=(53.7, 48.95, 3.55), direction=(1, 0, 0), op="join", body="housing"); model.cylinder("spigot_2_hole", radius=1,
+    height=3, at=(53.7, 48.95, 3.55), direction=(1, 0, 0), op="cut", body="housing"); model.cylinder("spigot_3", radius=2,
+    height=2, at=(53.7, 16.05, 36.45), direction=(1, 0, 0), op="join", body="housing"); model.cylinder("spigot_3_hole", radius=1,
+    height=3, at=(53.7, 16.05, 36.45), direction=(1, 0, 0), op="cut", body="housing"); model.cylinder("spigot_4", radius=2,
+    height=2, at=(53.7, 48.95, 36.45), direction=(1, 0, 0), op="join", body="housing"); model.cylinder("spigot_4_hole", radius=1,
+    height=3, at=(53.7, 48.95, 36.45), direction=(1, 0, 0), op="cut", body="housing"). Use exactly these numbers; no other
+    features. Volume should be 25939.7832 mm3, one solid, with 17 CYLINDER and 53 PLANE faces; read them from the build.'
+- prompt: 'Add four more separate new bodies (touching the housing, do not combine), each op="new" with its own body name:
+    the cover, on a construction plane from "XY" with offset 2.7 the closed L polyline extruded 34.4 with op="new", body="cover";
+    the motor can, a radius 18.75 cylinder at (24.95, -30, 19.55) along (0, 1, 0), height 57 with op="new", body="motor";
+    and two 0.5 mm solder tabs terminal_top (construction plane from "XY" offset 32.55) and terminal_bottom (offset 6.05):
+    on each plane the tab outline as lines and arcs, each its own call (s.arc takes centre, radius, start angle, end angle
+    in degrees, counter-clockwise), extruded 0.5 with op="new", then a rounded slot drawn the same way on the same plane extruded
+    0.5 as a cut from that tab only: model.plane("cover_plane", on="XY", offset=2.7); with model.sketch("cover_sk", on="cover_plane")
+    as s:; s.polyline("cover_outline", [(4.5, 26.5), (5.7, 26.5), (5.7, 51.3), (43.7, 51.3), (43.7, 52.5), (4.5, 52.5)], closed=True);
+    model.extrude("cover", "cover_sk", distance=34.4, op="new", body="cover"); model.cylinder("motor", radius=18.75, height=57,
+    at=(24.95, -30, 19.55), direction=(0, 1, 0), op="new", body="motor"); model.plane("terminal_top_plane", on="XY", offset=32.55);
+    with model.sketch("terminal_top_sk", on="terminal_top_plane") as s:; s.line("terminal_top_left", (23.45, -30), (23.45,
+    -36.5)); s.arc("terminal_top_corner_left", (23.95, -36.5), 0.5, 180, 270); s.line("terminal_top_tip", (23.95, -37), (25.95,
+    -37)); s.arc("terminal_top_corner_right", (25.95, -36.5), 0.5, 270, 360); s.line("terminal_top_right", (26.45, -36.5),
+    (26.45, -30)); s.line("terminal_top_root", (26.45, -30), (23.45, -30)); model.extrude("terminal_top", "terminal_top_sk",
+    distance=0.5, op="new", body="terminal_top"); with model.sketch("terminal_top_slot_sk", on="terminal_top_plane") as s:;
+    s.line("slot_top_bottom", (24.45, -36), (25.45, -36)); s.arc("slot_top_r1", (25.45, -35.5), 0.5, 270, 360); s.line("slot_top_right",
+    (25.95, -35.5), (25.95, -34)); s.arc("slot_top_r2", (25.45, -34), 0.5, 0, 90); s.line("slot_top_top", (25.45, -33.5),
+    (24.45, -33.5)); s.arc("slot_top_r3", (24.45, -34), 0.5, 90, 180); s.line("slot_top_left", (23.95, -34), (23.95, -35.5));
+    s.arc("slot_top_r4", (24.45, -35.5), 0.5, 180, 270); model.extrude("terminal_top_slot", "terminal_top_slot_sk", distance=0.5,
+    op="cut", body="terminal_top"); model.plane("terminal_bottom_plane", on="XY", offset=6.05); with model.sketch("terminal_bottom_sk",
+    on="terminal_bottom_plane") as s:; s.line("terminal_bottom_left", (23.45, -30), (23.45, -36.5)); s.arc("terminal_bottom_corner_left",
+    (23.95, -36.5), 0.5, 180, 270); s.line("terminal_bottom_tip", (23.95, -37), (25.95, -37)); s.arc("terminal_bottom_corner_right",
+    (25.95, -36.5), 0.5, 270, 360); s.line("terminal_bottom_right", (26.45, -36.5), (26.45, -30)); s.line("terminal_bottom_root",
+    (26.45, -30), (23.45, -30)); model.extrude("terminal_bottom", "terminal_bottom_sk", distance=0.5, op="new", body="terminal_bottom");
+    with model.sketch("terminal_bottom_slot_sk", on="terminal_bottom_plane") as s:; s.line("slot_bottom_bottom", (24.45, -36),
+    (25.45, -36)); s.arc("slot_bottom_r1", (25.45, -35.5), 0.5, 270, 360); s.line("slot_bottom_right", (25.95, -35.5), (25.95,
+    -34)); s.arc("slot_bottom_r2", (25.45, -34), 0.5, 0, 90); s.line("slot_bottom_top", (25.45, -33.5), (24.45, -33.5)); s.arc("slot_bottom_r3",
+    (24.45, -34), 0.5, 90, 180); s.line("slot_bottom_left", (23.95, -34), (23.95, -35.5)); s.arc("slot_bottom_r4", (24.45,
+    -35.5), 0.5, 180, 270); model.extrude("terminal_bottom_slot", "terminal_bottom_slot_sk", distance=0.5, op="cut", body="terminal_bottom").
+    Use exactly these numbers; no other features. Volume should be 91552.3820 mm3, 5 solids, with 30 CYLINDER and 83 PLANE
+    faces; read them from the build.'
+- prompt: 'Add the pump head as a new body named head (touching the housing, do not combine), everything on head only: a box
+    8 x 40 x 40 with its lowest corner at (53.7, 12.5, 0) (centered=False) with op="new", body="head"; a radius 18.85 ring
+    boss cylinder at (52.2, 32.5, 20) along (1, 0, 0), height 1.5 joined; the conical chamber, a cone of radius1 17 and radius2
+    13, height 4 at (52.2, 32.5, 20) along (1, 0, 0), cut, and a radius 13 cylinder at (56.2, 32.5, 20) along (1, 0, 0), height
+    1, cut; four radius 2 through holes along (1, 0, 0) from X 52 height 10 at the spigot positions; six radius 0.7 valve
+    holes at (57, y, z) along (1, 0, 0), height 1.2; on the back face a 0.3 mm D-shaped gasket recess: a construction plane
+    from "YZ" with offset 61.4, on it a chord line and an arc (s.arc takes centre, radius, start angle, end angle in degrees,
+    counter-clockwise; the end angle can pass 360) extruded 0.5 as a cut, then two pads drawn as lines and arcs on the same
+    plane extruded 0.3 joined; and six radius 0.7 holes at (61.2, y, z) along (1, 0, 0), height 1, cut: model.box("head",
+    8, 40, 40, at=(53.7, 12.5, 0), centered=False, op="new", body="head"); model.cylinder("head_ring", radius=18.85, height=1.5,
+    at=(52.2, 32.5, 20), direction=(1, 0, 0), op="join", body="head"); model.cone("head_chamber_cone", radius1=17, radius2=13,
+    height=4, at=(52.2, 32.5, 20), direction=(1, 0, 0), op="cut", body="head"); model.cylinder("head_chamber", radius=13,
+    height=1, at=(56.2, 32.5, 20), direction=(1, 0, 0), op="cut", body="head"); model.cylinder("head_hole_1", radius=2, height=10,
+    at=(52, 16.05, 3.55), direction=(1, 0, 0), op="cut", body="head"); model.cylinder("head_hole_2", radius=2, height=10,
+    at=(52, 48.95, 3.55), direction=(1, 0, 0), op="cut", body="head"); model.cylinder("head_hole_3", radius=2, height=10,
+    at=(52, 16.05, 36.45), direction=(1, 0, 0), op="cut", body="head"); model.cylinder("head_hole_4", radius=2, height=10,
+    at=(52, 48.95, 36.45), direction=(1, 0, 0), op="cut", body="head"); model.cylinder("head_valve_front_1", radius=0.7, height=1.2,
+    at=(57, 36.3, 26.5), direction=(1, 0, 0), op="cut", body="head"); model.cylinder("head_valve_front_2", radius=0.7, height=1.2,
+    at=(57, 34.4, 29.7908965344), direction=(1, 0, 0), op="cut", body="head"); model.cylinder("head_valve_front_3", radius=0.7,
+    height=1.2, at=(57, 30.6, 29.7908965344), direction=(1, 0, 0), op="cut", body="head"); model.cylinder("head_valve_front_4",
+    radius=0.7, height=1.2, at=(57, 28.7, 26.5), direction=(1, 0, 0), op="cut", body="head"); model.cylinder("head_valve_front_5",
+    radius=0.7, height=1.2, at=(57, 30.6, 23.2091034656), direction=(1, 0, 0), op="cut", body="head"); model.cylinder("head_valve_front_6",
+    radius=0.7, height=1.2, at=(57, 34.4, 23.2091034656), direction=(1, 0, 0), op="cut", body="head"); model.plane("gasket_plane",
+    on="YZ", offset=61.4); with model.sketch("gasket_sk", on="gasket_plane") as s:; s.line("gasket_chord", (16.6, 9.2375653312),
+    (16.6, 30.7624346688)); s.arc("gasket_arc", (32.5, 20), 19.2, 214.0933908114, 505.9066091886); model.extrude("gasket_recess",
+    "gasket_sk", distance=0.5, op="cut", body="head"); with model.sketch("pads_sk", on="gasket_plane") as s:; s.line("pad_lo_side",
+    (18.1, 9.707769921), (18.1, 19.25)); s.line("pad_lo_top", (18.1, 19.25), (50.1841030307, 19.25)); s.arc("pad_lo_arc",
+    (32.5, 20), 17.7, 215.5548410152, 357.5714856453); s.line("pad_hi_bottom", (50.1841030307, 20.75), (18.1, 20.75)); s.line("pad_hi_side",
+    (18.1, 20.75), (18.1, 30.292230079)); s.arc("pad_hi_arc", (32.5, 20), 17.7, 2.4285143547, 144.4451589848); model.extrude("gasket_pads",
+    "pads_sk", distance=0.3, op="join", body="head"); model.cylinder("head_valve_back_1", radius=0.7, height=1, at=(61.2,
+    36.3, 13.5), direction=(1, 0, 0), op="cut", body="head"); model.cylinder("head_valve_back_2", radius=0.7, height=1, at=(61.2,
+    34.4, 16.7908965344), direction=(1, 0, 0), op="cut", body="head"); model.cylinder("head_valve_back_3", radius=0.7, height=1,
+    at=(61.2, 30.6, 16.7908965344), direction=(1, 0, 0), op="cut", body="head"); model.cylinder("head_valve_back_4", radius=0.7,
+    height=1, at=(61.2, 28.7, 13.5), direction=(1, 0, 0), op="cut", body="head"); model.cylinder("head_valve_back_5", radius=0.7,
+    height=1, at=(61.2, 30.6, 10.2091034656), direction=(1, 0, 0), op="cut", body="head"); model.cylinder("head_valve_back_6",
+    radius=0.7, height=1, at=(61.2, 34.4, 10.2091034656), direction=(1, 0, 0), op="cut", body="head"). Use exactly these numbers;
+    no other features. Volume should be 102169.7041 mm3, 6 solids, with 1 CONE and 51 CYLINDER and 111 PLANE faces; read them
+    from the build.'
+- prompt: 'Add the valve cover as a new body named valve_cover (touching the head, do not combine), everything on valve_cover
+    only: a box 8 x 40 x 40 with its lowest corner at (61.7, 12.5, 0) (centered=False) with op="new", body="valve_cover";
+    the 1 mm D-shaped gasket boss: a construction plane from "YZ" with offset 60.7, on it the same chord line and arc as the
+    head''s recess extruded 1 joined, then the two pads drawn as lines and arcs on that plane extruded 1 as a cut; four hollow
+    locating pins: radius 2 cylinders at (59.7, y, z) along (1, 0, 0), height 2, joined, and radius 1.25 holes at (59, y,
+    z) along (1, 0, 0), height 8, cut; four corner notches, boxes 3 x 6.5 x 6.5 cut (centered=False); and two hose barbs on
+    the -Y face at X 65.7, Z 14 and Z 26: a radius 2.95 cylinder from Y 6.5 along (0, 1, 0), height 6, joined, a cone of radius1
+    1.95 and radius2 2.95, height 6 at Y 0.5 along (0, 1, 0), joined, and a radius 1.6 bore at Y -1 along (0, 1, 0), height
+    13.5, cut: model.box("valve_cover", 8, 40, 40, at=(61.7, 12.5, 0), centered=False, op="new", body="valve_cover"); model.plane("boss_plane",
+    on="YZ", offset=60.7); with model.sketch("boss_sk", on="boss_plane") as s:; s.line("boss_chord", (16.6, 9.2375653312),
+    (16.6, 30.7624346688)); s.arc("boss_arc", (32.5, 20), 19.2, 214.0933908114, 505.9066091886); model.extrude("gasket_boss",
+    "boss_sk", distance=1, op="join", body="valve_cover"); with model.sketch("boss_pads_sk", on="boss_plane") as s:; s.line("boss_pad_lo_side",
+    (18.1, 9.707769921), (18.1, 19.25)); s.line("boss_pad_lo_top", (18.1, 19.25), (50.1841030307, 19.25)); s.arc("boss_pad_lo_arc",
+    (32.5, 20), 17.7, 215.5548410152, 357.5714856453); s.line("boss_pad_hi_bottom", (50.1841030307, 20.75), (18.1, 20.75));
+    s.line("boss_pad_hi_side", (18.1, 20.75), (18.1, 30.292230079)); s.arc("boss_pad_hi_arc", (32.5, 20), 17.7, 2.4285143547,
+    144.4451589848); model.extrude("boss_pads", "boss_pads_sk", distance=1, op="cut", body="valve_cover"); model.cylinder("pin_1",
+    radius=2, height=2, at=(59.7, 16.05, 3.55), direction=(1, 0, 0), op="join", body="valve_cover"); model.cylinder("pin_1_hole",
+    radius=1.25, height=8, at=(59, 16.05, 3.55), direction=(1, 0, 0), op="cut", body="valve_cover"); model.cylinder("pin_2",
+    radius=2, height=2, at=(59.7, 48.95, 3.55), direction=(1, 0, 0), op="join", body="valve_cover"); model.cylinder("pin_2_hole",
+    radius=1.25, height=8, at=(59, 48.95, 3.55), direction=(1, 0, 0), op="cut", body="valve_cover"); model.cylinder("pin_3",
+    radius=2, height=2, at=(59.7, 16.05, 36.45), direction=(1, 0, 0), op="join", body="valve_cover"); model.cylinder("pin_3_hole",
+    radius=1.25, height=8, at=(59, 16.05, 36.45), direction=(1, 0, 0), op="cut", body="valve_cover"); model.cylinder("pin_4",
+    radius=2, height=2, at=(59.7, 48.95, 36.45), direction=(1, 0, 0), op="join", body="valve_cover"); model.cylinder("pin_4_hole",
+    radius=1.25, height=8, at=(59, 48.95, 36.45), direction=(1, 0, 0), op="cut", body="valve_cover"); model.box("notch_1",
+    3, 6.5, 6.5, at=(66.7, 12.5, 0), centered=False, op="cut", body="valve_cover"); model.box("notch_2", 3, 6.5, 6.5, at=(66.7,
+    12.5, 33.5), centered=False, op="cut", body="valve_cover"); model.box("notch_3", 3, 6.5, 6.5, at=(66.7, 46, 0), centered=False,
+    op="cut", body="valve_cover"); model.box("notch_4", 3, 6.5, 6.5, at=(66.7, 46, 33.5), centered=False, op="cut", body="valve_cover");
+    model.cylinder("barb_1_shank", radius=2.95, height=6, at=(65.7, 6.5, 14), direction=(0, 1, 0), op="join", body="valve_cover");
+    model.cone("barb_1_cone", radius1=1.95, radius2=2.95, height=6, at=(65.7, 0.5, 14), direction=(0, 1, 0), op="join", body="valve_cover");
+    model.cylinder("barb_1_bore", radius=1.6, height=13.5, at=(65.7, -1, 14), direction=(0, 1, 0), op="cut", body="valve_cover");
+    model.cylinder("barb_2_shank", radius=2.95, height=6, at=(65.7, 6.5, 26), direction=(0, 1, 0), op="join", body="valve_cover");
+    model.cone("barb_2_cone", radius1=1.95, radius2=2.95, height=6, at=(65.7, 0.5, 26), direction=(0, 1, 0), op="join", body="valve_cover");
+    model.cylinder("barb_2_bore", radius=1.6, height=13.5, at=(65.7, -1, 26), direction=(0, 1, 0), op="cut", body="valve_cover").
+    Use exactly these numbers; no other features. Volume should be 115010.2773 mm3, 7 solids, with 3 CONE and 66 CYLINDER
+    and 145 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build the housing of a mini vacuum pump as one solid body named
+    housing, in world coordinates (mm), all features unioned into housing: on the XY plane (sketch x = world X, sketch y =
+    world Y) the base plate outline as one closed polyline extruded 2.7 (Z 0 to 2.7) with op="new", body="housing"; a box
+    49.2 x 40 x 37.3 with its lowest corner at (4.5, 12.5, 2.7) (centered=False) joined to housing; four radius 1.75 mounting
+    holes cut through the plate; and the L-shaped cover slot: a construction plane from "XY" with offset 2.7, on it the closed
+    L polyline extruded 34.4 (Z 2.7 to 37.1) as a cut on housing: from steve import Model; model = Model(); with model.sketch("plate_sk",
+    on="XY") as s:; s.polyline("plate_outline", [(0, 0), (53.7, 0), (53.7, 61.5), (41.2, 61.5), (41.2, 52.5), (17, 52.5),
+    (17, 61.5), (4.5, 61.5), (4.5, 12.5), (0, 12.5)], closed=True); model.extrude("plate", "plate_sk", distance=2.7, op="new",
+    body="housing"); model.box("housing_block", 49.2, 40, 37.3, at=(4.5, 12.5, 2.7), centered=False, op="join", body="housing");
+    model.cylinder("plate_hole_1", radius=1.75, height=5, at=(10.75, 57, -1), direction=(0, 0, 1), op="cut", body="housing");
+    model.cylinder("plate_hole_2", radius=1.75, height=5, at=(47.45, 57, -1), direction=(0, 0, 1), op="cut", body="housing");
+    model.cylinder("plate_hole_3", radius=1.75, height=5, at=(47.45, 6.25, -1), direction=(0, 0, 1), op="cut", body="housing");
+    model.cylinder("plate_hole_4", radius=1.75, height=5, at=(4.5, 6.25, -1), direction=(0, 0, 1), op="cut", body="housing");
+    model.plane("slot_plane", on="XY", offset=2.7); with model.sketch("slot_sk", on="slot_plane") as s:; s.polyline("slot_outline",
+    [(4.5, 26.5), (5.7, 26.5), (5.7, 51.3), (43.7, 51.3), (43.7, 52.5), (4.5, 52.5)], closed=True); model.extrude("cover_slot",
+    "slot_sk", distance=34.4, op="cut", body="housing") and result = model.result(). Use exactly these numbers; no other features.
+    Volume should be 78394.0468 mm3, one solid, bounds X 0.0000 to 53.7000, Y 0.0000 to 61.5000, Z 0.0000 to 40.0000, with
+    4 CYLINDER and 21 PLANE faces; read them from the build.'
+  - 'Hollow the housing, all cuts from housing only: a construction plane from "YZ" with offset 5.7 (it sits at world X 5.7;
+    sketch x = world Y, sketch y = world Z; extrusions go toward +X) with the cavity cross-section as one closed polyline
+    extruded 35 (X 5.7 to 40.7) as a cut; a construction plane from "YZ" with offset 40.7 with the side channel cross-section
+    (45 degree corner chamfers) as one closed polyline extruded 3 (X 40.7 to 43.7) as a cut; the motor pocket, a radius 18.75
+    cylinder at (24.95, -1, 19.55) along (0, 1, 0), height 28 (Y -1 to 27); and the radius 5 port from the pocket into the
+    cavity at (24.95, 26, 19.55) along (0, 1, 0), height 3: model.plane("cavity_plane", on="YZ", offset=5.7); with model.sketch("cavity_sk",
+    on="cavity_plane") as s:; s.polyline("cavity_section", [(28, 3.7), (50.3, 3.7), (50.3, 4.7), (51.3, 4.7), (51.3, 35.1),
+    (50.3, 35.1), (50.3, 36.1), (28, 36.1)], closed=True); model.extrude("cavity", "cavity_sk", distance=35, op="cut", body="housing");
+    model.plane("channel_plane", on="YZ", offset=40.7); with model.sketch("channel_sk", on="channel_plane") as s:; s.polyline("channel_section",
+    [(48.5887301628, 3.7), (50.3, 3.7), (50.3, 4.7), (51.3, 4.7), (51.3, 35.1), (50.3, 35.1), (50.3, 36.1), (48.5887301628,
+    36.1), (48.5887301628, 34.8112698372), (49.5, 33.9), (49.5, 5.9), (48.5887301628, 4.9887301628)], closed=True); model.extrude("channel",
+    "channel_sk", distance=3, op="cut", body="housing"); model.cylinder("motor_pocket", radius=18.75, height=28, at=(24.95,
+    -1, 19.55), direction=(0, 1, 0), op="cut", body="housing"); model.cylinder("motor_port", radius=5, height=3, at=(24.95,
+    26, 19.55), direction=(0, 1, 0), op="cut", body="housing"). Use exactly these numbers; no other features. Volume should
+    be 35506.8531 mm3, one solid, with 6 CYLINDER and 37 PLANE faces; read them from the build.'
+  - 'Machine the pump end of the housing, all on housing: an annular groove (cut a radius 19 cylinder at (50.7, 32.5, 20)
+    along (1, 0, 0), height 4, then join back a radius 17 cylinder at (50.7, 32.5, 20) along (1, 0, 0), height 3); the radius
+    16 pump bore cut at (43.7, 32.5, 20) along (1, 0, 0), height 11; then join back the 45 degree bore-end wedge: a construction
+    plane from "XY" with offset 2.7 with a closed polyline extruded 37.3 (Z 2.7 to 40) with op="join"; then the window from
+    the cavity into the bore: on the "channel_plane" from the previous step (YZ at X 40.7) lines and an arc, each its own
+    call (s.arc takes centre, radius, start angle, end angle in degrees, counter-clockwise), extruded 3 (X 40.7 to 43.7) as
+    a cut, and a triangular wedge on a construction plane from "XY" with offset 8.4 extruded 23 (Z 8.4 to 31.4) as a cut;
+    and four hollow tube spigots on the X 53.7 face: radius 2 cylinders along (1, 0, 0), height 2, joined, each with a radius
+    1 hole along (1, 0, 0), height 3 from X 53.7 cut: model.cylinder("groove_outer", radius=19, height=4, at=(50.7, 32.5,
+    20), direction=(1, 0, 0), op="cut", body="housing"); model.cylinder("groove_inner", radius=17, height=3, at=(50.7, 32.5,
+    20), direction=(1, 0, 0), op="join", body="housing"); model.cylinder("pump_bore", radius=16, height=11, at=(43.7, 32.5,
+    20), direction=(1, 0, 0), op="cut", body="housing"); model.plane("wedge_plane", on="XY", offset=2.7); with model.sketch("wedge_sk",
+    on="wedge_plane") as s:; s.polyline("wedge_outline", [(43.7, 12.5), (45.7, 12.5), (45.7, 25), (43.7, 27)], closed=True);
+    model.extrude("bore_wedge", "wedge_sk", distance=37.3, op="join", body="housing"); with model.sketch("window_sk", on="channel_plane")
+    as s:; s.line("window_bottom", (28, 8.4), (43.5199818512, 8.4)); s.arc("window_arc", (32.5, 20), 16, -46.4688478325, 45.4386879565);
+    s.line("window_top", (43.7267537605, 31.4), (28, 31.4)); s.line("window_floor", (28, 31.4), (28, 8.4)); model.extrude("window",
+    "window_sk", distance=3, op="cut", body="housing"); model.plane("window_wedge_plane", on="XY", offset=8.4); with model.sketch("window_wedge_sk",
+    on="window_wedge_plane") as s:; s.polyline("window_wedge_outline", [(42.7, 28), (43.7, 27), (43.7, 28)], closed=True);
+    model.extrude("window_wedge", "window_wedge_sk", distance=23, op="cut", body="housing"); model.cylinder("spigot_1", radius=2,
+    height=2, at=(53.7, 16.05, 3.55), direction=(1, 0, 0), op="join", body="housing"); model.cylinder("spigot_1_hole", radius=1,
+    height=3, at=(53.7, 16.05, 3.55), direction=(1, 0, 0), op="cut", body="housing"); model.cylinder("spigot_2", radius=2,
+    height=2, at=(53.7, 48.95, 3.55), direction=(1, 0, 0), op="join", body="housing"); model.cylinder("spigot_2_hole", radius=1,
+    height=3, at=(53.7, 48.95, 3.55), direction=(1, 0, 0), op="cut", body="housing"); model.cylinder("spigot_3", radius=2,
+    height=2, at=(53.7, 16.05, 36.45), direction=(1, 0, 0), op="join", body="housing"); model.cylinder("spigot_3_hole", radius=1,
+    height=3, at=(53.7, 16.05, 36.45), direction=(1, 0, 0), op="cut", body="housing"); model.cylinder("spigot_4", radius=2,
+    height=2, at=(53.7, 48.95, 36.45), direction=(1, 0, 0), op="join", body="housing"); model.cylinder("spigot_4_hole", radius=1,
+    height=3, at=(53.7, 48.95, 36.45), direction=(1, 0, 0), op="cut", body="housing"). Use exactly these numbers; no other
+    features. Volume should be 25939.7832 mm3, one solid, with 17 CYLINDER and 53 PLANE faces; read them from the build.'
+  - 'Add four more separate new bodies (touching the housing, do not combine), each op="new" with its own body name: the cover,
+    on a construction plane from "XY" with offset 2.7 the closed L polyline extruded 34.4 with op="new", body="cover"; the
+    motor can, a radius 18.75 cylinder at (24.95, -30, 19.55) along (0, 1, 0), height 57 with op="new", body="motor"; and
+    two 0.5 mm solder tabs terminal_top (construction plane from "XY" offset 32.55) and terminal_bottom (offset 6.05): on
+    each plane the tab outline as lines and arcs, each its own call (s.arc takes centre, radius, start angle, end angle in
+    degrees, counter-clockwise), extruded 0.5 with op="new", then a rounded slot drawn the same way on the same plane extruded
+    0.5 as a cut from that tab only: model.plane("cover_plane", on="XY", offset=2.7); with model.sketch("cover_sk", on="cover_plane")
+    as s:; s.polyline("cover_outline", [(4.5, 26.5), (5.7, 26.5), (5.7, 51.3), (43.7, 51.3), (43.7, 52.5), (4.5, 52.5)], closed=True);
+    model.extrude("cover", "cover_sk", distance=34.4, op="new", body="cover"); model.cylinder("motor", radius=18.75, height=57,
+    at=(24.95, -30, 19.55), direction=(0, 1, 0), op="new", body="motor"); model.plane("terminal_top_plane", on="XY", offset=32.55);
+    with model.sketch("terminal_top_sk", on="terminal_top_plane") as s:; s.line("terminal_top_left", (23.45, -30), (23.45,
+    -36.5)); s.arc("terminal_top_corner_left", (23.95, -36.5), 0.5, 180, 270); s.line("terminal_top_tip", (23.95, -37), (25.95,
+    -37)); s.arc("terminal_top_corner_right", (25.95, -36.5), 0.5, 270, 360); s.line("terminal_top_right", (26.45, -36.5),
+    (26.45, -30)); s.line("terminal_top_root", (26.45, -30), (23.45, -30)); model.extrude("terminal_top", "terminal_top_sk",
+    distance=0.5, op="new", body="terminal_top"); with model.sketch("terminal_top_slot_sk", on="terminal_top_plane") as s:;
+    s.line("slot_top_bottom", (24.45, -36), (25.45, -36)); s.arc("slot_top_r1", (25.45, -35.5), 0.5, 270, 360); s.line("slot_top_right",
+    (25.95, -35.5), (25.95, -34)); s.arc("slot_top_r2", (25.45, -34), 0.5, 0, 90); s.line("slot_top_top", (25.45, -33.5),
+    (24.45, -33.5)); s.arc("slot_top_r3", (24.45, -34), 0.5, 90, 180); s.line("slot_top_left", (23.95, -34), (23.95, -35.5));
+    s.arc("slot_top_r4", (24.45, -35.5), 0.5, 180, 270); model.extrude("terminal_top_slot", "terminal_top_slot_sk", distance=0.5,
+    op="cut", body="terminal_top"); model.plane("terminal_bottom_plane", on="XY", offset=6.05); with model.sketch("terminal_bottom_sk",
+    on="terminal_bottom_plane") as s:; s.line("terminal_bottom_left", (23.45, -30), (23.45, -36.5)); s.arc("terminal_bottom_corner_left",
+    (23.95, -36.5), 0.5, 180, 270); s.line("terminal_bottom_tip", (23.95, -37), (25.95, -37)); s.arc("terminal_bottom_corner_right",
+    (25.95, -36.5), 0.5, 270, 360); s.line("terminal_bottom_right", (26.45, -36.5), (26.45, -30)); s.line("terminal_bottom_root",
+    (26.45, -30), (23.45, -30)); model.extrude("terminal_bottom", "terminal_bottom_sk", distance=0.5, op="new", body="terminal_bottom");
+    with model.sketch("terminal_bottom_slot_sk", on="terminal_bottom_plane") as s:; s.line("slot_bottom_bottom", (24.45, -36),
+    (25.45, -36)); s.arc("slot_bottom_r1", (25.45, -35.5), 0.5, 270, 360); s.line("slot_bottom_right", (25.95, -35.5), (25.95,
+    -34)); s.arc("slot_bottom_r2", (25.45, -34), 0.5, 0, 90); s.line("slot_bottom_top", (25.45, -33.5), (24.45, -33.5)); s.arc("slot_bottom_r3",
+    (24.45, -34), 0.5, 90, 180); s.line("slot_bottom_left", (23.95, -34), (23.95, -35.5)); s.arc("slot_bottom_r4", (24.45,
+    -35.5), 0.5, 180, 270); model.extrude("terminal_bottom_slot", "terminal_bottom_slot_sk", distance=0.5, op="cut", body="terminal_bottom").
+    Use exactly these numbers; no other features. Volume should be 91552.3820 mm3, 5 solids, with 30 CYLINDER and 83 PLANE
+    faces; read them from the build.'
+  - 'Add the pump head as a new body named head (touching the housing, do not combine), everything on head only: a box 8 x
+    40 x 40 with its lowest corner at (53.7, 12.5, 0) (centered=False) with op="new", body="head"; a radius 18.85 ring boss
+    cylinder at (52.2, 32.5, 20) along (1, 0, 0), height 1.5 joined; the conical chamber, a cone of radius1 17 and radius2
+    13, height 4 at (52.2, 32.5, 20) along (1, 0, 0), cut, and a radius 13 cylinder at (56.2, 32.5, 20) along (1, 0, 0), height
+    1, cut; four radius 2 through holes along (1, 0, 0) from X 52 height 10 at the spigot positions; six radius 0.7 valve
+    holes at (57, y, z) along (1, 0, 0), height 1.2; on the back face a 0.3 mm D-shaped gasket recess: a construction plane
+    from "YZ" with offset 61.4, on it a chord line and an arc (s.arc takes centre, radius, start angle, end angle in degrees,
+    counter-clockwise; the end angle can pass 360) extruded 0.5 as a cut, then two pads drawn as lines and arcs on the same
+    plane extruded 0.3 joined; and six radius 0.7 holes at (61.2, y, z) along (1, 0, 0), height 1, cut: model.box("head",
+    8, 40, 40, at=(53.7, 12.5, 0), centered=False, op="new", body="head"); model.cylinder("head_ring", radius=18.85, height=1.5,
+    at=(52.2, 32.5, 20), direction=(1, 0, 0), op="join", body="head"); model.cone("head_chamber_cone", radius1=17, radius2=13,
+    height=4, at=(52.2, 32.5, 20), direction=(1, 0, 0), op="cut", body="head"); model.cylinder("head_chamber", radius=13,
+    height=1, at=(56.2, 32.5, 20), direction=(1, 0, 0), op="cut", body="head"); model.cylinder("head_hole_1", radius=2, height=10,
+    at=(52, 16.05, 3.55), direction=(1, 0, 0), op="cut", body="head"); model.cylinder("head_hole_2", radius=2, height=10,
+    at=(52, 48.95, 3.55), direction=(1, 0, 0), op="cut", body="head"); model.cylinder("head_hole_3", radius=2, height=10,
+    at=(52, 16.05, 36.45), direction=(1, 0, 0), op="cut", body="head"); model.cylinder("head_hole_4", radius=2, height=10,
+    at=(52, 48.95, 36.45), direction=(1, 0, 0), op="cut", body="head"); model.cylinder("head_valve_front_1", radius=0.7, height=1.2,
+    at=(57, 36.3, 26.5), direction=(1, 0, 0), op="cut", body="head"); model.cylinder("head_valve_front_2", radius=0.7, height=1.2,
+    at=(57, 34.4, 29.7908965344), direction=(1, 0, 0), op="cut", body="head"); model.cylinder("head_valve_front_3", radius=0.7,
+    height=1.2, at=(57, 30.6, 29.7908965344), direction=(1, 0, 0), op="cut", body="head"); model.cylinder("head_valve_front_4",
+    radius=0.7, height=1.2, at=(57, 28.7, 26.5), direction=(1, 0, 0), op="cut", body="head"); model.cylinder("head_valve_front_5",
+    radius=0.7, height=1.2, at=(57, 30.6, 23.2091034656), direction=(1, 0, 0), op="cut", body="head"); model.cylinder("head_valve_front_6",
+    radius=0.7, height=1.2, at=(57, 34.4, 23.2091034656), direction=(1, 0, 0), op="cut", body="head"); model.plane("gasket_plane",
+    on="YZ", offset=61.4); with model.sketch("gasket_sk", on="gasket_plane") as s:; s.line("gasket_chord", (16.6, 9.2375653312),
+    (16.6, 30.7624346688)); s.arc("gasket_arc", (32.5, 20), 19.2, 214.0933908114, 505.9066091886); model.extrude("gasket_recess",
+    "gasket_sk", distance=0.5, op="cut", body="head"); with model.sketch("pads_sk", on="gasket_plane") as s:; s.line("pad_lo_side",
+    (18.1, 9.707769921), (18.1, 19.25)); s.line("pad_lo_top", (18.1, 19.25), (50.1841030307, 19.25)); s.arc("pad_lo_arc",
+    (32.5, 20), 17.7, 215.5548410152, 357.5714856453); s.line("pad_hi_bottom", (50.1841030307, 20.75), (18.1, 20.75)); s.line("pad_hi_side",
+    (18.1, 20.75), (18.1, 30.292230079)); s.arc("pad_hi_arc", (32.5, 20), 17.7, 2.4285143547, 144.4451589848); model.extrude("gasket_pads",
+    "pads_sk", distance=0.3, op="join", body="head"); model.cylinder("head_valve_back_1", radius=0.7, height=1, at=(61.2,
+    36.3, 13.5), direction=(1, 0, 0), op="cut", body="head"); model.cylinder("head_valve_back_2", radius=0.7, height=1, at=(61.2,
+    34.4, 16.7908965344), direction=(1, 0, 0), op="cut", body="head"); model.cylinder("head_valve_back_3", radius=0.7, height=1,
+    at=(61.2, 30.6, 16.7908965344), direction=(1, 0, 0), op="cut", body="head"); model.cylinder("head_valve_back_4", radius=0.7,
+    height=1, at=(61.2, 28.7, 13.5), direction=(1, 0, 0), op="cut", body="head"); model.cylinder("head_valve_back_5", radius=0.7,
+    height=1, at=(61.2, 30.6, 10.2091034656), direction=(1, 0, 0), op="cut", body="head"); model.cylinder("head_valve_back_6",
+    radius=0.7, height=1, at=(61.2, 34.4, 10.2091034656), direction=(1, 0, 0), op="cut", body="head"). Use exactly these numbers;
+    no other features. Volume should be 102169.7041 mm3, 6 solids, with 1 CONE and 51 CYLINDER and 111 PLANE faces; read them
+    from the build.'
+  - 'Add the valve cover as a new body named valve_cover (touching the head, do not combine), everything on valve_cover only:
+    a box 8 x 40 x 40 with its lowest corner at (61.7, 12.5, 0) (centered=False) with op="new", body="valve_cover"; the 1
+    mm D-shaped gasket boss: a construction plane from "YZ" with offset 60.7, on it the same chord line and arc as the head''s
+    recess extruded 1 joined, then the two pads drawn as lines and arcs on that plane extruded 1 as a cut; four hollow locating
+    pins: radius 2 cylinders at (59.7, y, z) along (1, 0, 0), height 2, joined, and radius 1.25 holes at (59, y, z) along
+    (1, 0, 0), height 8, cut; four corner notches, boxes 3 x 6.5 x 6.5 cut (centered=False); and two hose barbs on the -Y
+    face at X 65.7, Z 14 and Z 26: a radius 2.95 cylinder from Y 6.5 along (0, 1, 0), height 6, joined, a cone of radius1
+    1.95 and radius2 2.95, height 6 at Y 0.5 along (0, 1, 0), joined, and a radius 1.6 bore at Y -1 along (0, 1, 0), height
+    13.5, cut: model.box("valve_cover", 8, 40, 40, at=(61.7, 12.5, 0), centered=False, op="new", body="valve_cover"); model.plane("boss_plane",
+    on="YZ", offset=60.7); with model.sketch("boss_sk", on="boss_plane") as s:; s.line("boss_chord", (16.6, 9.2375653312),
+    (16.6, 30.7624346688)); s.arc("boss_arc", (32.5, 20), 19.2, 214.0933908114, 505.9066091886); model.extrude("gasket_boss",
+    "boss_sk", distance=1, op="join", body="valve_cover"); with model.sketch("boss_pads_sk", on="boss_plane") as s:; s.line("boss_pad_lo_side",
+    (18.1, 9.707769921), (18.1, 19.25)); s.line("boss_pad_lo_top", (18.1, 19.25), (50.1841030307, 19.25)); s.arc("boss_pad_lo_arc",
+    (32.5, 20), 17.7, 215.5548410152, 357.5714856453); s.line("boss_pad_hi_bottom", (50.1841030307, 20.75), (18.1, 20.75));
+    s.line("boss_pad_hi_side", (18.1, 20.75), (18.1, 30.292230079)); s.arc("boss_pad_hi_arc", (32.5, 20), 17.7, 2.4285143547,
+    144.4451589848); model.extrude("boss_pads", "boss_pads_sk", distance=1, op="cut", body="valve_cover"); model.cylinder("pin_1",
+    radius=2, height=2, at=(59.7, 16.05, 3.55), direction=(1, 0, 0), op="join", body="valve_cover"); model.cylinder("pin_1_hole",
+    radius=1.25, height=8, at=(59, 16.05, 3.55), direction=(1, 0, 0), op="cut", body="valve_cover"); model.cylinder("pin_2",
+    radius=2, height=2, at=(59.7, 48.95, 3.55), direction=(1, 0, 0), op="join", body="valve_cover"); model.cylinder("pin_2_hole",
+    radius=1.25, height=8, at=(59, 48.95, 3.55), direction=(1, 0, 0), op="cut", body="valve_cover"); model.cylinder("pin_3",
+    radius=2, height=2, at=(59.7, 16.05, 36.45), direction=(1, 0, 0), op="join", body="valve_cover"); model.cylinder("pin_3_hole",
+    radius=1.25, height=8, at=(59, 16.05, 36.45), direction=(1, 0, 0), op="cut", body="valve_cover"); model.cylinder("pin_4",
+    radius=2, height=2, at=(59.7, 48.95, 36.45), direction=(1, 0, 0), op="join", body="valve_cover"); model.cylinder("pin_4_hole",
+    radius=1.25, height=8, at=(59, 48.95, 36.45), direction=(1, 0, 0), op="cut", body="valve_cover"); model.box("notch_1",
+    3, 6.5, 6.5, at=(66.7, 12.5, 0), centered=False, op="cut", body="valve_cover"); model.box("notch_2", 3, 6.5, 6.5, at=(66.7,
+    12.5, 33.5), centered=False, op="cut", body="valve_cover"); model.box("notch_3", 3, 6.5, 6.5, at=(66.7, 46, 0), centered=False,
+    op="cut", body="valve_cover"); model.box("notch_4", 3, 6.5, 6.5, at=(66.7, 46, 33.5), centered=False, op="cut", body="valve_cover");
+    model.cylinder("barb_1_shank", radius=2.95, height=6, at=(65.7, 6.5, 14), direction=(0, 1, 0), op="join", body="valve_cover");
+    model.cone("barb_1_cone", radius1=1.95, radius2=2.95, height=6, at=(65.7, 0.5, 14), direction=(0, 1, 0), op="join", body="valve_cover");
+    model.cylinder("barb_1_bore", radius=1.6, height=13.5, at=(65.7, -1, 14), direction=(0, 1, 0), op="cut", body="valve_cover");
+    model.cylinder("barb_2_shank", radius=2.95, height=6, at=(65.7, 6.5, 26), direction=(0, 1, 0), op="join", body="valve_cover");
+    model.cone("barb_2_cone", radius1=1.95, radius2=2.95, height=6, at=(65.7, 0.5, 26), direction=(0, 1, 0), op="join", body="valve_cover");
+    model.cylinder("barb_2_bore", radius=1.6, height=13.5, at=(65.7, -1, 26), direction=(0, 1, 0), op="cut", body="valve_cover").
+    Use exactly these numbers; no other features. Volume should be 115010.2773 mm3, 7 solids, with 3 CONE and 66 CYLINDER
+    and 145 PLANE faces; read them from the build.'

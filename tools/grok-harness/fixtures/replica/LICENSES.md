@@ -119,5 +119,6 @@ Only the STEP geometry was used; no FCStd or other feature-tree files were opene
 | 112_pm16_50_cylinder.step (sha256 b0489489157997c635128bc027489270bf4dd4460e2c4346c3c6a40d161932fc) | Electro-pneumatic/Cylinders/PM-16-50-CYLINDER.STEP | berserkdesign | 2026-12-11 |
 | 113_pm8_50_cylinder.step (sha256 1c3dbf59c5df984158f6f22c2a6d6d049bfe1ab1a512e87f4af9df551092ee0b) | Electro-pneumatic/Cylinders/PM-8-50-CYLINDER.STEP | berserkdesign | 2026-12-11 |
 | 114_nema17_26mm_connector.step (sha256 c604e1543066cf88239a170307eacb7eff2116032e53262de910b1de68053e16) | Electrical Parts/Motors/Stepper/NEMA/Old/NEMA-17_Stepper_Motor_26mm_with_connector.stp | Charles Fox | 2026-12-11 |
+| 115_mini_vacuum_pump.step (sha256 9ad0fa0a3bc1a336e4212ebfcde77716f71536d556cd9a0fee3490913c79e6e8) | Electrical Parts/Motors/Vacuum Pump/Mini vacuum pump.step | Charles Fox | 2026-12-11 |
 
 Author = the account that first committed that STEP file to FreeCAD-library (GitHub commit history). Where the part's directory README names a different creator (the cement mixer truck parts, models 67-81: Martijn Cramer), both are credited.
