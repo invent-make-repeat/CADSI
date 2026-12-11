@@ -47,10 +47,11 @@ const ok = (n) => { passed++; console.log("ok -", n); };
 {
   const src = 'model.extrude("r1", "sk", distance=100, op="new", body="rail")\nmodel.extrude("r2", "sk", distance=100, op="new", body="rail_2")\nmodel.extrude("r3", "sk", distance=100, op="new", body="rail_3")\n';
   const l = C.lintSource(src);
-  assert.equal(l.known_limit, "coincident_solids"); assert.equal(l.errors.length, 1); assert.match(l.errors[0], /'r1', 'r2', 'r3'/);
+  assert.deepEqual(l.errors, [], "the engine builds them as separate solids: never refused"); assert.equal(l.code, src);
+  assert.equal(l.notes.length, 1); assert.match(l.notes[0], /'r1', 'r2', 'r3'/); assert.match(l.notes[0], /separate solids/);
   const apart = 'model.extrude("r1", "sk", distance=100, op="new", body="a")\nmodel.extrude("r2", "sk", distance=100, op="new", body="b", at=(30, 0, 0))\nmodel.box("x", 1, 1, 1)\nmodel.box("y", 1, 1, 1, op="join")\n';
-  assert.deepEqual(C.lintSource(apart).errors, []);
-  ok("identical new bodies in the same place are refused with the reason; different positions are fine");
+  assert.deepEqual(C.lintSource(apart).errors, []); assert.equal(C.lintSource(apart).notes, undefined);
+  ok("identical new bodies in the same place are noted, not refused; different positions are fine");
 }
 // ---- build check ----
 {

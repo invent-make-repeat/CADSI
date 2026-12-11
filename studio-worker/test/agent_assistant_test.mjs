@@ -393,14 +393,14 @@ const tc = (name, args = {}) => ({ content: "", tool_calls: [{ id: "c" + Math.ra
   fakeXai([tc("cad_read"), tc("cad_build", { code: 'model.extrude("e", "sk", distance=5, op="new")\n' }), tc("cad_build", { code: 'model.extrude("e", "sk", distance=-5, op="new")\n' }), { content: "Done." }, { content: "Done." }]);
   r = await callAs(w, TOK_T, "POST", AP(), { prompt: "Make the plate thicker" });
   assert.match(r.json.reply, /changed direction/); assert.deepEqual(r.json.build_check.extrude_sign_flips, ["e"]);
-  // (e) identical coincident bodies: refused before the build with the reason, nothing saved
+  // (e) identical coincident bodies: built (the engine keeps them as separate solids), with a note to check the solid count
   w = await testWorld(); xaiCalls = [];
   const rev0 = w.cad.docs.get(ZZ).revision;
-  fakeXai([tc("cad_read"), tc("cad_build", { code: 'model.extrude("r1", "sk", distance=9, op="new", body="a")\nmodel.extrude("r2", "sk", distance=9, op="new", body="b")\n' }), { content: "It can't be built: identical bodies in one place." }]);
-  r = await callAs(w, TOK_T, "POST", AP(), { prompt: "Make three identical rails in the same place" });
-  assert.match(lastTool(xaiCalls, 2), /"preflight":true/); assert.match(lastTool(xaiCalls, 2), /coincident_solids/);
-  assert.equal(w.cad.docs.get(ZZ).revision, rev0, "nothing was saved"); assert.equal(r.json.build.succeeded, 0);
-  assert.match(r.json.reply, /last build did not succeed/);
+  fakeXai([tc("cad_read"), tc("cad_build", { code: 'model.extrude("r1", "sk", distance=9, op="new", body="a")\nmodel.extrude("r2", "sk", distance=9, op="new", body="b")\n' }), { content: "Done: two identical rails." }]);
+  r = await callAs(w, TOK_T, "POST", AP(), { prompt: "Make two identical rails in the same place" });
+  assert.match(lastTool(xaiCalls, 2), /separate solids/); assert.doesNotMatch(lastTool(xaiCalls, 2), /preflight/);
+  assert.equal(w.cad.docs.get(ZZ).revision, rev0 + 1, "it was built and saved"); assert.equal(r.json.build.succeeded, 1);
+  assert.equal(r.json.reply, "Done: two identical rails.");
   // (f) cad_inspect takes a bare or negative number instead of an error
   w = await testWorld(); xaiCalls = [];
   fakeXai([tc("cad_inspect", { entity: 0 }), tc("cad_inspect", { entity: "-1" }), { content: "ok" }]);

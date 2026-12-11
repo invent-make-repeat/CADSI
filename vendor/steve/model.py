@@ -676,6 +676,7 @@ class Model(SheetMetalMixin):
             body_id = body or feature.id
             if body_id in self.bodies:
                 raise FeatureError(f"Body {body_id!r} already exists.")
+            tool = self._unshared(tool, tool_names)
             self.bodies[body_id] = tool
             self.names.merge(tool_names)
             if not surface or self.active not in self.bodies:  # Later features still go into the solid they were building.
@@ -698,6 +699,20 @@ class Model(SheetMetalMixin):
         self.active = target_id
         feature.body = target_id
         feature.created = [name for name in tool_names.faces if self.names.faces.get(name)]
+
+    def _unshared(self, tool: cq.Shape, tool_names: Names) -> cq.Shape:
+        """A new body that shares faces with an existing one (two extrudes of the same sketch share its profile face)
+        becomes its own copy, names carried, so coincident identical bodies stay separate solids of the compound: a
+        shared face is written once in the preview mesh and the build failed ("No mesh of the model could be
+        described"). Nothing is fused or dropped."""
+        seen = {face for existing in self.bodies.values() for face in existing.Faces()}
+        if not seen or not any(face in seen for face in tool.Faces()):
+            return tool
+        from OCP.BRepBuilderAPI import BRepBuilderAPI_Copy
+        copier = BRepBuilderAPI_Copy(tool.wrapped, True, False)
+        copy = cq.Shape.cast(copier.Shape())
+        tool_names.update(copier, copy, [tool])
+        return copy
 
     @staticmethod
     def _warn(feature: Feature, text: str) -> None:
@@ -3366,8 +3381,18 @@ class Model(SheetMetalMixin):
     def _extent(self) -> float:
         if not self.bodies:
             return 100.0
-        box = cq.Compound.makeCompound(list(self.bodies.values())).BoundingBox()
-        return max(box.DiagonalLength, 1.0)
+        # The union of each body's own box: a compound of coincident solids can report a void (+-1e100) box.
+        low, high = [math.inf] * 3, [-math.inf] * 3
+        for body in self.bodies.values():
+            box = body.BoundingBox()
+            corners = (box.xmin, box.ymin, box.zmin, box.xmax, box.ymax, box.zmax)
+            if not all(math.isfinite(v) and abs(v) < 1e90 for v in corners):
+                continue
+            low = [min(l, v) for l, v in zip(low, corners[:3])]
+            high = [max(h, v) for h, v in zip(high, corners[3:])]
+        if not math.isfinite(low[0]):
+            return 100.0
+        return max(math.dist(low, high), 1.0)
 
     def result(self):
         """The model's geometry for the runtime: one solid, or a compound of bodies."""

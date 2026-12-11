@@ -1,5 +1,5 @@
 // Build-reliability helpers for Grok test runs (src/agent-assistant.ts). Pure functions, no I/O, so they are unit-tested directly.
-//   lintSource      before a build: feature ids made valid and unique, identical coincident bodies refused with a clear reason
+//   lintSource      before a build: feature ids made valid and unique, identical coincident bodies noted (they build as separate solids)
 //   buildCheck      after a build: solids, volume, size vs the previous build, features that vanished, extrude sign flips
 //   compactMessages keeps the model's context from growing without bound (older tool results and old build code are shortened)
 //   shrinkGeometry  keeps one cad_inspect result a sane size
@@ -65,7 +65,7 @@ export function normalizeId(id: string): string {
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const wordCount = (code: string, id: string) => (code.match(new RegExp("(?<![A-Za-z0-9_-])" + esc(id) + "(?![A-Za-z0-9_-])", "g")) ?? []).length;
 
-export interface Lint { code: string; renamed: { from: string; to: string; line: number; why: string }[]; errors: string[]; known_limit?: string }
+export interface Lint { code: string; renamed: { from: string; to: string; line: number; why: string }[]; errors: string[]; notes?: string[] }
 
 export function lintSource(codeIn: string): Lint {
   let code = codeIn;
@@ -102,20 +102,20 @@ export function lintSource(codeIn: string): Lint {
     } else errors.push("Feature id '" + id + "' is used " + list.length + " times (lines " + list.map((c) => c.line).join(", ") + ") and other lines refer to it by name, so it can't be renamed safely. Give each call its own id and update the references.");
   }
   apply();
-  // 3. identical bodies in the same place: the hosted build can't mesh them ("No mesh of the model could be described").
+  // 3. identical bodies in the same place: the engine keeps them as separate solids of one compound (a body that shares
+  //    faces with an earlier one is copied), so they build; they are only reported, never refused.
   const groups = new Map<string, Call[]>();
   for (const c of scanCalls(code)) {
     if (!/\bop\s*=\s*["']new["']/.test(c.args)) continue;
     const key = c.method + "|" + c.args.replace(/\b(?:body|name)\s*=\s*(["'])[^"']*\1/g, "").replace(/\s+/g, "");
     groups.set(key, [...(groups.get(key) ?? []), c]);
   }
-  let known: string | undefined;
+  const notes: string[] = [];
   for (const list of groups.values()) {
     if (list.length < 2) continue;
-    known = "coincident_solids";
-    errors.push("Features " + list.map((c) => "'" + c.id + "'").join(", ") + " (lines " + list.map((c) => c.line).join(", ") + ") each make a new body with identical geometry in the same place. The hosted build cannot mesh identical solids that coincide (\"No mesh of the model could be described\"), so nothing was built. Build ONE body and tell the user plainly that the identical copies were not built; if they were meant to be separate parts, give each its own position (at=, or move).");
+    notes.push("Features " + list.map((c) => "'" + c.id + "'").join(", ") + " make identical bodies in the same place. They are kept as separate solids (not fused); check the solid count and the total volume in the build result.");
   }
-  return { code, renamed, errors, ...(known ? { known_limit: known } : {}) };
+  return { code, renamed, errors, ...(notes.length ? { notes } : {}) };
 }
 
 // ---------- after the build ----------

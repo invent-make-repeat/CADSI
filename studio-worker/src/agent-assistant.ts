@@ -49,7 +49,7 @@ const DOCS = "/api/v1/agent/library/documents/";
 
 export const isAssistantPath = (path: string) => /^\/api\/v1\/agent\/library\/documents\/[0-9a-f-]{36}\/(assistant|geometry)$/.test(path);
 
-const HOSTED_NOTE = "You are CAD SI, the CAD assistant on cadsi.studio. The active document is available via CAD tools. Read cad_read and cad_api_reference before modeling; use the upstream steve API, inspect actual geometry after every build, and never claim a model built without tool evidence. Build rules: say Done only when your latest cad_build succeeded with no feature_problems and its build_check has no warning you have not dealt with; check sizes and volumes against the build result, never against your own code. Do not add fillets, chamfers or rim treatments that were not asked for. Every feature id is new and unique (lowercase letters, digits and underscores, starting with a letter; no minus signs, no bare numbers). Identical bodies in the same place cannot be built: build one and say so. If a build failed or something asked for is missing, say that plainly instead of Done. Source files use Studio-compatible Python (main.py, params.py, components/*.py). Exports are turned off here. Do not call other services. A cad_build saves a new revision of this document only when it succeeds; if updated is false the source was identical and nothing changed. Real threads, helices and 3D paths exist: model.thread(id, 'M5', on='<hole or shaft face>') cuts an ISO metric thread (a tapped hole is drawn at the tap drill size first), model.helix(...) plus model.sweep(profile on '<helix>.start', path=the helix) makes springs and split rings, and model.curve(...) is a 3D sweep path; read cad_api_reference for thread, helix and curve before using them, and never fake a thread or helix with stacked rings.";
+const HOSTED_NOTE = "You are CAD SI, the CAD assistant on cadsi.studio. The active document is available via CAD tools. Read cad_read and cad_api_reference before modeling; use the upstream steve API, inspect actual geometry after every build, and never claim a model built without tool evidence. Build rules: say Done only when your latest cad_build succeeded with no feature_problems and its build_check has no warning you have not dealt with; check sizes and volumes against the build result, never against your own code. Do not add fillets, chamfers or rim treatments that were not asked for. Every feature id is new and unique (lowercase letters, digits and underscores, starting with a letter; no minus signs, no bare numbers). Identical bodies in the same place build as separate solids: check the solid count. If a build failed or something asked for is missing, say that plainly instead of Done. Source files use Studio-compatible Python (main.py, params.py, components/*.py). Exports are turned off here. Do not call other services. A cad_build saves a new revision of this document only when it succeeds; if updated is false the source was identical and nothing changed. Real threads, helices and 3D paths exist: model.thread(id, 'M5', on='<hole or shaft face>') cuts an ISO metric thread (a tapped hole is drawn at the tap drill size first), model.helix(...) plus model.sweep(profile on '<helix>.start', path=the helix) makes springs and split rings, and model.curve(...) is a 3D sweep path; read cad_api_reference for thread, helix and curve before using them, and never fake a thread or helix with stacked rings.";
 const BUILD_ERROR_HINT = "Do not guess. If the error names an API call or argument, look up its exact signature with cad_api_reference (class_name and method) before the next cad_build.";
 const BUILD_INTENT = /\b(build|make|create|add|model|design|draw|extrude|revolve|cut|hole|fillet|chamfer|follow|tutorial|part|append|put|insert|countersink|counterbore|pattern)\b/i;
 const FLIP_INTENT = /\b(flip|reverse|opposite|other side|other way|invert|mirror|downward|upward|toward the (front|back)|negative)\b/i;
@@ -233,13 +233,13 @@ async function runLoop(env: AssistantEnv, forward: Forward, origin: string, auth
       if (!prevGeoTaken) { prevGeoTaken = true; const g0 = await geometryOf(env, id, null, guardOn); prevGeo = g0.status === 200 && g0.body.built !== false ? g0.body : null; if (guardOn) before = prevGeo; }
       if (typeof args.code !== "string" || !args.code.trim()) return { error: "\"code\" (the complete main.py) is required." };
       if (!lastRead) { const r = await readSource(); if (r.status !== 200) return { error: "Could not read the document before building." }; }
-      // Before the build: ids made valid and unique, identical coincident bodies refused with the reason (not 20 failing builds).
+      // Before the build: ids made valid and unique; identical coincident bodies are noted (the engine keeps them as separate solids).
       const lint = lintSource(args.code);
       if (lint.errors.length) {
         builds.push({ ok: false, status: "preflight" });
         buildErrors.push(JSON.stringify({ code: "preflight", problems: lint.errors }).slice(0, 1200));
         noteFailure(lint.errors.join(" ").slice(0, 200));
-        return { error: "Nothing was built: " + lint.errors.join(" "), preflight: true, ...(lint.known_limit ? { known_limit: lint.known_limit } : {}), last_good_model_preserved: true };
+        return { error: "Nothing was built: " + lint.errors.join(" "), preflight: true, last_good_model_preserved: true };
       }
       const code = lint.code;
       const prevCode = lastRead!.code;
@@ -258,6 +258,7 @@ async function runLoop(env: AssistantEnv, forward: Forward, origin: string, auth
       await readSource();
       const g = await geometryOf(env, id, null, false);
       const out: Json = { built: true, updated: true, revision: lastRead!.revision, geometry: g.body };
+      if (lint.notes?.length) out.notes = lint.notes;
       if (lint.renamed.length) out.ids_changed = { note: "Feature ids were changed before building so they are valid and unique; the saved source uses these ids (cad_read shows them).", changes: lint.renamed.slice(0, 20) };
       const fp = (g.body.feature_problems ?? []) as Json[];
       lastFeatureProblems = fp.length;
