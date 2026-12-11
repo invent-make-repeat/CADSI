@@ -114,5 +114,6 @@ Only the STEP geometry was used; no FCStd or other feature-tree files were opene
 | 106_round_rocker_switch.step (sha256 9ee434f17030e0cf3c6aaef1960fdab925a3558bfea87b1eda0ad7a74063d3c8) | Electronics Parts/Switch/Box/RoundRockerSwitch2Pins.step | hasecilu | 2026-12-11 |
 | 108_saet200_joist_hanger.step (sha256 23678a2dfb23b9ac549c8c49b709f2cf64db70e6fb17812379831b523b73cc3a) | Industrial Design/Connectors/Ironsmith Parts/SAET200_L64_H83.step | BERSERK | 2026-12-11 |
 | 109_nema17_stepper_47mm.step (sha256 996781e9f418f679b19151cf6b7414298053b84f59e6c7636fa95779228e1194) | Electrical Parts/Motors/Stepper/NEMA/Old/NEMA-17_Stepper_Motor_47mm.step | Charles Fox | 2026-12-11 |
+| 110_dc_motor_6v_servo.step (sha256 ea927ac2bf1b2cfdde57368e0da4880f1c6cd74139a5ce943b347e75e88c2bc0) | Electrical Parts/Motors/DC motor/Motors/Motor-CC-6V-Servo.step | Charles Fox | 2026-12-11 |
 
 Author = the account that first committed that STEP file to FreeCAD-library (GitHub commit history). Where the part's directory README names a different creator (the cement mixer truck parts, models 67-81: Martijn Cramer), both are credited.

@@ -1,0 +1,135 @@
+id: replica_dc_motor_6v_servo
+title: Small 6 V DC motor can with r0.2 rounded top edge built from tori and partial revolves
+prompt: 'Start a new part and replace the placeholder completely. Build a small 6 V DC motor can as one solid, axis along
+  +Z, in world coordinates (mm). The outline is a radius 6 circle with flats at Y +-5 joined by radius 1 corner arcs (centres
+  (+-3, +-4)); draw it as arcs and lines, each its own call, in this order (s.arc takes centre, radius, start angle, end angle
+  in degrees, counter-clockwise). On a construction plane from "XY" with offset -7.5 draw the outline and extrude it 14.8
+  (Z -7.5 to 7.3) with op="new", body="motor"; on a construction plane from "XY" with offset 7.3 draw the same outline inset
+  by 0.2 (radii 5.8 and 0.8, flats at Y +-4.8) and extrude it 0.2 (Z 7.3 to 7.5) with op="join": from steve import Model;
+  model = Model(); model.plane("can_plane", on="XY", offset=-7.5); with model.sketch("can_sk", on="can_plane") as s:; s.arc("can_1",
+  (0, 0), 6, -53.1301023542, 53.1301023542); s.arc("can_2", (3, 4), 1, 53.1301023542, 90); s.line("can_3", (3, 5), (-3, 5));
+  s.arc("can_4", (-3, 4), 1, 90, 126.8698976458); s.arc("can_5", (0, 0), 6, 126.8698976458, 233.1301023542); s.arc("can_6",
+  (-3, -4), 1, 233.1301023542, 270); s.line("can_7", (-3, -5), (3, -5)); s.arc("can_8", (3, -4), 1, 270, 306.8698976458);
+  model.extrude("can", "can_sk", distance=14.8, op="new", body="motor"); model.plane("lid_plane", on="XY", offset=7.3); with
+  model.sketch("lid_sk", on="lid_plane") as s:; s.arc("lid_1", (0, 0), 5.8, -53.1301023542, 53.1301023542); s.arc("lid_2",
+  (3, 4), 0.8, 53.1301023542, 90); s.line("lid_3", (3, 4.8), (-3, 4.8)); s.arc("lid_4", (-3, 4), 0.8, 90, 126.8698976458);
+  s.arc("lid_5", (0, 0), 5.8, 126.8698976458, 233.1301023542); s.arc("lid_6", (-3, -4), 0.8, 233.1301023542, 270); s.line("lid_7",
+  (-3, -4.8), (3, -4.8)); s.arc("lid_8", (3, -4), 0.8, 270, 306.8698976458); model.extrude("lid", "lid_sk", distance=0.2,
+  op="join", body="motor") and result = model.result(). Use exactly these numbers; no other features. Volume should be 1559.3358
+  mm3, one solid, bounds X -6.0000 to 6.0000, Y -5.0000 to 5.0000, Z -7.5000 to 7.5000, with 12 CYLINDER and 7 PLANE faces;
+  read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Electrical Parts/Motors/DC motor/Motors/Motor-CC-6V-Servo.step,
+  first committed by Charles Fox; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 110_dc_motor_6v_servo.step
+  sha256: ea927ac2bf1b2cfdde57368e0da4880f1c6cd74139a5ce943b347e75e88c2bc0
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Electrical Parts/Motors/DC motor/Motors/Motor-CC-6V-Servo.step
+  author: Charles Fox
+reference: fixtures/replica/refs/110_dc_motor_6v_servo.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a small 6 V DC motor can as one solid, axis along
+    +Z, in world coordinates (mm). The outline is a radius 6 circle with flats at Y +-5 joined by radius 1 corner arcs (centres
+    (+-3, +-4)); draw it as arcs and lines, each its own call, in this order (s.arc takes centre, radius, start angle, end
+    angle in degrees, counter-clockwise). On a construction plane from "XY" with offset -7.5 draw the outline and extrude
+    it 14.8 (Z -7.5 to 7.3) with op="new", body="motor"; on a construction plane from "XY" with offset 7.3 draw the same outline
+    inset by 0.2 (radii 5.8 and 0.8, flats at Y +-4.8) and extrude it 0.2 (Z 7.3 to 7.5) with op="join": from steve import
+    Model; model = Model(); model.plane("can_plane", on="XY", offset=-7.5); with model.sketch("can_sk", on="can_plane") as
+    s:; s.arc("can_1", (0, 0), 6, -53.1301023542, 53.1301023542); s.arc("can_2", (3, 4), 1, 53.1301023542, 90); s.line("can_3",
+    (3, 5), (-3, 5)); s.arc("can_4", (-3, 4), 1, 90, 126.8698976458); s.arc("can_5", (0, 0), 6, 126.8698976458, 233.1301023542);
+    s.arc("can_6", (-3, -4), 1, 233.1301023542, 270); s.line("can_7", (-3, -5), (3, -5)); s.arc("can_8", (3, -4), 1, 270,
+    306.8698976458); model.extrude("can", "can_sk", distance=14.8, op="new", body="motor"); model.plane("lid_plane", on="XY",
+    offset=7.3); with model.sketch("lid_sk", on="lid_plane") as s:; s.arc("lid_1", (0, 0), 5.8, -53.1301023542, 53.1301023542);
+    s.arc("lid_2", (3, 4), 0.8, 53.1301023542, 90); s.line("lid_3", (3, 4.8), (-3, 4.8)); s.arc("lid_4", (-3, 4), 0.8, 90,
+    126.8698976458); s.arc("lid_5", (0, 0), 5.8, 126.8698976458, 233.1301023542); s.arc("lid_6", (-3, -4), 0.8, 233.1301023542,
+    270); s.line("lid_7", (-3, -4.8), (3, -4.8)); s.arc("lid_8", (3, -4), 0.8, 270, 306.8698976458); model.extrude("lid",
+    "lid_sk", distance=0.2, op="join", body="motor") and result = model.result(). Use exactly these numbers; no other features.
+    Volume should be 1559.3358 mm3, one solid, bounds X -6.0000 to 6.0000, Y -5.0000 to 5.0000, Z -7.5000 to 7.5000, with
+    12 CYLINDER and 7 PLANE faces; read them from the build.'
+- prompt: 'Round the top edge with radius 0.2 without a fillet: join to motor four tori (major radius 0.8, minor radius 0.2)
+    at (3, 4, 7.3), (-3, 4, 7.3), (-3, -4, 7.3) and (3, -4, 7.3), all with direction (0, 0, 1), the rim rounding on the two
+    radius 6 arcs only: on the XZ plane (sketch x = world X, sketch y = world Z) two radius 0.2 circles centred (5.8, 7.3)
+    and (-5.8, 7.3), revolved about Z once by 53.1301023542 and once by -53.1301023542 degrees, all joined, and two radius
+    0.2 cylinders along +X from (-3, 4.8, 7.3) and (-3, -4.8, 7.3), height 6; then trim everything back to the can outline:
+    on a construction plane from "XY" with offset -7.5 draw the radius 6 outline again (same calls as the can) and extrude
+    it 15 (Z -7.5 to 7.5) with op="intersect" on motor: for i, (x, y) in enumerate([(3, 4), (-3, 4), (-3, -4), (3, -4)]):;
+    model.torus(f"corner_round_{i}", major_radius=0.8, minor_radius=0.2, at=(x, y, 7.3), direction=(0, 0, 1), op="join", body="motor");
+    with model.sketch("rim_sk", on="XZ") as s:; s.circle("rim_pos", (5.8, 7.3), 0.2); s.circle("rim_neg", (-5.8, 7.3), 0.2);
+    model.revolve("rim_round_a", "rim_sk", axis="Z", angle=53.1301023542, op="join", body="motor"); model.revolve("rim_round_b",
+    "rim_sk", axis="Z", angle=-53.1301023542, op="join", body="motor"); model.cylinder("flat_round_pos", radius=0.2, height=6,
+    at=(-3, 4.8, 7.3), direction=(1, 0, 0), op="join", body="motor"); model.cylinder("flat_round_neg", radius=0.2, height=6,
+    at=(-3, -4.8, 7.3), direction=(1, 0, 0), op="join", body="motor"); with model.sketch("trim_sk", on="can_plane") as s:;
+    s.arc("trim_1", (0, 0), 6, -53.1301023542, 53.1301023542); s.arc("trim_2", (3, 4), 1, 53.1301023542, 90); s.line("trim_3",
+    (3, 5), (-3, 5)); s.arc("trim_4", (-3, 4), 1, 90, 126.8698976458); s.arc("trim_5", (0, 0), 6, 126.8698976458, 233.1301023542);
+    s.arc("trim_6", (-3, -4), 1, 233.1301023542, 270); s.line("trim_7", (-3, -5), (3, -5)); s.arc("trim_8", (3, -4), 1, 270,
+    306.8698976458); model.extrude("trim", "trim_sk", distance=15, op="intersect", body="motor"). Use exactly these numbers;
+    no other features. Volume should be 1560.4701 mm3, one solid, with 8 CYLINDER and 6 TORUS and 4 PLANE faces; read them
+    from the build.'
+- prompt: 'Add the bosses and shaft, all joined to motor: a radius 2 front boss along +Z from (0, 0, 7.5), height 0.7; a radius
+    2 rear boss along -Z from (0, 0, -7.5), height 1; the radius 0.5 shaft along +Z from (0, 0, 8.2), height 3.4; its rounded
+    tip: a radius 0.4 cylinder along +Z from (0, 0, 11.6), height 0.1, and a torus (major radius 0.4, minor radius 0.1) at
+    (0, 0, 11.6) with direction (0, 0, 1): model.cylinder("front_boss", radius=2, height=0.7, at=(0, 0, 7.5), direction=(0,
+    0, 1), op="join", body="motor"); model.cylinder("rear_boss", radius=2, height=1, at=(0, 0, -7.5), direction=(0, 0, -1),
+    op="join", body="motor"); model.cylinder("shaft", radius=0.5, height=3.4, at=(0, 0, 8.2), direction=(0, 0, 1), op="join",
+    body="motor"); model.cylinder("shaft_tip", radius=0.4, height=0.1, at=(0, 0, 11.6), direction=(0, 0, 1), op="join", body="motor");
+    model.torus("shaft_tip_round", major_radius=0.4, minor_radius=0.1, at=(0, 0, 11.6), direction=(0, 0, 1), op="join", body="motor").
+    Use exactly these numbers; no other features. Volume should be 1584.5754 mm3, one solid, with 11 CYLINDER and 7 TORUS
+    and 7 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a small 6 V DC motor can as one solid, axis along +Z,
+    in world coordinates (mm). The outline is a radius 6 circle with flats at Y +-5 joined by radius 1 corner arcs (centres
+    (+-3, +-4)); draw it as arcs and lines, each its own call, in this order (s.arc takes centre, radius, start angle, end
+    angle in degrees, counter-clockwise). On a construction plane from "XY" with offset -7.5 draw the outline and extrude
+    it 14.8 (Z -7.5 to 7.3) with op="new", body="motor"; on a construction plane from "XY" with offset 7.3 draw the same outline
+    inset by 0.2 (radii 5.8 and 0.8, flats at Y +-4.8) and extrude it 0.2 (Z 7.3 to 7.5) with op="join": from steve import
+    Model; model = Model(); model.plane("can_plane", on="XY", offset=-7.5); with model.sketch("can_sk", on="can_plane") as
+    s:; s.arc("can_1", (0, 0), 6, -53.1301023542, 53.1301023542); s.arc("can_2", (3, 4), 1, 53.1301023542, 90); s.line("can_3",
+    (3, 5), (-3, 5)); s.arc("can_4", (-3, 4), 1, 90, 126.8698976458); s.arc("can_5", (0, 0), 6, 126.8698976458, 233.1301023542);
+    s.arc("can_6", (-3, -4), 1, 233.1301023542, 270); s.line("can_7", (-3, -5), (3, -5)); s.arc("can_8", (3, -4), 1, 270,
+    306.8698976458); model.extrude("can", "can_sk", distance=14.8, op="new", body="motor"); model.plane("lid_plane", on="XY",
+    offset=7.3); with model.sketch("lid_sk", on="lid_plane") as s:; s.arc("lid_1", (0, 0), 5.8, -53.1301023542, 53.1301023542);
+    s.arc("lid_2", (3, 4), 0.8, 53.1301023542, 90); s.line("lid_3", (3, 4.8), (-3, 4.8)); s.arc("lid_4", (-3, 4), 0.8, 90,
+    126.8698976458); s.arc("lid_5", (0, 0), 5.8, 126.8698976458, 233.1301023542); s.arc("lid_6", (-3, -4), 0.8, 233.1301023542,
+    270); s.line("lid_7", (-3, -4.8), (3, -4.8)); s.arc("lid_8", (3, -4), 0.8, 270, 306.8698976458); model.extrude("lid",
+    "lid_sk", distance=0.2, op="join", body="motor") and result = model.result(). Use exactly these numbers; no other features.
+    Volume should be 1559.3358 mm3, one solid, bounds X -6.0000 to 6.0000, Y -5.0000 to 5.0000, Z -7.5000 to 7.5000, with
+    12 CYLINDER and 7 PLANE faces; read them from the build.'
+  - 'Round the top edge with radius 0.2 without a fillet: join to motor four tori (major radius 0.8, minor radius 0.2) at
+    (3, 4, 7.3), (-3, 4, 7.3), (-3, -4, 7.3) and (3, -4, 7.3), all with direction (0, 0, 1), the rim rounding on the two radius
+    6 arcs only: on the XZ plane (sketch x = world X, sketch y = world Z) two radius 0.2 circles centred (5.8, 7.3) and (-5.8,
+    7.3), revolved about Z once by 53.1301023542 and once by -53.1301023542 degrees, all joined, and two radius 0.2 cylinders
+    along +X from (-3, 4.8, 7.3) and (-3, -4.8, 7.3), height 6; then trim everything back to the can outline: on a construction
+    plane from "XY" with offset -7.5 draw the radius 6 outline again (same calls as the can) and extrude it 15 (Z -7.5 to
+    7.5) with op="intersect" on motor: for i, (x, y) in enumerate([(3, 4), (-3, 4), (-3, -4), (3, -4)]):; model.torus(f"corner_round_{i}",
+    major_radius=0.8, minor_radius=0.2, at=(x, y, 7.3), direction=(0, 0, 1), op="join", body="motor"); with model.sketch("rim_sk",
+    on="XZ") as s:; s.circle("rim_pos", (5.8, 7.3), 0.2); s.circle("rim_neg", (-5.8, 7.3), 0.2); model.revolve("rim_round_a",
+    "rim_sk", axis="Z", angle=53.1301023542, op="join", body="motor"); model.revolve("rim_round_b", "rim_sk", axis="Z", angle=-53.1301023542,
+    op="join", body="motor"); model.cylinder("flat_round_pos", radius=0.2, height=6, at=(-3, 4.8, 7.3), direction=(1, 0, 0),
+    op="join", body="motor"); model.cylinder("flat_round_neg", radius=0.2, height=6, at=(-3, -4.8, 7.3), direction=(1, 0,
+    0), op="join", body="motor"); with model.sketch("trim_sk", on="can_plane") as s:; s.arc("trim_1", (0, 0), 6, -53.1301023542,
+    53.1301023542); s.arc("trim_2", (3, 4), 1, 53.1301023542, 90); s.line("trim_3", (3, 5), (-3, 5)); s.arc("trim_4", (-3,
+    4), 1, 90, 126.8698976458); s.arc("trim_5", (0, 0), 6, 126.8698976458, 233.1301023542); s.arc("trim_6", (-3, -4), 1, 233.1301023542,
+    270); s.line("trim_7", (-3, -5), (3, -5)); s.arc("trim_8", (3, -4), 1, 270, 306.8698976458); model.extrude("trim", "trim_sk",
+    distance=15, op="intersect", body="motor"). Use exactly these numbers; no other features. Volume should be 1560.4701 mm3,
+    one solid, with 8 CYLINDER and 6 TORUS and 4 PLANE faces; read them from the build.'
+  - 'Add the bosses and shaft, all joined to motor: a radius 2 front boss along +Z from (0, 0, 7.5), height 0.7; a radius
+    2 rear boss along -Z from (0, 0, -7.5), height 1; the radius 0.5 shaft along +Z from (0, 0, 8.2), height 3.4; its rounded
+    tip: a radius 0.4 cylinder along +Z from (0, 0, 11.6), height 0.1, and a torus (major radius 0.4, minor radius 0.1) at
+    (0, 0, 11.6) with direction (0, 0, 1): model.cylinder("front_boss", radius=2, height=0.7, at=(0, 0, 7.5), direction=(0,
+    0, 1), op="join", body="motor"); model.cylinder("rear_boss", radius=2, height=1, at=(0, 0, -7.5), direction=(0, 0, -1),
+    op="join", body="motor"); model.cylinder("shaft", radius=0.5, height=3.4, at=(0, 0, 8.2), direction=(0, 0, 1), op="join",
+    body="motor"); model.cylinder("shaft_tip", radius=0.4, height=0.1, at=(0, 0, 11.6), direction=(0, 0, 1), op="join", body="motor");
+    model.torus("shaft_tip_round", major_radius=0.4, minor_radius=0.1, at=(0, 0, 11.6), direction=(0, 0, 1), op="join", body="motor").
+    Use exactly these numbers; no other features. Volume should be 1584.5754 mm3, one solid, with 11 CYLINDER and 7 TORUS
+    and 7 PLANE faces; read them from the build.'
