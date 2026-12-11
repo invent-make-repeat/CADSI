@@ -104,5 +104,6 @@ Only the STEP geometry was used; no FCStd or other feature-tree files were opene
 | 97_gantry_plate_20mm.step (sha256 d936ffdb6d4454e20d12dbfced4d1e6919f55af160b0aac447860457bc623960) | Mechanical Parts/Mountings/Gantry_plate/Gantry_plate_20mm_v_slot.step | hasecilu | 2026-12-11 |
 | 98_sla_battery_12v7ah.step (sha256 16b248dc73f21b8d359071df6e8fd9a214b3dcd8c81a9fe3853645ad2fff0d3f) | Electrical Parts/Batteries/yuasa_np7_12/Yuasa_NP7-12_F1.step | Charles Fox | 2026-12-11 |
 | 99_chamfered_duct_bend.step (sha256 d96ae9f307699a00c39942eca2bc59f06243211b2d38bfd56edb732b1cb1380c) | HVAC/Ducts/Rectangular/Conections/Chamfered_rectangular_bend.step | Francisco-Rosa | 2026-12-11 |
+| 100_insulated_rect_duct_capped.step (sha256 ae310490cf77484ecde161cf08d54c16fc1a090556765ae0d9c6e38eeb704c65) | HVAC/Ducts/Rectangular/Rectangular_duct_reduction.step | Francisco-Rosa | 2026-12-11 |
 
 Author = the account that first committed that STEP file to FreeCAD-library (GitHub commit history). Where the part's directory README names a different creator (the cement mixer truck parts, models 67-81: Martijn Cramer), both are credited.

@@ -1,0 +1,105 @@
+id: replica_insulated_rect_duct_capped
+title: Insulated rectangular duct section with end cap
+prompt: 'Start a new part and replace the placeholder completely. Build an insulated straight rectangular duct section as
+  four separate solid bodies, in world coordinates (mm); every sketch is a rectangle on a construction plane parallel to XY
+  (sketch x = world X, sketch y = world Y) extruded in +Z. First the sheet-metal duct as body duct: on a plane 100 below XY
+  (offset -100) a rectangle from (2, -200) to (998, 200) extruded 200 with op="new", body="duct"; then on a plane 115 below
+  XY (offset -115) two flange rectangles, (0, -215) to (2, 215) and (998, -215) to (1000, 215), extruded 230 as a join to
+  duct: from steve import Model; model = Model(); model.plane("duct_plane", on="XY", offset=-100); with model.sketch("duct_sk",
+  on="duct_plane") as s:; s.rect("duct_outer", (2, -200), (998, 200)); model.extrude("duct_body", "duct_sk", distance=200,
+  op="new", body="duct"); model.plane("flange_plane", on="XY", offset=-115); with model.sketch("flange_sk", on="flange_plane")
+  as s:; s.rect("flange_inlet", (0, -215), (2, 215)); s.rect("flange_outlet", (998, -215), (1000, 215)); model.extrude("flanges",
+  "flange_sk", distance=230, op="join", body="duct") and result = model.result(). Use exactly these numbers; no other features.
+  Volume should be 80075600.0000 mm3, one solid, bounds X 0.0000 to 1000.0000, Y -215.0000 to 215.0000, Z -115.0000 to 115.0000,
+  with 16 PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/HVAC/Ducts/Rectangular/Rectangular_duct_reduction.step,
+  first committed by Francisco-Rosa; rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 100_insulated_rect_duct_capped.step
+  sha256: ae310490cf77484ecde161cf08d54c16fc1a090556765ae0d9c6e38eeb704c65
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/HVAC/Ducts/Rectangular/Rectangular_duct_reduction.step
+  author: Francisco-Rosa
+reference: fixtures/replica/refs/100_insulated_rect_duct_capped.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build an insulated straight rectangular duct section as
+    four separate solid bodies, in world coordinates (mm); every sketch is a rectangle on a construction plane parallel to
+    XY (sketch x = world X, sketch y = world Y) extruded in +Z. First the sheet-metal duct as body duct: on a plane 100 below
+    XY (offset -100) a rectangle from (2, -200) to (998, 200) extruded 200 with op="new", body="duct"; then on a plane 115
+    below XY (offset -115) two flange rectangles, (0, -215) to (2, 215) and (998, -215) to (1000, 215), extruded 230 as a
+    join to duct: from steve import Model; model = Model(); model.plane("duct_plane", on="XY", offset=-100); with model.sketch("duct_sk",
+    on="duct_plane") as s:; s.rect("duct_outer", (2, -200), (998, 200)); model.extrude("duct_body", "duct_sk", distance=200,
+    op="new", body="duct"); model.plane("flange_plane", on="XY", offset=-115); with model.sketch("flange_sk", on="flange_plane")
+    as s:; s.rect("flange_inlet", (0, -215), (2, 215)); s.rect("flange_outlet", (998, -215), (1000, 215)); model.extrude("flanges",
+    "flange_sk", distance=230, op="join", body="duct") and result = model.result(). Use exactly these numbers; no other features.
+    Volume should be 80075600.0000 mm3, one solid, bounds X 0.0000 to 1000.0000, Y -215.0000 to 215.0000, Z -115.0000 to 115.0000,
+    with 16 PLANE faces; read them from the build.'
+- prompt: 'Hollow the duct: on a plane 98 below XY (offset -98) a rectangle from (-1, -198) to (1001, 198) extruded 196 as
+    a cut from duct only: model.plane("bore_plane", on="XY", offset=-98); with model.sketch("bore_sk", on="bore_plane") as
+    s:; s.rect("bore_rect", (-1, -198), (1001, 198)); model.extrude("bore", "bore_sk", distance=196, op="cut", body="duct").
+    Use exactly these numbers; no other features. Volume should be 2459600.0000 mm3, one solid, with 20 PLANE faces; read
+    them from the build.'
+- prompt: 'Add the insulation jacket as a new body jacket around the duct (do not combine): on a plane 125.4 below XY (offset
+    -125.4) a rectangle from (0, -225.4) to (1000, 225.4) extruded 250.8 with op="new", body="jacket"; then cut from jacket
+    only the space the duct fills: the duct_outer rectangle again on duct_plane extruded 200, and the two flange rectangles
+    again on flange_plane extruded 230: model.plane("jacket_plane", on="XY", offset=-125.4); with model.sketch("jacket_sk",
+    on="jacket_plane") as s:; s.rect("jacket_outer", (0, -225.4), (1000, 225.4)); model.extrude("jacket_body", "jacket_sk",
+    distance=250.8, op="new", body="jacket"); with model.sketch("jacket_duct_sk", on="duct_plane") as s:; s.rect("jacket_duct_space",
+    (2, -200), (998, 200)); model.extrude("jacket_duct_cut", "jacket_duct_sk", distance=200, op="cut", body="jacket"); with
+    model.sketch("jacket_flange_sk", on="flange_plane") as s:; s.rect("jacket_flange_inlet", (0, -215), (2, 215)); s.rect("jacket_flange_outlet",
+    (998, -215), (1000, 215)); model.extrude("jacket_flange_cut", "jacket_flange_sk", distance=230, op="cut", body="jacket").
+    Use exactly these numbers; no other features. Volume should be 35444640.0000 mm3, 2 solids, with 40 PLANE faces; read
+    them from the build.'
+- prompt: 'Add two more new bodies (do not combine): the end blanking plate, on duct_plane a rectangle from (998, -200) to
+    (1000, 200) extruded 200 with op="new", body="blank_plate"; and the end insulation cap, on jacket_plane a rectangle from
+    (1000, -225.4) to (1025.4, 225.4) extruded 250.8 with op="new", body="end_cap": with model.sketch("plate_sk", on="duct_plane")
+    as s:; s.rect("plate_rect", (998, -200), (1000, 200)); model.extrude("blank_plate_body", "plate_sk", distance=200, op="new",
+    body="blank_plate"); with model.sketch("cap_sk", on="jacket_plane") as s:; s.rect("cap_rect", (1000, -225.4), (1025.4,
+    225.4)); model.extrude("end_cap_body", "cap_sk", distance=250.8, op="new", body="end_cap"). Use exactly these numbers;
+    no other features. Volume should be 38476380.2560 mm3, 4 solids, with 52 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build an insulated straight rectangular duct section as four
+    separate solid bodies, in world coordinates (mm); every sketch is a rectangle on a construction plane parallel to XY (sketch
+    x = world X, sketch y = world Y) extruded in +Z. First the sheet-metal duct as body duct: on a plane 100 below XY (offset
+    -100) a rectangle from (2, -200) to (998, 200) extruded 200 with op="new", body="duct"; then on a plane 115 below XY (offset
+    -115) two flange rectangles, (0, -215) to (2, 215) and (998, -215) to (1000, 215), extruded 230 as a join to duct: from
+    steve import Model; model = Model(); model.plane("duct_plane", on="XY", offset=-100); with model.sketch("duct_sk", on="duct_plane")
+    as s:; s.rect("duct_outer", (2, -200), (998, 200)); model.extrude("duct_body", "duct_sk", distance=200, op="new", body="duct");
+    model.plane("flange_plane", on="XY", offset=-115); with model.sketch("flange_sk", on="flange_plane") as s:; s.rect("flange_inlet",
+    (0, -215), (2, 215)); s.rect("flange_outlet", (998, -215), (1000, 215)); model.extrude("flanges", "flange_sk", distance=230,
+    op="join", body="duct") and result = model.result(). Use exactly these numbers; no other features. Volume should be 80075600.0000
+    mm3, one solid, bounds X 0.0000 to 1000.0000, Y -215.0000 to 215.0000, Z -115.0000 to 115.0000, with 16 PLANE faces; read
+    them from the build.'
+  - 'Hollow the duct: on a plane 98 below XY (offset -98) a rectangle from (-1, -198) to (1001, 198) extruded 196 as a cut
+    from duct only: model.plane("bore_plane", on="XY", offset=-98); with model.sketch("bore_sk", on="bore_plane") as s:; s.rect("bore_rect",
+    (-1, -198), (1001, 198)); model.extrude("bore", "bore_sk", distance=196, op="cut", body="duct"). Use exactly these numbers;
+    no other features. Volume should be 2459600.0000 mm3, one solid, with 20 PLANE faces; read them from the build.'
+  - 'Add the insulation jacket as a new body jacket around the duct (do not combine): on a plane 125.4 below XY (offset -125.4)
+    a rectangle from (0, -225.4) to (1000, 225.4) extruded 250.8 with op="new", body="jacket"; then cut from jacket only the
+    space the duct fills: the duct_outer rectangle again on duct_plane extruded 200, and the two flange rectangles again on
+    flange_plane extruded 230: model.plane("jacket_plane", on="XY", offset=-125.4); with model.sketch("jacket_sk", on="jacket_plane")
+    as s:; s.rect("jacket_outer", (0, -225.4), (1000, 225.4)); model.extrude("jacket_body", "jacket_sk", distance=250.8, op="new",
+    body="jacket"); with model.sketch("jacket_duct_sk", on="duct_plane") as s:; s.rect("jacket_duct_space", (2, -200), (998,
+    200)); model.extrude("jacket_duct_cut", "jacket_duct_sk", distance=200, op="cut", body="jacket"); with model.sketch("jacket_flange_sk",
+    on="flange_plane") as s:; s.rect("jacket_flange_inlet", (0, -215), (2, 215)); s.rect("jacket_flange_outlet", (998, -215),
+    (1000, 215)); model.extrude("jacket_flange_cut", "jacket_flange_sk", distance=230, op="cut", body="jacket"). Use exactly
+    these numbers; no other features. Volume should be 35444640.0000 mm3, 2 solids, with 40 PLANE faces; read them from the
+    build.'
+  - 'Add two more new bodies (do not combine): the end blanking plate, on duct_plane a rectangle from (998, -200) to (1000,
+    200) extruded 200 with op="new", body="blank_plate"; and the end insulation cap, on jacket_plane a rectangle from (1000,
+    -225.4) to (1025.4, 225.4) extruded 250.8 with op="new", body="end_cap": with model.sketch("plate_sk", on="duct_plane")
+    as s:; s.rect("plate_rect", (998, -200), (1000, 200)); model.extrude("blank_plate_body", "plate_sk", distance=200, op="new",
+    body="blank_plate"); with model.sketch("cap_sk", on="jacket_plane") as s:; s.rect("cap_rect", (1000, -225.4), (1025.4,
+    225.4)); model.extrude("end_cap_body", "cap_sk", distance=250.8, op="new", body="end_cap"). Use exactly these numbers;
+    no other features. Volume should be 38476380.2560 mm3, 4 solids, with 52 PLANE faces; read them from the build.'
