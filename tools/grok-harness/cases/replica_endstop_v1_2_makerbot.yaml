@@ -1,0 +1,118 @@
+id: replica_endstop_v1_2_makerbot
+title: MakerBot-style mechanical endstop board v1.2, 1 solid (board with four mounting holes and pin blocks; cable connector
+  housing with socket, side slots, latch windows and four contacts; microswitch body and angled actuator lever as XY polylines;
+  two switch holes)
+prompt: 'Start a new part and replace the placeholder completely. Build a MakerBot-style mechanical endstop board v1.2 as
+  one solid body "endstop", in world coordinates (mm). First the 40 x 16 x 1.7 board box with its corner at (-20, -8, 0),
+  op="new", body="endstop", with four radius 2 mounting holes cut as cylinders along +Z; then four small 1.7 to 2.7 high pin
+  blocks joined: from steve import Model; model = Model(); model.box("board", 40, 16, 1.7, at=(-20, -8, 0), centered=False,
+  op="new", body="endstop"); model.cylinder("mount_hole_1", radius=2, height=2.7, at=(17, 5.5, -0.5), direction=(0, 0, 1),
+  op="cut", body="endstop"); model.cylinder("mount_hole_2", radius=2, height=2.7, at=(-17.5, -5.5, -0.5), direction=(0, 0,
+  1), op="cut", body="endstop"); model.cylinder("mount_hole_3", radius=2, height=2.7, at=(-17.5, 5.5, -0.5), direction=(0,
+  0, 1), op="cut", body="endstop"); model.cylinder("mount_hole_4", radius=2, height=2.7, at=(-3, 5.5, -0.5), direction=(0,
+  0, 1), op="cut", body="endstop"); model.box("pin_block_1", 2, 1, 1, at=(17, -2, 1.7), centered=False, op="join", body="endstop");
+  model.box("pin_block_2", 1, 2, 1, at=(-4.74, -2, 1.7), centered=False, op="join", body="endstop"); model.box("pin_block_3",
+  1, 2, 1, at=(-2.2, -2, 1.7), centered=False, op="join", body="endstop"); model.box("pin_block_4", 2, 1, 1, at=(17, -4.54,
+  1.7), centered=False, op="join", body="endstop") and result = model.result(). Use exactly these numbers; no other features.
+  Volume should be 1010.5487 mm3, one solid, bounds X -20.0000 to 20.0000, Y -8.0000 to 8.0000, Z 0.0000 to 2.7000, with 4
+  CYLINDER and 26 PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Electrical Parts/Endstop/endstop-v1-2-makerbot.step,
+  author fran6t (original upload 2015-07-15; later moved or renamed by WladIMirG); rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 131_endstop_v1_2_makerbot.step
+  sha256: f343f68a16a6ffc16fcbd14c0dc947b947bd8cb775310ec1d01259cc2254b312
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Electrical Parts/Endstop/endstop-v1-2-makerbot.step
+  author: fran6t (original upload 2015-07-15; later moved or renamed by WladIMirG)
+reference: fixtures/replica/refs/131_endstop_v1_2_makerbot.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a MakerBot-style mechanical endstop board v1.2 as
+    one solid body "endstop", in world coordinates (mm). First the 40 x 16 x 1.7 board box with its corner at (-20, -8, 0),
+    op="new", body="endstop", with four radius 2 mounting holes cut as cylinders along +Z; then four small 1.7 to 2.7 high
+    pin blocks joined: from steve import Model; model = Model(); model.box("board", 40, 16, 1.7, at=(-20, -8, 0), centered=False,
+    op="new", body="endstop"); model.cylinder("mount_hole_1", radius=2, height=2.7, at=(17, 5.5, -0.5), direction=(0, 0, 1),
+    op="cut", body="endstop"); model.cylinder("mount_hole_2", radius=2, height=2.7, at=(-17.5, -5.5, -0.5), direction=(0,
+    0, 1), op="cut", body="endstop"); model.cylinder("mount_hole_3", radius=2, height=2.7, at=(-17.5, 5.5, -0.5), direction=(0,
+    0, 1), op="cut", body="endstop"); model.cylinder("mount_hole_4", radius=2, height=2.7, at=(-3, 5.5, -0.5), direction=(0,
+    0, 1), op="cut", body="endstop"); model.box("pin_block_1", 2, 1, 1, at=(17, -2, 1.7), centered=False, op="join", body="endstop");
+    model.box("pin_block_2", 1, 2, 1, at=(-4.74, -2, 1.7), centered=False, op="join", body="endstop"); model.box("pin_block_3",
+    1, 2, 1, at=(-2.2, -2, 1.7), centered=False, op="join", body="endstop"); model.box("pin_block_4", 2, 1, 1, at=(17, -4.54,
+    1.7), centered=False, op="join", body="endstop") and result = model.result(). Use exactly these numbers; no other features.
+    Volume should be 1010.5487 mm3, one solid, bounds X -20.0000 to 20.0000, Y -8.0000 to 8.0000, Z 0.0000 to 2.7000, with
+    4 CYLINDER and 26 PLANE faces; read them from the build.'
+- prompt: 'Add the cable connector, all on endstop: its 7 x 12.5 x 6 housing box joined, then cuts (op="cut", body="endstop"):
+    the 6 x 10.5 x 4 socket open to -X, two 3 x 1 x 1 side slots at the socket top corners, and two 4 x 1.5 latch windows
+    through the housing top; then four 5 x 0.5 x 0.5 contact bars joined inside the socket: model.box("connector", 7, 12.5,
+    6, at=(-15.5, -6.5, 1.7), centered=False, op="join", body="endstop"); model.box("socket", 7, 10.5, 4, at=(-16.5, -5.5,
+    2.7), centered=False, op="cut", body="endstop"); model.box("side_slot_1", 4, 1, 1, at=(-16.5, -6.5, 5.7), centered=False,
+    op="cut", body="endstop"); model.box("side_slot_2", 4, 1, 1, at=(-16.5, 5, 5.7), centered=False, op="cut", body="endstop");
+    model.box("latch_window_1", 5, 1.5, 1.5, at=(-16.5, -4.5, 6.5), centered=False, op="cut", body="endstop"); model.box("latch_window_2",
+    5, 1.5, 1.5, at=(-16.5, 2, 6.5), centered=False, op="cut", body="endstop"); model.box("contact_1", 5, 0.5, 0.5, at=(-14.5,
+    0.6, 5.2), centered=False, op="join", body="endstop"); model.box("contact_2", 5, 0.5, 0.5, at=(-14.5, -1.6, 5.2), centered=False,
+    op="join", body="endstop"); model.box("contact_3", 5, 0.5, 0.5, at=(-14.5, -3.8, 5.2), centered=False, op="join", body="endstop");
+    model.box("contact_4", 5, 0.5, 0.5, at=(-14.5, 2.8, 5.2), centered=False, op="join", body="endstop"). Use exactly these
+    numbers; no other features. Volume should be 1270.5487 mm3, one solid, with 4 CYLINDER and 69 PLANE faces; read them from
+    the build.'
+- prompt: 'Add the microswitch, all on endstop: on a construction plane from "XY" at offset 1.7, the switch body outline as
+    one closed polyline extruded 6 with op="join", and the actuator lever outline as a second closed polyline in its own sketch
+    extruded 6 with op="join"; then two radius 1 holes cut from Z 1.7 up through the switch body: model.plane("switch_plane",
+    on="XY", offset=1.7); with model.sketch("switch_body_sk", on="switch_plane") as s:; s.polyline("switch_body_outline",
+    [(0.5, 2), (1.5, 2), (2.5, 1), (4.5, 1), (5.5, 2), (8.0241, 2), (9.0241, 1), (11.0241, 1), (12.0241, 2), (13.5, 2), (13.5,
+    8), (4.5, 8), (4, 8.5), (3.5, 8), (0.5, 8)], closed=True); model.extrude("switch_body", "switch_body_sk", distance=6,
+    op="join", body="endstop"); with model.sketch("lever_sk", on="switch_plane") as s:; s.polyline("lever_outline", [(1.2,
+    8), (2.1, 8), (13.5, 11.9), (14.2, 12.5263157895), (15.9857427415, 11.3935937177), (16.2, 11.7313714955), (14.2, 13),
+    (13.2, 12.1052631579)], closed=True); model.extrude("lever", "lever_sk", distance=6, op="join", body="endstop"); model.cylinder("switch_hole_1",
+    radius=1, height=6.5, at=(3.5, 3, 1.7), direction=(0, 0, 1), op="cut", body="endstop"); model.cylinder("switch_hole_2",
+    radius=1, height=6.5, at=(10.5, 3, 1.7), direction=(0, 0, 1), op="cut", body="endstop"). Use exactly these numbers; no
+    other features. Volume should be 1767.7593 mm3, one solid, with 6 CYLINDER and 94 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a MakerBot-style mechanical endstop board v1.2 as one
+    solid body "endstop", in world coordinates (mm). First the 40 x 16 x 1.7 board box with its corner at (-20, -8, 0), op="new",
+    body="endstop", with four radius 2 mounting holes cut as cylinders along +Z; then four small 1.7 to 2.7 high pin blocks
+    joined: from steve import Model; model = Model(); model.box("board", 40, 16, 1.7, at=(-20, -8, 0), centered=False, op="new",
+    body="endstop"); model.cylinder("mount_hole_1", radius=2, height=2.7, at=(17, 5.5, -0.5), direction=(0, 0, 1), op="cut",
+    body="endstop"); model.cylinder("mount_hole_2", radius=2, height=2.7, at=(-17.5, -5.5, -0.5), direction=(0, 0, 1), op="cut",
+    body="endstop"); model.cylinder("mount_hole_3", radius=2, height=2.7, at=(-17.5, 5.5, -0.5), direction=(0, 0, 1), op="cut",
+    body="endstop"); model.cylinder("mount_hole_4", radius=2, height=2.7, at=(-3, 5.5, -0.5), direction=(0, 0, 1), op="cut",
+    body="endstop"); model.box("pin_block_1", 2, 1, 1, at=(17, -2, 1.7), centered=False, op="join", body="endstop"); model.box("pin_block_2",
+    1, 2, 1, at=(-4.74, -2, 1.7), centered=False, op="join", body="endstop"); model.box("pin_block_3", 1, 2, 1, at=(-2.2,
+    -2, 1.7), centered=False, op="join", body="endstop"); model.box("pin_block_4", 2, 1, 1, at=(17, -4.54, 1.7), centered=False,
+    op="join", body="endstop") and result = model.result(). Use exactly these numbers; no other features. Volume should be
+    1010.5487 mm3, one solid, bounds X -20.0000 to 20.0000, Y -8.0000 to 8.0000, Z 0.0000 to 2.7000, with 4 CYLINDER and 26
+    PLANE faces; read them from the build.'
+  - 'Add the cable connector, all on endstop: its 7 x 12.5 x 6 housing box joined, then cuts (op="cut", body="endstop"): the
+    6 x 10.5 x 4 socket open to -X, two 3 x 1 x 1 side slots at the socket top corners, and two 4 x 1.5 latch windows through
+    the housing top; then four 5 x 0.5 x 0.5 contact bars joined inside the socket: model.box("connector", 7, 12.5, 6, at=(-15.5,
+    -6.5, 1.7), centered=False, op="join", body="endstop"); model.box("socket", 7, 10.5, 4, at=(-16.5, -5.5, 2.7), centered=False,
+    op="cut", body="endstop"); model.box("side_slot_1", 4, 1, 1, at=(-16.5, -6.5, 5.7), centered=False, op="cut", body="endstop");
+    model.box("side_slot_2", 4, 1, 1, at=(-16.5, 5, 5.7), centered=False, op="cut", body="endstop"); model.box("latch_window_1",
+    5, 1.5, 1.5, at=(-16.5, -4.5, 6.5), centered=False, op="cut", body="endstop"); model.box("latch_window_2", 5, 1.5, 1.5,
+    at=(-16.5, 2, 6.5), centered=False, op="cut", body="endstop"); model.box("contact_1", 5, 0.5, 0.5, at=(-14.5, 0.6, 5.2),
+    centered=False, op="join", body="endstop"); model.box("contact_2", 5, 0.5, 0.5, at=(-14.5, -1.6, 5.2), centered=False,
+    op="join", body="endstop"); model.box("contact_3", 5, 0.5, 0.5, at=(-14.5, -3.8, 5.2), centered=False, op="join", body="endstop");
+    model.box("contact_4", 5, 0.5, 0.5, at=(-14.5, 2.8, 5.2), centered=False, op="join", body="endstop"). Use exactly these
+    numbers; no other features. Volume should be 1270.5487 mm3, one solid, with 4 CYLINDER and 69 PLANE faces; read them from
+    the build.'
+  - 'Add the microswitch, all on endstop: on a construction plane from "XY" at offset 1.7, the switch body outline as one
+    closed polyline extruded 6 with op="join", and the actuator lever outline as a second closed polyline in its own sketch
+    extruded 6 with op="join"; then two radius 1 holes cut from Z 1.7 up through the switch body: model.plane("switch_plane",
+    on="XY", offset=1.7); with model.sketch("switch_body_sk", on="switch_plane") as s:; s.polyline("switch_body_outline",
+    [(0.5, 2), (1.5, 2), (2.5, 1), (4.5, 1), (5.5, 2), (8.0241, 2), (9.0241, 1), (11.0241, 1), (12.0241, 2), (13.5, 2), (13.5,
+    8), (4.5, 8), (4, 8.5), (3.5, 8), (0.5, 8)], closed=True); model.extrude("switch_body", "switch_body_sk", distance=6,
+    op="join", body="endstop"); with model.sketch("lever_sk", on="switch_plane") as s:; s.polyline("lever_outline", [(1.2,
+    8), (2.1, 8), (13.5, 11.9), (14.2, 12.5263157895), (15.9857427415, 11.3935937177), (16.2, 11.7313714955), (14.2, 13),
+    (13.2, 12.1052631579)], closed=True); model.extrude("lever", "lever_sk", distance=6, op="join", body="endstop"); model.cylinder("switch_hole_1",
+    radius=1, height=6.5, at=(3.5, 3, 1.7), direction=(0, 0, 1), op="cut", body="endstop"); model.cylinder("switch_hole_2",
+    radius=1, height=6.5, at=(10.5, 3, 1.7), direction=(0, 0, 1), op="cut", body="endstop"). Use exactly these numbers; no
+    other features. Volume should be 1767.7593 mm3, one solid, with 6 CYLINDER and 94 PLANE faces; read them from the build.'

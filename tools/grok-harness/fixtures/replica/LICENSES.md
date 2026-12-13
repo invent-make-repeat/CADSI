@@ -134,6 +134,7 @@ Only the STEP geometry was used; no FCStd or other feature-tree files were opene
 | 129_raspi_camera_wide170.step (sha256 1e9192d28f04b14ce59e307b5f7d0caa05b4eba2e53c14b2752b1587309dfe84) | Sensors/Cameras/Wide-170-Angle-Raspi-Camera.step | Peter Burda (original upload 2017-12-16; later moved or renamed by Charles Fox) | 2026-12-13 |
 | 127_lcd_4x20_backlight.step (sha256 694a39a66a0d4e9a473c60ff67a9d846ea67d3692acea6373ad99d32b18ea4d9) | Electronics Parts/Displays/LCD/lcd-4x20-backlight.step | obijuan (original upload 2015-01-02; later moved or renamed by BERSERK) | 2026-12-13 |
 | 130_usb_a_dual_stacked_jack.step (sha256 b397da726ad022271128ba41421c5395a8fb4b4a121dc65dc3c2b77518de37e6) | Electronics Parts/Connectors/USB-connectors/USB-2_0-type-A-Dual-Stacked-jack-PCB.step | MrFreez (original upload 2015-02-12; later moved or renamed by hasecilu) | 2026-12-13 |
+| 131_endstop_v1_2_makerbot.step (sha256 f343f68a16a6ffc16fcbd14c0dc947b947bd8cb775310ec1d01259cc2254b312) | Electrical Parts/Endstop/endstop-v1-2-makerbot.step | fran6t (original upload 2015-07-15; later moved or renamed by WladIMirG) | 2026-12-13 |
 
 Author = the account that first committed that STEP file to FreeCAD-library (GitHub commit history). Where the part's directory README names a different creator (the cement mixer truck parts, models 67-81: Martijn Cramer), both are credited.
 
