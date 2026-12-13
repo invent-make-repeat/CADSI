@@ -65,15 +65,17 @@
 .row:hover { background: var(--bg-3); }
 .row[data-selected] { background: var(--bg-3); box-shadow: inset 3px 0 0 #0072b2; }
 .kind { margin-left: auto; padding-left: 6px; font-size: var(--fs-xs, 12px); color: var(--text-3); }
-/* Outlined Product entry at the top of every left panel (Product, Part, and Design). Purple outline and a filled
-   "Product" badge, never colour alone. */
+/* Product entry at the top of every left panel (Product, Part, and Design): no border box; the filled "Product" badge marks
+   it (never colour alone), hover shades it, and the owner's Share button sits beside it. */
+.navRow { display: flex; align-items: center; gap: 2px; margin: 6px 6px 2px; }
+.navRow > .nav { flex: 1 1 auto; min-width: 0; margin: 0; }
 .nav {
   display: flex;
   align-items: center;
   gap: 6px;
   margin: 6px 6px 2px;
   padding: 5px 8px;
-  border: 1px solid #6a3d9a;
+  border: 0;
   border-radius: 4px;
   background: transparent;
   color: inherit;
@@ -82,7 +84,8 @@
   cursor: pointer;
   text-align: left;
 }
-.nav[aria-current='true'] { cursor: default; }
+.nav:hover { background: var(--bg-3); }
+.nav[aria-current='true'] { cursor: default; background: var(--bg-3); }
 .nav b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .navTag { margin-left: auto; padding: 0 6px; border-radius: 3px; background: #6a3d9a; color: #fff; font-size: var(--fs-2xs, 11px); font-weight: 600; }
 .here { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 4px 4px; font-size: 12px; }

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { FolderOpen, MoreHorizontal, Package, Trash2 } from 'lucide-react';
+import { FolderOpen, MoreHorizontal, Package, Share2, Trash2 } from 'lucide-react';
+import ProjectShareDialog from './ProjectShareDialog';
 import { ContextContent, ContextItem, ContextRoot, ContextSeparator, ContextTrigger, IconButton, Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@/ui';
 import { isHostedWorkspace } from '@/hosted';
 import { useApp } from '@/state/store';
@@ -7,9 +8,12 @@ import { usePageDocs } from '@/state/pageDocs';
 import { createProduct, freeLibraries, libraryOf, openProduct, productForFolder, refreshProductData, refreshProducts, setProductTrashed, useProducts, type Product } from '@/state/products';
 import styles from './ProductView.module.css';
 
-/** The outlined Product row at the top of the left panel, in a Part, a Design, and the Product view. */
+/** The Product row at the top of the left panel, in a Part, a Design, and the Product view; its owner gets Share (the whole project). */
 export function ProductEntry({ product, current = false }: { product: Product; current?: boolean }) {
+  const [sharing, setSharing] = useState(false);
+  const canShare = isHostedWorkspace() && product.role === 'owner' && product.state === 'present';
   return (
+    <div className={styles.navRow}>
     <button
       type="button"
       className={styles.nav}
@@ -21,6 +25,11 @@ export function ProductEntry({ product, current = false }: { product: Product; c
     >
       <Package size={14} aria-hidden="true" color="#6a3d9a" /><b>{product.name}</b><span className={styles.navTag}>Product</span>
     </button>
+    {canShare && (
+      <IconButton small label="Share the project" description="Share this Product and every document it links" id="product-share" data-product-id={product.id} onClick={() => setSharing(true)}><Share2 /></IconButton>
+    )}
+    {sharing && <ProjectShareDialog product={product} onClose={() => setSharing(false)} />}
+    </div>
   );
 }
 
