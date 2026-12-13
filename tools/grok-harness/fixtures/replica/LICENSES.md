@@ -132,6 +132,7 @@ Only the STEP geometry was used; no FCStd or other feature-tree files were opene
 | 85_gt2_pulley_hub.step (sha256 7feff0b6dee67f62842c363636fa91af55e93ab379a63d145d1689e7678f3e99) | Mechanical Parts/Pulleys/GT2Pulley.stp | rcccort (original upload 2014-10-20; updated by WladIMirG 2019-03-12) | 2026-12-11 |
 | 128_trimmer_potentiometer.step (sha256 e053b576b4086648c11047203f34de9f4eba698b8799d8f2127bc3464c7f8291) | Electronics Parts/Potentiometer/Potentiometer.step | movilujo (original upload 2014-10-05; later moved or renamed by hasecilu) | 2026-12-13 |
 | 129_raspi_camera_wide170.step (sha256 1e9192d28f04b14ce59e307b5f7d0caa05b4eba2e53c14b2752b1587309dfe84) | Sensors/Cameras/Wide-170-Angle-Raspi-Camera.step | Peter Burda (original upload 2017-12-16; later moved or renamed by Charles Fox) | 2026-12-13 |
+| 127_lcd_4x20_backlight.step (sha256 694a39a66a0d4e9a473c60ff67a9d846ea67d3692acea6373ad99d32b18ea4d9) | Electronics Parts/Displays/LCD/lcd-4x20-backlight.step | obijuan (original upload 2015-01-02; later moved or renamed by BERSERK) | 2026-12-13 |
 
 Author = the account that first committed that STEP file to FreeCAD-library (GitHub commit history). Where the part's directory README names a different creator (the cement mixer truck parts, models 67-81: Martijn Cramer), both are credited.
 
