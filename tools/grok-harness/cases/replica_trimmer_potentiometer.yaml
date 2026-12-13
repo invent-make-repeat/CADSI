@@ -1,0 +1,130 @@
+id: replica_trimmer_potentiometer
+title: Trimmer potentiometer bent sheet-metal housing, 1 solid (top plate; two side walls with stepped legs as YZ polylines;
+  four bent solder feet with outer bend arcs; knob ring with bore; two plate holes)
+prompt: 'Start a new part and replace the placeholder completely. Build a trimmer potentiometer''s bent sheet-metal housing
+  as one solid body "pot", in world coordinates (mm). First the 9.5 x 10.5 x 0.4 top plate box with its corner at (-4.75,
+  -6, 5.0881), op="new", body="pot"; then the two 0.4 thick side walls with their legs: each wall is one closed polyline on
+  a construction plane from "YZ" (sketch x = world Y, sketch y = world Z; extrusions go toward +X), offset -4.75 for the left
+  wall and 4.35 for the right wall, extruded 0.4 with op="join", body="pot": from steve import Model; model = Model(); model.box("top_plate",
+  9.5, 10.5, 0.4, at=(-4.75, -6, 5.0881), centered=False, op="new", body="pot"); model.plane("left_wall_plane", on="YZ", offset=-4.75);
+  with model.sketch("left_wall_sk", on="left_wall_plane") as s:; s.polyline("left_wall_outline", [(-6, 5.4881), (-6, 0.3),
+  (-5.5, 0.3), (-5.5, -0.1119), (-4.2, -0.1119), (-4.2, 0.3), (-3.55, 0.3), (-3.55, -2.1332023091), (-2.9, -2.1332023091),
+  (-2.9, -1.2520310555), (-1.7, -1.2520310555), (-1.7, -5.0332023091), (0.3, -5.0332023091), (0.3, -1.2520310555), (1.5, -1.2520310555),
+  (1.5, -2.1332023091), (2.15, -2.1332023091), (2.15, 0.3), (2.7, 0.3), (2.7, -0.1119), (4, -0.1119), (4, 0.3), (4.5, 0.3),
+  (4.5, 5.4881)], closed=True); model.extrude("left_wall", "left_wall_sk", distance=0.4, op="join", body="pot"); model.plane("right_wall_plane",
+  on="YZ", offset=4.35); with model.sketch("right_wall_sk", on="right_wall_plane") as s:; s.polyline("right_wall_outline",
+  [(-6, 5.4881), (-6, 0.3), (-5.5, 0.3), (-5.5, -0.1119), (-4.2, -0.1119), (-4.2, 0.3), (-3.55, 0.3), (-3.55, -2.1332023091),
+  (-2.9, -2.1332023091), (-2.9, -1.2520310555), (-1.7, -1.2520310555), (-1.7, -5.0332023091), (0.3, -5.0332023091), (0.3,
+  -1.2520310555), (1.5, -1.2520310555), (1.5, -2.1332023091), (2.15, -2.1332023091), (2.15, 0.3), (2.7, 0.3), (2.7, -0.1119),
+  (4, -0.1119), (4, 0.3), (4.5, 0.3), (4.5, 5.4881)], closed=True); model.extrude("right_wall", "right_wall_sk", distance=0.4,
+  op="join", body="pot") and result = model.result(). Use exactly these numbers; no other features. Volume should be 95.0203
+  mm3, one solid, bounds X -4.7500 to 4.7500, Y -6.0000 to 4.5000, Z -5.0332 to 5.4881, with 50 PLANE faces; read them from
+  the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Electronics Parts/Potentiometer/Potentiometer.step,
+  author movilujo (original upload 2014-10-05; later moved or renamed by hasecilu); rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 128_trimmer_potentiometer.step
+  sha256: e053b576b4086648c11047203f34de9f4eba698b8799d8f2127bc3464c7f8291
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Electronics Parts/Potentiometer/Potentiometer.step
+  author: movilujo (original upload 2014-10-05; later moved or renamed by hasecilu)
+reference: fixtures/replica/refs/128_trimmer_potentiometer.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a trimmer potentiometer''s bent sheet-metal housing
+    as one solid body "pot", in world coordinates (mm). First the 9.5 x 10.5 x 0.4 top plate box with its corner at (-4.75,
+    -6, 5.0881), op="new", body="pot"; then the two 0.4 thick side walls with their legs: each wall is one closed polyline
+    on a construction plane from "YZ" (sketch x = world Y, sketch y = world Z; extrusions go toward +X), offset -4.75 for
+    the left wall and 4.35 for the right wall, extruded 0.4 with op="join", body="pot": from steve import Model; model = Model();
+    model.box("top_plate", 9.5, 10.5, 0.4, at=(-4.75, -6, 5.0881), centered=False, op="new", body="pot"); model.plane("left_wall_plane",
+    on="YZ", offset=-4.75); with model.sketch("left_wall_sk", on="left_wall_plane") as s:; s.polyline("left_wall_outline",
+    [(-6, 5.4881), (-6, 0.3), (-5.5, 0.3), (-5.5, -0.1119), (-4.2, -0.1119), (-4.2, 0.3), (-3.55, 0.3), (-3.55, -2.1332023091),
+    (-2.9, -2.1332023091), (-2.9, -1.2520310555), (-1.7, -1.2520310555), (-1.7, -5.0332023091), (0.3, -5.0332023091), (0.3,
+    -1.2520310555), (1.5, -1.2520310555), (1.5, -2.1332023091), (2.15, -2.1332023091), (2.15, 0.3), (2.7, 0.3), (2.7, -0.1119),
+    (4, -0.1119), (4, 0.3), (4.5, 0.3), (4.5, 5.4881)], closed=True); model.extrude("left_wall", "left_wall_sk", distance=0.4,
+    op="join", body="pot"); model.plane("right_wall_plane", on="YZ", offset=4.35); with model.sketch("right_wall_sk", on="right_wall_plane")
+    as s:; s.polyline("right_wall_outline", [(-6, 5.4881), (-6, 0.3), (-5.5, 0.3), (-5.5, -0.1119), (-4.2, -0.1119), (-4.2,
+    0.3), (-3.55, 0.3), (-3.55, -2.1332023091), (-2.9, -2.1332023091), (-2.9, -1.2520310555), (-1.7, -1.2520310555), (-1.7,
+    -5.0332023091), (0.3, -5.0332023091), (0.3, -1.2520310555), (1.5, -1.2520310555), (1.5, -2.1332023091), (2.15, -2.1332023091),
+    (2.15, 0.3), (2.7, 0.3), (2.7, -0.1119), (4, -0.1119), (4, 0.3), (4.5, 0.3), (4.5, 5.4881)], closed=True); model.extrude("right_wall",
+    "right_wall_sk", distance=0.4, op="join", body="pot") and result = model.result(). Use exactly these numbers; no other
+    features. Volume should be 95.0203 mm3, one solid, bounds X -4.7500 to 4.7500, Y -6.0000 to 4.5000, Z -5.0332 to 5.4881,
+    with 50 PLANE faces; read them from the build.'
+- prompt: 'Add the four bent solder feet, all joined to pot: each foot is a closed profile of three lines and one radius 0.4
+    arc (the outer bend; s.arc takes centre, radius, start angle, end angle in degrees, counter-clockwise), each its own call,
+    on a construction plane from "XZ" (sketch x = world X, sketch y = world Z; the XZ normal points to -Y, so offset d sits
+    at Y -d and the extrusion runs toward -Y), extruded 1.3 with op="join", body="pot". Then the knob ring: a radius 3.4 cylinder
+    from Z 5.4881 up 0.9119 joined, with a radius 3 bore cut down to the plate top, and two holes through the plate (radius
+    0.5 and radius 0.6): model.plane("foot_1_plane", on="XZ", offset=4.2); with model.sketch("foot_1_sk", on="foot_1_plane")
+    as s:; s.line("foot_1_top", (-4.75, -0.1119), (-1.75, -0.1119)); s.line("foot_1_end", (-1.75, -0.1119), (-1.75, -0.5119));
+    s.line("foot_1_bottom", (-1.75, -0.5119), (-4.35, -0.5119)); s.arc("foot_1_bend", (-4.35, -0.1119), 0.4, 180, 270); model.extrude("foot_1",
+    "foot_1_sk", distance=1.3, op="join", body="pot"); model.plane("foot_2_plane", on="XZ", offset=-4); with model.sketch("foot_2_sk",
+    on="foot_2_plane") as s:; s.line("foot_2_top", (-4.75, -0.1119), (-1.75, -0.1119)); s.line("foot_2_end", (-1.75, -0.1119),
+    (-1.75, -0.5119)); s.line("foot_2_bottom", (-1.75, -0.5119), (-4.35, -0.5119)); s.arc("foot_2_bend", (-4.35, -0.1119),
+    0.4, 180, 270); model.extrude("foot_2", "foot_2_sk", distance=1.3, op="join", body="pot"); model.plane("foot_3_plane",
+    on="XZ", offset=4.2); with model.sketch("foot_3_sk", on="foot_3_plane") as s:; s.line("foot_3_top", (1.75, -0.1119), (4.75,
+    -0.1119)); s.arc("foot_3_bend", (4.35, -0.1119), 0.4, 270, 360); s.line("foot_3_bottom", (4.35, -0.5119), (1.75, -0.5119));
+    s.line("foot_3_end", (1.75, -0.5119), (1.75, -0.1119)); model.extrude("foot_3", "foot_3_sk", distance=1.3, op="join",
+    body="pot"); model.plane("foot_4_plane", on="XZ", offset=-4); with model.sketch("foot_4_sk", on="foot_4_plane") as s:;
+    s.line("foot_4_top", (1.75, -0.1119), (4.75, -0.1119)); s.arc("foot_4_bend", (4.35, -0.1119), 0.4, 270, 360); s.line("foot_4_bottom",
+    (4.35, -0.5119), (1.75, -0.5119)); s.line("foot_4_end", (1.75, -0.5119), (1.75, -0.1119)); model.extrude("foot_4", "foot_4_sk",
+    distance=1.3, op="join", body="pot"); model.cylinder("knob_ring", radius=3.4, height=0.9119, at=(0, -0.5, 5.4881), direction=(0,
+    0, 1), op="join", body="pot"); model.cylinder("knob_bore", radius=3, height=1.5, at=(0, -0.5, 5.4881), direction=(0, 0,
+    1), op="cut", body="pot"); model.cylinder("hole_small", radius=0.5, height=1, at=(-3, 3.5, 4.9), direction=(0, 0, 1),
+    op="cut", body="pot"); model.cylinder("hole_large", radius=0.6, height=1, at=(3, -5, 4.9), direction=(0, 0, 1), op="cut",
+    body="pot"). Use exactly these numbers; no other features. Volume should be 107.6492 mm3, one solid, with 8 CYLINDER and
+    60 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a trimmer potentiometer''s bent sheet-metal housing as
+    one solid body "pot", in world coordinates (mm). First the 9.5 x 10.5 x 0.4 top plate box with its corner at (-4.75, -6,
+    5.0881), op="new", body="pot"; then the two 0.4 thick side walls with their legs: each wall is one closed polyline on
+    a construction plane from "YZ" (sketch x = world Y, sketch y = world Z; extrusions go toward +X), offset -4.75 for the
+    left wall and 4.35 for the right wall, extruded 0.4 with op="join", body="pot": from steve import Model; model = Model();
+    model.box("top_plate", 9.5, 10.5, 0.4, at=(-4.75, -6, 5.0881), centered=False, op="new", body="pot"); model.plane("left_wall_plane",
+    on="YZ", offset=-4.75); with model.sketch("left_wall_sk", on="left_wall_plane") as s:; s.polyline("left_wall_outline",
+    [(-6, 5.4881), (-6, 0.3), (-5.5, 0.3), (-5.5, -0.1119), (-4.2, -0.1119), (-4.2, 0.3), (-3.55, 0.3), (-3.55, -2.1332023091),
+    (-2.9, -2.1332023091), (-2.9, -1.2520310555), (-1.7, -1.2520310555), (-1.7, -5.0332023091), (0.3, -5.0332023091), (0.3,
+    -1.2520310555), (1.5, -1.2520310555), (1.5, -2.1332023091), (2.15, -2.1332023091), (2.15, 0.3), (2.7, 0.3), (2.7, -0.1119),
+    (4, -0.1119), (4, 0.3), (4.5, 0.3), (4.5, 5.4881)], closed=True); model.extrude("left_wall", "left_wall_sk", distance=0.4,
+    op="join", body="pot"); model.plane("right_wall_plane", on="YZ", offset=4.35); with model.sketch("right_wall_sk", on="right_wall_plane")
+    as s:; s.polyline("right_wall_outline", [(-6, 5.4881), (-6, 0.3), (-5.5, 0.3), (-5.5, -0.1119), (-4.2, -0.1119), (-4.2,
+    0.3), (-3.55, 0.3), (-3.55, -2.1332023091), (-2.9, -2.1332023091), (-2.9, -1.2520310555), (-1.7, -1.2520310555), (-1.7,
+    -5.0332023091), (0.3, -5.0332023091), (0.3, -1.2520310555), (1.5, -1.2520310555), (1.5, -2.1332023091), (2.15, -2.1332023091),
+    (2.15, 0.3), (2.7, 0.3), (2.7, -0.1119), (4, -0.1119), (4, 0.3), (4.5, 0.3), (4.5, 5.4881)], closed=True); model.extrude("right_wall",
+    "right_wall_sk", distance=0.4, op="join", body="pot") and result = model.result(). Use exactly these numbers; no other
+    features. Volume should be 95.0203 mm3, one solid, bounds X -4.7500 to 4.7500, Y -6.0000 to 4.5000, Z -5.0332 to 5.4881,
+    with 50 PLANE faces; read them from the build.'
+  - 'Add the four bent solder feet, all joined to pot: each foot is a closed profile of three lines and one radius 0.4 arc
+    (the outer bend; s.arc takes centre, radius, start angle, end angle in degrees, counter-clockwise), each its own call,
+    on a construction plane from "XZ" (sketch x = world X, sketch y = world Z; the XZ normal points to -Y, so offset d sits
+    at Y -d and the extrusion runs toward -Y), extruded 1.3 with op="join", body="pot". Then the knob ring: a radius 3.4 cylinder
+    from Z 5.4881 up 0.9119 joined, with a radius 3 bore cut down to the plate top, and two holes through the plate (radius
+    0.5 and radius 0.6): model.plane("foot_1_plane", on="XZ", offset=4.2); with model.sketch("foot_1_sk", on="foot_1_plane")
+    as s:; s.line("foot_1_top", (-4.75, -0.1119), (-1.75, -0.1119)); s.line("foot_1_end", (-1.75, -0.1119), (-1.75, -0.5119));
+    s.line("foot_1_bottom", (-1.75, -0.5119), (-4.35, -0.5119)); s.arc("foot_1_bend", (-4.35, -0.1119), 0.4, 180, 270); model.extrude("foot_1",
+    "foot_1_sk", distance=1.3, op="join", body="pot"); model.plane("foot_2_plane", on="XZ", offset=-4); with model.sketch("foot_2_sk",
+    on="foot_2_plane") as s:; s.line("foot_2_top", (-4.75, -0.1119), (-1.75, -0.1119)); s.line("foot_2_end", (-1.75, -0.1119),
+    (-1.75, -0.5119)); s.line("foot_2_bottom", (-1.75, -0.5119), (-4.35, -0.5119)); s.arc("foot_2_bend", (-4.35, -0.1119),
+    0.4, 180, 270); model.extrude("foot_2", "foot_2_sk", distance=1.3, op="join", body="pot"); model.plane("foot_3_plane",
+    on="XZ", offset=4.2); with model.sketch("foot_3_sk", on="foot_3_plane") as s:; s.line("foot_3_top", (1.75, -0.1119), (4.75,
+    -0.1119)); s.arc("foot_3_bend", (4.35, -0.1119), 0.4, 270, 360); s.line("foot_3_bottom", (4.35, -0.5119), (1.75, -0.5119));
+    s.line("foot_3_end", (1.75, -0.5119), (1.75, -0.1119)); model.extrude("foot_3", "foot_3_sk", distance=1.3, op="join",
+    body="pot"); model.plane("foot_4_plane", on="XZ", offset=-4); with model.sketch("foot_4_sk", on="foot_4_plane") as s:;
+    s.line("foot_4_top", (1.75, -0.1119), (4.75, -0.1119)); s.arc("foot_4_bend", (4.35, -0.1119), 0.4, 270, 360); s.line("foot_4_bottom",
+    (4.35, -0.5119), (1.75, -0.5119)); s.line("foot_4_end", (1.75, -0.5119), (1.75, -0.1119)); model.extrude("foot_4", "foot_4_sk",
+    distance=1.3, op="join", body="pot"); model.cylinder("knob_ring", radius=3.4, height=0.9119, at=(0, -0.5, 5.4881), direction=(0,
+    0, 1), op="join", body="pot"); model.cylinder("knob_bore", radius=3, height=1.5, at=(0, -0.5, 5.4881), direction=(0, 0,
+    1), op="cut", body="pot"); model.cylinder("hole_small", radius=0.5, height=1, at=(-3, 3.5, 4.9), direction=(0, 0, 1),
+    op="cut", body="pot"); model.cylinder("hole_large", radius=0.6, height=1, at=(3, -5, 4.9), direction=(0, 0, 1), op="cut",
+    body="pot"). Use exactly these numbers; no other features. Volume should be 107.6492 mm3, one solid, with 8 CYLINDER and
+    60 PLANE faces; read them from the build.'

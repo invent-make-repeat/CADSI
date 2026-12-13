@@ -1,0 +1,166 @@
+id: replica_raspi_camera_wide170
+title: Wide-angle Raspberry Pi camera board, 5 solids (PCB with 0.1 mm edge chamfers on all eight top and bottom edges and
+  four mounting holes; two copper layers with holes; two solder-mask layers with corner clearances and side notches)
+prompt: 'Start a new part and replace the placeholder completely. Build a wide-angle Raspberry Pi camera board as 5 separate
+  solid bodies, in world coordinates (mm); every body is its own op="new" body with the body name given, never combined with
+  another. First the 25 x 24 x 1 board "pcb" from Z -1 to 0 with 0.1 x 45 degree chamfers on all eight top and bottom edges:
+  an XZ hexagon-style profile (one closed polyline; on "XZ" sketch x = world X and sketch y = world Z) extruded 24 with both=True
+  (total, Y -12 to 12), op="new", body="pcb"; then four triangular prisms cut along X from a construction plane from "YZ"
+  at offset -13 (sketch x = world Y, sketch y = world Z; extrusions go toward +X), each its own polyline sketch extruded 26,
+  op="cut", body="pcb"; then four radius 1.25 mounting holes cut from pcb only: from steve import Model; model = Model();
+  with model.sketch("pcb_profile_sk", on="XZ") as s:; s.polyline("pcb_profile", [(-12.4, 0), (12.4, 0), (12.5, -0.1), (12.5,
+  -0.9), (12.4, -1), (-12.4, -1), (-12.5, -0.9), (-12.5, -0.1)], closed=True); model.extrude("pcb_board", "pcb_profile_sk",
+  distance=24, both=True, op="new", body="pcb"); model.plane("pcb_chamfer_plane", on="YZ", offset=-13); with model.sketch("chamfer_back_top_sk",
+  on="pcb_chamfer_plane") as s:; s.polyline("chamfer_back_top", [(11.8, 0.1), (12.1, 0.1), (12.1, -0.2)], closed=True); model.extrude("chamfer_back_top",
+  "chamfer_back_top_sk", distance=26, op="cut", body="pcb"); with model.sketch("chamfer_back_bottom_sk", on="pcb_chamfer_plane")
+  as s:; s.polyline("chamfer_back_bottom", [(11.8, -1.1), (12.1, -1.1), (12.1, -0.8)], closed=True); model.extrude("chamfer_back_bottom",
+  "chamfer_back_bottom_sk", distance=26, op="cut", body="pcb"); with model.sketch("chamfer_front_top_sk", on="pcb_chamfer_plane")
+  as s:; s.polyline("chamfer_front_top", [(-11.8, 0.1), (-12.1, -0.2), (-12.1, 0.1)], closed=True); model.extrude("chamfer_front_top",
+  "chamfer_front_top_sk", distance=26, op="cut", body="pcb"); with model.sketch("chamfer_front_bottom_sk", on="pcb_chamfer_plane")
+  as s:; s.polyline("chamfer_front_bottom", [(-11.8, -1.1), (-12.1, -1.1), (-12.1, -0.8)], closed=True); model.extrude("chamfer_front_bottom",
+  "chamfer_front_bottom_sk", distance=26, op="cut", body="pcb"); model.cylinder("pcb_hole_1", radius=1.25, height=2, at=(10.5,
+  10, -1.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_hole_2", radius=1.25, height=2, at=(-10.5, 10,
+  -1.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_hole_3", radius=1.25, height=2, at=(-10.5, -3.5,
+  -1.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_hole_4", radius=1.25, height=2, at=(10.5, -3.5, -1.5),
+  direction=(0, 0, 1), op="cut", body="pcb") and result = model.result(). Use exactly these numbers; no other features. Volume
+  should be 579.3877 mm3, one solid, bounds X -12.5000 to 12.5000, Y -12.0000 to 12.0000, Z -1.0000 to 0.0000, with 4 CYLINDER
+  and 14 PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Sensors/Cameras/Wide-170-Angle-Raspi-Camera.step,
+  author Peter Burda (original upload 2017-12-16; later moved or renamed by Charles Fox); rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 129_raspi_camera_wide170.step
+  sha256: 1e9192d28f04b14ce59e307b5f7d0caa05b4eba2e53c14b2752b1587309dfe84
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Sensors/Cameras/Wide-170-Angle-Raspi-Camera.step
+  author: Peter Burda (original upload 2017-12-16; later moved or renamed by Charles Fox)
+reference: fixtures/replica/refs/129_raspi_camera_wide170.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a wide-angle Raspberry Pi camera board as 5 separate
+    solid bodies, in world coordinates (mm); every body is its own op="new" body with the body name given, never combined
+    with another. First the 25 x 24 x 1 board "pcb" from Z -1 to 0 with 0.1 x 45 degree chamfers on all eight top and bottom
+    edges: an XZ hexagon-style profile (one closed polyline; on "XZ" sketch x = world X and sketch y = world Z) extruded 24
+    with both=True (total, Y -12 to 12), op="new", body="pcb"; then four triangular prisms cut along X from a construction
+    plane from "YZ" at offset -13 (sketch x = world Y, sketch y = world Z; extrusions go toward +X), each its own polyline
+    sketch extruded 26, op="cut", body="pcb"; then four radius 1.25 mounting holes cut from pcb only: from steve import Model;
+    model = Model(); with model.sketch("pcb_profile_sk", on="XZ") as s:; s.polyline("pcb_profile", [(-12.4, 0), (12.4, 0),
+    (12.5, -0.1), (12.5, -0.9), (12.4, -1), (-12.4, -1), (-12.5, -0.9), (-12.5, -0.1)], closed=True); model.extrude("pcb_board",
+    "pcb_profile_sk", distance=24, both=True, op="new", body="pcb"); model.plane("pcb_chamfer_plane", on="YZ", offset=-13);
+    with model.sketch("chamfer_back_top_sk", on="pcb_chamfer_plane") as s:; s.polyline("chamfer_back_top", [(11.8, 0.1), (12.1,
+    0.1), (12.1, -0.2)], closed=True); model.extrude("chamfer_back_top", "chamfer_back_top_sk", distance=26, op="cut", body="pcb");
+    with model.sketch("chamfer_back_bottom_sk", on="pcb_chamfer_plane") as s:; s.polyline("chamfer_back_bottom", [(11.8, -1.1),
+    (12.1, -1.1), (12.1, -0.8)], closed=True); model.extrude("chamfer_back_bottom", "chamfer_back_bottom_sk", distance=26,
+    op="cut", body="pcb"); with model.sketch("chamfer_front_top_sk", on="pcb_chamfer_plane") as s:; s.polyline("chamfer_front_top",
+    [(-11.8, 0.1), (-12.1, -0.2), (-12.1, 0.1)], closed=True); model.extrude("chamfer_front_top", "chamfer_front_top_sk",
+    distance=26, op="cut", body="pcb"); with model.sketch("chamfer_front_bottom_sk", on="pcb_chamfer_plane") as s:; s.polyline("chamfer_front_bottom",
+    [(-11.8, -1.1), (-12.1, -1.1), (-12.1, -0.8)], closed=True); model.extrude("chamfer_front_bottom", "chamfer_front_bottom_sk",
+    distance=26, op="cut", body="pcb"); model.cylinder("pcb_hole_1", radius=1.25, height=2, at=(10.5, 10, -1.5), direction=(0,
+    0, 1), op="cut", body="pcb"); model.cylinder("pcb_hole_2", radius=1.25, height=2, at=(-10.5, 10, -1.5), direction=(0,
+    0, 1), op="cut", body="pcb"); model.cylinder("pcb_hole_3", radius=1.25, height=2, at=(-10.5, -3.5, -1.5), direction=(0,
+    0, 1), op="cut", body="pcb"); model.cylinder("pcb_hole_4", radius=1.25, height=2, at=(10.5, -3.5, -1.5), direction=(0,
+    0, 1), op="cut", body="pcb") and result = model.result(). Use exactly these numbers; no other features. Volume should
+    be 579.3877 mm3, one solid, bounds X -12.5000 to 12.5000, Y -12.0000 to 12.0000, Z -1.0000 to 0.0000, with 4 CYLINDER
+    and 14 PLANE faces; read them from the build.'
+- prompt: 'Add the two 0.01 thick copper layers, each its own new body: "copper_top" a 24.8 x 23.8 x 0.01 box from Z 0 to
+    0.01 and "copper_bottom" from Z -1.01 to -1, each with the same four radius 1.25 holes cut from that body only: model.box("copper_top_layer",
+    24.8, 23.8, 0.01, at=(-12.4, -11.9, 0), centered=False, op="new", body="copper_top"); model.cylinder("copper_top_hole_1",
+    radius=1.25, height=1, at=(10.5, 10, -0.5), direction=(0, 0, 1), op="cut", body="copper_top"); model.cylinder("copper_top_hole_2",
+    radius=1.25, height=1, at=(-10.5, 10, -0.5), direction=(0, 0, 1), op="cut", body="copper_top"); model.cylinder("copper_top_hole_3",
+    radius=1.25, height=1, at=(-10.5, -3.5, -0.5), direction=(0, 0, 1), op="cut", body="copper_top"); model.cylinder("copper_top_hole_4",
+    radius=1.25, height=1, at=(10.5, -3.5, -0.5), direction=(0, 0, 1), op="cut", body="copper_top"); model.box("copper_bottom_layer",
+    24.8, 23.8, 0.01, at=(-12.4, -11.9, -1.01), centered=False, op="new", body="copper_bottom"); model.cylinder("copper_bottom_hole_1",
+    radius=1.25, height=1, at=(10.5, 10, -1.51), direction=(0, 0, 1), op="cut", body="copper_bottom"); model.cylinder("copper_bottom_hole_2",
+    radius=1.25, height=1, at=(-10.5, 10, -1.51), direction=(0, 0, 1), op="cut", body="copper_bottom"); model.cylinder("copper_bottom_hole_3",
+    radius=1.25, height=1, at=(-10.5, -3.5, -1.51), direction=(0, 0, 1), op="cut", body="copper_bottom"); model.cylinder("copper_bottom_hole_4",
+    radius=1.25, height=1, at=(10.5, -3.5, -1.51), direction=(0, 0, 1), op="cut", body="copper_bottom"). Use exactly these
+    numbers; no other features. Volume should be 590.7998 mm3, 3 solids, with 12 CYLINDER and 26 PLANE faces; read them from
+    the build.'
+- prompt: 'Add the two 0.01 thick solder-mask layers, each its own new body: "mask_top" a 24.8 x 23.8 x 0.01 box from Z 0.01
+    to 0.02 and "mask_bottom" from Z -1.02 to -1.01; from each cut (that body only) two radius 2.869794993498 corner clearances
+    centred at (+-11.383883476483, 10.883883476483), two radius 2.5 side notch circles centred at (+-11.4, -3.5) and two 1.1
+    x 5 boxes clearing the notch mouths at the side edges: model.box("mask_top_layer", 24.8, 23.8, 0.01, at=(-12.4, -11.9,
+    0.01), centered=False, op="new", body="mask_top"); model.cylinder("mask_top_corner_right", radius=2.869794993498, height=1,
+    at=(11.383883476483, 10.883883476483, -0.49), direction=(0, 0, 1), op="cut", body="mask_top"); model.cylinder("mask_top_corner_left",
+    radius=2.869794993498, height=1, at=(-11.383883476483, 10.883883476483, -0.49), direction=(0, 0, 1), op="cut", body="mask_top");
+    model.cylinder("mask_top_notch_right", radius=2.5, height=1, at=(11.4, -3.5, -0.49), direction=(0, 0, 1), op="cut", body="mask_top");
+    model.box("mask_top_notch_right_mouth", 1.1, 5, 1, at=(11.4, -6, -0.49), centered=False, op="cut", body="mask_top"); model.cylinder("mask_top_notch_left",
+    radius=2.5, height=1, at=(-11.4, -3.5, -0.49), direction=(0, 0, 1), op="cut", body="mask_top"); model.box("mask_top_notch_left_mouth",
+    1.1, 5, 1, at=(-12.5, -6, -0.49), centered=False, op="cut", body="mask_top"); model.box("mask_bottom_layer", 24.8, 23.8,
+    0.01, at=(-12.4, -11.9, -1.02), centered=False, op="new", body="mask_bottom"); model.cylinder("mask_bottom_corner_right",
+    radius=2.869794993498, height=1, at=(11.383883476483, 10.883883476483, -1.52), direction=(0, 0, 1), op="cut", body="mask_bottom");
+    model.cylinder("mask_bottom_corner_left", radius=2.869794993498, height=1, at=(-11.383883476483, 10.883883476483, -1.52),
+    direction=(0, 0, 1), op="cut", body="mask_bottom"); model.cylinder("mask_bottom_notch_right", radius=2.5, height=1, at=(11.4,
+    -3.5, -1.52), direction=(0, 0, 1), op="cut", body="mask_bottom"); model.box("mask_bottom_notch_right_mouth", 1.1, 5, 1,
+    at=(11.4, -6, -1.52), centered=False, op="cut", body="mask_bottom"); model.cylinder("mask_bottom_notch_left", radius=2.5,
+    height=1, at=(-11.4, -3.5, -1.52), direction=(0, 0, 1), op="cut", body="mask_bottom"); model.box("mask_bottom_notch_left_mouth",
+    1.1, 5, 1, at=(-12.5, -6, -1.52), centered=False, op="cut", body="mask_bottom"). Use exactly these numbers; no other features.
+    Volume should be 601.4836 mm3, 5 solids, with 20 CYLINDER and 50 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a wide-angle Raspberry Pi camera board as 5 separate solid
+    bodies, in world coordinates (mm); every body is its own op="new" body with the body name given, never combined with another.
+    First the 25 x 24 x 1 board "pcb" from Z -1 to 0 with 0.1 x 45 degree chamfers on all eight top and bottom edges: an XZ
+    hexagon-style profile (one closed polyline; on "XZ" sketch x = world X and sketch y = world Z) extruded 24 with both=True
+    (total, Y -12 to 12), op="new", body="pcb"; then four triangular prisms cut along X from a construction plane from "YZ"
+    at offset -13 (sketch x = world Y, sketch y = world Z; extrusions go toward +X), each its own polyline sketch extruded
+    26, op="cut", body="pcb"; then four radius 1.25 mounting holes cut from pcb only: from steve import Model; model = Model();
+    with model.sketch("pcb_profile_sk", on="XZ") as s:; s.polyline("pcb_profile", [(-12.4, 0), (12.4, 0), (12.5, -0.1), (12.5,
+    -0.9), (12.4, -1), (-12.4, -1), (-12.5, -0.9), (-12.5, -0.1)], closed=True); model.extrude("pcb_board", "pcb_profile_sk",
+    distance=24, both=True, op="new", body="pcb"); model.plane("pcb_chamfer_plane", on="YZ", offset=-13); with model.sketch("chamfer_back_top_sk",
+    on="pcb_chamfer_plane") as s:; s.polyline("chamfer_back_top", [(11.8, 0.1), (12.1, 0.1), (12.1, -0.2)], closed=True);
+    model.extrude("chamfer_back_top", "chamfer_back_top_sk", distance=26, op="cut", body="pcb"); with model.sketch("chamfer_back_bottom_sk",
+    on="pcb_chamfer_plane") as s:; s.polyline("chamfer_back_bottom", [(11.8, -1.1), (12.1, -1.1), (12.1, -0.8)], closed=True);
+    model.extrude("chamfer_back_bottom", "chamfer_back_bottom_sk", distance=26, op="cut", body="pcb"); with model.sketch("chamfer_front_top_sk",
+    on="pcb_chamfer_plane") as s:; s.polyline("chamfer_front_top", [(-11.8, 0.1), (-12.1, -0.2), (-12.1, 0.1)], closed=True);
+    model.extrude("chamfer_front_top", "chamfer_front_top_sk", distance=26, op="cut", body="pcb"); with model.sketch("chamfer_front_bottom_sk",
+    on="pcb_chamfer_plane") as s:; s.polyline("chamfer_front_bottom", [(-11.8, -1.1), (-12.1, -1.1), (-12.1, -0.8)], closed=True);
+    model.extrude("chamfer_front_bottom", "chamfer_front_bottom_sk", distance=26, op="cut", body="pcb"); model.cylinder("pcb_hole_1",
+    radius=1.25, height=2, at=(10.5, 10, -1.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_hole_2", radius=1.25,
+    height=2, at=(-10.5, 10, -1.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_hole_3", radius=1.25,
+    height=2, at=(-10.5, -3.5, -1.5), direction=(0, 0, 1), op="cut", body="pcb"); model.cylinder("pcb_hole_4", radius=1.25,
+    height=2, at=(10.5, -3.5, -1.5), direction=(0, 0, 1), op="cut", body="pcb") and result = model.result(). Use exactly these
+    numbers; no other features. Volume should be 579.3877 mm3, one solid, bounds X -12.5000 to 12.5000, Y -12.0000 to 12.0000,
+    Z -1.0000 to 0.0000, with 4 CYLINDER and 14 PLANE faces; read them from the build.'
+  - 'Add the two 0.01 thick copper layers, each its own new body: "copper_top" a 24.8 x 23.8 x 0.01 box from Z 0 to 0.01 and
+    "copper_bottom" from Z -1.01 to -1, each with the same four radius 1.25 holes cut from that body only: model.box("copper_top_layer",
+    24.8, 23.8, 0.01, at=(-12.4, -11.9, 0), centered=False, op="new", body="copper_top"); model.cylinder("copper_top_hole_1",
+    radius=1.25, height=1, at=(10.5, 10, -0.5), direction=(0, 0, 1), op="cut", body="copper_top"); model.cylinder("copper_top_hole_2",
+    radius=1.25, height=1, at=(-10.5, 10, -0.5), direction=(0, 0, 1), op="cut", body="copper_top"); model.cylinder("copper_top_hole_3",
+    radius=1.25, height=1, at=(-10.5, -3.5, -0.5), direction=(0, 0, 1), op="cut", body="copper_top"); model.cylinder("copper_top_hole_4",
+    radius=1.25, height=1, at=(10.5, -3.5, -0.5), direction=(0, 0, 1), op="cut", body="copper_top"); model.box("copper_bottom_layer",
+    24.8, 23.8, 0.01, at=(-12.4, -11.9, -1.01), centered=False, op="new", body="copper_bottom"); model.cylinder("copper_bottom_hole_1",
+    radius=1.25, height=1, at=(10.5, 10, -1.51), direction=(0, 0, 1), op="cut", body="copper_bottom"); model.cylinder("copper_bottom_hole_2",
+    radius=1.25, height=1, at=(-10.5, 10, -1.51), direction=(0, 0, 1), op="cut", body="copper_bottom"); model.cylinder("copper_bottom_hole_3",
+    radius=1.25, height=1, at=(-10.5, -3.5, -1.51), direction=(0, 0, 1), op="cut", body="copper_bottom"); model.cylinder("copper_bottom_hole_4",
+    radius=1.25, height=1, at=(10.5, -3.5, -1.51), direction=(0, 0, 1), op="cut", body="copper_bottom"). Use exactly these
+    numbers; no other features. Volume should be 590.7998 mm3, 3 solids, with 12 CYLINDER and 26 PLANE faces; read them from
+    the build.'
+  - 'Add the two 0.01 thick solder-mask layers, each its own new body: "mask_top" a 24.8 x 23.8 x 0.01 box from Z 0.01 to
+    0.02 and "mask_bottom" from Z -1.02 to -1.01; from each cut (that body only) two radius 2.869794993498 corner clearances
+    centred at (+-11.383883476483, 10.883883476483), two radius 2.5 side notch circles centred at (+-11.4, -3.5) and two 1.1
+    x 5 boxes clearing the notch mouths at the side edges: model.box("mask_top_layer", 24.8, 23.8, 0.01, at=(-12.4, -11.9,
+    0.01), centered=False, op="new", body="mask_top"); model.cylinder("mask_top_corner_right", radius=2.869794993498, height=1,
+    at=(11.383883476483, 10.883883476483, -0.49), direction=(0, 0, 1), op="cut", body="mask_top"); model.cylinder("mask_top_corner_left",
+    radius=2.869794993498, height=1, at=(-11.383883476483, 10.883883476483, -0.49), direction=(0, 0, 1), op="cut", body="mask_top");
+    model.cylinder("mask_top_notch_right", radius=2.5, height=1, at=(11.4, -3.5, -0.49), direction=(0, 0, 1), op="cut", body="mask_top");
+    model.box("mask_top_notch_right_mouth", 1.1, 5, 1, at=(11.4, -6, -0.49), centered=False, op="cut", body="mask_top"); model.cylinder("mask_top_notch_left",
+    radius=2.5, height=1, at=(-11.4, -3.5, -0.49), direction=(0, 0, 1), op="cut", body="mask_top"); model.box("mask_top_notch_left_mouth",
+    1.1, 5, 1, at=(-12.5, -6, -0.49), centered=False, op="cut", body="mask_top"); model.box("mask_bottom_layer", 24.8, 23.8,
+    0.01, at=(-12.4, -11.9, -1.02), centered=False, op="new", body="mask_bottom"); model.cylinder("mask_bottom_corner_right",
+    radius=2.869794993498, height=1, at=(11.383883476483, 10.883883476483, -1.52), direction=(0, 0, 1), op="cut", body="mask_bottom");
+    model.cylinder("mask_bottom_corner_left", radius=2.869794993498, height=1, at=(-11.383883476483, 10.883883476483, -1.52),
+    direction=(0, 0, 1), op="cut", body="mask_bottom"); model.cylinder("mask_bottom_notch_right", radius=2.5, height=1, at=(11.4,
+    -3.5, -1.52), direction=(0, 0, 1), op="cut", body="mask_bottom"); model.box("mask_bottom_notch_right_mouth", 1.1, 5, 1,
+    at=(11.4, -6, -1.52), centered=False, op="cut", body="mask_bottom"); model.cylinder("mask_bottom_notch_left", radius=2.5,
+    height=1, at=(-11.4, -3.5, -1.52), direction=(0, 0, 1), op="cut", body="mask_bottom"); model.box("mask_bottom_notch_left_mouth",
+    1.1, 5, 1, at=(-12.5, -6, -1.52), centered=False, op="cut", body="mask_bottom"). Use exactly these numbers; no other features.
+    Volume should be 601.4836 mm3, 5 solids, with 20 CYLINDER and 50 PLANE faces; read them from the build.'
