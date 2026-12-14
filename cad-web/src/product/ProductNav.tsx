@@ -62,7 +62,9 @@ export function ProductNavEntry() {
   const documents = useProducts((state) => state.documents);
   useEffect(() => { if (isHostedWorkspace() && docId) void refreshProductData(); }, [docId]);
   const folderId = savedFolder !== undefined ? savedFolder : documents.find((doc) => doc.id === docId)?.folder_id;
-  const product = docId ? productForFolder(list, folders, folderId) : null;
+  let product = docId ? productForFolder(list, folders, folderId) : null;
+  // A model shared through a project share arrives with no folder this person can see: find its Product by membership.
+  if (!product && docId) product = (list ?? []).find((p) => p.state === 'present' && p.role !== 'owner' && p.designs.some((d) => d.id === docId)) ?? null;
   if (!product) return null;
   return <ProductEntry product={product} />;
 }

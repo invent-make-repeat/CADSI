@@ -9,7 +9,7 @@ export default function PageDocsHere({ here, query, onOpen }: { here: string | n
   const list = usePageDocs((state) => state.list);
   useEffect(() => { if (isHostedWorkspace()) void refreshPageDocs(); }, []);
   const q = query.trim().toLowerCase();
-  const shown = (list ?? []).filter((doc) => doc.state === 'present' && (here === null || doc.folder?.id === here) && (!q || doc.name.toLowerCase().includes(q)));
+  const shown = (list ?? []).filter((doc) => doc.state === 'present' && (here === null || doc.folder?.id === here || (!doc.folder && doc.role !== 'owner')) && (!q || doc.name.toLowerCase().includes(q)));
   if (!shown.length) return null;
   return (
     <div className={styles.here} id="page-docs-here" aria-label="Docs in this folder">

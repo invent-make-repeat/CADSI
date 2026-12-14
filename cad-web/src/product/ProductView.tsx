@@ -126,6 +126,9 @@ function LibraryTree({ product }: { product: Product }) {
     rememberProductTree({ treeSelected }, product);
   };
   const root = folders.find((folder) => folder.id === product.folder_id);
+  // Shared with this person through a project share: they can't see the library folder, so list the Product's own
+  // models and docs here, with the role they were given.
+  if (!root && product.role !== 'owner') return <SharedWithMe product={product} pages={pages ?? []} />;
   if (!root) return <div className={styles.empty}>Reading the library…</div>;
   return (
     <div role="tree" aria-label="Library" id="product-library-tree">
@@ -163,6 +166,32 @@ function FolderNode({ folder, folders, documents, pages, depth, openMap, setFold
           </button>
         ))}
       </>}
+    </div>
+  );
+}
+
+/** Library panel for a Product shared with this person (project share): its models and docs, with their role. */
+function SharedWithMe({ product, pages }: { product: Product; pages: PageDoc[] }) {
+  const roleWord = product.role === 'editor' ? 'Editor: you can open and change these' : 'Reviewer: you can open and view these';
+  const docs = product.docs.filter((d) => d.state === 'present');
+  return (
+    <div role="tree" aria-label="Shared with me" id="product-shared-with-me">
+      <div className={styles.row} style={{ paddingLeft: 8, fontWeight: 600 }}><Package size={14} aria-hidden="true" color="#0072b2" /> Shared with me</div>
+      <div className={styles.empty} style={{ paddingLeft: 22 }}>{roleWord}</div>
+      <div role="treeitem" aria-selected={false} className={styles.row} style={{ paddingLeft: 22 }}><Package size={14} aria-hidden="true" /> {product.name}<span className={styles.kind}>Product · {product.role === 'editor' ? 'Editor' : 'Reviewer'}</span></div>
+      {product.designs.map((design) => (
+        <button key={design.id} type="button" role="treeitem" aria-selected={false} className={styles.row} style={{ paddingLeft: 36 }} data-doc-id={design.id} title={`Open ${design.name}`} onClick={() => openDocument(design.id)}>
+          {design.kind === 'part' ? <Box size={14} aria-hidden="true" /> : <Layers3 size={14} aria-hidden="true" />} {design.name}<span className={styles.kind}>{design.kind === 'part' ? 'Part' : 'Design'}</span>
+        </button>
+      ))}
+      {docs.map((d) => {
+        const page = pages.find((p) => p.id === d.id);
+        return (
+          <button key={d.id} type="button" role="treeitem" aria-selected={false} className={styles.row} style={{ paddingLeft: 36 }} data-page-id={d.id} title={`Open ${d.name ?? 'Docs'} (stored pages)`} disabled={!page} onClick={() => { if (page) void openPageDoc(page); }}>
+            <BookOpen size={14} aria-hidden="true" color="#0072b2" /> {docs.length === 1 ? 'Docs' : d.name ?? 'Docs'}<span className={styles.kind}>Docs</span>
+          </button>
+        );
+      })}
     </div>
   );
 }
