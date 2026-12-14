@@ -59,6 +59,7 @@ import { isPhone } from '@/phone/detect';
 import OAuthConsent from './OAuthConsent';  // An OAuth app's consent dialog (app/oauth_api.py), when one is pending.
 import InvitationDialog from '@/teams/InvitationDialog';  // A team invitation link opened (teams/invite.ts).
 import CopyDialog from '@/teams/CopyDialog';  // Copy or move the open document to another workspace (File → Copy to…).
+import { StorageWarning } from './StorageWarning';
 import { watchPanels } from '@/connectors/panels';
 import { installPresentationSync, presenting } from '@/present/state';
 import { handlePresentationKey } from '@/present/keys';
@@ -142,6 +143,7 @@ export default function App() {
       <div className={styles.app} data-workspace={workspace} data-docs={(docsOpen && !productOpen) || undefined} data-product={productOpen || undefined}>
         <TopBar />
         <div><UpdateNotice /></div>
+        <StorageWarning />
         <OAuthConsent />
         <InvitationDialog />
         <CopyDialog />

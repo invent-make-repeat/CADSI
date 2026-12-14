@@ -107,7 +107,21 @@ try {
   }
   if (listed !== true) await shot(s, "menu");
   check("File menu lists the Product", listed === true);
-  check("File menu has New product…", await evalIn(s, `!!${byText("[role=menuitem]", "New product")}`) === true);
+  // Since the simpler menus (File -> New), New product sits in the New submenu.
+  let newProduct = false;
+  const newItem = byText("[role=menuitem]", "New product");
+  const newSub = "document.getElementById('file-new')";
+  for (let i = 0; i < 5 && newProduct !== true; i++) {
+    await evalIn(s, "(() => { const n = " + newSub + "; if (!n) return false; for (const t of ['pointermove','pointerenter','mouseover','mouseenter']) n.dispatchEvent(new MouseEvent(t, { bubbles: true })); n.focus && n.focus(); return true; })()");
+    await send("Input.dispatchKeyEvent", { type: "keyDown", key: "ArrowRight", code: "ArrowRight", windowsVirtualKeyCode: 39 }, s);
+    await send("Input.dispatchKeyEvent", { type: "keyUp", key: "ArrowRight", code: "ArrowRight", windowsVirtualKeyCode: 39 }, s);
+    newProduct = await until(s, "!!" + newItem, 2000);
+  }
+  check("File menu has New product… (in File → New)", newProduct === true, await evalIn(s, "[...document.querySelectorAll('[role=menuitem]')].map((m) => m.textContent).join('|')"));
+  await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 }, s);
+  await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 }, s);
+  await click(s, "document.getElementById('file-menu')");
+  await until(s, `!!${byText("[role=menuitem]", "Next Gen Pod")}`, 4000);
   await click(s, byText("[role=menuitem]", "Next Gen Pod"));
   check("File → Products opens the Product view", await until(s, "!!document.getElementById('product-view')") === true);
   await shot(s, "view");
@@ -159,7 +173,7 @@ try {
   check("opening a Part from the left panel goes to its view", await until(s, "!document.getElementById('product-view')") === true);
   check("a Part in a subfolder of the library shows the Product at the top of its left panel", await until(s, "document.getElementById('product-nav-entry')?.textContent.includes('Next Gen Pod') === true", 20000) === true, await evalIn(s, "document.body.innerText.slice(0, 300)"));
   await shot(s, "part");
-  check("the entry sits above the panel's tabs and list", await evalIn(s, "(() => { const e = document.getElementById('product-nav-entry'); const tabs = e?.parentElement?.querySelector('[role=tablist]'); return !!tabs && !!(tabs.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING); })()") === true);
+  check("the entry sits under the panel's tabs and above its list", await evalIn(s, "(() => { const e = document.getElementById('product-nav-entry'); const row = e?.closest('[class*=navRow]') ?? e; const dockEl = row?.parentElement; const tabs = dockEl?.querySelector(':scope > [role=tablist]'); const list = row?.nextElementSibling; return !!tabs && !!(tabs.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING) && !!list && !!(row.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING) && list.contains(list.querySelector('*')); })()") === true);
   await click(s, "document.getElementById('product-nav-entry')");
   check("the entry opens the Product view", await until(s, "!!document.getElementById('product-view')") === true);
   await click(s, byText("#product-toolbar button", "Open design: Rail Assembly"));
