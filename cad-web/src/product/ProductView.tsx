@@ -7,6 +7,7 @@ import type { DocumentSummary, Folder } from '@/lib/api';
 import { closeProduct, useProducts, type Product } from '@/state/products';
 import { openPageDoc, usePageDocs, type PageDoc } from '@/state/pageDocs';
 import { openTab } from '@/state/tabs';
+import { postPageTheme, usePageTheme, withPageTheme } from '@/state/pageTheme';
 import { docsFrameSrc, leaveProductToDocument, readProductPlace, rememberProductTree, restoreProductChrome, restoreProductFrame } from '@/state/viewPlace';
 import { ProductEntry } from './ProductNav';
 import dock from '@/shell/Dock.module.css';
@@ -43,7 +44,11 @@ export function ProductDocs() {
   const viewing = useProducts((state) => state.viewing);
   const frame = useRef<HTMLIFrameElement>(null);
   const place = viewing ? readProductPlace(viewing.product) : null;
-  const src = viewing ? docsFrameSrc(viewing, place) : null;
+  const baseSrc = viewing ? docsFrameSrc(viewing, place) : null;
+  // The theme goes in the address only when the frame opens; later switches are posted, so the frame keeps its page.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const src = useMemo(() => withPageTheme(baseSrc), [baseSrc]);
+  usePageTheme(frame);
   useEffect(() => {
     const node = frame.current;
     if (!node || !place) return;
@@ -55,7 +60,7 @@ export function ProductDocs() {
   return (
     <div className={styles.docsPane} id="product-docs-pane">
       {docs && src
-        ? <iframe ref={frame} key={docs.id} id="product-docs" className={styles.frame} title={`${product.name} docs`} src={src} sandbox="allow-scripts" referrerPolicy="no-referrer" onLoad={() => restoreProductFrame(frame.current, place)} />
+        ? <iframe ref={frame} key={docs.id} id="product-docs" className={styles.frame} title={`${product.name} docs`} src={src} sandbox="allow-scripts" referrerPolicy="no-referrer" onLoad={() => { restoreProductFrame(frame.current, place); postPageTheme(frame.current); }} />
         : <div className={styles.empty}><BookOpen size={14} aria-hidden="true" /> This Product has no docs yet.</div>}
     </div>
   );

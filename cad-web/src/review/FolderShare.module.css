@@ -1,5 +1,8 @@
 .add { display: flex; gap: 8px; margin-bottom: 10px; }
-.add input { flex: 1; min-width: 0; height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid rgba(127,127,127,0.45); background: transparent; color: inherit; font: inherit; }
+/* The role select (project Share) keeps its natural width; the email input takes the rest of the row. */
+.add > button { flex: 0 0 auto; }
+.add > button[role=combobox] { width: auto; }
+.add input { flex: 1 1 auto; min-width: 12rem; width: auto; height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid rgba(127,127,127,0.45); background: transparent; color: inherit; font: inherit; }
 .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 @media (max-width: 560px) { .columns { grid-template-columns: 1fr; } }
 /* Blue marks Reviewer, orange marks Editor; the heading always says which (never colour alone). */

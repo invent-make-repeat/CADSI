@@ -51,6 +51,7 @@ import { useDocs } from '@/state/docsTree';
 import { useFeatureSync } from '@/workspaces/design/FeatureTree';
 import { useBranchSync } from './BranchSwitcher';
 import Dialogs from '@/dialogs/Dialogs';
+import PageDocViewer from '@/dialogs/PageDocViewer';
 import ErrorBoundary from '@/ui/ErrorBoundary';
 import styles from './App.module.css';
 import { fromPopup, handleToolKeys } from './ToolFooter';
@@ -177,6 +178,8 @@ export default function App() {
               </Fragment>
             </div>
             {productOpen ? <ProductDocs /> : null}
+            {/* A stored page doc (Docs) fills the center only; the left nav keeps its place, state and navigation. */}
+            <ErrorBoundary name="Docs viewer"><PageDocViewer /></ErrorBoundary>
           </section>
           <AnimatePresence initial={false}>
             {!productOpen && docsOpen ? null : dockOpen ? (

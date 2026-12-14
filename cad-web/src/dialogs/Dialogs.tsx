@@ -3,6 +3,7 @@ import BlenderRenders from './BlenderRenders';
 import { useApp } from '@/state/store';
 import OpenDialog from './OpenDialog';
 import PageDocViewer from './PageDocViewer';
+import { isPhone } from '@/phone/detect';
 import { NewProductDialog } from '@/product/ProductNav';
 import UnsavedDialog from './UnsavedDialog';
 import ConflictDialog from './ConflictDialog';
@@ -56,7 +57,8 @@ export default function Dialogs() {
     <>
       <BlenderRenders open={dialog === 'blender-renders'} />
       <OpenDialog open={dialog === 'open'} />
-      <PageDocViewer />
+      {/* Phones have no side panels: the stored page covers the phone shell. Desktop and tablet show it in the center (shell/App.tsx). */}
+      {isPhone() && <PageDocViewer />}
       <NewProductDialog />
       <UnsavedDialog open={dialog === 'unsaved'} />
       <ConflictDialog open={dialog === 'conflict'} />

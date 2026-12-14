@@ -1,4 +1,5 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
+import { postPageTheme, usePageTheme, withPageTheme } from '@/state/pageTheme';
 import { BookOpen, Layers3, Trash2, X } from 'lucide-react';
 import { closePageDoc, setPageDocTrashed, usePageDocs } from '@/state/pageDocs';
 import { openTab } from '@/state/tabs';
@@ -11,6 +12,10 @@ import styles from './PageDocViewer.module.css';
  */
 export default function PageDocViewer() {
   const viewer = usePageDocs((state) => state.viewer);
+  const frame = useRef<HTMLIFrameElement>(null);
+  usePageTheme(frame);
+  // The theme goes in the address only when the frame opens; later switches are posted, so the frame keeps its page.
+  const frameSrc = useMemo(() => (viewer ? withPageTheme(viewer.url) ?? viewer.url : null), [viewer?.url]);
   useEffect(() => {
     if (!viewer) return;
     const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') closePageDoc(); };
@@ -18,8 +23,9 @@ export default function PageDocViewer() {
     return () => window.removeEventListener('keydown', onKey);
   }, [viewer]);
   if (!viewer) return null;
+  // Shown in the center area only (shell/App.tsx places it there), so the left nav stays visible and usable.
   return (
-    <div className={styles.overlay} role="dialog" aria-modal="true" aria-label={`Docs: ${viewer.name}`} id="page-doc-viewer">
+    <div className={styles.overlay} role="region" aria-label={`Docs: ${viewer.name}`} id="page-doc-viewer">
       <header className={styles.bar}>
         <span className={styles.kind}><BookOpen size={15} aria-hidden="true" /> Docs</span>
         <b className={styles.name} title={viewer.name}>{viewer.name}</b>
@@ -38,7 +44,7 @@ export default function PageDocViewer() {
         )}
         <button type="button" className={styles.close} onClick={closePageDoc} aria-label="Close docs" title="Close (Esc)"><X size={16} aria-hidden="true" /> Close</button>
       </header>
-      <iframe key={viewer.url} className={styles.frame} title={viewer.name} src={viewer.url} sandbox="allow-scripts" referrerPolicy="no-referrer" />
+      <iframe ref={frame} key={viewer.url} className={styles.frame} title={viewer.name} src={frameSrc ?? viewer.url} sandbox="allow-scripts" referrerPolicy="no-referrer" onLoad={() => postPageTheme(frame.current)} />
     </div>
   );
 }
