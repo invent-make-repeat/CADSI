@@ -17,6 +17,7 @@ import { askConfirm } from '@/ui/confirm';
 import { api } from '@/lib/api';
 import { set, useApp } from '@/state/store';
 import { canEdit, useCanEdit } from '@/review/review';
+import { auditLine, type AuditEntry } from './auditText';
 
 const BLUE = '#0072b2';
 const ORANGE = '#e69f00';
@@ -34,7 +35,6 @@ interface Access {
 interface CostRecord { amount: number | null; currency: string; source_type: string | null; as_of_date: string | null; note: string | null; include_in_cost: boolean; zero_entered?: boolean; as_of_revision?: number }
 interface Records { cost_revision: number; currency: string | null; currency_chosen: boolean; document: CostRecord | null; components: Record<string, CostRecord> }
 interface Grant { email: string; scope: string; granted_at: string; note: string | null }
-interface AuditEntry { at: string; action: string; actor: string; target: string | null; document_id: string | null; old_class?: string | null; new_class?: string | null; via: string }
 
 const base = (id: string) => `/studio/costs/${encodeURIComponent(id)}`;
 const write = <T,>(url: string, method: string, body: unknown) => api<T>(url, {
@@ -42,11 +42,6 @@ const write = <T,>(url: string, method: string, body: unknown) => api<T>(url, {
 });
 const box = (color: string) => ({ padding: '8px 10px', borderRadius: 6, border: `1px solid ${color}`, fontSize: 13, lineHeight: 1.45 }) as const;
 const input = { font: 'inherit', fontSize: 13, padding: '4px 6px', borderRadius: 4, border: '1px solid rgba(127,127,127,.45)', background: 'transparent', color: 'inherit', width: '100%' } as const;
-const ACTION_WORDS: Record<string, string> = {
-  confidential_owner_set: 'named Confidential Owner', confidential_owner_transferred: 'transferred Confidential Owner', confidential_owner_recovered: 'recovered Confidential Owner (operator)',
-  access_granted: 'granted access', access_revoked: 'revoked access', access_revoked_role_lost: 'access ended (no role left)', currency_set: 'set the currency',
-  class_set_public: 'made a model Public', class_changed_from_public: 'changed a model from Public',
-};
 const money = (r: CostRecord | null) => !r ? 'No cost entered' : r.amount === null ? 'No amount' : `${r.amount.toLocaleString(undefined, { maximumFractionDigits: 4 })} ${r.currency}${r.source_type ? ` (${r.source_type.replace('_', ' ')}${r.as_of_date ? `, ${r.as_of_date}` : ''})` : ''}${r.include_in_cost ? '' : ' · not included'}`;
 
 function OwnerCode({ documentId, kind, me, done }: { documentId: string; kind: 'set' | 'transfer'; me: string; done: () => void }) {
@@ -233,7 +228,7 @@ export default function ConfidentialDialog({ open }: { open: boolean }) {
         {panel === 'transfer' && documentId && <OwnerCode documentId={documentId} kind="transfer" me="" done={() => { setPanel(''); void load(); }} />}
         {panel === 'audit' && <div id="confidential-audit" style={{ maxHeight: 220, overflow: 'auto', borderTop: '1px solid rgba(127,127,127,.3)', paddingTop: 6 }}>
           {audit.length === 0 && <div>No entries yet.</div>}
-          {audit.map((e, i) => <div key={i}>{new Date(e.at).toLocaleString()} · {e.actor} {ACTION_WORDS[e.action] ?? e.action}{e.target ? ` · ${e.target}` : ''}{e.new_class ? ` (${e.old_class ?? 'unclassified'} → ${e.new_class})` : ''}</div>)}
+          {audit.map((e, i) => <div key={i}>{auditLine(e)}</div>)}
         </div>}
         {!editing && access?.has_confidential_access && <div style={box(ORANGE)}>Review mode: you can read, not change. Switch to Edit to change costs or access.</div>}
         {error && <div role="alert" style={box(ORANGE)}>{error}</div>}

@@ -49,18 +49,30 @@ export function ProductDocs() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const src = useMemo(() => withPageTheme(baseSrc), [baseSrc]);
   usePageTheme(frame);
+  // Restore the remembered page only for the frame's first load (opening or reopening the docs). Later loads are the
+  // page's own navigation (its menus and links), which must never be sent back to the remembered page.
+  const loads = useRef(0);
+  const restored = useRef(false);
+  const restoreFirstLoad = (node: HTMLIFrameElement | null) => {
+    if (restored.current || loads.current !== 1) return;
+    restored.current = true;
+    const latest = viewing ? readProductPlace(viewing.product) : null;
+    restoreProductFrame(node, latest ?? place);
+  };
+  useEffect(() => { loads.current = 0; restored.current = false; }, [viewing?.docs?.id]);
   useEffect(() => {
     const node = frame.current;
-    if (!node || !place) return;
-    const timer = window.setTimeout(() => restoreProductFrame(node, place), 50);
+    if (!node || !place || loads.current !== 1 || restored.current) return;
+    const timer = window.setTimeout(() => restoreFirstLoad(node), 50);
     return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [src, place?.path, place?.hash, place?.scroll.x, place?.scroll.y]);
   if (!viewing) return null;
   const { product, docs } = viewing;
   return (
     <div className={styles.docsPane} id="product-docs-pane">
       {docs && src
-        ? <iframe ref={frame} key={docs.id} id="product-docs" className={styles.frame} title={`${product.name} docs`} src={src} sandbox="allow-scripts" referrerPolicy="no-referrer" onLoad={() => { restoreProductFrame(frame.current, place); postPageTheme(frame.current); }} />
+        ? <iframe ref={frame} key={docs.id} id="product-docs" className={styles.frame} title={`${product.name} docs`} src={src} sandbox="allow-scripts" allow="fullscreen" referrerPolicy="no-referrer" onLoad={() => { loads.current += 1; restoreFirstLoad(frame.current); postPageTheme(frame.current); }} />
         : <div className={styles.empty}><BookOpen size={14} aria-hidden="true" /> This Product has no docs yet.</div>}
     </div>
   );

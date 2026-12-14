@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { FolderOpen, MoreHorizontal, Package, Share2, Trash2 } from 'lucide-react';
+import { FolderOpen, MoreHorizontal, Package, ScrollText, Share2, Trash2 } from 'lucide-react';
 import ProjectShareDialog from './ProjectShareDialog';
+import LibraryAuditDialog from '@/dialogs/LibraryAuditDialog';
 import { ContextContent, ContextItem, ContextRoot, ContextSeparator, ContextTrigger, IconButton, Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@/ui';
 import { isHostedWorkspace } from '@/hosted';
+import { api } from '@/lib/api';
 import { useApp } from '@/state/store';
 import { usePageDocs } from '@/state/pageDocs';
 import { createProduct, freeLibraries, libraryOf, openProduct, productForFolder, refreshProductData, refreshProducts, setProductTrashed, useProducts, type Product } from '@/state/products';
@@ -11,6 +13,17 @@ import styles from './ProductView.module.css';
 /** The Product row at the top of the left panel, in a Part, a Design, and the Product view; its owner gets Share (the whole project). */
 export function ProductEntry({ product, current = false }: { product: Product; current?: boolean }) {
   const [sharing, setSharing] = useState(false);
+  const [auditOpen, setAuditOpen] = useState(false);
+  const [isConfOwner, setIsConfOwner] = useState(false);
+  // The library audit trail is for the library's Confidential Owner only; the server decides and enforces it.
+  useEffect(() => {
+    if (!isHostedWorkspace() || product.state !== 'present') return;
+    let live = true;
+    api<{ is_confidential_owner: boolean }>(`/studio/library-audit/${encodeURIComponent(product.folder_id)}?check=1`)
+      .then((body) => { if (live) setIsConfOwner(body.is_confidential_owner === true); })
+      .catch(() => { if (live) setIsConfOwner(false); });
+    return () => { live = false; };
+  }, [product.folder_id, product.state]);
   const canShare = isHostedWorkspace() && product.role === 'owner' && product.state === 'present';
   return (
     <div className={styles.navRow}>
@@ -28,7 +41,11 @@ export function ProductEntry({ product, current = false }: { product: Product; c
     {canShare && (
       <IconButton small label="Share the project" description="Share this Product and every document it links" id="product-share" data-product-id={product.id} onClick={() => setSharing(true)}><Share2 /></IconButton>
     )}
+    {isConfOwner && (
+      <IconButton small label="Audit trail" description="The library's audit trail (Confidential Owner only)" id="product-audit" data-product-id={product.id} onClick={() => setAuditOpen(true)}><ScrollText /></IconButton>
+    )}
     {sharing && <ProjectShareDialog product={product} onClose={() => setSharing(false)} />}
+    {auditOpen && <LibraryAuditDialog folderId={product.folder_id} libraryName={product.name} onClose={() => setAuditOpen(false)} />}
     </div>
   );
 }

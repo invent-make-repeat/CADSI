@@ -44,7 +44,7 @@ export default function PageDocViewer() {
         )}
         <button type="button" className={styles.close} onClick={closePageDoc} aria-label="Close docs" title="Close (Esc)"><X size={16} aria-hidden="true" /> Close</button>
       </header>
-      <iframe ref={frame} key={viewer.url} className={styles.frame} title={viewer.name} src={frameSrc ?? viewer.url} sandbox="allow-scripts" referrerPolicy="no-referrer" onLoad={() => postPageTheme(frame.current)} />
+      <iframe ref={frame} key={viewer.url} className={styles.frame} title={viewer.name} src={frameSrc ?? viewer.url} sandbox="allow-scripts" allow="fullscreen" referrerPolicy="no-referrer" onLoad={() => postPageTheme(frame.current)} />
     </div>
   );
 }
