@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { postPageTheme, usePageTheme, withPageTheme } from '@/state/pageTheme';
-import { BookOpen, Layers3, Trash2, X } from 'lucide-react';
+import { BookOpen, FileDown, Layers3, Trash2, X } from 'lucide-react';
 import { closePageDoc, setPageDocTrashed, usePageDocs } from '@/state/pageDocs';
 import { openTab } from '@/state/tabs';
+import { downloadDocPdf } from './docPrint';
 import styles from './PageDocViewer.module.css';
 
 /**
  * A stored page doc, shown as the site showed it: its own menu, dropdowns and links work inside the frame. The frame is
- * sandboxed (scripts only: no same-origin, no top navigation, no downloads, no popups) and the Worker serves every
+ * sandboxed (scripts, and the print dialog for Download PDF: no same-origin, no top navigation, no downloads, no popups) and the Worker serves every
  * file with a CSP sandbox too, so the page never runs as cadsi.studio.
  */
 export default function PageDocViewer() {
@@ -31,6 +32,10 @@ export default function PageDocViewer() {
         <b className={styles.name} title={viewer.name}>{viewer.name}</b>
         <span className={styles.note} data-role={viewer.role}>{viewer.role === 'reviewer' ? 'View only (Reviewer)' : 'Stored page, sandboxed'}</span>
         <span className={styles.spacer} />
+        {/* Everyone who can view the doc, Reviewers included (approved Dec 14 2026). */}
+        <button type="button" className={styles.pdf} id="page-doc-pdf" onClick={() => downloadDocPdf(frame.current, viewer.name)} title="Download this page as a PDF: opens the print dialog, choose Save as PDF">
+          <FileDown size={14} aria-hidden="true" /> Download PDF
+        </button>
         {viewer.linked.filter((doc) => doc.state === 'present').map((doc) => (
           <button key={doc.id} type="button" className={styles.link} title={`Open ${doc.name ?? 'the linked document'} in a new tab`}
             onClick={() => { closePageDoc(); openTab({ id: doc.id }); }}>
@@ -44,7 +49,7 @@ export default function PageDocViewer() {
         )}
         <button type="button" className={styles.close} onClick={closePageDoc} aria-label="Close docs" title="Close (Esc)"><X size={16} aria-hidden="true" /> Close</button>
       </header>
-      <iframe ref={frame} key={viewer.url} className={styles.frame} title={viewer.name} src={frameSrc ?? viewer.url} sandbox="allow-scripts" allow="fullscreen" referrerPolicy="no-referrer" onLoad={() => postPageTheme(frame.current)} />
+      <iframe ref={frame} key={viewer.url} className={styles.frame} title={viewer.name} src={frameSrc ?? viewer.url} sandbox="allow-scripts allow-modals" allow="fullscreen" referrerPolicy="no-referrer" onLoad={() => postPageTheme(frame.current)} />
     </div>
   );
 }

@@ -141,7 +141,12 @@ function applyScroll(id: string, pos: ScrollPos | null | undefined) {
   node.scrollTop = pos.y;
 }
 
+/** Last scroll position a design docs page reported (the docs frame is sandboxed without same-origin, so it can't be read). */
+let lastDocsScroll: ScrollPos | null = null;
+export function noteDocsScroll(pos: ScrollPos) { lastDocsScroll = { x: Number(pos.x) || 0, y: Number(pos.y) || 0 }; }
+
 function docsScrollOf(fallback?: ScrollPos | null): ScrollPos {
+  if (lastDocsScroll) return lastDocsScroll;
   try {
     const frame = document.querySelector<HTMLIFrameElement>('#docs-view iframe');
     const win = frame?.contentWindow;
@@ -153,8 +158,8 @@ function applyDocsScroll(pos: ScrollPos | null | undefined) {
   if (!pos) return;
   try {
     const frame = document.querySelector<HTMLIFrameElement>('#docs-view iframe');
-    frame?.contentWindow?.scrollTo(pos.x, pos.y);
-  } catch { /* not same-origin, or not ready */ }
+    frame?.contentWindow?.postMessage({ source: 'cadsi-docs-place', action: 'restore', x: pos.x, y: pos.y }, '*');
+  } catch { /* not ready */ }
 }
 
 export function captureCadPlace(key = currentLibraryKey()) {

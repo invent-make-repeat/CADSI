@@ -3,7 +3,7 @@ import { configureAllowedDomains, handleAuth, store, webPerson, type AuthEnv, ty
 import { handleAgentLibrary, handleOwnLibrary, isAgentPath, isOwnLibraryPath } from "./library";
 import { SHARE_PATH, scopeFor, canChange, chainOwner, folderTree, handleShares, recordOwner, roleOf, treeChanged, unrestricted, type Scope, type Tree } from "./shares";
 import { IMAGE_VERSION } from "./image-version";
-import { handlePageView, handleStudioPages, isPageViewPath, isStudioPagesPath, type PagesEnv } from "./pages";
+import { handlePageView, handleStudioPages, isDocsSiteHtml, isPageViewPath, isStudioPagesPath, rewriteDocsSite, type PagesEnv } from "./pages";
 import { handleStudioProducts, isStudioProductsPath, productFolderGuard } from "./products";
 import { handleMcp, isMcpPath } from "./mcp";
 import { handleMcpOAuth, isMcpOAuthPath } from "./mcp-oauth";
@@ -819,6 +819,13 @@ async function scopedCad(request: Request, env: Env, person: Person, url: URL, h
     classAudit = guard;
   }
   const response = await env.CAD.getByName("studio").fetch(new Request(new URL(path + url.search, "https://cadsi.internal"), { method, headers, body }));
+  // Design docs pages shown in the app's docs view: add the Download PDF print helper and the docs-place helper, and
+  // sandbox the page (no same-origin), so the docs frame never needs allow-same-origin. Only HTML pages that were served.
+  if (method === "GET" && isDocsSiteHtml(path)) {
+    const docs = await response;
+    if (docs.ok && (docs.headers.get("content-type") ?? "").includes("text/html")) return rewriteDocsSite(docs);
+    return docs;
+  }
   if (classAudit && response.ok) await classAudit();
   if (mutating) {
     if (response.ok && /^\/v1\/(documents|folders|trash)/.test(path)) { treeChanged(); await sweepGrants(env as unknown as LibraryCadEnv); }

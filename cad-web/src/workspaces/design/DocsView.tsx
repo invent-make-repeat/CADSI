@@ -1,18 +1,17 @@
 import { useEffect, useRef } from 'react';
-import { ArrowLeft, ExternalLink, RefreshCw } from 'lucide-react';
+import { ArrowLeft, ExternalLink, FileDown, RefreshCw } from 'lucide-react';
+import { downloadDocPdf } from '@/dialogs/docPrint';
 import { Button } from '@/ui';
 import { useApp } from '@/state/store';
 import { closeDocsView, openDocsInBrowser, rebuildDocs, selectDocsNode, siteUrl, useDocs } from '@/state/docsTree';
-import { captureCadPlace, readCadPlace } from '@/state/viewPlace';
+import { captureCadPlace, noteDocsScroll, readCadPlace } from '@/state/viewPlace';
 import { DocsMark } from './DocsGroup';
 import marks from './DocsView.module.css';
 
-/** The page a docs-site URL is: `/v1/documents/<id>/docs/site/<node>.html` → `<node>`. */
-const nodeOf = (path: string) => /\/docs\/site\/([^/?#]+)\.html$/.exec(path)?.[1] ?? null;
 
 /**
  * A node's built docs page in the main area, with Back to model. The pages are static HTML the backend serves from its
- * cache (no scripts): links between them navigate inside the frame, and the tree follows the page that's showing.
+ * cache (no scripts of their own): links between them navigate inside the frame, and the tree follows the page that's showing.
  */
 export default function DocsView() {
   const viewing = useDocs((state) => state.viewing);
@@ -36,30 +35,36 @@ export default function DocsView() {
   if (!shown || !viewing) return null;
   const node = tree?.nodes?.find((item) => item.id === selected);
 
-  // Once a page has loaded: mark it as embedded (hides the page's summary column, keeps its nav), the tree follows it, and a link out of the docs is not followed.
-  const loaded = () => {
-    const win = frame.current?.contentWindow;
-    if (!win) return;
-    try {
-      win.document.documentElement.classList.add('embed');
-      const id = nodeOf(win.location.pathname);
+  // The frame is sandboxed without same-origin, so the app can't read it. The helper the Worker adds to each docs page
+  // marks it as embedded, reports which page is showing and its scroll ({ source: 'cadsi-docs-place' }), and stops links
+  // that leave the docs. The tree follows the page that's showing.
+  useEffect(() => {
+    if (!shown || !viewing) return;
+    const onMessage = (event: MessageEvent) => {
+      const node = frame.current;
+      const data = event.data as { source?: unknown; node?: unknown; x?: unknown; y?: unknown } | null;
+      if (!node || !data || data.source !== 'cadsi-docs-place' || event.source !== node.contentWindow) return;
+      const id = typeof data.node === 'string' && data.node ? data.node : null;
       if (id) {
         selectDocsNode(id);
         const current = useDocs.getState().viewing;
         if (current && current.page !== id) useDocs.setState({ viewing: { ...current, page: id } });
       }
-      const place = readCadPlace();
-      if (place?.docs && place.docs.documentId === viewing.documentId && (place.docs.page ?? null) === (id ?? viewing.page)) {
-        win.scrollTo(place.docs.scroll.x, place.docs.scroll.y);
-      }
-      const persist = () => captureCadPlace();
-      win.document.addEventListener('scroll', persist, { passive: true });
-      win.document.addEventListener('click', (event) => {
-        const link = (event.target as Element | null)?.closest?.('a');
-        if (link && new URL(link.href, win.location.href).origin !== win.location.origin) event.preventDefault();
-      }, true);
-      persist();
-    } catch { /* A page that isn't ours can't be read; the sandbox keeps it harmless. */ }
+      if (typeof data.x === 'number' && typeof data.y === 'number') noteDocsScroll({ x: data.x, y: data.y });
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, [shown, viewing]);
+  // Once a page has loaded: put back the remembered scroll position for that page.
+  const loaded = () => {
+    const win = frame.current?.contentWindow;
+    if (!win || !viewing) return;
+    const place = readCadPlace();
+    const current = useDocs.getState().viewing;
+    if (place?.docs && place.docs.documentId === viewing.documentId && (place.docs.page ?? null) === (current?.page ?? viewing.page)) {
+      try { win.postMessage({ source: 'cadsi-docs-place', action: 'restore', x: place.docs.scroll.x, y: place.docs.scroll.y }, '*'); } catch { /* frame gone */ }
+    }
+    captureCadPlace();
   };
 
   return (
@@ -68,10 +73,13 @@ export default function DocsView() {
         <Button variant="ghost" size="sm" icon={<ArrowLeft size={14} />} onClick={closeDocsView} id="docs-back" title="Back to the 3D model (Esc)">Back to model</Button>
         <span className={marks.title}>{node && <DocsMark status={node.status} />}{node?.title ?? 'Docs'}</span>
         <Button variant="ghost" size="sm" icon={<RefreshCw size={13} />} disabled={busy} onClick={() => void rebuildDocs(viewing.documentId)} title="Rebuild the docs pages from the current revision">Rebuild</Button>
+        {/* Everyone who can view the docs, Reviewers included (approved Dec 14 2026). */}
+        <Button variant="ghost" size="sm" icon={<FileDown size={13} />} onClick={() => downloadDocPdf(frame.current, node?.title ?? 'Docs')} id="docs-pdf" title="Download this page as a PDF: opens the print dialog, choose Save as PDF">Download PDF</Button>
         <Button variant="ghost" size="sm" icon={<ExternalLink size={13} />} onClick={() => void openDocsInBrowser(viewing.documentId, selected)} title="Open this page in your browser">Open in browser</Button>
       </div>
-      {/* Same origin so the frame can be read for navigation; the sandbox allows nothing else (no scripts, forms or popups). */}
-      <iframe ref={frame} key={viewing.nonce} className={marks.frame} title="Docs" sandbox="allow-same-origin" src={siteUrl(viewing)} onLoad={loaded} />
+      {/* Sandboxed without same-origin (scripts, and the print dialog for Download PDF): the page can't reach the app. The
+          Worker adds a small helper to each docs page that reports the page and scroll here (see onDocsPlace). */}
+      <iframe ref={frame} key={viewing.nonce} className={marks.frame} title="Docs" sandbox="allow-scripts allow-modals" src={siteUrl(viewing)} onLoad={loaded} />
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, Box, ChevronDown, ChevronRight, Folder as FolderIcon, Layers3, Library, Package, PanelLeftClose, X } from 'lucide-react';
+import { BookOpen, Box, FileDown, ChevronDown, ChevronRight, Folder as FolderIcon, Layers3, Library, Package, PanelLeftClose, X } from 'lucide-react';
 import { IconButton } from '@/ui';
 import { set } from '@/state/store';
 import { modKey } from '@/lib/format';
@@ -10,6 +10,7 @@ import { openTab } from '@/state/tabs';
 import { postPageTheme, usePageTheme, withPageTheme } from '@/state/pageTheme';
 import { docsFrameSrc, leaveProductToDocument, readProductPlace, rememberProductTree, restoreProductChrome, restoreProductFrame } from '@/state/viewPlace';
 import { ProductEntry } from './ProductNav';
+import { downloadDocPdf, productDocsFrame, registerProductDocsFrame } from '@/dialogs/docPrint';
 import dock from '@/shell/Dock.module.css';
 import styles from './ProductView.module.css';
 
@@ -34,6 +35,13 @@ export function ProductToolbar() {
         </button>
       ))}
       <span className={styles.spacer} />
+      {/* Product docs: everyone who can view them, Reviewers included (approved Dec 14 2026). */}
+      {viewing.docs && (
+        <button type="button" className={styles.btn} data-tone="link" id="product-docs-pdf" onClick={() => downloadDocPdf(productDocsFrame(), viewing.docs?.name ?? product.name)} title="Download this docs page as a PDF: opens the print dialog, choose Save as PDF">
+          <FileDown size={14} aria-hidden="true" /> Download PDF
+        </button>
+      )}
+      <span className={styles.spacer} />
       <button type="button" className={styles.btn} onClick={closeProduct} title="Close the Product view" id="product-close"><X size={14} aria-hidden="true" /> Close</button>
     </div>
   );
@@ -49,6 +57,7 @@ export function ProductDocs() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const src = useMemo(() => withPageTheme(baseSrc), [baseSrc]);
   usePageTheme(frame);
+  useEffect(() => registerProductDocsFrame(frame), []);
   // Restore the remembered page only for the frame's first load (opening or reopening the docs). Later loads are the
   // page's own navigation (its menus and links), which must never be sent back to the remembered page.
   const loads = useRef(0);
@@ -72,7 +81,7 @@ export function ProductDocs() {
   return (
     <div className={styles.docsPane} id="product-docs-pane">
       {docs && src
-        ? <iframe ref={frame} key={docs.id} id="product-docs" className={styles.frame} title={`${product.name} docs`} src={src} sandbox="allow-scripts" allow="fullscreen" referrerPolicy="no-referrer" onLoad={() => { loads.current += 1; restoreFirstLoad(frame.current); postPageTheme(frame.current); }} />
+        ? <iframe ref={frame} key={docs.id} id="product-docs" className={styles.frame} title={`${product.name} docs`} src={src} sandbox="allow-scripts allow-modals" allow="fullscreen" referrerPolicy="no-referrer" onLoad={() => { loads.current += 1; restoreFirstLoad(frame.current); postPageTheme(frame.current); }} />
         : <div className={styles.empty}><BookOpen size={14} aria-hidden="true" /> This Product has no docs yet.</div>}
     </div>
   );

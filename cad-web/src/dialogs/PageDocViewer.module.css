@@ -6,11 +6,13 @@
 .note { color: var(--text-2); font-size: 12px; }
 .note[data-role='reviewer'] { color: var(--text-1); font-weight: 600; text-decoration: underline dotted; }
 .spacer { flex: 1; }
-.link, .trash, .close { display: inline-flex; align-items: center; gap: 5px; border-radius: 4px; padding: 4px 10px; font: inherit; cursor: pointer; background: transparent; }
+.link, .trash, .close, .pdf { display: inline-flex; align-items: center; gap: 5px; border-radius: 4px; padding: 4px 10px; font: inherit; cursor: pointer; background: transparent; }
+/* Download PDF: blue outline like the docs links, text in the theme's text colour so it passes contrast in light and dark. */
+.pdf { border: 1px solid #0072b2; color: var(--text-1); white-space: nowrap; }
 .link { border: 1px solid #0072b2; color: var(--text-1); text-decoration: underline; text-decoration-color: #0072b2; }
 .trash { border: 1px solid #d55e00; color: var(--text-1); }
 .close { border: 1px solid var(--line-3); color: var(--text-1); }
-.link:focus-visible, .trash:focus-visible, .close:focus-visible { outline: 2px solid #e69f00; outline-offset: 1px; }
+.link:focus-visible, .trash:focus-visible, .close:focus-visible, .pdf:focus-visible { outline: 2px solid #e69f00; outline-offset: 1px; }
 .frame { flex: 1; width: 100%; border: 0; background: var(--bg-0); color-scheme: dark; }
 .here { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 4px 10px; font-size: 12px; }
 .hereLabel { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: #0072b2; }

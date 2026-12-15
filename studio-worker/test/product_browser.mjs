@@ -127,7 +127,7 @@ try {
   await shot(s, "view");
   check("Product toolbar: Product badge and the name", await evalIn(s, "document.getElementById('product-toolbar')?.textContent.includes('Product') && document.getElementById('product-name')?.textContent === 'Next Gen Pod'") === true);
   check("Product toolbar has Open design, Review | Edit stays in the top bar, and no CAD ribbon", await evalIn(s, `!!${byText("#product-toolbar button", "Open design: Rail Assembly")} && !!document.getElementById('share-button') && !document.querySelector('[data-ribbon], #ribbon')`) === true);
-  check("docs render in the center (sandboxed frame)", await until(s, "(() => { const f = document.getElementById('product-docs'); return !!f && f.getAttribute('sandbox') === 'allow-scripts' && f.getAttribute('src').startsWith('/studio/page-view/') && !!f.closest('section'); })()") === true);
+  check("docs render in the center (sandboxed frame)", await until(s, "(() => { const f = document.getElementById('product-docs'); return !!f && f.getAttribute('sandbox') === 'allow-scripts allow-modals' && f.getAttribute('src').startsWith('/studio/page-view/') && !!f.closest('section'); })()") === true);
   const docsBg = await evalIn(s, `(() => {
     const f = document.getElementById('product-docs');
     const pane = document.getElementById('product-docs-pane');
