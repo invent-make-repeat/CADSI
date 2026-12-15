@@ -1,0 +1,195 @@
+id: replica_hdmi_connector
+title: HDMI PCB connector, 1 solid (rear housing with rounded corners; back end with two legs and a bottom recess; mid section
+  with legs; two front shield legs; front shell with plug cavity; contact tongue with chamfered lower corners; nineteen contact
+  pads)
+prompt: 'Start a new part and replace the placeholder completely. Build an HDMI PCB connector as one solid body "hdmi", in
+  world coordinates (mm). Sketches on "YZ" or a plane from "YZ" have sketch x = world Y and sketch y = world Z and extrude
+  toward +X; s.arc takes centre, radius, start angle, end angle in degrees, counter-clockwise, and each line or arc is its
+  own call. First the rear housing from X 2 to 5.15: on a construction plane from "YZ" at offset 2, its outline (top corners
+  radius 0.8, bottom corners radius 0.4) as lines and arcs, extruded 3.15 with op="new", body="hdmi": from steve import Model;
+  model = Model(); model.plane("rear_plane", on="YZ", offset=2); with model.sketch("rear_0_sk", on="rear_plane") as s:; s.line("rear_0_l1",
+  (-15, 5.38), (-15, 0.4)); s.arc("rear_0_a2", (-14.2, 5.38), 0.8, 90, 180); s.line("rear_0_l3", (-0.8, 6.18), (-14.2, 6.18));
+  s.arc("rear_0_a4", (-0.8, 5.38), 0.8, 0, 90); s.line("rear_0_l5", (0, 0.4), (0, 5.38)); s.arc("rear_0_a6", (-0.4, 0.4),
+  0.4, -90, 0); s.line("rear_0_l7", (-14.6, 0), (-0.4, 0)); s.arc("rear_0_a8", (-14.6, 0.4), 0.4, 180, 270); model.extrude("rear_housing",
+  "rear_0_sk", distance=3.15, op="new", body="hdmi") and result = model.result(). Use exactly these numbers; no other features.
+  Volume should be 290.9234 mm3, one solid, bounds X 2.0000 to 5.1500, Y -15.0000 to 0.0000, Z 0.0000 to 6.1800, with 4 CYLINDER
+  and 6 PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Electronics Parts/Connectors/HDMI-connectors/hdmi-connector.step,
+  author MrFreez (original upload 2015-02-05; later moved or renamed by WladIMirG, berserkdesign, hasecilu); rebuilt from
+  STEP geometry only
+tags:
+- replica
+step_model:
+  path: 132_hdmi_connector.step
+  sha256: 5512c3e1ec2d86f55abea813da9b32c28154222aaf10b3b7a96c8f24e8bb0f6b
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Electronics Parts/Connectors/HDMI-connectors/hdmi-connector.step
+  author: MrFreez (original upload 2015-02-05; later moved or renamed by WladIMirG, berserkdesign, hasecilu)
+reference: fixtures/replica/refs/132_hdmi_connector.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build an HDMI PCB connector as one solid body "hdmi",
+    in world coordinates (mm). Sketches on "YZ" or a plane from "YZ" have sketch x = world Y and sketch y = world Z and extrude
+    toward +X; s.arc takes centre, radius, start angle, end angle in degrees, counter-clockwise, and each line or arc is its
+    own call. First the rear housing from X 2 to 5.15: on a construction plane from "YZ" at offset 2, its outline (top corners
+    radius 0.8, bottom corners radius 0.4) as lines and arcs, extruded 3.15 with op="new", body="hdmi": from steve import
+    Model; model = Model(); model.plane("rear_plane", on="YZ", offset=2); with model.sketch("rear_0_sk", on="rear_plane")
+    as s:; s.line("rear_0_l1", (-15, 5.38), (-15, 0.4)); s.arc("rear_0_a2", (-14.2, 5.38), 0.8, 90, 180); s.line("rear_0_l3",
+    (-0.8, 6.18), (-14.2, 6.18)); s.arc("rear_0_a4", (-0.8, 5.38), 0.8, 0, 90); s.line("rear_0_l5", (0, 0.4), (0, 5.38));
+    s.arc("rear_0_a6", (-0.4, 0.4), 0.4, -90, 0); s.line("rear_0_l7", (-14.6, 0), (-0.4, 0)); s.arc("rear_0_a8", (-14.6, 0.4),
+    0.4, 180, 270); model.extrude("rear_housing", "rear_0_sk", distance=3.15, op="new", body="hdmi") and result = model.result().
+    Use exactly these numbers; no other features. Volume should be 290.9234 mm3, one solid, bounds X 2.0000 to 5.1500, Y -15.0000
+    to 0.0000, Z 0.0000 to 6.1800, with 4 CYLINDER and 6 PLANE faces; read them from the build.'
+- prompt: 'Add the back end from X 0 to 2, joined to hdmi: on "YZ" (offset 0), the outline including the two legs down to
+    Z -3.2 and the bottom recess (Y -13.25 to -1.75, up to Z 1.5) as one closed loop of lines and arcs, extruded 1.5 with
+    op="join", body="hdmi"; then from X 1.5 to 2, on a construction plane from "YZ" at offset 1.5, the same outline with the
+    two legs but no recess, extruded 0.5 with op="join", body="hdmi". Then the two front shield legs, boxes 1 x 0.5 x 5.4309401077
+    from X 7.06 to 8.06 and Z -3.2 to 2.2309401077, joined: with model.sketch("back_0_sk", on="YZ") as s:; s.line("back_0_l1",
+    (-15, 5.38), (-15, 0)); s.arc("back_0_a2", (-14.2, 5.38), 0.8, 90, 180); s.line("back_0_l3", (-0.8, 6.18), (-14.2, 6.18));
+    s.arc("back_0_a4", (-0.8, 5.38), 0.8, 0, 90); s.line("back_0_l5", (0, 0), (0, 5.38)); s.line("back_0_l6", (0, -3.2), (0,
+    0)); s.line("back_0_l7", (-0.5, -3.2), (0, -3.2)); s.line("back_0_l8", (-0.5, 0), (-0.5, -3.2)); s.line("back_0_l9", (-1.75,
+    0), (-0.5, 0)); s.line("back_0_l10", (-1.75, 1.5), (-1.75, 0)); s.line("back_0_l11", (-13.25, 1.5), (-1.75, 1.5)); s.line("back_0_l12",
+    (-13.25, 0), (-13.25, 1.5)); s.line("back_0_l13", (-14.5, 0), (-13.25, 0)); s.line("back_0_l14", (-14.5, -3.2), (-14.5,
+    0)); s.line("back_0_l15", (-15, -3.2), (-14.5, -3.2)); s.line("back_0_l16", (-15, 0), (-15, -3.2)); model.extrude("back_end",
+    "back_0_sk", distance=1.5, op="join", body="hdmi"); model.plane("mid_plane", on="YZ", offset=1.5); with model.sketch("mid2_0_sk",
+    on="mid_plane") as s:; s.line("mid2_0_l1", (-15, 5.38), (-15, 0)); s.arc("mid2_0_a2", (-14.2, 5.38), 0.8, 90, 180); s.line("mid2_0_l3",
+    (-0.8, 6.18), (-14.2, 6.18)); s.arc("mid2_0_a4", (-0.8, 5.38), 0.8, 0, 90); s.line("mid2_0_l5", (0, 0), (0, 5.38)); s.line("mid2_0_l6",
+    (0, -3.2), (0, 0)); s.line("mid2_0_l7", (-0.5, -3.2), (0, -3.2)); s.line("mid2_0_l8", (-0.5, 0), (-0.5, -3.2)); s.line("mid2_0_l9",
+    (-14.5, 0), (-0.5, 0)); s.line("mid2_0_l10", (-14.5, -3.2), (-14.5, 0)); s.line("mid2_0_l11", (-15, -3.2), (-14.5, -3.2));
+    s.line("mid2_0_l12", (-15, 0), (-15, -3.2)); model.extrude("mid_end", "mid2_0_sk", distance=0.5, op="join", body="hdmi");
+    model.box("front_leg_left", 1, 0.5, 5.4309401077, at=(7.06, -15, -3.2), centered=False, op="join", body="hdmi"); model.box("front_leg_right",
+    1, 0.5, 5.4309401077, at=(7.06, -0.5, -3.2), centered=False, op="join", body="hdmi"). Use exactly these numbers; no other
+    features. Volume should be 461.7300 mm3, 3 solids, with 4 CYLINDER and 28 PLANE faces; read them from the build.'
+- prompt: 'Add the front shell from X 5.15 to 12.15, joined to hdmi: on a construction plane from "YZ" at offset 5.15, the
+    outer shell outline (angled lower corners with radius 0.4 rounds, top corners radius 0.8) as lines and arcs, extruded
+    7 with op="join", body="hdmi"; then the plug cavity: the inner outline as lines and arcs, extruded 7 with op="cut", body="hdmi":
+    model.plane("front_plane", on="YZ", offset=5.15); with model.sketch("front_0_sk", on="front_plane") as s:; s.line("front_0_l1",
+    (-15, 5.38), (-15, 2.2309401077)); s.arc("front_0_a2", (-14.2, 5.38), 0.8, 90, 180); s.line("front_0_l3", (-0.8, 6.18),
+    (-14.2, 6.18)); s.arc("front_0_a4", (-0.8, 5.38), 0.8, 0, 90); s.line("front_0_l5", (0, 2.2309401077), (0, 5.38)); s.arc("front_0_a6",
+    (-0.4, 2.2309401077), 0.4, -60, 0); s.line("front_0_l7", (-1.1751288694, 1.3215390309), (-0.2, 1.8845299462)); s.arc("front_0_a8",
+    (-0.9751288694, 0.9751288694), 0.4, 120.0000000001, 149.9999999999); s.line("front_0_l9", (-1.54966679, 0.78), (-1.3215390309,
+    1.1751288694)); s.arc("front_0_a10", (-1.8960769515, 0.98), 0.4, -90, -30); s.line("front_0_l11", (-13.1039230484, 0.58),
+    (-1.8960769515, 0.58)); s.arc("front_0_a12", (-13.1039230484, 0.98), 0.4, -149.9999999997, -90); s.line("front_0_l13",
+    (-13.6784609691, 1.1751288694), (-13.45033321, 0.78)); s.arc("front_0_a14", (-14.0248711306, 0.9751288694), 0.4, 30.0000000003,
+    59.9999999999); s.line("front_0_l15", (-14.8, 1.8845299462), (-13.8248711306, 1.3215390309)); s.arc("front_0_a16", (-14.6,
+    2.2309401077), 0.4, 180, 240); with model.sketch("front_1_sk", on="front_plane") as s:; s.line("front_1_l1", (-14.5, 2.5196152423),
+    (-14.5, 5.28)); s.arc("front_1_a2", (-14.1, 2.5196152423), 0.4, 180, 240); s.line("front_1_l3", (-13.4588457268, 1.6875644347),
+    (-14.3, 2.1732050808)); s.arc("front_1_a4", (-13.6588457268, 1.3411542732), 0.4, 29.9999999996, 60); s.line("front_1_l5",
+    (-13.1616580754, 1.28), (-13.3124355653, 1.5411542732)); s.arc("front_1_a6", (-12.8152479138, 1.48), 0.4, -150.0000000004,
+    -90); s.line("front_1_l7", (-2.1847520861, 1.08), (-12.8152479138, 1.08)); s.arc("front_1_a8", (-2.1847520861, 1.48),
+    0.4, -90, -30); s.line("front_1_l9", (-1.6875644347, 1.5411542732), (-1.8383419246, 1.28)); s.arc("front_1_a10", (-1.3411542732,
+    1.3411542732), 0.4, 120, 150); s.line("front_1_l11", (-0.7, 2.1732050808), (-1.5411542732, 1.6875644347)); s.arc("front_1_a12",
+    (-0.9, 2.5196152423), 0.4, -60, 0); s.line("front_1_l13", (-0.5, 5.28), (-0.5, 2.5196152423)); s.arc("front_1_a14", (-0.9,
+    5.28), 0.4, 0, 90); s.line("front_1_l15", (-14.1, 5.68), (-0.9, 5.68)); s.arc("front_1_a16", (-14.1, 5.28), 0.4, 90, 180);
+    model.extrude("front_shell", "front_0_sk", distance=7, op="join", body="hdmi"); model.extrude("plug_cavity", "front_1_sk",
+    distance=7, op="cut", body="hdmi"). Use exactly these numbers; no other features. Volume should be 591.7395 mm3, one solid,
+    with 20 CYLINDER and 39 PLANE faces; read them from the build.'
+- prompt: 'Add the contact tongue from X 5.15 to 10.15, joined to hdmi: on the front_plane, its outline (chamfered lower corners)
+    as one closed polyline, extruded 5 with op="join", body="hdmi". Then add the nineteen contact pads in the bottom recess,
+    each a box 1.5 x 0.28 x 0.1 from X 0, Z 0, joined to hdmi: with model.sketch("mid_0_sk", on="front_plane") as s:; s.line("mid_0_l1",
+    (-12.5, 4.08), (-12.5, 3.58)); s.line("mid_0_l2", (-2.5, 4.08), (-12.5, 4.08)); s.line("mid_0_l3", (-2.5, 3.58), (-2.5,
+    4.08)); s.line("mid_0_l4", (-3, 3.08), (-2.5, 3.58)); s.line("mid_0_l5", (-12, 3.08), (-3, 3.08)); s.line("mid_0_l6",
+    (-12.5, 3.58), (-12, 3.08)); model.extrude("tongue", "mid_0_sk", distance=5, op="join", body="hdmi"); model.box("pad_1",
+    1.5, 0.28, 0.1, at=(0, -12.14, 0), centered=False, op="join", body="hdmi"); model.box("pad_2", 1.5, 0.28, 0.1, at=(0,
+    -11.64, 0), centered=False, op="join", body="hdmi"); model.box("pad_3", 1.5, 0.28, 0.1, at=(0, -11.14, 0), centered=False,
+    op="join", body="hdmi"); model.box("pad_4", 1.5, 0.28, 0.1, at=(0, -10.64, 0), centered=False, op="join", body="hdmi");
+    model.box("pad_5", 1.5, 0.28, 0.1, at=(0, -10.14, 0), centered=False, op="join", body="hdmi"); model.box("pad_6", 1.5,
+    0.28, 0.1, at=(0, -9.64, 0), centered=False, op="join", body="hdmi"); model.box("pad_7", 1.5, 0.28, 0.1, at=(0, -9.14,
+    0), centered=False, op="join", body="hdmi"); model.box("pad_8", 1.5, 0.28, 0.1, at=(0, -8.64, 0), centered=False, op="join",
+    body="hdmi"); model.box("pad_9", 1.5, 0.28, 0.1, at=(0, -8.14, 0), centered=False, op="join", body="hdmi"); model.box("pad_10",
+    1.5, 0.28, 0.1, at=(0, -7.64, 0), centered=False, op="join", body="hdmi"); model.box("pad_11", 1.5, 0.28, 0.1, at=(0,
+    -7.14, 0), centered=False, op="join", body="hdmi"); model.box("pad_12", 1.5, 0.28, 0.1, at=(0, -6.64, 0), centered=False,
+    op="join", body="hdmi"); model.box("pad_13", 1.5, 0.28, 0.1, at=(0, -6.14, 0), centered=False, op="join", body="hdmi");
+    model.box("pad_14", 1.5, 0.28, 0.1, at=(0, -5.64, 0), centered=False, op="join", body="hdmi"); model.box("pad_15", 1.5,
+    0.28, 0.1, at=(0, -5.14, 0), centered=False, op="join", body="hdmi"); model.box("pad_16", 1.5, 0.28, 0.1, at=(0, -4.64,
+    0), centered=False, op="join", body="hdmi"); model.box("pad_17", 1.5, 0.28, 0.1, at=(0, -4.14, 0), centered=False, op="join",
+    body="hdmi"); model.box("pad_18", 1.5, 0.28, 0.1, at=(0, -3.64, 0), centered=False, op="join", body="hdmi"); model.box("pad_19",
+    1.5, 0.28, 0.1, at=(0, -3.14, 0), centered=False, op="join", body="hdmi"). Use exactly these numbers; no other features.
+    Volume should be 641.2875 mm3, one solid, with 20 CYLINDER and 122 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build an HDMI PCB connector as one solid body "hdmi", in world
+    coordinates (mm). Sketches on "YZ" or a plane from "YZ" have sketch x = world Y and sketch y = world Z and extrude toward
+    +X; s.arc takes centre, radius, start angle, end angle in degrees, counter-clockwise, and each line or arc is its own
+    call. First the rear housing from X 2 to 5.15: on a construction plane from "YZ" at offset 2, its outline (top corners
+    radius 0.8, bottom corners radius 0.4) as lines and arcs, extruded 3.15 with op="new", body="hdmi": from steve import
+    Model; model = Model(); model.plane("rear_plane", on="YZ", offset=2); with model.sketch("rear_0_sk", on="rear_plane")
+    as s:; s.line("rear_0_l1", (-15, 5.38), (-15, 0.4)); s.arc("rear_0_a2", (-14.2, 5.38), 0.8, 90, 180); s.line("rear_0_l3",
+    (-0.8, 6.18), (-14.2, 6.18)); s.arc("rear_0_a4", (-0.8, 5.38), 0.8, 0, 90); s.line("rear_0_l5", (0, 0.4), (0, 5.38));
+    s.arc("rear_0_a6", (-0.4, 0.4), 0.4, -90, 0); s.line("rear_0_l7", (-14.6, 0), (-0.4, 0)); s.arc("rear_0_a8", (-14.6, 0.4),
+    0.4, 180, 270); model.extrude("rear_housing", "rear_0_sk", distance=3.15, op="new", body="hdmi") and result = model.result().
+    Use exactly these numbers; no other features. Volume should be 290.9234 mm3, one solid, bounds X 2.0000 to 5.1500, Y -15.0000
+    to 0.0000, Z 0.0000 to 6.1800, with 4 CYLINDER and 6 PLANE faces; read them from the build.'
+  - 'Add the back end from X 0 to 2, joined to hdmi: on "YZ" (offset 0), the outline including the two legs down to Z -3.2
+    and the bottom recess (Y -13.25 to -1.75, up to Z 1.5) as one closed loop of lines and arcs, extruded 1.5 with op="join",
+    body="hdmi"; then from X 1.5 to 2, on a construction plane from "YZ" at offset 1.5, the same outline with the two legs
+    but no recess, extruded 0.5 with op="join", body="hdmi". Then the two front shield legs, boxes 1 x 0.5 x 5.4309401077
+    from X 7.06 to 8.06 and Z -3.2 to 2.2309401077, joined: with model.sketch("back_0_sk", on="YZ") as s:; s.line("back_0_l1",
+    (-15, 5.38), (-15, 0)); s.arc("back_0_a2", (-14.2, 5.38), 0.8, 90, 180); s.line("back_0_l3", (-0.8, 6.18), (-14.2, 6.18));
+    s.arc("back_0_a4", (-0.8, 5.38), 0.8, 0, 90); s.line("back_0_l5", (0, 0), (0, 5.38)); s.line("back_0_l6", (0, -3.2), (0,
+    0)); s.line("back_0_l7", (-0.5, -3.2), (0, -3.2)); s.line("back_0_l8", (-0.5, 0), (-0.5, -3.2)); s.line("back_0_l9", (-1.75,
+    0), (-0.5, 0)); s.line("back_0_l10", (-1.75, 1.5), (-1.75, 0)); s.line("back_0_l11", (-13.25, 1.5), (-1.75, 1.5)); s.line("back_0_l12",
+    (-13.25, 0), (-13.25, 1.5)); s.line("back_0_l13", (-14.5, 0), (-13.25, 0)); s.line("back_0_l14", (-14.5, -3.2), (-14.5,
+    0)); s.line("back_0_l15", (-15, -3.2), (-14.5, -3.2)); s.line("back_0_l16", (-15, 0), (-15, -3.2)); model.extrude("back_end",
+    "back_0_sk", distance=1.5, op="join", body="hdmi"); model.plane("mid_plane", on="YZ", offset=1.5); with model.sketch("mid2_0_sk",
+    on="mid_plane") as s:; s.line("mid2_0_l1", (-15, 5.38), (-15, 0)); s.arc("mid2_0_a2", (-14.2, 5.38), 0.8, 90, 180); s.line("mid2_0_l3",
+    (-0.8, 6.18), (-14.2, 6.18)); s.arc("mid2_0_a4", (-0.8, 5.38), 0.8, 0, 90); s.line("mid2_0_l5", (0, 0), (0, 5.38)); s.line("mid2_0_l6",
+    (0, -3.2), (0, 0)); s.line("mid2_0_l7", (-0.5, -3.2), (0, -3.2)); s.line("mid2_0_l8", (-0.5, 0), (-0.5, -3.2)); s.line("mid2_0_l9",
+    (-14.5, 0), (-0.5, 0)); s.line("mid2_0_l10", (-14.5, -3.2), (-14.5, 0)); s.line("mid2_0_l11", (-15, -3.2), (-14.5, -3.2));
+    s.line("mid2_0_l12", (-15, 0), (-15, -3.2)); model.extrude("mid_end", "mid2_0_sk", distance=0.5, op="join", body="hdmi");
+    model.box("front_leg_left", 1, 0.5, 5.4309401077, at=(7.06, -15, -3.2), centered=False, op="join", body="hdmi"); model.box("front_leg_right",
+    1, 0.5, 5.4309401077, at=(7.06, -0.5, -3.2), centered=False, op="join", body="hdmi"). Use exactly these numbers; no other
+    features. Volume should be 461.7300 mm3, 3 solids, with 4 CYLINDER and 28 PLANE faces; read them from the build.'
+  - 'Add the front shell from X 5.15 to 12.15, joined to hdmi: on a construction plane from "YZ" at offset 5.15, the outer
+    shell outline (angled lower corners with radius 0.4 rounds, top corners radius 0.8) as lines and arcs, extruded 7 with
+    op="join", body="hdmi"; then the plug cavity: the inner outline as lines and arcs, extruded 7 with op="cut", body="hdmi":
+    model.plane("front_plane", on="YZ", offset=5.15); with model.sketch("front_0_sk", on="front_plane") as s:; s.line("front_0_l1",
+    (-15, 5.38), (-15, 2.2309401077)); s.arc("front_0_a2", (-14.2, 5.38), 0.8, 90, 180); s.line("front_0_l3", (-0.8, 6.18),
+    (-14.2, 6.18)); s.arc("front_0_a4", (-0.8, 5.38), 0.8, 0, 90); s.line("front_0_l5", (0, 2.2309401077), (0, 5.38)); s.arc("front_0_a6",
+    (-0.4, 2.2309401077), 0.4, -60, 0); s.line("front_0_l7", (-1.1751288694, 1.3215390309), (-0.2, 1.8845299462)); s.arc("front_0_a8",
+    (-0.9751288694, 0.9751288694), 0.4, 120.0000000001, 149.9999999999); s.line("front_0_l9", (-1.54966679, 0.78), (-1.3215390309,
+    1.1751288694)); s.arc("front_0_a10", (-1.8960769515, 0.98), 0.4, -90, -30); s.line("front_0_l11", (-13.1039230484, 0.58),
+    (-1.8960769515, 0.58)); s.arc("front_0_a12", (-13.1039230484, 0.98), 0.4, -149.9999999997, -90); s.line("front_0_l13",
+    (-13.6784609691, 1.1751288694), (-13.45033321, 0.78)); s.arc("front_0_a14", (-14.0248711306, 0.9751288694), 0.4, 30.0000000003,
+    59.9999999999); s.line("front_0_l15", (-14.8, 1.8845299462), (-13.8248711306, 1.3215390309)); s.arc("front_0_a16", (-14.6,
+    2.2309401077), 0.4, 180, 240); with model.sketch("front_1_sk", on="front_plane") as s:; s.line("front_1_l1", (-14.5, 2.5196152423),
+    (-14.5, 5.28)); s.arc("front_1_a2", (-14.1, 2.5196152423), 0.4, 180, 240); s.line("front_1_l3", (-13.4588457268, 1.6875644347),
+    (-14.3, 2.1732050808)); s.arc("front_1_a4", (-13.6588457268, 1.3411542732), 0.4, 29.9999999996, 60); s.line("front_1_l5",
+    (-13.1616580754, 1.28), (-13.3124355653, 1.5411542732)); s.arc("front_1_a6", (-12.8152479138, 1.48), 0.4, -150.0000000004,
+    -90); s.line("front_1_l7", (-2.1847520861, 1.08), (-12.8152479138, 1.08)); s.arc("front_1_a8", (-2.1847520861, 1.48),
+    0.4, -90, -30); s.line("front_1_l9", (-1.6875644347, 1.5411542732), (-1.8383419246, 1.28)); s.arc("front_1_a10", (-1.3411542732,
+    1.3411542732), 0.4, 120, 150); s.line("front_1_l11", (-0.7, 2.1732050808), (-1.5411542732, 1.6875644347)); s.arc("front_1_a12",
+    (-0.9, 2.5196152423), 0.4, -60, 0); s.line("front_1_l13", (-0.5, 5.28), (-0.5, 2.5196152423)); s.arc("front_1_a14", (-0.9,
+    5.28), 0.4, 0, 90); s.line("front_1_l15", (-14.1, 5.68), (-0.9, 5.68)); s.arc("front_1_a16", (-14.1, 5.28), 0.4, 90, 180);
+    model.extrude("front_shell", "front_0_sk", distance=7, op="join", body="hdmi"); model.extrude("plug_cavity", "front_1_sk",
+    distance=7, op="cut", body="hdmi"). Use exactly these numbers; no other features. Volume should be 591.7395 mm3, one solid,
+    with 20 CYLINDER and 39 PLANE faces; read them from the build.'
+  - 'Add the contact tongue from X 5.15 to 10.15, joined to hdmi: on the front_plane, its outline (chamfered lower corners)
+    as one closed polyline, extruded 5 with op="join", body="hdmi". Then add the nineteen contact pads in the bottom recess,
+    each a box 1.5 x 0.28 x 0.1 from X 0, Z 0, joined to hdmi: with model.sketch("mid_0_sk", on="front_plane") as s:; s.line("mid_0_l1",
+    (-12.5, 4.08), (-12.5, 3.58)); s.line("mid_0_l2", (-2.5, 4.08), (-12.5, 4.08)); s.line("mid_0_l3", (-2.5, 3.58), (-2.5,
+    4.08)); s.line("mid_0_l4", (-3, 3.08), (-2.5, 3.58)); s.line("mid_0_l5", (-12, 3.08), (-3, 3.08)); s.line("mid_0_l6",
+    (-12.5, 3.58), (-12, 3.08)); model.extrude("tongue", "mid_0_sk", distance=5, op="join", body="hdmi"); model.box("pad_1",
+    1.5, 0.28, 0.1, at=(0, -12.14, 0), centered=False, op="join", body="hdmi"); model.box("pad_2", 1.5, 0.28, 0.1, at=(0,
+    -11.64, 0), centered=False, op="join", body="hdmi"); model.box("pad_3", 1.5, 0.28, 0.1, at=(0, -11.14, 0), centered=False,
+    op="join", body="hdmi"); model.box("pad_4", 1.5, 0.28, 0.1, at=(0, -10.64, 0), centered=False, op="join", body="hdmi");
+    model.box("pad_5", 1.5, 0.28, 0.1, at=(0, -10.14, 0), centered=False, op="join", body="hdmi"); model.box("pad_6", 1.5,
+    0.28, 0.1, at=(0, -9.64, 0), centered=False, op="join", body="hdmi"); model.box("pad_7", 1.5, 0.28, 0.1, at=(0, -9.14,
+    0), centered=False, op="join", body="hdmi"); model.box("pad_8", 1.5, 0.28, 0.1, at=(0, -8.64, 0), centered=False, op="join",
+    body="hdmi"); model.box("pad_9", 1.5, 0.28, 0.1, at=(0, -8.14, 0), centered=False, op="join", body="hdmi"); model.box("pad_10",
+    1.5, 0.28, 0.1, at=(0, -7.64, 0), centered=False, op="join", body="hdmi"); model.box("pad_11", 1.5, 0.28, 0.1, at=(0,
+    -7.14, 0), centered=False, op="join", body="hdmi"); model.box("pad_12", 1.5, 0.28, 0.1, at=(0, -6.64, 0), centered=False,
+    op="join", body="hdmi"); model.box("pad_13", 1.5, 0.28, 0.1, at=(0, -6.14, 0), centered=False, op="join", body="hdmi");
+    model.box("pad_14", 1.5, 0.28, 0.1, at=(0, -5.64, 0), centered=False, op="join", body="hdmi"); model.box("pad_15", 1.5,
+    0.28, 0.1, at=(0, -5.14, 0), centered=False, op="join", body="hdmi"); model.box("pad_16", 1.5, 0.28, 0.1, at=(0, -4.64,
+    0), centered=False, op="join", body="hdmi"); model.box("pad_17", 1.5, 0.28, 0.1, at=(0, -4.14, 0), centered=False, op="join",
+    body="hdmi"); model.box("pad_18", 1.5, 0.28, 0.1, at=(0, -3.64, 0), centered=False, op="join", body="hdmi"); model.box("pad_19",
+    1.5, 0.28, 0.1, at=(0, -3.14, 0), centered=False, op="join", body="hdmi"). Use exactly these numbers; no other features.
+    Volume should be 641.2875 mm3, one solid, with 20 CYLINDER and 122 PLANE faces; read them from the build.'

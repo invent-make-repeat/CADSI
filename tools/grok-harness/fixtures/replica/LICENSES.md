@@ -135,6 +135,7 @@ Only the STEP geometry was used; no FCStd or other feature-tree files were opene
 | 127_lcd_4x20_backlight.step (sha256 694a39a66a0d4e9a473c60ff67a9d846ea67d3692acea6373ad99d32b18ea4d9) | Electronics Parts/Displays/LCD/lcd-4x20-backlight.step | obijuan (original upload 2015-01-02; later moved or renamed by BERSERK) | 2026-12-13 |
 | 130_usb_a_dual_stacked_jack.step (sha256 b397da726ad022271128ba41421c5395a8fb4b4a121dc65dc3c2b77518de37e6) | Electronics Parts/Connectors/USB-connectors/USB-2_0-type-A-Dual-Stacked-jack-PCB.step | MrFreez (original upload 2015-02-12; later moved or renamed by hasecilu) | 2026-12-13 |
 | 131_endstop_v1_2_makerbot.step (sha256 f343f68a16a6ffc16fcbd14c0dc947b947bd8cb775310ec1d01259cc2254b312) | Electrical Parts/Endstop/endstop-v1-2-makerbot.step | fran6t (original upload 2015-07-15; later moved or renamed by WladIMirG) | 2026-12-13 |
+| 132_hdmi_connector.step (sha256 5512c3e1ec2d86f55abea813da9b32c28154222aaf10b3b7a96c8f24e8bb0f6b) | Electronics Parts/Connectors/HDMI-connectors/hdmi-connector.step | MrFreez (original upload 2015-02-05; later moved or renamed by WladIMirG, berserkdesign, hasecilu) | 2026-12-14 |
 
 Author = the account that first committed that STEP file to FreeCAD-library (GitHub commit history). Where the part's directory README names a different creator (the cement mixer truck parts, models 67-81: Martijn Cramer), both are credited.
 
