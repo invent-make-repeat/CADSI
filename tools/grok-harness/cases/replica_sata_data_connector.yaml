@@ -1,0 +1,412 @@
+id: replica_sata_data_connector
+title: SATA data PCB connector, 1 solid (housing with four bottom feet and underside recess; seven signal pins and two locating
+  pegs with chamfered tips; plug cavity; contact tongue with seven raised ribs; 45 degree chamfers on the cavity mouth and
+  tongue top, including corner cuts)
+prompt: 'Start a new part and replace the placeholder completely. Build a SATA data PCB connector as one solid body "sata",
+  in world coordinates (mm). First the housing: a box 17 x 6.5 x 8.3 from X -8.5, Y -3.25, Z 0.2, body "sata"; four corner
+  feet, boxes 1 x 0.95 x 0.2 from Z 0, at the four corners (X 7.5..8.5 and -8.5..-7.5, Y 2.3..3.25 and -3.25..-2.3), joined;
+  then the underside recess, a box 10 x 6.5 x 0.8 from X -5, Y -3.25, Z 0.2, cut: from steve import Model; model = Model();
+  model.box("housing", 17, 6.5, 8.3, at=(-8.5, -3.25, 0.2), centered=False, op="new", body="sata"); model.box("foot_1", 1,
+  0.95, 0.2, at=(7.5, -3.25, 0), centered=False, op="join", body="sata"); model.box("foot_2", 1, 0.95, 0.2, at=(7.5, 2.3,
+  0), centered=False, op="join", body="sata"); model.box("foot_3", 1, 0.95, 0.2, at=(-8.5, -3.25, 0), centered=False, op="join",
+  body="sata"); model.box("foot_4", 1, 0.95, 0.2, at=(-8.5, 2.3, 0), centered=False, op="join", body="sata"); model.box("recess",
+  10, 6.5, 0.8, at=(-5, -3.25, 0.2), centered=False, op="cut", body="sata") and result = model.result(). Use exactly these
+  numbers; no other features. Volume should be 865.9100 mm3, one solid, bounds X -8.5000 to 8.5000, Y -3.2500 to 3.2500, Z
+  0.0000 to 8.5000, with 22 PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Electronics Parts/Connectors/SATA-connectors/sata-data.step,
+  author MrFreez (original upload 2015-02-03; later moved or renamed by WladIMirG, berserkdesign, hasecilu); rebuilt from
+  STEP geometry only
+tags:
+- replica
+step_model:
+  path: 134_sata_data_connector.step
+  sha256: 905a21f4af3a6cd1bc99bcb326c8fc3b7169e06d63c5960e0e77b492dcba36e1
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Electronics Parts/Connectors/SATA-connectors/sata-data.step
+  author: MrFreez (original upload 2015-02-03; later moved or renamed by WladIMirG, berserkdesign, hasecilu)
+reference: fixtures/replica/refs/134_sata_data_connector.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a SATA data PCB connector as one solid body "sata",
+    in world coordinates (mm). First the housing: a box 17 x 6.5 x 8.3 from X -8.5, Y -3.25, Z 0.2, body "sata"; four corner
+    feet, boxes 1 x 0.95 x 0.2 from Z 0, at the four corners (X 7.5..8.5 and -8.5..-7.5, Y 2.3..3.25 and -3.25..-2.3), joined;
+    then the underside recess, a box 10 x 6.5 x 0.8 from X -5, Y -3.25, Z 0.2, cut: from steve import Model; model = Model();
+    model.box("housing", 17, 6.5, 8.3, at=(-8.5, -3.25, 0.2), centered=False, op="new", body="sata"); model.box("foot_1",
+    1, 0.95, 0.2, at=(7.5, -3.25, 0), centered=False, op="join", body="sata"); model.box("foot_2", 1, 0.95, 0.2, at=(7.5,
+    2.3, 0), centered=False, op="join", body="sata"); model.box("foot_3", 1, 0.95, 0.2, at=(-8.5, -3.25, 0), centered=False,
+    op="join", body="sata"); model.box("foot_4", 1, 0.95, 0.2, at=(-8.5, 2.3, 0), centered=False, op="join", body="sata");
+    model.box("recess", 10, 6.5, 0.8, at=(-5, -3.25, 0.2), centered=False, op="cut", body="sata") and result = model.result().
+    Use exactly these numbers; no other features. Volume should be 865.9100 mm3, one solid, bounds X -8.5000 to 8.5000, Y
+    -3.2500 to 3.2500, Z 0.0000 to 8.5000, with 22 PLANE faces; read them from the build.'
+- prompt: 'Add the seven signal pins and two locating pegs, joined to sata. Each signal pin: a radius 0.225 cylinder from
+    Z -2.9 to 1 and a 45 degree chamfered tip from Z -3 (radius 0.125) to Z -2.9 (radius 0.225), as a cone. Pin centres (X,
+    Y): (3.81, -0.5), (2.54, 0.5), (1.27, 0.5), (0, -0.5), (-1.27, 0.5), (-2.54, 0.5), (-3.81, -0.5). Each peg: a radius 0.575
+    cylinder from Z -2.7 to 0.2 and a tip cone from Z -3 (radius 0.275) to Z -2.7 (radius 0.575). Peg centres: (-6.415, 0.5),
+    (6.415, -0.5): model.cylinder("pin_1", radius=0.225, height=3.9, at=(3.81, -0.5, -2.9), direction=(0, 0, 1), op="join",
+    body="sata"); model.cone("pin_1_tip", radius1=0.125, radius2=0.225, height=0.1, at=(3.81, -0.5, -3), direction=(0, 0,
+    1), op="join", body="sata"); model.cylinder("pin_2", radius=0.225, height=3.9, at=(2.54, 0.5, -2.9), direction=(0, 0,
+    1), op="join", body="sata"); model.cone("pin_2_tip", radius1=0.125, radius2=0.225, height=0.1, at=(2.54, 0.5, -3), direction=(0,
+    0, 1), op="join", body="sata"); model.cylinder("pin_3", radius=0.225, height=3.9, at=(1.27, 0.5, -2.9), direction=(0,
+    0, 1), op="join", body="sata"); model.cone("pin_3_tip", radius1=0.125, radius2=0.225, height=0.1, at=(1.27, 0.5, -3),
+    direction=(0, 0, 1), op="join", body="sata"); model.cylinder("pin_4", radius=0.225, height=3.9, at=(0, -0.5, -2.9), direction=(0,
+    0, 1), op="join", body="sata"); model.cone("pin_4_tip", radius1=0.125, radius2=0.225, height=0.1, at=(0, -0.5, -3), direction=(0,
+    0, 1), op="join", body="sata"); model.cylinder("pin_5", radius=0.225, height=3.9, at=(-1.27, 0.5, -2.9), direction=(0,
+    0, 1), op="join", body="sata"); model.cone("pin_5_tip", radius1=0.125, radius2=0.225, height=0.1, at=(-1.27, 0.5, -3),
+    direction=(0, 0, 1), op="join", body="sata"); model.cylinder("pin_6", radius=0.225, height=3.9, at=(-2.54, 0.5, -2.9),
+    direction=(0, 0, 1), op="join", body="sata"); model.cone("pin_6_tip", radius1=0.125, radius2=0.225, height=0.1, at=(-2.54,
+    0.5, -3), direction=(0, 0, 1), op="join", body="sata"); model.cylinder("pin_7", radius=0.225, height=3.9, at=(-3.81, -0.5,
+    -2.9), direction=(0, 0, 1), op="join", body="sata"); model.cone("pin_7_tip", radius1=0.125, radius2=0.225, height=0.1,
+    at=(-3.81, -0.5, -3), direction=(0, 0, 1), op="join", body="sata"); model.cylinder("peg_1", radius=0.575, height=2.9,
+    at=(-6.415, 0.5, -2.7), direction=(0, 0, 1), op="join", body="sata"); model.cone("peg_1_tip", radius1=0.275, radius2=0.575,
+    height=0.3, at=(-6.415, 0.5, -3), direction=(0, 0, 1), op="join", body="sata"); model.cylinder("peg_2", radius=0.575,
+    height=2.9, at=(6.415, -0.5, -2.7), direction=(0, 0, 1), op="join", body="sata"); model.cone("peg_2_tip", radius1=0.275,
+    radius2=0.575, height=0.3, at=(6.415, -0.5, -3), direction=(0, 0, 1), op="join", body="sata"). Use exactly these numbers;
+    no other features. Volume should be 876.7001 mm3, one solid, with 9 CONE and 9 CYLINDER and 31 PLANE faces; read them
+    from the build.'
+- prompt: 'Cut the plug cavity from Z 3 through the top (Z 8.5): on a construction plane from "XY" at offset 3, the cavity
+    outline (16-edge stepped outline) as one closed loop of lines, extruded 5.5 with op="cut", body="sata": model.plane("cav_plane",
+    on="XY", offset=3); with model.sketch("sat_1_sk", on="cav_plane") as s:; s.line("sat_1_l1", (-5.11, 2.25), (5.75, 2.25));
+    s.line("sat_1_l2", (-5.11, 1.4), (-5.11, 2.25)); s.line("sat_1_l3", (-6.9, 1.4), (-5.11, 1.4)); s.line("sat_1_l4", (-6.9,
+    0.75), (-6.9, 1.4)); s.line("sat_1_l5", (-7.7, 0.75), (-6.9, 0.75)); s.line("sat_1_l6", (-7.7, -1.55), (-7.7, 0.75));
+    s.line("sat_1_l7", (-6.9, -1.55), (-7.7, -1.55)); s.line("sat_1_l8", (-6.9, -2.55), (-6.9, -1.55)); s.line("sat_1_l9",
+    (6.6, -2.55), (-6.9, -2.55)); s.line("sat_1_l10", (6.6, -1.55), (6.6, -2.55)); s.line("sat_1_l11", (7.6, -1.55), (6.6,
+    -1.55)); s.line("sat_1_l12", (7.6, 0.55), (7.6, -1.55)); s.line("sat_1_l13", (6.6, 0.55), (7.6, 0.55)); s.line("sat_1_l14",
+    (6.6, 1.4), (6.6, 0.55)); s.line("sat_1_l15", (5.75, 1.4), (6.6, 1.4)); s.line("sat_1_l16", (5.75, 2.25), (5.75, 1.4));
+    model.extrude("cavity", "sat_1_sk", distance=5.5, op="cut", body="sata"). Use exactly these numbers; no other features.
+    Volume should be 510.9721 mm3, one solid, with 9 CONE and 9 CYLINDER and 48 PLANE faces; read them from the build.'
+- prompt: 'Add the contact tongue from Z 3 to 8.5, joined to sata: on a construction plane from "XY" at offset 3, the tongue
+    outline INCLUDING its seven raised contact ribs (0.05 proud, out to Y -0.45, on the Y -0.4 side) as one closed loop of
+    lines, extruded 5.5. Then trim each rib at its top end: above the rib end, cut the rib back to Y -0.4 with a box from
+    Y -0.46 to -0.4, from the rib end up to Z 8.5. Ribs and ends: X -4.23..-3.39 end 7.75, X -2.96..-2.12 end 7.25, X -1.69..-0.85
+    end 7.25, X -0.42..0.42 end 7.75, X 0.85..1.69 end 7.25, X 2.12..2.96 end 7.25, X 3.39..4.23 end 7.75: model.plane("tongue_plane",
+    on="XY", offset=3); with model.sketch("sat_2_sk", on="tongue_plane") as s:; s.line("sat_2_l1", (4.81, -0.4), (4.81, 0.7));
+    s.line("sat_2_l2", (4.23, -0.4), (4.81, -0.4)); s.line("sat_2_l3", (4.23, -0.45), (4.23, -0.4)); s.line("sat_2_l4", (3.39,
+    -0.45), (4.23, -0.45)); s.line("sat_2_l5", (3.39, -0.4), (3.39, -0.45)); s.line("sat_2_l6", (2.96, -0.4), (3.39, -0.4));
+    s.line("sat_2_l7", (2.96, -0.45), (2.96, -0.4)); s.line("sat_2_l8", (2.12, -0.45), (2.96, -0.45)); s.line("sat_2_l9",
+    (2.12, -0.4), (2.12, -0.45)); s.line("sat_2_l10", (1.69, -0.4), (2.12, -0.4)); s.line("sat_2_l11", (1.69, -0.45), (1.69,
+    -0.4)); s.line("sat_2_l12", (0.85, -0.45), (1.69, -0.45)); s.line("sat_2_l13", (0.85, -0.4), (0.85, -0.45)); s.line("sat_2_l14",
+    (0.42, -0.4), (0.85, -0.4)); s.line("sat_2_l15", (0.42, -0.45), (0.42, -0.4)); s.line("sat_2_l16", (-0.42, -0.45), (0.42,
+    -0.45)); s.line("sat_2_l17", (-0.42, -0.4), (-0.42, -0.45)); s.line("sat_2_l18", (-0.85, -0.4), (-0.42, -0.4)); s.line("sat_2_l19",
+    (-0.85, -0.45), (-0.85, -0.4)); s.line("sat_2_l20", (-1.69, -0.45), (-0.85, -0.45)); s.line("sat_2_l21", (-1.69, -0.4),
+    (-1.69, -0.45)); s.line("sat_2_l22", (-2.12, -0.4), (-1.69, -0.4)); s.line("sat_2_l23", (-2.12, -0.45), (-2.12, -0.4));
+    s.line("sat_2_l24", (-2.96, -0.45), (-2.12, -0.45)); s.line("sat_2_l25", (-2.96, -0.4), (-2.96, -0.45)); s.line("sat_2_l26",
+    (-3.39, -0.4), (-2.96, -0.4)); s.line("sat_2_l27", (-3.39, -0.45), (-3.39, -0.4)); s.line("sat_2_l28", (-4.23, -0.45),
+    (-3.39, -0.45)); s.line("sat_2_l29", (-4.23, -0.4), (-4.23, -0.45)); s.line("sat_2_l30", (-4.5, -0.4), (-4.23, -0.4));
+    s.line("sat_2_l31", (-4.5, -1.55), (-4.5, -0.4)); s.line("sat_2_l32", (-5.6, -1.55), (-4.5, -1.55)); s.line("sat_2_l33",
+    (-5.6, 0.7), (-5.6, -1.55)); s.line("sat_2_l34", (4.81, 0.7), (-5.6, 0.7)); model.extrude("tongue", "sat_2_sk", distance=5.5,
+    op="join", body="sata"); model.box("rib_trim_1", 0.84, 0.06, 0.8, at=(-4.23, -0.46, 7.75), centered=False, op="cut", body="sata");
+    model.box("rib_trim_2", 0.84, 0.06, 1.3, at=(-2.96, -0.46, 7.25), centered=False, op="cut", body="sata"); model.box("rib_trim_3",
+    0.84, 0.06, 1.3, at=(-1.69, -0.46, 7.25), centered=False, op="cut", body="sata"); model.box("rib_trim_4", 0.84, 0.06,
+    0.8, at=(-0.42, -0.46, 7.75), centered=False, op="cut", body="sata"); model.box("rib_trim_5", 0.84, 0.06, 1.3, at=(0.85,
+    -0.46, 7.25), centered=False, op="cut", body="sata"); model.box("rib_trim_6", 0.84, 0.06, 1.3, at=(2.12, -0.46, 7.25),
+    centered=False, op="cut", body="sata"); model.box("rib_trim_7", 0.84, 0.06, 0.8, at=(3.39, -0.46, 7.75), centered=False,
+    op="cut", body="sata"). Use exactly these numbers; no other features. Volume should be 582.2226 mm3, one solid, with 9
+    CONE and 9 CYLINDER and 83 PLANE faces; read them from the build.'
+- prompt: 'Chamfer the cavity mouth 0.5 x 45 degrees from Z 8 to 8.5 (the opening widens by 0.5 on every side at the top)
+    and the tongue top 0.3 x 45 degrees from Z 8.2 to 8.5. Do not use lofts or the chamfer feature. Cut each chamfer as a
+    triangular prism: for edges running along X, the triangle in (Y, Z) on a construction plane from "YZ" (sketch x = world
+    Y, sketch y = world Z), extruded toward +X; for edges running along Y, the triangle in (X, Z) on a construction plane
+    from "XZ" (sketch x = world X, sketch y = world Z), extruded toward -Y. Each prism spans exactly its edge, not extended
+    past its ends. Cavity mouth triangles (edge position, outward side) and tongue triangles are given in the code: model.plane("cavch_1_pl",
+    on="YZ", offset=-5.11); with model.sketch("cavch_1_sk", on="cavch_1_pl") as s:; s.polyline("cavch_1_tri", [(2.25, 8),
+    (2.25, 8.5), (2.75, 8.5)], closed=True); model.extrude("cavch_1", "cavch_1_sk", distance=10.86, op="cut", body="sata");
+    model.plane("cavch_2_pl", on="YZ", offset=-6.9); with model.sketch("cavch_2_sk", on="cavch_2_pl") as s:; s.polyline("cavch_2_tri",
+    [(1.4, 8), (1.4, 8.5), (1.9, 8.5)], closed=True); model.extrude("cavch_2", "cavch_2_sk", distance=1.79, op="cut", body="sata");
+    model.plane("cavch_3_pl", on="YZ", offset=5.75); with model.sketch("cavch_3_sk", on="cavch_3_pl") as s:; s.polyline("cavch_3_tri",
+    [(1.4, 8), (1.4, 8.5), (1.9, 8.5)], closed=True); model.extrude("cavch_3", "cavch_3_sk", distance=0.85, op="cut", body="sata");
+    model.plane("cavch_4_pl", on="YZ", offset=-7.7); with model.sketch("cavch_4_sk", on="cavch_4_pl") as s:; s.polyline("cavch_4_tri",
+    [(0.75, 8), (0.75, 8.5), (1.25, 8.5)], closed=True); model.extrude("cavch_4", "cavch_4_sk", distance=0.8, op="cut", body="sata");
+    model.plane("cavch_5_pl", on="YZ", offset=6.6); with model.sketch("cavch_5_sk", on="cavch_5_pl") as s:; s.polyline("cavch_5_tri",
+    [(0.55, 8), (0.55, 8.5), (1.05, 8.5)], closed=True); model.extrude("cavch_5", "cavch_5_sk", distance=1, op="cut", body="sata");
+    model.plane("cavch_6_pl", on="YZ", offset=-6.9); with model.sketch("cavch_6_sk", on="cavch_6_pl") as s:; s.polyline("cavch_6_tri",
+    [(-2.55, 8), (-2.55, 8.5), (-3.05, 8.5)], closed=True); model.extrude("cavch_6", "cavch_6_sk", distance=13.5, op="cut",
+    body="sata"); model.plane("cavch_7_pl", on="YZ", offset=-7.7); with model.sketch("cavch_7_sk", on="cavch_7_pl") as s:;
+    s.polyline("cavch_7_tri", [(-1.55, 8), (-1.55, 8.5), (-2.05, 8.5)], closed=True); model.extrude("cavch_7", "cavch_7_sk",
+    distance=0.8, op="cut", body="sata"); model.plane("cavch_8_pl", on="YZ", offset=6.6); with model.sketch("cavch_8_sk",
+    on="cavch_8_pl") as s:; s.polyline("cavch_8_tri", [(-1.55, 8), (-1.55, 8.5), (-2.05, 8.5)], closed=True); model.extrude("cavch_8",
+    "cavch_8_sk", distance=1, op="cut", body="sata"); model.plane("cavch_9_pl", on="XZ", offset=-2.25); with model.sketch("cavch_9_sk",
+    on="cavch_9_pl") as s:; s.polyline("cavch_9_tri", [(-5.11, 8), (-5.11, 8.5), (-5.61, 8.5)], closed=True); model.extrude("cavch_9",
+    "cavch_9_sk", distance=0.85, op="cut", body="sata"); model.plane("cavch_10_pl", on="XZ", offset=-2.25); with model.sketch("cavch_10_sk",
+    on="cavch_10_pl") as s:; s.polyline("cavch_10_tri", [(5.75, 8), (5.75, 8.5), (6.25, 8.5)], closed=True); model.extrude("cavch_10",
+    "cavch_10_sk", distance=0.85, op="cut", body="sata"); model.plane("cavch_11_pl", on="XZ", offset=-1.4); with model.sketch("cavch_11_sk",
+    on="cavch_11_pl") as s:; s.polyline("cavch_11_tri", [(-6.9, 8), (-6.9, 8.5), (-7.4, 8.5)], closed=True); model.extrude("cavch_11",
+    "cavch_11_sk", distance=0.65, op="cut", body="sata"); model.plane("cavch_12_pl", on="XZ", offset=-1.4); with model.sketch("cavch_12_sk",
+    on="cavch_12_pl") as s:; s.polyline("cavch_12_tri", [(6.6, 8), (6.6, 8.5), (7.1, 8.5)], closed=True); model.extrude("cavch_12",
+    "cavch_12_sk", distance=0.85, op="cut", body="sata"); model.plane("cavch_13_pl", on="XZ", offset=-0.75); with model.sketch("cavch_13_sk",
+    on="cavch_13_pl") as s:; s.polyline("cavch_13_tri", [(-7.7, 8), (-7.7, 8.5), (-8.2, 8.5)], closed=True); model.extrude("cavch_13",
+    "cavch_13_sk", distance=2.3, op="cut", body="sata"); model.plane("cavch_14_pl", on="XZ", offset=-0.55); with model.sketch("cavch_14_sk",
+    on="cavch_14_pl") as s:; s.polyline("cavch_14_tri", [(7.6, 8), (7.6, 8.5), (8.1, 8.5)], closed=True); model.extrude("cavch_14",
+    "cavch_14_sk", distance=2.1, op="cut", body="sata"); model.plane("cavch_15_pl", on="XZ", offset=1.55); with model.sketch("cavch_15_sk",
+    on="cavch_15_pl") as s:; s.polyline("cavch_15_tri", [(-6.9, 8), (-6.9, 8.5), (-7.4, 8.5)], closed=True); model.extrude("cavch_15",
+    "cavch_15_sk", distance=1, op="cut", body="sata"); model.plane("cavch_16_pl", on="XZ", offset=1.55); with model.sketch("cavch_16_sk",
+    on="cavch_16_pl") as s:; s.polyline("cavch_16_tri", [(6.6, 8), (6.6, 8.5), (7.1, 8.5)], closed=True); model.extrude("cavch_16",
+    "cavch_16_sk", distance=1, op="cut", body="sata"); model.plane("tonch_1_pl", on="YZ", offset=-5.6); with model.sketch("tonch_1_sk",
+    on="tonch_1_pl") as s:; s.polyline("tonch_1_tri", [(0.7, 8.2), (0.7, 8.5), (0.4, 8.5)], closed=True); model.extrude("tonch_1",
+    "tonch_1_sk", distance=10.41, op="cut", body="sata"); model.plane("tonch_2_pl", on="XZ", offset=-0.7); with model.sketch("tonch_2_sk",
+    on="tonch_2_pl") as s:; s.polyline("tonch_2_tri", [(4.81, 8.2), (4.81, 8.5), (4.51, 8.5)], closed=True); model.extrude("tonch_2",
+    "tonch_2_sk", distance=1.1, op="cut", body="sata"); model.plane("tonch_3_pl", on="YZ", offset=-4.5); with model.sketch("tonch_3_sk",
+    on="tonch_3_pl") as s:; s.polyline("tonch_3_tri", [(-0.4, 8.2), (-0.4, 8.5), (-0.1, 8.5)], closed=True); model.extrude("tonch_3",
+    "tonch_3_sk", distance=9.31, op="cut", body="sata"); model.plane("tonch_4_pl", on="XZ", offset=0.4); with model.sketch("tonch_4_sk",
+    on="tonch_4_pl") as s:; s.polyline("tonch_4_tri", [(-4.5, 8.2), (-4.5, 8.5), (-4.8, 8.5)], closed=True); model.extrude("tonch_4",
+    "tonch_4_sk", distance=1.15, op="cut", body="sata"); model.plane("tonch_5_pl", on="YZ", offset=-5.6); with model.sketch("tonch_5_sk",
+    on="tonch_5_pl") as s:; s.polyline("tonch_5_tri", [(-1.55, 8.2), (-1.55, 8.5), (-1.25, 8.5)], closed=True); model.extrude("tonch_5",
+    "tonch_5_sk", distance=1.1, op="cut", body="sata"); model.plane("tonch_6_pl", on="XZ", offset=-0.7); with model.sketch("tonch_6_sk",
+    on="tonch_6_pl") as s:; s.polyline("tonch_6_tri", [(-5.6, 8.2), (-5.6, 8.5), (-5.3, 8.5)], closed=True); model.extrude("tonch_6",
+    "tonch_6_sk", distance=2.25, op="cut", body="sata"); model.plane("cavcor_1_a_pl", on="XZ", offset=2.55); with model.sketch("cavcor_1_a_sk",
+    on="cavcor_1_a_pl") as s:; s.polyline("cavcor_1_a_tri", [(6.6, 8), (6.6, 8.5), (7.1, 8.5)], closed=True); model.extrude("cavcor_1_a",
+    "cavcor_1_a_sk", distance=0.5, op="new", body="cavcor_1_a"); model.plane("cavcor_1_b_pl", on="YZ", offset=6.6); with model.sketch("cavcor_1_b_sk",
+    on="cavcor_1_b_pl") as s:; s.polyline("cavcor_1_b_tri", [(-2.55, 8), (-2.55, 8.5), (-3.05, 8.5)], closed=True); model.extrude("cavcor_1_b",
+    "cavcor_1_b_sk", distance=0.5, op="new", body="cavcor_1_b"); model.combine("cavcor_1", "cavcor_1_a", ["cavcor_1_b"], op="intersect");
+    model.combine("cavcor_1_cut", "sata", ["cavcor_1_a"], op="cut"); model.plane("cavcor_2_a_pl", on="XZ", offset=1.55); with
+    model.sketch("cavcor_2_a_sk", on="cavcor_2_a_pl") as s:; s.polyline("cavcor_2_a_tri", [(7.6, 8), (7.6, 8.5), (8.1, 8.5)],
+    closed=True); model.extrude("cavcor_2_a", "cavcor_2_a_sk", distance=0.5, op="new", body="cavcor_2_a"); model.plane("cavcor_2_b_pl",
+    on="YZ", offset=7.6); with model.sketch("cavcor_2_b_sk", on="cavcor_2_b_pl") as s:; s.polyline("cavcor_2_b_tri", [(-1.55,
+    8), (-1.55, 8.5), (-2.05, 8.5)], closed=True); model.extrude("cavcor_2_b", "cavcor_2_b_sk", distance=0.5, op="new", body="cavcor_2_b");
+    model.combine("cavcor_2", "cavcor_2_a", ["cavcor_2_b"], op="intersect"); model.combine("cavcor_2_cut", "sata", ["cavcor_2_a"],
+    op="cut"); model.plane("cavcor_3_a_pl", on="XZ", offset=-1.05); with model.sketch("cavcor_3_a_sk", on="cavcor_3_a_pl")
+    as s:; s.polyline("cavcor_3_a_tri", [(7.6, 8), (7.6, 8.5), (8.1, 8.5)], closed=True); model.extrude("cavcor_3_a", "cavcor_3_a_sk",
+    distance=0.5, op="new", body="cavcor_3_a"); model.plane("cavcor_3_b_pl", on="YZ", offset=7.6); with model.sketch("cavcor_3_b_sk",
+    on="cavcor_3_b_pl") as s:; s.polyline("cavcor_3_b_tri", [(0.55, 8), (0.55, 8.5), (1.05, 8.5)], closed=True); model.extrude("cavcor_3_b",
+    "cavcor_3_b_sk", distance=0.5, op="new", body="cavcor_3_b"); model.combine("cavcor_3", "cavcor_3_a", ["cavcor_3_b"], op="intersect");
+    model.combine("cavcor_3_cut", "sata", ["cavcor_3_a"], op="cut"); model.plane("cavcor_4_a_pl", on="XZ", offset=-1.9); with
+    model.sketch("cavcor_4_a_sk", on="cavcor_4_a_pl") as s:; s.polyline("cavcor_4_a_tri", [(6.6, 8), (6.6, 8.5), (7.1, 8.5)],
+    closed=True); model.extrude("cavcor_4_a", "cavcor_4_a_sk", distance=0.5, op="new", body="cavcor_4_a"); model.plane("cavcor_4_b_pl",
+    on="YZ", offset=6.6); with model.sketch("cavcor_4_b_sk", on="cavcor_4_b_pl") as s:; s.polyline("cavcor_4_b_tri", [(1.4,
+    8), (1.4, 8.5), (1.9, 8.5)], closed=True); model.extrude("cavcor_4_b", "cavcor_4_b_sk", distance=0.5, op="new", body="cavcor_4_b");
+    model.combine("cavcor_4", "cavcor_4_a", ["cavcor_4_b"], op="intersect"); model.combine("cavcor_4_cut", "sata", ["cavcor_4_a"],
+    op="cut"); model.plane("cavcor_5_a_pl", on="XZ", offset=-2.75); with model.sketch("cavcor_5_a_sk", on="cavcor_5_a_pl")
+    as s:; s.polyline("cavcor_5_a_tri", [(5.75, 8), (5.75, 8.5), (6.25, 8.5)], closed=True); model.extrude("cavcor_5_a", "cavcor_5_a_sk",
+    distance=0.5, op="new", body="cavcor_5_a"); model.plane("cavcor_5_b_pl", on="YZ", offset=5.75); with model.sketch("cavcor_5_b_sk",
+    on="cavcor_5_b_pl") as s:; s.polyline("cavcor_5_b_tri", [(2.25, 8), (2.25, 8.5), (2.75, 8.5)], closed=True); model.extrude("cavcor_5_b",
+    "cavcor_5_b_sk", distance=0.5, op="new", body="cavcor_5_b"); model.combine("cavcor_5", "cavcor_5_a", ["cavcor_5_b"], op="intersect");
+    model.combine("cavcor_5_cut", "sata", ["cavcor_5_a"], op="cut"); model.plane("cavcor_6_a_pl", on="XZ", offset=-2.75);
+    with model.sketch("cavcor_6_a_sk", on="cavcor_6_a_pl") as s:; s.polyline("cavcor_6_a_tri", [(-5.11, 8), (-5.11, 8.5),
+    (-5.61, 8.5)], closed=True); model.extrude("cavcor_6_a", "cavcor_6_a_sk", distance=0.5, op="new", body="cavcor_6_a");
+    model.plane("cavcor_6_b_pl", on="YZ", offset=-5.61); with model.sketch("cavcor_6_b_sk", on="cavcor_6_b_pl") as s:; s.polyline("cavcor_6_b_tri",
+    [(2.25, 8), (2.25, 8.5), (2.75, 8.5)], closed=True); model.extrude("cavcor_6_b", "cavcor_6_b_sk", distance=0.5, op="new",
+    body="cavcor_6_b"); model.combine("cavcor_6", "cavcor_6_a", ["cavcor_6_b"], op="intersect"); model.combine("cavcor_6_cut",
+    "sata", ["cavcor_6_a"], op="cut"); model.plane("cavcor_7_a_pl", on="XZ", offset=-1.9); with model.sketch("cavcor_7_a_sk",
+    on="cavcor_7_a_pl") as s:; s.polyline("cavcor_7_a_tri", [(-6.9, 8), (-6.9, 8.5), (-7.4, 8.5)], closed=True); model.extrude("cavcor_7_a",
+    "cavcor_7_a_sk", distance=0.5, op="new", body="cavcor_7_a"); model.plane("cavcor_7_b_pl", on="YZ", offset=-7.4); with
+    model.sketch("cavcor_7_b_sk", on="cavcor_7_b_pl") as s:; s.polyline("cavcor_7_b_tri", [(1.4, 8), (1.4, 8.5), (1.9, 8.5)],
+    closed=True); model.extrude("cavcor_7_b", "cavcor_7_b_sk", distance=0.5, op="new", body="cavcor_7_b"); model.combine("cavcor_7",
+    "cavcor_7_a", ["cavcor_7_b"], op="intersect"); model.combine("cavcor_7_cut", "sata", ["cavcor_7_a"], op="cut"); model.plane("cavcor_8_a_pl",
+    on="XZ", offset=-1.25); with model.sketch("cavcor_8_a_sk", on="cavcor_8_a_pl") as s:; s.polyline("cavcor_8_a_tri", [(-7.7,
+    8), (-7.7, 8.5), (-8.2, 8.5)], closed=True); model.extrude("cavcor_8_a", "cavcor_8_a_sk", distance=0.5, op="new", body="cavcor_8_a");
+    model.plane("cavcor_8_b_pl", on="YZ", offset=-8.2); with model.sketch("cavcor_8_b_sk", on="cavcor_8_b_pl") as s:; s.polyline("cavcor_8_b_tri",
+    [(0.75, 8), (0.75, 8.5), (1.25, 8.5)], closed=True); model.extrude("cavcor_8_b", "cavcor_8_b_sk", distance=0.5, op="new",
+    body="cavcor_8_b"); model.combine("cavcor_8", "cavcor_8_a", ["cavcor_8_b"], op="intersect"); model.combine("cavcor_8_cut",
+    "sata", ["cavcor_8_a"], op="cut"); model.plane("cavcor_9_a_pl", on="XZ", offset=1.55); with model.sketch("cavcor_9_a_sk",
+    on="cavcor_9_a_pl") as s:; s.polyline("cavcor_9_a_tri", [(-7.7, 8), (-7.7, 8.5), (-8.2, 8.5)], closed=True); model.extrude("cavcor_9_a",
+    "cavcor_9_a_sk", distance=0.5, op="new", body="cavcor_9_a"); model.plane("cavcor_9_b_pl", on="YZ", offset=-8.2); with
+    model.sketch("cavcor_9_b_sk", on="cavcor_9_b_pl") as s:; s.polyline("cavcor_9_b_tri", [(-1.55, 8), (-1.55, 8.5), (-2.05,
+    8.5)], closed=True); model.extrude("cavcor_9_b", "cavcor_9_b_sk", distance=0.5, op="new", body="cavcor_9_b"); model.combine("cavcor_9",
+    "cavcor_9_a", ["cavcor_9_b"], op="intersect"); model.combine("cavcor_9_cut", "sata", ["cavcor_9_a"], op="cut"); model.plane("cavcor_10_a_pl",
+    on="XZ", offset=2.55); with model.sketch("cavcor_10_a_sk", on="cavcor_10_a_pl") as s:; s.polyline("cavcor_10_a_tri", [(-6.9,
+    8), (-6.9, 8.5), (-7.4, 8.5)], closed=True); model.extrude("cavcor_10_a", "cavcor_10_a_sk", distance=0.5, op="new", body="cavcor_10_a");
+    model.plane("cavcor_10_b_pl", on="YZ", offset=-7.4); with model.sketch("cavcor_10_b_sk", on="cavcor_10_b_pl") as s:; s.polyline("cavcor_10_b_tri",
+    [(-2.55, 8), (-2.55, 8.5), (-3.05, 8.5)], closed=True); model.extrude("cavcor_10_b", "cavcor_10_b_sk", distance=0.5, op="new",
+    body="cavcor_10_b"); model.combine("cavcor_10", "cavcor_10_a", ["cavcor_10_b"], op="intersect"); model.combine("cavcor_10_cut",
+    "sata", ["cavcor_10_a"], op="cut"); model.plane("toncor_pl", on="XZ", offset=0.1); with model.sketch("toncor_sk", on="toncor_pl")
+    as s:; s.polyline("toncor_tri", [(-4.5, 8.2), (-4.5, 8.5), (-4.8, 8.5)], closed=True); model.extrude("toncor_a", "toncor_sk",
+    distance=0.5, op="new", body="toncor_a"); model.plane("toncor_b_pl", on="YZ", offset=-4.8); with model.sketch("toncor_b_sk",
+    on="toncor_b_pl") as s:; s.polyline("toncor_b_tri", [(-0.4, 8.2), (-0.4, 8.5), (-0.1, 8.5)], closed=True); model.extrude("toncor_b",
+    "toncor_b_sk", distance=0.3, op="new", body="toncor_b"); model.combine("toncor", "toncor_a", ["toncor_b"], op="intersect");
+    model.combine("toncor_cut", "sata", ["toncor_a"], op="cut"). Use exactly these numbers; no other features. Volume should
+    be 575.9275 mm3, one solid, with 9 CONE and 9 CYLINDER and 105 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a SATA data PCB connector as one solid body "sata", in
+    world coordinates (mm). First the housing: a box 17 x 6.5 x 8.3 from X -8.5, Y -3.25, Z 0.2, body "sata"; four corner
+    feet, boxes 1 x 0.95 x 0.2 from Z 0, at the four corners (X 7.5..8.5 and -8.5..-7.5, Y 2.3..3.25 and -3.25..-2.3), joined;
+    then the underside recess, a box 10 x 6.5 x 0.8 from X -5, Y -3.25, Z 0.2, cut: from steve import Model; model = Model();
+    model.box("housing", 17, 6.5, 8.3, at=(-8.5, -3.25, 0.2), centered=False, op="new", body="sata"); model.box("foot_1",
+    1, 0.95, 0.2, at=(7.5, -3.25, 0), centered=False, op="join", body="sata"); model.box("foot_2", 1, 0.95, 0.2, at=(7.5,
+    2.3, 0), centered=False, op="join", body="sata"); model.box("foot_3", 1, 0.95, 0.2, at=(-8.5, -3.25, 0), centered=False,
+    op="join", body="sata"); model.box("foot_4", 1, 0.95, 0.2, at=(-8.5, 2.3, 0), centered=False, op="join", body="sata");
+    model.box("recess", 10, 6.5, 0.8, at=(-5, -3.25, 0.2), centered=False, op="cut", body="sata") and result = model.result().
+    Use exactly these numbers; no other features. Volume should be 865.9100 mm3, one solid, bounds X -8.5000 to 8.5000, Y
+    -3.2500 to 3.2500, Z 0.0000 to 8.5000, with 22 PLANE faces; read them from the build.'
+  - 'Add the seven signal pins and two locating pegs, joined to sata. Each signal pin: a radius 0.225 cylinder from Z -2.9
+    to 1 and a 45 degree chamfered tip from Z -3 (radius 0.125) to Z -2.9 (radius 0.225), as a cone. Pin centres (X, Y): (3.81,
+    -0.5), (2.54, 0.5), (1.27, 0.5), (0, -0.5), (-1.27, 0.5), (-2.54, 0.5), (-3.81, -0.5). Each peg: a radius 0.575 cylinder
+    from Z -2.7 to 0.2 and a tip cone from Z -3 (radius 0.275) to Z -2.7 (radius 0.575). Peg centres: (-6.415, 0.5), (6.415,
+    -0.5): model.cylinder("pin_1", radius=0.225, height=3.9, at=(3.81, -0.5, -2.9), direction=(0, 0, 1), op="join", body="sata");
+    model.cone("pin_1_tip", radius1=0.125, radius2=0.225, height=0.1, at=(3.81, -0.5, -3), direction=(0, 0, 1), op="join",
+    body="sata"); model.cylinder("pin_2", radius=0.225, height=3.9, at=(2.54, 0.5, -2.9), direction=(0, 0, 1), op="join",
+    body="sata"); model.cone("pin_2_tip", radius1=0.125, radius2=0.225, height=0.1, at=(2.54, 0.5, -3), direction=(0, 0, 1),
+    op="join", body="sata"); model.cylinder("pin_3", radius=0.225, height=3.9, at=(1.27, 0.5, -2.9), direction=(0, 0, 1),
+    op="join", body="sata"); model.cone("pin_3_tip", radius1=0.125, radius2=0.225, height=0.1, at=(1.27, 0.5, -3), direction=(0,
+    0, 1), op="join", body="sata"); model.cylinder("pin_4", radius=0.225, height=3.9, at=(0, -0.5, -2.9), direction=(0, 0,
+    1), op="join", body="sata"); model.cone("pin_4_tip", radius1=0.125, radius2=0.225, height=0.1, at=(0, -0.5, -3), direction=(0,
+    0, 1), op="join", body="sata"); model.cylinder("pin_5", radius=0.225, height=3.9, at=(-1.27, 0.5, -2.9), direction=(0,
+    0, 1), op="join", body="sata"); model.cone("pin_5_tip", radius1=0.125, radius2=0.225, height=0.1, at=(-1.27, 0.5, -3),
+    direction=(0, 0, 1), op="join", body="sata"); model.cylinder("pin_6", radius=0.225, height=3.9, at=(-2.54, 0.5, -2.9),
+    direction=(0, 0, 1), op="join", body="sata"); model.cone("pin_6_tip", radius1=0.125, radius2=0.225, height=0.1, at=(-2.54,
+    0.5, -3), direction=(0, 0, 1), op="join", body="sata"); model.cylinder("pin_7", radius=0.225, height=3.9, at=(-3.81, -0.5,
+    -2.9), direction=(0, 0, 1), op="join", body="sata"); model.cone("pin_7_tip", radius1=0.125, radius2=0.225, height=0.1,
+    at=(-3.81, -0.5, -3), direction=(0, 0, 1), op="join", body="sata"); model.cylinder("peg_1", radius=0.575, height=2.9,
+    at=(-6.415, 0.5, -2.7), direction=(0, 0, 1), op="join", body="sata"); model.cone("peg_1_tip", radius1=0.275, radius2=0.575,
+    height=0.3, at=(-6.415, 0.5, -3), direction=(0, 0, 1), op="join", body="sata"); model.cylinder("peg_2", radius=0.575,
+    height=2.9, at=(6.415, -0.5, -2.7), direction=(0, 0, 1), op="join", body="sata"); model.cone("peg_2_tip", radius1=0.275,
+    radius2=0.575, height=0.3, at=(6.415, -0.5, -3), direction=(0, 0, 1), op="join", body="sata"). Use exactly these numbers;
+    no other features. Volume should be 876.7001 mm3, one solid, with 9 CONE and 9 CYLINDER and 31 PLANE faces; read them
+    from the build.'
+  - 'Cut the plug cavity from Z 3 through the top (Z 8.5): on a construction plane from "XY" at offset 3, the cavity outline
+    (16-edge stepped outline) as one closed loop of lines, extruded 5.5 with op="cut", body="sata": model.plane("cav_plane",
+    on="XY", offset=3); with model.sketch("sat_1_sk", on="cav_plane") as s:; s.line("sat_1_l1", (-5.11, 2.25), (5.75, 2.25));
+    s.line("sat_1_l2", (-5.11, 1.4), (-5.11, 2.25)); s.line("sat_1_l3", (-6.9, 1.4), (-5.11, 1.4)); s.line("sat_1_l4", (-6.9,
+    0.75), (-6.9, 1.4)); s.line("sat_1_l5", (-7.7, 0.75), (-6.9, 0.75)); s.line("sat_1_l6", (-7.7, -1.55), (-7.7, 0.75));
+    s.line("sat_1_l7", (-6.9, -1.55), (-7.7, -1.55)); s.line("sat_1_l8", (-6.9, -2.55), (-6.9, -1.55)); s.line("sat_1_l9",
+    (6.6, -2.55), (-6.9, -2.55)); s.line("sat_1_l10", (6.6, -1.55), (6.6, -2.55)); s.line("sat_1_l11", (7.6, -1.55), (6.6,
+    -1.55)); s.line("sat_1_l12", (7.6, 0.55), (7.6, -1.55)); s.line("sat_1_l13", (6.6, 0.55), (7.6, 0.55)); s.line("sat_1_l14",
+    (6.6, 1.4), (6.6, 0.55)); s.line("sat_1_l15", (5.75, 1.4), (6.6, 1.4)); s.line("sat_1_l16", (5.75, 2.25), (5.75, 1.4));
+    model.extrude("cavity", "sat_1_sk", distance=5.5, op="cut", body="sata"). Use exactly these numbers; no other features.
+    Volume should be 510.9721 mm3, one solid, with 9 CONE and 9 CYLINDER and 48 PLANE faces; read them from the build.'
+  - 'Add the contact tongue from Z 3 to 8.5, joined to sata: on a construction plane from "XY" at offset 3, the tongue outline
+    INCLUDING its seven raised contact ribs (0.05 proud, out to Y -0.45, on the Y -0.4 side) as one closed loop of lines,
+    extruded 5.5. Then trim each rib at its top end: above the rib end, cut the rib back to Y -0.4 with a box from Y -0.46
+    to -0.4, from the rib end up to Z 8.5. Ribs and ends: X -4.23..-3.39 end 7.75, X -2.96..-2.12 end 7.25, X -1.69..-0.85
+    end 7.25, X -0.42..0.42 end 7.75, X 0.85..1.69 end 7.25, X 2.12..2.96 end 7.25, X 3.39..4.23 end 7.75: model.plane("tongue_plane",
+    on="XY", offset=3); with model.sketch("sat_2_sk", on="tongue_plane") as s:; s.line("sat_2_l1", (4.81, -0.4), (4.81, 0.7));
+    s.line("sat_2_l2", (4.23, -0.4), (4.81, -0.4)); s.line("sat_2_l3", (4.23, -0.45), (4.23, -0.4)); s.line("sat_2_l4", (3.39,
+    -0.45), (4.23, -0.45)); s.line("sat_2_l5", (3.39, -0.4), (3.39, -0.45)); s.line("sat_2_l6", (2.96, -0.4), (3.39, -0.4));
+    s.line("sat_2_l7", (2.96, -0.45), (2.96, -0.4)); s.line("sat_2_l8", (2.12, -0.45), (2.96, -0.45)); s.line("sat_2_l9",
+    (2.12, -0.4), (2.12, -0.45)); s.line("sat_2_l10", (1.69, -0.4), (2.12, -0.4)); s.line("sat_2_l11", (1.69, -0.45), (1.69,
+    -0.4)); s.line("sat_2_l12", (0.85, -0.45), (1.69, -0.45)); s.line("sat_2_l13", (0.85, -0.4), (0.85, -0.45)); s.line("sat_2_l14",
+    (0.42, -0.4), (0.85, -0.4)); s.line("sat_2_l15", (0.42, -0.45), (0.42, -0.4)); s.line("sat_2_l16", (-0.42, -0.45), (0.42,
+    -0.45)); s.line("sat_2_l17", (-0.42, -0.4), (-0.42, -0.45)); s.line("sat_2_l18", (-0.85, -0.4), (-0.42, -0.4)); s.line("sat_2_l19",
+    (-0.85, -0.45), (-0.85, -0.4)); s.line("sat_2_l20", (-1.69, -0.45), (-0.85, -0.45)); s.line("sat_2_l21", (-1.69, -0.4),
+    (-1.69, -0.45)); s.line("sat_2_l22", (-2.12, -0.4), (-1.69, -0.4)); s.line("sat_2_l23", (-2.12, -0.45), (-2.12, -0.4));
+    s.line("sat_2_l24", (-2.96, -0.45), (-2.12, -0.45)); s.line("sat_2_l25", (-2.96, -0.4), (-2.96, -0.45)); s.line("sat_2_l26",
+    (-3.39, -0.4), (-2.96, -0.4)); s.line("sat_2_l27", (-3.39, -0.45), (-3.39, -0.4)); s.line("sat_2_l28", (-4.23, -0.45),
+    (-3.39, -0.45)); s.line("sat_2_l29", (-4.23, -0.4), (-4.23, -0.45)); s.line("sat_2_l30", (-4.5, -0.4), (-4.23, -0.4));
+    s.line("sat_2_l31", (-4.5, -1.55), (-4.5, -0.4)); s.line("sat_2_l32", (-5.6, -1.55), (-4.5, -1.55)); s.line("sat_2_l33",
+    (-5.6, 0.7), (-5.6, -1.55)); s.line("sat_2_l34", (4.81, 0.7), (-5.6, 0.7)); model.extrude("tongue", "sat_2_sk", distance=5.5,
+    op="join", body="sata"); model.box("rib_trim_1", 0.84, 0.06, 0.8, at=(-4.23, -0.46, 7.75), centered=False, op="cut", body="sata");
+    model.box("rib_trim_2", 0.84, 0.06, 1.3, at=(-2.96, -0.46, 7.25), centered=False, op="cut", body="sata"); model.box("rib_trim_3",
+    0.84, 0.06, 1.3, at=(-1.69, -0.46, 7.25), centered=False, op="cut", body="sata"); model.box("rib_trim_4", 0.84, 0.06,
+    0.8, at=(-0.42, -0.46, 7.75), centered=False, op="cut", body="sata"); model.box("rib_trim_5", 0.84, 0.06, 1.3, at=(0.85,
+    -0.46, 7.25), centered=False, op="cut", body="sata"); model.box("rib_trim_6", 0.84, 0.06, 1.3, at=(2.12, -0.46, 7.25),
+    centered=False, op="cut", body="sata"); model.box("rib_trim_7", 0.84, 0.06, 0.8, at=(3.39, -0.46, 7.75), centered=False,
+    op="cut", body="sata"). Use exactly these numbers; no other features. Volume should be 582.2226 mm3, one solid, with 9
+    CONE and 9 CYLINDER and 83 PLANE faces; read them from the build.'
+  - 'Chamfer the cavity mouth 0.5 x 45 degrees from Z 8 to 8.5 (the opening widens by 0.5 on every side at the top) and the
+    tongue top 0.3 x 45 degrees from Z 8.2 to 8.5. Do not use lofts or the chamfer feature. Cut each chamfer as a triangular
+    prism: for edges running along X, the triangle in (Y, Z) on a construction plane from "YZ" (sketch x = world Y, sketch
+    y = world Z), extruded toward +X; for edges running along Y, the triangle in (X, Z) on a construction plane from "XZ"
+    (sketch x = world X, sketch y = world Z), extruded toward -Y. Each prism spans exactly its edge, not extended past its
+    ends. Cavity mouth triangles (edge position, outward side) and tongue triangles are given in the code: model.plane("cavch_1_pl",
+    on="YZ", offset=-5.11); with model.sketch("cavch_1_sk", on="cavch_1_pl") as s:; s.polyline("cavch_1_tri", [(2.25, 8),
+    (2.25, 8.5), (2.75, 8.5)], closed=True); model.extrude("cavch_1", "cavch_1_sk", distance=10.86, op="cut", body="sata");
+    model.plane("cavch_2_pl", on="YZ", offset=-6.9); with model.sketch("cavch_2_sk", on="cavch_2_pl") as s:; s.polyline("cavch_2_tri",
+    [(1.4, 8), (1.4, 8.5), (1.9, 8.5)], closed=True); model.extrude("cavch_2", "cavch_2_sk", distance=1.79, op="cut", body="sata");
+    model.plane("cavch_3_pl", on="YZ", offset=5.75); with model.sketch("cavch_3_sk", on="cavch_3_pl") as s:; s.polyline("cavch_3_tri",
+    [(1.4, 8), (1.4, 8.5), (1.9, 8.5)], closed=True); model.extrude("cavch_3", "cavch_3_sk", distance=0.85, op="cut", body="sata");
+    model.plane("cavch_4_pl", on="YZ", offset=-7.7); with model.sketch("cavch_4_sk", on="cavch_4_pl") as s:; s.polyline("cavch_4_tri",
+    [(0.75, 8), (0.75, 8.5), (1.25, 8.5)], closed=True); model.extrude("cavch_4", "cavch_4_sk", distance=0.8, op="cut", body="sata");
+    model.plane("cavch_5_pl", on="YZ", offset=6.6); with model.sketch("cavch_5_sk", on="cavch_5_pl") as s:; s.polyline("cavch_5_tri",
+    [(0.55, 8), (0.55, 8.5), (1.05, 8.5)], closed=True); model.extrude("cavch_5", "cavch_5_sk", distance=1, op="cut", body="sata");
+    model.plane("cavch_6_pl", on="YZ", offset=-6.9); with model.sketch("cavch_6_sk", on="cavch_6_pl") as s:; s.polyline("cavch_6_tri",
+    [(-2.55, 8), (-2.55, 8.5), (-3.05, 8.5)], closed=True); model.extrude("cavch_6", "cavch_6_sk", distance=13.5, op="cut",
+    body="sata"); model.plane("cavch_7_pl", on="YZ", offset=-7.7); with model.sketch("cavch_7_sk", on="cavch_7_pl") as s:;
+    s.polyline("cavch_7_tri", [(-1.55, 8), (-1.55, 8.5), (-2.05, 8.5)], closed=True); model.extrude("cavch_7", "cavch_7_sk",
+    distance=0.8, op="cut", body="sata"); model.plane("cavch_8_pl", on="YZ", offset=6.6); with model.sketch("cavch_8_sk",
+    on="cavch_8_pl") as s:; s.polyline("cavch_8_tri", [(-1.55, 8), (-1.55, 8.5), (-2.05, 8.5)], closed=True); model.extrude("cavch_8",
+    "cavch_8_sk", distance=1, op="cut", body="sata"); model.plane("cavch_9_pl", on="XZ", offset=-2.25); with model.sketch("cavch_9_sk",
+    on="cavch_9_pl") as s:; s.polyline("cavch_9_tri", [(-5.11, 8), (-5.11, 8.5), (-5.61, 8.5)], closed=True); model.extrude("cavch_9",
+    "cavch_9_sk", distance=0.85, op="cut", body="sata"); model.plane("cavch_10_pl", on="XZ", offset=-2.25); with model.sketch("cavch_10_sk",
+    on="cavch_10_pl") as s:; s.polyline("cavch_10_tri", [(5.75, 8), (5.75, 8.5), (6.25, 8.5)], closed=True); model.extrude("cavch_10",
+    "cavch_10_sk", distance=0.85, op="cut", body="sata"); model.plane("cavch_11_pl", on="XZ", offset=-1.4); with model.sketch("cavch_11_sk",
+    on="cavch_11_pl") as s:; s.polyline("cavch_11_tri", [(-6.9, 8), (-6.9, 8.5), (-7.4, 8.5)], closed=True); model.extrude("cavch_11",
+    "cavch_11_sk", distance=0.65, op="cut", body="sata"); model.plane("cavch_12_pl", on="XZ", offset=-1.4); with model.sketch("cavch_12_sk",
+    on="cavch_12_pl") as s:; s.polyline("cavch_12_tri", [(6.6, 8), (6.6, 8.5), (7.1, 8.5)], closed=True); model.extrude("cavch_12",
+    "cavch_12_sk", distance=0.85, op="cut", body="sata"); model.plane("cavch_13_pl", on="XZ", offset=-0.75); with model.sketch("cavch_13_sk",
+    on="cavch_13_pl") as s:; s.polyline("cavch_13_tri", [(-7.7, 8), (-7.7, 8.5), (-8.2, 8.5)], closed=True); model.extrude("cavch_13",
+    "cavch_13_sk", distance=2.3, op="cut", body="sata"); model.plane("cavch_14_pl", on="XZ", offset=-0.55); with model.sketch("cavch_14_sk",
+    on="cavch_14_pl") as s:; s.polyline("cavch_14_tri", [(7.6, 8), (7.6, 8.5), (8.1, 8.5)], closed=True); model.extrude("cavch_14",
+    "cavch_14_sk", distance=2.1, op="cut", body="sata"); model.plane("cavch_15_pl", on="XZ", offset=1.55); with model.sketch("cavch_15_sk",
+    on="cavch_15_pl") as s:; s.polyline("cavch_15_tri", [(-6.9, 8), (-6.9, 8.5), (-7.4, 8.5)], closed=True); model.extrude("cavch_15",
+    "cavch_15_sk", distance=1, op="cut", body="sata"); model.plane("cavch_16_pl", on="XZ", offset=1.55); with model.sketch("cavch_16_sk",
+    on="cavch_16_pl") as s:; s.polyline("cavch_16_tri", [(6.6, 8), (6.6, 8.5), (7.1, 8.5)], closed=True); model.extrude("cavch_16",
+    "cavch_16_sk", distance=1, op="cut", body="sata"); model.plane("tonch_1_pl", on="YZ", offset=-5.6); with model.sketch("tonch_1_sk",
+    on="tonch_1_pl") as s:; s.polyline("tonch_1_tri", [(0.7, 8.2), (0.7, 8.5), (0.4, 8.5)], closed=True); model.extrude("tonch_1",
+    "tonch_1_sk", distance=10.41, op="cut", body="sata"); model.plane("tonch_2_pl", on="XZ", offset=-0.7); with model.sketch("tonch_2_sk",
+    on="tonch_2_pl") as s:; s.polyline("tonch_2_tri", [(4.81, 8.2), (4.81, 8.5), (4.51, 8.5)], closed=True); model.extrude("tonch_2",
+    "tonch_2_sk", distance=1.1, op="cut", body="sata"); model.plane("tonch_3_pl", on="YZ", offset=-4.5); with model.sketch("tonch_3_sk",
+    on="tonch_3_pl") as s:; s.polyline("tonch_3_tri", [(-0.4, 8.2), (-0.4, 8.5), (-0.1, 8.5)], closed=True); model.extrude("tonch_3",
+    "tonch_3_sk", distance=9.31, op="cut", body="sata"); model.plane("tonch_4_pl", on="XZ", offset=0.4); with model.sketch("tonch_4_sk",
+    on="tonch_4_pl") as s:; s.polyline("tonch_4_tri", [(-4.5, 8.2), (-4.5, 8.5), (-4.8, 8.5)], closed=True); model.extrude("tonch_4",
+    "tonch_4_sk", distance=1.15, op="cut", body="sata"); model.plane("tonch_5_pl", on="YZ", offset=-5.6); with model.sketch("tonch_5_sk",
+    on="tonch_5_pl") as s:; s.polyline("tonch_5_tri", [(-1.55, 8.2), (-1.55, 8.5), (-1.25, 8.5)], closed=True); model.extrude("tonch_5",
+    "tonch_5_sk", distance=1.1, op="cut", body="sata"); model.plane("tonch_6_pl", on="XZ", offset=-0.7); with model.sketch("tonch_6_sk",
+    on="tonch_6_pl") as s:; s.polyline("tonch_6_tri", [(-5.6, 8.2), (-5.6, 8.5), (-5.3, 8.5)], closed=True); model.extrude("tonch_6",
+    "tonch_6_sk", distance=2.25, op="cut", body="sata"); model.plane("cavcor_1_a_pl", on="XZ", offset=2.55); with model.sketch("cavcor_1_a_sk",
+    on="cavcor_1_a_pl") as s:; s.polyline("cavcor_1_a_tri", [(6.6, 8), (6.6, 8.5), (7.1, 8.5)], closed=True); model.extrude("cavcor_1_a",
+    "cavcor_1_a_sk", distance=0.5, op="new", body="cavcor_1_a"); model.plane("cavcor_1_b_pl", on="YZ", offset=6.6); with model.sketch("cavcor_1_b_sk",
+    on="cavcor_1_b_pl") as s:; s.polyline("cavcor_1_b_tri", [(-2.55, 8), (-2.55, 8.5), (-3.05, 8.5)], closed=True); model.extrude("cavcor_1_b",
+    "cavcor_1_b_sk", distance=0.5, op="new", body="cavcor_1_b"); model.combine("cavcor_1", "cavcor_1_a", ["cavcor_1_b"], op="intersect");
+    model.combine("cavcor_1_cut", "sata", ["cavcor_1_a"], op="cut"); model.plane("cavcor_2_a_pl", on="XZ", offset=1.55); with
+    model.sketch("cavcor_2_a_sk", on="cavcor_2_a_pl") as s:; s.polyline("cavcor_2_a_tri", [(7.6, 8), (7.6, 8.5), (8.1, 8.5)],
+    closed=True); model.extrude("cavcor_2_a", "cavcor_2_a_sk", distance=0.5, op="new", body="cavcor_2_a"); model.plane("cavcor_2_b_pl",
+    on="YZ", offset=7.6); with model.sketch("cavcor_2_b_sk", on="cavcor_2_b_pl") as s:; s.polyline("cavcor_2_b_tri", [(-1.55,
+    8), (-1.55, 8.5), (-2.05, 8.5)], closed=True); model.extrude("cavcor_2_b", "cavcor_2_b_sk", distance=0.5, op="new", body="cavcor_2_b");
+    model.combine("cavcor_2", "cavcor_2_a", ["cavcor_2_b"], op="intersect"); model.combine("cavcor_2_cut", "sata", ["cavcor_2_a"],
+    op="cut"); model.plane("cavcor_3_a_pl", on="XZ", offset=-1.05); with model.sketch("cavcor_3_a_sk", on="cavcor_3_a_pl")
+    as s:; s.polyline("cavcor_3_a_tri", [(7.6, 8), (7.6, 8.5), (8.1, 8.5)], closed=True); model.extrude("cavcor_3_a", "cavcor_3_a_sk",
+    distance=0.5, op="new", body="cavcor_3_a"); model.plane("cavcor_3_b_pl", on="YZ", offset=7.6); with model.sketch("cavcor_3_b_sk",
+    on="cavcor_3_b_pl") as s:; s.polyline("cavcor_3_b_tri", [(0.55, 8), (0.55, 8.5), (1.05, 8.5)], closed=True); model.extrude("cavcor_3_b",
+    "cavcor_3_b_sk", distance=0.5, op="new", body="cavcor_3_b"); model.combine("cavcor_3", "cavcor_3_a", ["cavcor_3_b"], op="intersect");
+    model.combine("cavcor_3_cut", "sata", ["cavcor_3_a"], op="cut"); model.plane("cavcor_4_a_pl", on="XZ", offset=-1.9); with
+    model.sketch("cavcor_4_a_sk", on="cavcor_4_a_pl") as s:; s.polyline("cavcor_4_a_tri", [(6.6, 8), (6.6, 8.5), (7.1, 8.5)],
+    closed=True); model.extrude("cavcor_4_a", "cavcor_4_a_sk", distance=0.5, op="new", body="cavcor_4_a"); model.plane("cavcor_4_b_pl",
+    on="YZ", offset=6.6); with model.sketch("cavcor_4_b_sk", on="cavcor_4_b_pl") as s:; s.polyline("cavcor_4_b_tri", [(1.4,
+    8), (1.4, 8.5), (1.9, 8.5)], closed=True); model.extrude("cavcor_4_b", "cavcor_4_b_sk", distance=0.5, op="new", body="cavcor_4_b");
+    model.combine("cavcor_4", "cavcor_4_a", ["cavcor_4_b"], op="intersect"); model.combine("cavcor_4_cut", "sata", ["cavcor_4_a"],
+    op="cut"); model.plane("cavcor_5_a_pl", on="XZ", offset=-2.75); with model.sketch("cavcor_5_a_sk", on="cavcor_5_a_pl")
+    as s:; s.polyline("cavcor_5_a_tri", [(5.75, 8), (5.75, 8.5), (6.25, 8.5)], closed=True); model.extrude("cavcor_5_a", "cavcor_5_a_sk",
+    distance=0.5, op="new", body="cavcor_5_a"); model.plane("cavcor_5_b_pl", on="YZ", offset=5.75); with model.sketch("cavcor_5_b_sk",
+    on="cavcor_5_b_pl") as s:; s.polyline("cavcor_5_b_tri", [(2.25, 8), (2.25, 8.5), (2.75, 8.5)], closed=True); model.extrude("cavcor_5_b",
+    "cavcor_5_b_sk", distance=0.5, op="new", body="cavcor_5_b"); model.combine("cavcor_5", "cavcor_5_a", ["cavcor_5_b"], op="intersect");
+    model.combine("cavcor_5_cut", "sata", ["cavcor_5_a"], op="cut"); model.plane("cavcor_6_a_pl", on="XZ", offset=-2.75);
+    with model.sketch("cavcor_6_a_sk", on="cavcor_6_a_pl") as s:; s.polyline("cavcor_6_a_tri", [(-5.11, 8), (-5.11, 8.5),
+    (-5.61, 8.5)], closed=True); model.extrude("cavcor_6_a", "cavcor_6_a_sk", distance=0.5, op="new", body="cavcor_6_a");
+    model.plane("cavcor_6_b_pl", on="YZ", offset=-5.61); with model.sketch("cavcor_6_b_sk", on="cavcor_6_b_pl") as s:; s.polyline("cavcor_6_b_tri",
+    [(2.25, 8), (2.25, 8.5), (2.75, 8.5)], closed=True); model.extrude("cavcor_6_b", "cavcor_6_b_sk", distance=0.5, op="new",
+    body="cavcor_6_b"); model.combine("cavcor_6", "cavcor_6_a", ["cavcor_6_b"], op="intersect"); model.combine("cavcor_6_cut",
+    "sata", ["cavcor_6_a"], op="cut"); model.plane("cavcor_7_a_pl", on="XZ", offset=-1.9); with model.sketch("cavcor_7_a_sk",
+    on="cavcor_7_a_pl") as s:; s.polyline("cavcor_7_a_tri", [(-6.9, 8), (-6.9, 8.5), (-7.4, 8.5)], closed=True); model.extrude("cavcor_7_a",
+    "cavcor_7_a_sk", distance=0.5, op="new", body="cavcor_7_a"); model.plane("cavcor_7_b_pl", on="YZ", offset=-7.4); with
+    model.sketch("cavcor_7_b_sk", on="cavcor_7_b_pl") as s:; s.polyline("cavcor_7_b_tri", [(1.4, 8), (1.4, 8.5), (1.9, 8.5)],
+    closed=True); model.extrude("cavcor_7_b", "cavcor_7_b_sk", distance=0.5, op="new", body="cavcor_7_b"); model.combine("cavcor_7",
+    "cavcor_7_a", ["cavcor_7_b"], op="intersect"); model.combine("cavcor_7_cut", "sata", ["cavcor_7_a"], op="cut"); model.plane("cavcor_8_a_pl",
+    on="XZ", offset=-1.25); with model.sketch("cavcor_8_a_sk", on="cavcor_8_a_pl") as s:; s.polyline("cavcor_8_a_tri", [(-7.7,
+    8), (-7.7, 8.5), (-8.2, 8.5)], closed=True); model.extrude("cavcor_8_a", "cavcor_8_a_sk", distance=0.5, op="new", body="cavcor_8_a");
+    model.plane("cavcor_8_b_pl", on="YZ", offset=-8.2); with model.sketch("cavcor_8_b_sk", on="cavcor_8_b_pl") as s:; s.polyline("cavcor_8_b_tri",
+    [(0.75, 8), (0.75, 8.5), (1.25, 8.5)], closed=True); model.extrude("cavcor_8_b", "cavcor_8_b_sk", distance=0.5, op="new",
+    body="cavcor_8_b"); model.combine("cavcor_8", "cavcor_8_a", ["cavcor_8_b"], op="intersect"); model.combine("cavcor_8_cut",
+    "sata", ["cavcor_8_a"], op="cut"); model.plane("cavcor_9_a_pl", on="XZ", offset=1.55); with model.sketch("cavcor_9_a_sk",
+    on="cavcor_9_a_pl") as s:; s.polyline("cavcor_9_a_tri", [(-7.7, 8), (-7.7, 8.5), (-8.2, 8.5)], closed=True); model.extrude("cavcor_9_a",
+    "cavcor_9_a_sk", distance=0.5, op="new", body="cavcor_9_a"); model.plane("cavcor_9_b_pl", on="YZ", offset=-8.2); with
+    model.sketch("cavcor_9_b_sk", on="cavcor_9_b_pl") as s:; s.polyline("cavcor_9_b_tri", [(-1.55, 8), (-1.55, 8.5), (-2.05,
+    8.5)], closed=True); model.extrude("cavcor_9_b", "cavcor_9_b_sk", distance=0.5, op="new", body="cavcor_9_b"); model.combine("cavcor_9",
+    "cavcor_9_a", ["cavcor_9_b"], op="intersect"); model.combine("cavcor_9_cut", "sata", ["cavcor_9_a"], op="cut"); model.plane("cavcor_10_a_pl",
+    on="XZ", offset=2.55); with model.sketch("cavcor_10_a_sk", on="cavcor_10_a_pl") as s:; s.polyline("cavcor_10_a_tri", [(-6.9,
+    8), (-6.9, 8.5), (-7.4, 8.5)], closed=True); model.extrude("cavcor_10_a", "cavcor_10_a_sk", distance=0.5, op="new", body="cavcor_10_a");
+    model.plane("cavcor_10_b_pl", on="YZ", offset=-7.4); with model.sketch("cavcor_10_b_sk", on="cavcor_10_b_pl") as s:; s.polyline("cavcor_10_b_tri",
+    [(-2.55, 8), (-2.55, 8.5), (-3.05, 8.5)], closed=True); model.extrude("cavcor_10_b", "cavcor_10_b_sk", distance=0.5, op="new",
+    body="cavcor_10_b"); model.combine("cavcor_10", "cavcor_10_a", ["cavcor_10_b"], op="intersect"); model.combine("cavcor_10_cut",
+    "sata", ["cavcor_10_a"], op="cut"); model.plane("toncor_pl", on="XZ", offset=0.1); with model.sketch("toncor_sk", on="toncor_pl")
+    as s:; s.polyline("toncor_tri", [(-4.5, 8.2), (-4.5, 8.5), (-4.8, 8.5)], closed=True); model.extrude("toncor_a", "toncor_sk",
+    distance=0.5, op="new", body="toncor_a"); model.plane("toncor_b_pl", on="YZ", offset=-4.8); with model.sketch("toncor_b_sk",
+    on="toncor_b_pl") as s:; s.polyline("toncor_b_tri", [(-0.4, 8.2), (-0.4, 8.5), (-0.1, 8.5)], closed=True); model.extrude("toncor_b",
+    "toncor_b_sk", distance=0.3, op="new", body="toncor_b"); model.combine("toncor", "toncor_a", ["toncor_b"], op="intersect");
+    model.combine("toncor_cut", "sata", ["toncor_a"], op="cut"). Use exactly these numbers; no other features. Volume should
+    be 575.9275 mm3, one solid, with 9 CONE and 9 CYLINDER and 105 PLANE faces; read them from the build.'
