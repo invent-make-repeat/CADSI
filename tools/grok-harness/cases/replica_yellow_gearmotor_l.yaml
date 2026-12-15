@@ -1,0 +1,280 @@
+id: replica_yellow_gearmotor_l
+title: Yellow TT gearmotor with L-shaped gearbox, 6 solids (base plate with motor cradle and ring; motor can; motor shaft;
+  end cap with rounded top rim, terminal tab and boss; output shaft with flats; gearbox cover with lug feet)
+prompt: 'Start a new part and replace the placeholder completely. Build a yellow TT gearmotor with L-shaped gearbox as 6 separate
+  solid bodies, in world coordinates (mm); every body is its own op="new" body with the body name given, never combined with
+  another body (a temporary helper body used to shape one of them is fine). s.arc takes centre, radius, start angle, end angle
+  in degrees, counter-clockwise, and each line or arc is its own call. First the base "base" (base plate plus motor cradle,
+  one body): the base plate from Z -7 to 7: on a construction plane from "XY" at offset -7, its 22.5 x 42 outline with four
+  radius 3 corners as lines and arcs, extruded 14 with op="new", body="base"; then cut from base: two radius 1.5 mounting
+  holes at (+-8.25, 30.3), the radius 2.75 output hole at (0, 22.05); join a radius 2 boss from Z -9 to -7 at (0, 11.3). Then
+  the cradle from Z 7 to 12: on a construction plane from "XY" at offset 7, the cradle outline with its two mounting ears
+  (outer radius 11.2 arcs, ears with radius 2.125 rounded ends at Y +-12.075) as lines and arcs, extruded 5 with op="join",
+  body="base"; the cradle ring from Z 12 to 23: on a construction plane from "XY" at offset 12, the ring outline (radius 11.2
+  arcs, flat lines at Y +-8.7, no ears) extruded 11 with op="join", body="base"; cut the motor seat: a stadium (radius 10
+  arcs, flats at Y +-7.5) on the offset 7 plane, extruded 17 with op="cut", body="base"; cut two radius 0.95 holes in the
+  ears at (0, +-12.075) from Z 7 to 12: from steve import Model; model = Model(); model.plane("plate_plane", on="XY", offset=-7);
+  with model.sketch("plate_1_sk", on="plate_plane") as s:; s.arc("plate_1_a1", (-8.25, 30.3), 3, 90, 180); s.line("plate_1_l2",
+  (8.25, 33.3), (-8.25, 33.3)); s.arc("plate_1_a3", (8.25, 30.3), 3, 0, 90); s.line("plate_1_l4", (11.25, -5.7), (11.25, 30.3));
+  s.arc("plate_1_a5", (8.25, -5.7), 3, -90, 0); s.line("plate_1_l6", (-8.25, -8.7), (8.25, -8.7)); s.arc("plate_1_a7", (-8.25,
+  -5.7), 3, 180, 270); s.line("plate_1_l8", (-11.25, 30.3), (-11.25, -5.7)); model.extrude("plate_body", "plate_1_sk", distance=14,
+  op="new", body="base"); model.cylinder("plate_hole_1", radius=1.5, height=15, at=(-8.25, 30.3, -7.5), direction=(0, 0, 1),
+  op="cut", body="base"); model.cylinder("plate_hole_2", radius=1.5, height=15, at=(8.25, 30.3, -7.5), direction=(0, 0, 1),
+  op="cut", body="base"); model.cylinder("plate_output_hole", radius=2.75, height=7, at=(0, 22.05, -7), direction=(0, 0, 1),
+  op="cut", body="base"); model.cylinder("plate_boss", radius=2, height=2, at=(0, 11.3, -9), direction=(0, 0, 1), op="join",
+  body="base"); model.plane("cradle_plane", on="XY", offset=7); with model.sketch("cradle_1_sk", on="cradle_plane") as s:;
+  s.arc("cradle_1_a1", (0, 0), 11.2, 129.032786723, 230.967213277); s.line("cradle_1_l2", (-2.125, 8.7), (-7.0533679898, 8.7));
+  s.line("cradle_1_l3", (-2.125, 12.075), (-2.125, 8.7)); s.arc("cradle_1_a4", (0, 12.075), 2.125, 0, 180); s.line("cradle_1_l5",
+  (2.125, 8.7), (2.125, 12.075)); s.line("cradle_1_l6", (7.0533679898, 8.7), (2.125, 8.7)); s.arc("cradle_1_a7", (0, 0), 11.2,
+  -50.967213277, 50.967213277); s.line("cradle_1_l8", (2.125, -8.7), (7.0533679898, -8.7)); s.line("cradle_1_l9", (2.125,
+  -12.075), (2.125, -8.7)); s.arc("cradle_1_a10", (0, -12.075), 2.125, 180, 360); s.line("cradle_1_l11", (-2.125, -8.7), (-2.125,
+  -12.075)); s.line("cradle_1_l12", (-7.0533679898, -8.7), (-2.125, -8.7)); model.extrude("cradle_body", "cradle_1_sk", distance=5,
+  op="join", body="base"); model.plane("ring_plane", on="XY", offset=12); with model.sketch("ring_1_sk", on="ring_plane")
+  as s:; s.arc("ring_1_a1", (0, 0), 11.2, 129.032786723, 230.967213277); s.line("ring_1_l2", (-3.5, 8.7), (-7.0533679898,
+  8.7)); s.line("ring_1_l3", (3.5, 8.7), (-3.5, 8.7)); s.line("ring_1_l4", (7.0533679898, 8.7), (3.5, 8.7)); s.arc("ring_1_a5",
+  (0, 0), 11.2, -50.967213277, 50.967213277); s.line("ring_1_l6", (3.5, -8.7), (7.0533679898, -8.7)); s.line("ring_1_l7",
+  (-3.5, -8.7), (3.5, -8.7)); s.line("ring_1_l8", (-7.0533679898, -8.7), (-3.5, -8.7)); model.extrude("ring_body", "ring_1_sk",
+  distance=11, op="join", body="base"); with model.sketch("cradle_3_sk", on="cradle_plane") as s:; s.line("cradle_3_l1", (6.6143782777,
+  -7.5), (-6.6143782777, -7.5)); s.arc("cradle_3_a2", (0, 0), 10, -48.5903778907, 48.5903778907); s.line("cradle_3_l3", (-6.6143782777,
+  7.5), (6.6143782777, 7.5)); s.arc("cradle_3_a4", (0, 0), 10, 131.4096221093, 228.5903778907); model.extrude("motor_seat",
+  "cradle_3_sk", distance=17, op="cut", body="base"); model.cylinder("ear_hole_1", radius=0.95, height=5, at=(0, -12.075,
+  7), direction=(0, 0, 1), op="cut", body="base"); model.cylinder("ear_hole_2", radius=0.95, height=5, at=(0, 12.075, 7),
+  direction=(0, 0, 1), op="cut", body="base") and result = model.result(). Use exactly these numbers; no other features. Volume
+  should be 14201.8767 mm3, one solid, bounds X -11.2500 to 11.2500, Y -14.2000 to 33.3000, Z -9.0000 to 23.0000, with 16
+  CYLINDER and 21 PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Electrical Parts/Motors/DC motor/Yellow_gearmotor/L_shape/Yellow_gearmotor_L.step,
+  author hasecilu (original upload 2022-08-03; later Charles Fox); rebuilt from STEP geometry only
+tags:
+- replica
+step_model:
+  path: 133_yellow_gearmotor_l.step
+  sha256: fe7343ace714992975bc9c34d6944295a9d80f0cf627771c5ce108a13d54360c
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Electrical Parts/Motors/DC motor/Yellow_gearmotor/L_shape/Yellow_gearmotor_L.step
+  author: hasecilu (original upload 2022-08-03; later Charles Fox)
+reference: fixtures/replica/refs/133_yellow_gearmotor_l.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a yellow TT gearmotor with L-shaped gearbox as 6
+    separate solid bodies, in world coordinates (mm); every body is its own op="new" body with the body name given, never
+    combined with another body (a temporary helper body used to shape one of them is fine). s.arc takes centre, radius, start
+    angle, end angle in degrees, counter-clockwise, and each line or arc is its own call. First the base "base" (base plate
+    plus motor cradle, one body): the base plate from Z -7 to 7: on a construction plane from "XY" at offset -7, its 22.5
+    x 42 outline with four radius 3 corners as lines and arcs, extruded 14 with op="new", body="base"; then cut from base:
+    two radius 1.5 mounting holes at (+-8.25, 30.3), the radius 2.75 output hole at (0, 22.05); join a radius 2 boss from
+    Z -9 to -7 at (0, 11.3). Then the cradle from Z 7 to 12: on a construction plane from "XY" at offset 7, the cradle outline
+    with its two mounting ears (outer radius 11.2 arcs, ears with radius 2.125 rounded ends at Y +-12.075) as lines and arcs,
+    extruded 5 with op="join", body="base"; the cradle ring from Z 12 to 23: on a construction plane from "XY" at offset 12,
+    the ring outline (radius 11.2 arcs, flat lines at Y +-8.7, no ears) extruded 11 with op="join", body="base"; cut the motor
+    seat: a stadium (radius 10 arcs, flats at Y +-7.5) on the offset 7 plane, extruded 17 with op="cut", body="base"; cut
+    two radius 0.95 holes in the ears at (0, +-12.075) from Z 7 to 12: from steve import Model; model = Model(); model.plane("plate_plane",
+    on="XY", offset=-7); with model.sketch("plate_1_sk", on="plate_plane") as s:; s.arc("plate_1_a1", (-8.25, 30.3), 3, 90,
+    180); s.line("plate_1_l2", (8.25, 33.3), (-8.25, 33.3)); s.arc("plate_1_a3", (8.25, 30.3), 3, 0, 90); s.line("plate_1_l4",
+    (11.25, -5.7), (11.25, 30.3)); s.arc("plate_1_a5", (8.25, -5.7), 3, -90, 0); s.line("plate_1_l6", (-8.25, -8.7), (8.25,
+    -8.7)); s.arc("plate_1_a7", (-8.25, -5.7), 3, 180, 270); s.line("plate_1_l8", (-11.25, 30.3), (-11.25, -5.7)); model.extrude("plate_body",
+    "plate_1_sk", distance=14, op="new", body="base"); model.cylinder("plate_hole_1", radius=1.5, height=15, at=(-8.25, 30.3,
+    -7.5), direction=(0, 0, 1), op="cut", body="base"); model.cylinder("plate_hole_2", radius=1.5, height=15, at=(8.25, 30.3,
+    -7.5), direction=(0, 0, 1), op="cut", body="base"); model.cylinder("plate_output_hole", radius=2.75, height=7, at=(0,
+    22.05, -7), direction=(0, 0, 1), op="cut", body="base"); model.cylinder("plate_boss", radius=2, height=2, at=(0, 11.3,
+    -9), direction=(0, 0, 1), op="join", body="base"); model.plane("cradle_plane", on="XY", offset=7); with model.sketch("cradle_1_sk",
+    on="cradle_plane") as s:; s.arc("cradle_1_a1", (0, 0), 11.2, 129.032786723, 230.967213277); s.line("cradle_1_l2", (-2.125,
+    8.7), (-7.0533679898, 8.7)); s.line("cradle_1_l3", (-2.125, 12.075), (-2.125, 8.7)); s.arc("cradle_1_a4", (0, 12.075),
+    2.125, 0, 180); s.line("cradle_1_l5", (2.125, 8.7), (2.125, 12.075)); s.line("cradle_1_l6", (7.0533679898, 8.7), (2.125,
+    8.7)); s.arc("cradle_1_a7", (0, 0), 11.2, -50.967213277, 50.967213277); s.line("cradle_1_l8", (2.125, -8.7), (7.0533679898,
+    -8.7)); s.line("cradle_1_l9", (2.125, -12.075), (2.125, -8.7)); s.arc("cradle_1_a10", (0, -12.075), 2.125, 180, 360);
+    s.line("cradle_1_l11", (-2.125, -8.7), (-2.125, -12.075)); s.line("cradle_1_l12", (-7.0533679898, -8.7), (-2.125, -8.7));
+    model.extrude("cradle_body", "cradle_1_sk", distance=5, op="join", body="base"); model.plane("ring_plane", on="XY", offset=12);
+    with model.sketch("ring_1_sk", on="ring_plane") as s:; s.arc("ring_1_a1", (0, 0), 11.2, 129.032786723, 230.967213277);
+    s.line("ring_1_l2", (-3.5, 8.7), (-7.0533679898, 8.7)); s.line("ring_1_l3", (3.5, 8.7), (-3.5, 8.7)); s.line("ring_1_l4",
+    (7.0533679898, 8.7), (3.5, 8.7)); s.arc("ring_1_a5", (0, 0), 11.2, -50.967213277, 50.967213277); s.line("ring_1_l6", (3.5,
+    -8.7), (7.0533679898, -8.7)); s.line("ring_1_l7", (-3.5, -8.7), (3.5, -8.7)); s.line("ring_1_l8", (-7.0533679898, -8.7),
+    (-3.5, -8.7)); model.extrude("ring_body", "ring_1_sk", distance=11, op="join", body="base"); with model.sketch("cradle_3_sk",
+    on="cradle_plane") as s:; s.line("cradle_3_l1", (6.6143782777, -7.5), (-6.6143782777, -7.5)); s.arc("cradle_3_a2", (0,
+    0), 10, -48.5903778907, 48.5903778907); s.line("cradle_3_l3", (-6.6143782777, 7.5), (6.6143782777, 7.5)); s.arc("cradle_3_a4",
+    (0, 0), 10, 131.4096221093, 228.5903778907); model.extrude("motor_seat", "cradle_3_sk", distance=17, op="cut", body="base");
+    model.cylinder("ear_hole_1", radius=0.95, height=5, at=(0, -12.075, 7), direction=(0, 0, 1), op="cut", body="base"); model.cylinder("ear_hole_2",
+    radius=0.95, height=5, at=(0, 12.075, 7), direction=(0, 0, 1), op="cut", body="base") and result = model.result(). Use
+    exactly these numbers; no other features. Volume should be 14201.8767 mm3, one solid, bounds X -11.2500 to 11.2500, Y
+    -14.2000 to 33.3000, Z -9.0000 to 23.0000, with 16 CYLINDER and 21 PLANE faces; read them from the build.'
+- prompt: 'Add the motor can "motor" from Z 12 to 32: on a construction plane from "XY" at offset 12, the stadium outline
+    (radius 10 arcs, flats at Y +-7.5) as lines and arcs, extruded 20 with op="new", body="motor"; then the motor shaft "shaft",
+    a radius 1 cylinder from Z 2 to 40, its own body: model.plane("motor_plane", on="XY", offset=12); with model.sketch("motor_0_sk",
+    on="motor_plane") as s:; s.line("motor_0_l1", (6.6143782777, -7.5), (-6.6143782777, -7.5)); s.arc("motor_0_a2", (0, 0),
+    10, -48.5903778907, 48.5903778907); s.line("motor_0_l3", (-6.6143782777, 7.5), (6.6143782777, 7.5)); s.arc("motor_0_a4",
+    (0, 0), 10, 131.4096221093, 228.5903778907); model.extrude("motor_body", "motor_0_sk", distance=20, op="new", body="motor");
+    model.cylinder("shaft", radius=1, height=38, at=(0, 0, 2), direction=(0, 0, 1), op="new", body="shaft"). Use exactly these
+    numbers; no other features. Volume should be 19697.8190 mm3, 3 solids, with 19 CYLINDER and 27 PLANE faces; read them
+    from the build.'
+- prompt: 'Add the motor end cap "cap" from Z 32 to 39, its own body, with its top rim rounded by radius 1.5 all around the
+    stadium (the round is a surface of revolution about Z, tori from Z 35.5 to 37, and it also rounds the flat sides near
+    their ends). Do not use fillets. Build it as: the stadium outline (radius 10 arcs, flats at Y +-7.5) on a construction
+    plane from "XY" at offset 32, extruded 3.5 (Z 32 to 35.5) with op="new", body="cap"; the upper part as a separate body
+    "cap_top": the same stadium on a construction plane from "XY" at offset 35.5, extruded 1.5; then intersect cap_top with
+    a revolved solid: on "XZ" (sketch x = world X, sketch y = world Z) the profile (0, 35.5) (10, 35.5) arc radius 1.5 centre
+    (8.5, 35.5) from 0 to 90 to (8.5, 37) (0, 37), closed, revolved 360 about Z with op="intersect", body="cap_top"; then
+    combine cap_top into cap with op="join": model.plane("cap_plane", on="XY", offset=32); with model.sketch("cap_0_sk", on="cap_plane")
+    as s:; s.line("cap_0_l1", (6.6143782777, -7.5), (-6.6143782777, -7.5)); s.arc("cap_0_a2", (0, 0), 10, -48.5903778907,
+    48.5903778907); s.line("cap_0_l3", (-6.6143782777, 7.5), (6.6143782777, 7.5)); s.arc("cap_0_a4", (0, 0), 10, 131.4096221093,
+    228.5903778907); model.extrude("cap_body", "cap_0_sk", distance=3.5, op="new", body="cap"); model.plane("cap_top_plane",
+    on="XY", offset=35.5); with model.sketch("cap_top_sk", on="cap_top_plane") as s:; s.line("cap_top_l1", (6.6143782777,
+    -7.5), (-6.6143782777, -7.5)); s.arc("cap_top_a2", (0, 0), 10, -48.5903778907, 48.5903778907); s.line("cap_top_l3", (-6.6143782777,
+    7.5), (6.6143782777, 7.5)); s.arc("cap_top_a4", (0, 0), 10, 131.4096221093, 228.5903778907); model.extrude("cap_top",
+    "cap_top_sk", distance=1.5, op="new", body="cap_top"); with model.sketch("rev_round_sk", on="XZ") as s:; s.line("rev_round_l1",
+    (0, 35.5), (10, 35.5)); s.arc("rev_round_a2", (8.5, 35.5), 1.5, 0, 90); s.line("rev_round_l3", (8.5, 37), (0, 37)); s.line("rev_round_l4",
+    (0, 37), (0, 35.5)); model.revolve("rev_round", "rev_round_sk", axis="Z", angle=360, op="intersect", body="cap_top");
+    model.combine("cap_join", "cap", ["cap_top"], op="join"). Use exactly these numbers; no other features. Volume should
+    be 21025.3611 mm3, 4 solids, with 21 CYLINDER and 2 TORUS and 31 PLANE faces; read them from the build.'
+- prompt: ' model.box("terminal_tab", 7.8, 1.7, 5, at=(-3.9, -9.2, 32), centered=False, op="join", body="cap"); model.cylinder("cap_boss",
+    radius=4.925, height=2, at=(0, 0, 37), direction=(0, 0, 1), op="join", body="cap"); model.box("cap_boss_flat", 12, 2.125,
+    2.5, at=(-6, -6, 37), centered=False, op="cut", body="cap"). Use exactly these numbers; no other features. Volume should
+    be 21235.3526 mm3, 4 solids, with 22 CYLINDER and 2 TORUS and 37 PLANE faces; read them from the build.'
+- prompt: 'Add the output shaft "output" from Z -16 to 0, its own body: a radius 2.7 cylinder at (0, 22.05) from Z -16 to
+    0; the two flats at Y 20.2 and Y 23.9 exist only from Z -16 to -7, so cut the parts outside them with two boxes from Z
+    -16.5 to -7 only; the radius 1 axial hole goes from Z -16 to -7 only: model.cylinder("output_shaft", radius=2.7, height=16,
+    at=(0, 22.05, -16), direction=(0, 0, 1), op="new", body="output"); model.box("output_flat_1", 6, 2, 9.5, at=(-3, 18.2,
+    -16.5), centered=False, op="cut", body="output"); model.box("output_flat_2", 6, 2, 9.5, at=(-3, 23.9, -16.5), centered=False,
+    op="cut", body="output"); model.cylinder("output_hole", radius=1, height=9, at=(0, 22.05, -16), direction=(0, 0, 1), op="cut",
+    body="output"). Use exactly these numbers; no other features. Volume should be 21531.9339 mm3, 5 solids, with 24 CYLINDER
+    and 2 TORUS and 44 PLANE faces; read them from the build.'
+- prompt: 'Add the gearbox cover "cover", its own body: on a construction plane from "XY" at offset 37, a radius 7.9 disc
+    centred at the origin extruded 1.25 (Z 37 to 38.25) with op="new", body="cover"; join two side walls from Z 14.5 to 38.25:
+    on a construction plane from "XY" at offset 14.5, two rectangles X -3.5..3.5, one Y 7..10.2 and one Y -10.2..-7, extruded
+    23.75 with op="join", body="cover", then trim the walls so their inner faces are flat at Y +-8.7 by cutting two boxes
+    X -4..4, Z 14.5..37, one Y 7..8.7 and one Y -8.7..-7 (op="cut", body="cover"); join two mounting feet from Z 12 to 14.5:
+    on a construction plane from "XY" at offset 12, two outlines X -3.5..3.5 from the inner side Y +-8.7 out to radius 3.5
+    half-round ends centred at (0, +-11.2) (outer Y +-14.7), each as lines and two arcs, extruded 2.5 with op="join", body="cover";
+    cut two radius 1 holes at (0, +-12.075) through the feet (Z 12 to 14.5); cut the centre opening through the disc: a radius
+    4.925 cylinder from Z 37 to 38.25, then join back a box X -5..5, Y -5.075..-3.875, Z 37..38.25 so the opening stops at
+    the flat Y -3.875: model.plane("cover_plane", on="XY", offset=37); with model.sketch("cover_disc_sk", on="cover_plane")
+    as s:; s.circle("cover_disc_circle", (0, 0), 7.9); model.extrude("cover_disc", "cover_disc_sk", distance=1.25, op="new",
+    body="cover"); model.plane("wall_plane", on="XY", offset=14.5); model.box("wall_b", 7, 3.2, 23.75, at=(-3.5, 7, 14.5),
+    centered=False, op="join", body="cover"); model.box("wall_a", 7, 3.2, 23.75, at=(-3.5, -10.2, 14.5), centered=False, op="join",
+    body="cover"); model.plane("foot_plane", on="XY", offset=12); with model.sketch("foot_a_sk", on="foot_plane") as s:; s.line("foot_a_l1",
+    (3.5, -8.7), (-3.5, -8.7)); s.line("foot_a_l2", (3.5, -11.2), (3.5, -8.7)); s.arc("foot_a_a3", (0, -11.2), 3.5, -90, 0);
+    s.arc("foot_a_a4", (0, -11.2), 3.5, 180, 270); s.line("foot_a_l5", (-3.5, -8.7), (-3.5, -11.2)); model.extrude("foot_a",
+    "foot_a_sk", distance=2.5, op="join", body="cover"); with model.sketch("foot_b_sk", on="foot_plane") as s:; s.line("foot_b_l1",
+    (-3.5, 11.2), (-3.5, 8.7)); s.arc("foot_b_a2", (0, 11.2), 3.5, 90, 180); s.arc("foot_b_a3", (0, 11.2), 3.5, 0, 90); s.line("foot_b_l4",
+    (3.5, 8.7), (3.5, 11.2)); s.line("foot_b_l5", (-3.5, 8.7), (3.5, 8.7)); model.extrude("foot_b", "foot_b_sk", distance=2.5,
+    op="join", body="cover"); model.box("wall_trim_b", 8, 1.7, 22.5, at=(-4, 7, 14.5), centered=False, op="cut", body="cover");
+    model.box("wall_trim_a", 8, 1.7, 22.5, at=(-4, -8.7, 14.5), centered=False, op="cut", body="cover"); model.cylinder("foot_hole_a",
+    radius=1, height=2.5, at=(0, -12.075, 12), direction=(0, 0, 1), op="cut", body="cover"); model.cylinder("foot_hole_b",
+    radius=1, height=2.5, at=(0, 12.075, 12), direction=(0, 0, 1), op="cut", body="cover"); model.cylinder("cover_opening",
+    radius=4.925, height=1.25, at=(0, 0, 37), direction=(0, 0, 1), op="cut", body="cover"); model.box("cover_opening_flat",
+    10, 1.2, 1.25, at=(-5, -5.075, 37), centered=False, op="join", body="cover"). Use exactly these numbers; no other features.
+    Volume should be 22372.6296 mm3, 6 solids, with 31 CYLINDER and 2 TORUS and 59 PLANE faces; read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a yellow TT gearmotor with L-shaped gearbox as 6 separate
+    solid bodies, in world coordinates (mm); every body is its own op="new" body with the body name given, never combined
+    with another body (a temporary helper body used to shape one of them is fine). s.arc takes centre, radius, start angle,
+    end angle in degrees, counter-clockwise, and each line or arc is its own call. First the base "base" (base plate plus
+    motor cradle, one body): the base plate from Z -7 to 7: on a construction plane from "XY" at offset -7, its 22.5 x 42
+    outline with four radius 3 corners as lines and arcs, extruded 14 with op="new", body="base"; then cut from base: two
+    radius 1.5 mounting holes at (+-8.25, 30.3), the radius 2.75 output hole at (0, 22.05); join a radius 2 boss from Z -9
+    to -7 at (0, 11.3). Then the cradle from Z 7 to 12: on a construction plane from "XY" at offset 7, the cradle outline
+    with its two mounting ears (outer radius 11.2 arcs, ears with radius 2.125 rounded ends at Y +-12.075) as lines and arcs,
+    extruded 5 with op="join", body="base"; the cradle ring from Z 12 to 23: on a construction plane from "XY" at offset 12,
+    the ring outline (radius 11.2 arcs, flat lines at Y +-8.7, no ears) extruded 11 with op="join", body="base"; cut the motor
+    seat: a stadium (radius 10 arcs, flats at Y +-7.5) on the offset 7 plane, extruded 17 with op="cut", body="base"; cut
+    two radius 0.95 holes in the ears at (0, +-12.075) from Z 7 to 12: from steve import Model; model = Model(); model.plane("plate_plane",
+    on="XY", offset=-7); with model.sketch("plate_1_sk", on="plate_plane") as s:; s.arc("plate_1_a1", (-8.25, 30.3), 3, 90,
+    180); s.line("plate_1_l2", (8.25, 33.3), (-8.25, 33.3)); s.arc("plate_1_a3", (8.25, 30.3), 3, 0, 90); s.line("plate_1_l4",
+    (11.25, -5.7), (11.25, 30.3)); s.arc("plate_1_a5", (8.25, -5.7), 3, -90, 0); s.line("plate_1_l6", (-8.25, -8.7), (8.25,
+    -8.7)); s.arc("plate_1_a7", (-8.25, -5.7), 3, 180, 270); s.line("plate_1_l8", (-11.25, 30.3), (-11.25, -5.7)); model.extrude("plate_body",
+    "plate_1_sk", distance=14, op="new", body="base"); model.cylinder("plate_hole_1", radius=1.5, height=15, at=(-8.25, 30.3,
+    -7.5), direction=(0, 0, 1), op="cut", body="base"); model.cylinder("plate_hole_2", radius=1.5, height=15, at=(8.25, 30.3,
+    -7.5), direction=(0, 0, 1), op="cut", body="base"); model.cylinder("plate_output_hole", radius=2.75, height=7, at=(0,
+    22.05, -7), direction=(0, 0, 1), op="cut", body="base"); model.cylinder("plate_boss", radius=2, height=2, at=(0, 11.3,
+    -9), direction=(0, 0, 1), op="join", body="base"); model.plane("cradle_plane", on="XY", offset=7); with model.sketch("cradle_1_sk",
+    on="cradle_plane") as s:; s.arc("cradle_1_a1", (0, 0), 11.2, 129.032786723, 230.967213277); s.line("cradle_1_l2", (-2.125,
+    8.7), (-7.0533679898, 8.7)); s.line("cradle_1_l3", (-2.125, 12.075), (-2.125, 8.7)); s.arc("cradle_1_a4", (0, 12.075),
+    2.125, 0, 180); s.line("cradle_1_l5", (2.125, 8.7), (2.125, 12.075)); s.line("cradle_1_l6", (7.0533679898, 8.7), (2.125,
+    8.7)); s.arc("cradle_1_a7", (0, 0), 11.2, -50.967213277, 50.967213277); s.line("cradle_1_l8", (2.125, -8.7), (7.0533679898,
+    -8.7)); s.line("cradle_1_l9", (2.125, -12.075), (2.125, -8.7)); s.arc("cradle_1_a10", (0, -12.075), 2.125, 180, 360);
+    s.line("cradle_1_l11", (-2.125, -8.7), (-2.125, -12.075)); s.line("cradle_1_l12", (-7.0533679898, -8.7), (-2.125, -8.7));
+    model.extrude("cradle_body", "cradle_1_sk", distance=5, op="join", body="base"); model.plane("ring_plane", on="XY", offset=12);
+    with model.sketch("ring_1_sk", on="ring_plane") as s:; s.arc("ring_1_a1", (0, 0), 11.2, 129.032786723, 230.967213277);
+    s.line("ring_1_l2", (-3.5, 8.7), (-7.0533679898, 8.7)); s.line("ring_1_l3", (3.5, 8.7), (-3.5, 8.7)); s.line("ring_1_l4",
+    (7.0533679898, 8.7), (3.5, 8.7)); s.arc("ring_1_a5", (0, 0), 11.2, -50.967213277, 50.967213277); s.line("ring_1_l6", (3.5,
+    -8.7), (7.0533679898, -8.7)); s.line("ring_1_l7", (-3.5, -8.7), (3.5, -8.7)); s.line("ring_1_l8", (-7.0533679898, -8.7),
+    (-3.5, -8.7)); model.extrude("ring_body", "ring_1_sk", distance=11, op="join", body="base"); with model.sketch("cradle_3_sk",
+    on="cradle_plane") as s:; s.line("cradle_3_l1", (6.6143782777, -7.5), (-6.6143782777, -7.5)); s.arc("cradle_3_a2", (0,
+    0), 10, -48.5903778907, 48.5903778907); s.line("cradle_3_l3", (-6.6143782777, 7.5), (6.6143782777, 7.5)); s.arc("cradle_3_a4",
+    (0, 0), 10, 131.4096221093, 228.5903778907); model.extrude("motor_seat", "cradle_3_sk", distance=17, op="cut", body="base");
+    model.cylinder("ear_hole_1", radius=0.95, height=5, at=(0, -12.075, 7), direction=(0, 0, 1), op="cut", body="base"); model.cylinder("ear_hole_2",
+    radius=0.95, height=5, at=(0, 12.075, 7), direction=(0, 0, 1), op="cut", body="base") and result = model.result(). Use
+    exactly these numbers; no other features. Volume should be 14201.8767 mm3, one solid, bounds X -11.2500 to 11.2500, Y
+    -14.2000 to 33.3000, Z -9.0000 to 23.0000, with 16 CYLINDER and 21 PLANE faces; read them from the build.'
+  - 'Add the motor can "motor" from Z 12 to 32: on a construction plane from "XY" at offset 12, the stadium outline (radius
+    10 arcs, flats at Y +-7.5) as lines and arcs, extruded 20 with op="new", body="motor"; then the motor shaft "shaft", a
+    radius 1 cylinder from Z 2 to 40, its own body: model.plane("motor_plane", on="XY", offset=12); with model.sketch("motor_0_sk",
+    on="motor_plane") as s:; s.line("motor_0_l1", (6.6143782777, -7.5), (-6.6143782777, -7.5)); s.arc("motor_0_a2", (0, 0),
+    10, -48.5903778907, 48.5903778907); s.line("motor_0_l3", (-6.6143782777, 7.5), (6.6143782777, 7.5)); s.arc("motor_0_a4",
+    (0, 0), 10, 131.4096221093, 228.5903778907); model.extrude("motor_body", "motor_0_sk", distance=20, op="new", body="motor");
+    model.cylinder("shaft", radius=1, height=38, at=(0, 0, 2), direction=(0, 0, 1), op="new", body="shaft"). Use exactly these
+    numbers; no other features. Volume should be 19697.8190 mm3, 3 solids, with 19 CYLINDER and 27 PLANE faces; read them
+    from the build.'
+  - 'Add the motor end cap "cap" from Z 32 to 39, its own body, with its top rim rounded by radius 1.5 all around the stadium
+    (the round is a surface of revolution about Z, tori from Z 35.5 to 37, and it also rounds the flat sides near their ends).
+    Do not use fillets. Build it as: the stadium outline (radius 10 arcs, flats at Y +-7.5) on a construction plane from "XY"
+    at offset 32, extruded 3.5 (Z 32 to 35.5) with op="new", body="cap"; the upper part as a separate body "cap_top": the
+    same stadium on a construction plane from "XY" at offset 35.5, extruded 1.5; then intersect cap_top with a revolved solid:
+    on "XZ" (sketch x = world X, sketch y = world Z) the profile (0, 35.5) (10, 35.5) arc radius 1.5 centre (8.5, 35.5) from
+    0 to 90 to (8.5, 37) (0, 37), closed, revolved 360 about Z with op="intersect", body="cap_top"; then combine cap_top into
+    cap with op="join": model.plane("cap_plane", on="XY", offset=32); with model.sketch("cap_0_sk", on="cap_plane") as s:;
+    s.line("cap_0_l1", (6.6143782777, -7.5), (-6.6143782777, -7.5)); s.arc("cap_0_a2", (0, 0), 10, -48.5903778907, 48.5903778907);
+    s.line("cap_0_l3", (-6.6143782777, 7.5), (6.6143782777, 7.5)); s.arc("cap_0_a4", (0, 0), 10, 131.4096221093, 228.5903778907);
+    model.extrude("cap_body", "cap_0_sk", distance=3.5, op="new", body="cap"); model.plane("cap_top_plane", on="XY", offset=35.5);
+    with model.sketch("cap_top_sk", on="cap_top_plane") as s:; s.line("cap_top_l1", (6.6143782777, -7.5), (-6.6143782777,
+    -7.5)); s.arc("cap_top_a2", (0, 0), 10, -48.5903778907, 48.5903778907); s.line("cap_top_l3", (-6.6143782777, 7.5), (6.6143782777,
+    7.5)); s.arc("cap_top_a4", (0, 0), 10, 131.4096221093, 228.5903778907); model.extrude("cap_top", "cap_top_sk", distance=1.5,
+    op="new", body="cap_top"); with model.sketch("rev_round_sk", on="XZ") as s:; s.line("rev_round_l1", (0, 35.5), (10, 35.5));
+    s.arc("rev_round_a2", (8.5, 35.5), 1.5, 0, 90); s.line("rev_round_l3", (8.5, 37), (0, 37)); s.line("rev_round_l4", (0,
+    37), (0, 35.5)); model.revolve("rev_round", "rev_round_sk", axis="Z", angle=360, op="intersect", body="cap_top"); model.combine("cap_join",
+    "cap", ["cap_top"], op="join"). Use exactly these numbers; no other features. Volume should be 21025.3611 mm3, 4 solids,
+    with 21 CYLINDER and 2 TORUS and 31 PLANE faces; read them from the build.'
+  - ' model.box("terminal_tab", 7.8, 1.7, 5, at=(-3.9, -9.2, 32), centered=False, op="join", body="cap"); model.cylinder("cap_boss",
+    radius=4.925, height=2, at=(0, 0, 37), direction=(0, 0, 1), op="join", body="cap"); model.box("cap_boss_flat", 12, 2.125,
+    2.5, at=(-6, -6, 37), centered=False, op="cut", body="cap"). Use exactly these numbers; no other features. Volume should
+    be 21235.3526 mm3, 4 solids, with 22 CYLINDER and 2 TORUS and 37 PLANE faces; read them from the build.'
+  - 'Add the output shaft "output" from Z -16 to 0, its own body: a radius 2.7 cylinder at (0, 22.05) from Z -16 to 0; the
+    two flats at Y 20.2 and Y 23.9 exist only from Z -16 to -7, so cut the parts outside them with two boxes from Z -16.5
+    to -7 only; the radius 1 axial hole goes from Z -16 to -7 only: model.cylinder("output_shaft", radius=2.7, height=16,
+    at=(0, 22.05, -16), direction=(0, 0, 1), op="new", body="output"); model.box("output_flat_1", 6, 2, 9.5, at=(-3, 18.2,
+    -16.5), centered=False, op="cut", body="output"); model.box("output_flat_2", 6, 2, 9.5, at=(-3, 23.9, -16.5), centered=False,
+    op="cut", body="output"); model.cylinder("output_hole", radius=1, height=9, at=(0, 22.05, -16), direction=(0, 0, 1), op="cut",
+    body="output"). Use exactly these numbers; no other features. Volume should be 21531.9339 mm3, 5 solids, with 24 CYLINDER
+    and 2 TORUS and 44 PLANE faces; read them from the build.'
+  - 'Add the gearbox cover "cover", its own body: on a construction plane from "XY" at offset 37, a radius 7.9 disc centred
+    at the origin extruded 1.25 (Z 37 to 38.25) with op="new", body="cover"; join two side walls from Z 14.5 to 38.25: on
+    a construction plane from "XY" at offset 14.5, two rectangles X -3.5..3.5, one Y 7..10.2 and one Y -10.2..-7, extruded
+    23.75 with op="join", body="cover", then trim the walls so their inner faces are flat at Y +-8.7 by cutting two boxes
+    X -4..4, Z 14.5..37, one Y 7..8.7 and one Y -8.7..-7 (op="cut", body="cover"); join two mounting feet from Z 12 to 14.5:
+    on a construction plane from "XY" at offset 12, two outlines X -3.5..3.5 from the inner side Y +-8.7 out to radius 3.5
+    half-round ends centred at (0, +-11.2) (outer Y +-14.7), each as lines and two arcs, extruded 2.5 with op="join", body="cover";
+    cut two radius 1 holes at (0, +-12.075) through the feet (Z 12 to 14.5); cut the centre opening through the disc: a radius
+    4.925 cylinder from Z 37 to 38.25, then join back a box X -5..5, Y -5.075..-3.875, Z 37..38.25 so the opening stops at
+    the flat Y -3.875: model.plane("cover_plane", on="XY", offset=37); with model.sketch("cover_disc_sk", on="cover_plane")
+    as s:; s.circle("cover_disc_circle", (0, 0), 7.9); model.extrude("cover_disc", "cover_disc_sk", distance=1.25, op="new",
+    body="cover"); model.plane("wall_plane", on="XY", offset=14.5); model.box("wall_b", 7, 3.2, 23.75, at=(-3.5, 7, 14.5),
+    centered=False, op="join", body="cover"); model.box("wall_a", 7, 3.2, 23.75, at=(-3.5, -10.2, 14.5), centered=False, op="join",
+    body="cover"); model.plane("foot_plane", on="XY", offset=12); with model.sketch("foot_a_sk", on="foot_plane") as s:; s.line("foot_a_l1",
+    (3.5, -8.7), (-3.5, -8.7)); s.line("foot_a_l2", (3.5, -11.2), (3.5, -8.7)); s.arc("foot_a_a3", (0, -11.2), 3.5, -90, 0);
+    s.arc("foot_a_a4", (0, -11.2), 3.5, 180, 270); s.line("foot_a_l5", (-3.5, -8.7), (-3.5, -11.2)); model.extrude("foot_a",
+    "foot_a_sk", distance=2.5, op="join", body="cover"); with model.sketch("foot_b_sk", on="foot_plane") as s:; s.line("foot_b_l1",
+    (-3.5, 11.2), (-3.5, 8.7)); s.arc("foot_b_a2", (0, 11.2), 3.5, 90, 180); s.arc("foot_b_a3", (0, 11.2), 3.5, 0, 90); s.line("foot_b_l4",
+    (3.5, 8.7), (3.5, 11.2)); s.line("foot_b_l5", (-3.5, 8.7), (3.5, 8.7)); model.extrude("foot_b", "foot_b_sk", distance=2.5,
+    op="join", body="cover"); model.box("wall_trim_b", 8, 1.7, 22.5, at=(-4, 7, 14.5), centered=False, op="cut", body="cover");
+    model.box("wall_trim_a", 8, 1.7, 22.5, at=(-4, -8.7, 14.5), centered=False, op="cut", body="cover"); model.cylinder("foot_hole_a",
+    radius=1, height=2.5, at=(0, -12.075, 12), direction=(0, 0, 1), op="cut", body="cover"); model.cylinder("foot_hole_b",
+    radius=1, height=2.5, at=(0, 12.075, 12), direction=(0, 0, 1), op="cut", body="cover"); model.cylinder("cover_opening",
+    radius=4.925, height=1.25, at=(0, 0, 37), direction=(0, 0, 1), op="cut", body="cover"); model.box("cover_opening_flat",
+    10, 1.2, 1.25, at=(-5, -5.075, 37), centered=False, op="join", body="cover"). Use exactly these numbers; no other features.
+    Volume should be 22372.6296 mm3, 6 solids, with 31 CYLINDER and 2 TORUS and 59 PLANE faces; read them from the build.'
