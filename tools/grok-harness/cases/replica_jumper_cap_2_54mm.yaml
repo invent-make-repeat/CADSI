@@ -1,0 +1,213 @@
+id: replica_jumper_cap_2_54mm
+title: 2.54 mm jumper cap, 3 solids (housing with rounded outer corners, inner cavity, outer groove, arched side openings
+  and top notches; small formed contact; large formed contact with folded hook and shaped leg ends)
+prompt: 'Start a new part and replace the placeholder completely. Build a 2.54 mm jumper cap as 3 separate solid bodies, in
+  world coordinates (mm); every body is its own op="new" body with the body name given, never combined with another body.
+  s.arc takes centre, radius, start angle, end angle in degrees, counter-clockwise, and each line or arc is its own call.
+  Use exactly these numbers; no other features. First the housing "housing": on a construction plane from "XY" at offset 2.54,
+  the outer rounded rectangle outline: lines and arcs radius 0.27 centred at (0.92, 0.98), (0.92, -0.98), (-3.54, -0.98),
+  (-3.54, 0.98), outer extent X -3.81 to 1.19, Y -1.25 to 1.25, extruded 6 (to Z 8.54). Then cut the inner cavity: a box 3.7
+  x 1.1 x 5.5 with its lowest corner at (-3.17, -0.55, 2.54) (X -3.17 to 0.53, Y -0.55 to 0.55, Z 2.54 to 8.04), cut from
+  housing: from steve import Model; model = Model(); model.plane("h_pl", on="XY", offset=2.54); with model.sketch("h_sk",
+  on="h_pl") as s:; s.arc("h_a1", (0.92, 0.98), 0.27, 0, 90); s.line("h_l2", (1.19, -0.98), (1.19, 0.98)); s.arc("h_a3", (0.92,
+  -0.98), 0.27, -90, 0); s.line("h_l4", (-3.54, -1.25), (0.92, -1.25)); s.arc("h_a5", (-3.54, -0.98), 0.27, 180, 270); s.line("h_l6",
+  (-3.81, 0.98), (-3.81, -0.98)); s.arc("h_a7", (-3.54, 0.98), 0.27, 90, 180); s.line("h_l8", (0.92, 1.25), (-3.54, 1.25));
+  model.extrude("housing", "h_sk", distance=6, op="new", body="housing"); model.box("cav", 3.7, 1.1, 5.5, at=(-3.17, -0.55,
+  2.54), centered=False, op="cut", body="housing") and result = model.result(). Use exactly these numbers; no other features.
+  Volume should be 52.2395 mm3, one solid, bounds X -3.8100 to 1.1900, Y -1.2500 to 1.2500, Z 2.5400 to 8.5400, with 4 CYLINDER
+  and 11 PLANE faces; read them from the build.'
+fixture: replica_starter
+origin: FreeCAD-library (CC-BY 3.0), https://github.com/FreeCAD/FreeCAD-library/blob/master/Electronics Parts/Jumpers/jumper-cap-2.54mm.step,
+  author obijuan (original upload 2016-06-22; later moved or renamed by WladIMirG, berserkdesign, hasecilu); rebuilt from
+  STEP geometry only
+tags:
+- replica
+step_model:
+  path: 136_jumper_cap_2_54mm.step
+  sha256: bb784de2f598260c9a84e5f87bfc8ece06671bab5c5212f8480495b8003f76a0
+  license: CC-BY-3.0
+  source_url: https://github.com/FreeCAD/FreeCAD-library/blob/master/Electronics Parts/Jumpers/jumper-cap-2.54mm.step
+  author: obijuan (original upload 2016-06-22; later moved or renamed by WladIMirG, berserkdesign, hasecilu)
+reference: fixtures/replica/refs/136_jumper_cap_2_54mm.py
+steps:
+- prompt: 'Start a new part and replace the placeholder completely. Build a 2.54 mm jumper cap as 3 separate solid bodies,
+    in world coordinates (mm); every body is its own op="new" body with the body name given, never combined with another body.
+    s.arc takes centre, radius, start angle, end angle in degrees, counter-clockwise, and each line or arc is its own call.
+    Use exactly these numbers; no other features. First the housing "housing": on a construction plane from "XY" at offset
+    2.54, the outer rounded rectangle outline: lines and arcs radius 0.27 centred at (0.92, 0.98), (0.92, -0.98), (-3.54,
+    -0.98), (-3.54, 0.98), outer extent X -3.81 to 1.19, Y -1.25 to 1.25, extruded 6 (to Z 8.54). Then cut the inner cavity:
+    a box 3.7 x 1.1 x 5.5 with its lowest corner at (-3.17, -0.55, 2.54) (X -3.17 to 0.53, Y -0.55 to 0.55, Z 2.54 to 8.04),
+    cut from housing: from steve import Model; model = Model(); model.plane("h_pl", on="XY", offset=2.54); with model.sketch("h_sk",
+    on="h_pl") as s:; s.arc("h_a1", (0.92, 0.98), 0.27, 0, 90); s.line("h_l2", (1.19, -0.98), (1.19, 0.98)); s.arc("h_a3",
+    (0.92, -0.98), 0.27, -90, 0); s.line("h_l4", (-3.54, -1.25), (0.92, -1.25)); s.arc("h_a5", (-3.54, -0.98), 0.27, 180,
+    270); s.line("h_l6", (-3.81, 0.98), (-3.81, -0.98)); s.arc("h_a7", (-3.54, 0.98), 0.27, 90, 180); s.line("h_l8", (0.92,
+    1.25), (-3.54, 1.25)); model.extrude("housing", "h_sk", distance=6, op="new", body="housing"); model.box("cav", 3.7, 1.1,
+    5.5, at=(-3.17, -0.55, 2.54), centered=False, op="cut", body="housing") and result = model.result(). Use exactly these
+    numbers; no other features. Volume should be 52.2395 mm3, one solid, bounds X -3.8100 to 1.1900, Y -1.2500 to 1.2500,
+    Z 2.5400 to 8.5400, with 4 CYLINDER and 11 PLANE faces; read them from the build.'
+- prompt: 'Continue the housing "housing". The outer groove from Z 6.54 to 7.54: on a construction plane from "XY" at offset
+    6.54, sketch an outer rectangle (-5, -3) (3, -3) (3, 3) (-5, 3), and inside it as a hole the inset outline: X -3.59 to
+    1.01, Y -1.05 to 1.05, corner arcs radius 0.05 centred at (-3.54, 1), (0.96, 1), (0.96, -1), (-3.54, -1); extrude 1 with
+    op="cut", body="housing" (the area between the outer rectangle and the hole is removed). Then the arch opening: on a construction
+    plane from "XZ" at offset -1.3 ("XZ" extrudes toward -Y), the profile lines (-2.22, 8.6) (-0.42, 8.6), (-0.42, 8.6) (-0.42,
+    6.94), arc centre (-1.32, 6.94) radius 0.9 from 180 to 360 degrees, line (-2.22, 6.94) (-2.22, 8.6), extruded 2.6 with
+    op="cut", body="housing". Then two top notches from Z 8.04 to 8.6: boxes 0.7 x 0.7 x 0.6 with lowest corners at (-2.92,
+    -0.35, 8.04) and (-0.42, -0.35, 8.04), cut from housing: model.plane("g_pl", on="XY", offset=6.54); with model.sketch("g_sk",
+    on="g_pl") as s:; s.polyline("g_out", [(-5, -3), (3, -3), (3, 3), (-5, 3)], closed=True); s.line("g_l1", (-3.59, -1),
+    (-3.59, 1)); s.arc("g_a2", (-3.54, 1), 0.05, 90, 180); s.line("g_l3", (0.96, 1.05), (-3.54, 1.05)); s.arc("g_a4", (0.96,
+    1), 0.05, 0, 90); s.line("g_l5", (1.01, -1), (1.01, 1)); s.arc("g_a6", (0.96, -1), 0.05, -90, 0); s.line("g_l7", (-3.54,
+    -1.05), (0.96, -1.05)); s.arc("g_a8", (-3.54, -1), 0.05, 180, 270); model.extrude("groove", "g_sk", distance=1, op="cut",
+    body="housing"); model.plane("arch_pl", on="XZ", offset=-1.3); with model.sketch("arch_sk", on="arch_pl") as s:; s.line("arch_l1",
+    (-2.22, 8.6), (-0.42, 8.6)); s.line("arch_l2", (-0.42, 8.6), (-0.42, 6.94)); s.arc("arch_a3", (-1.32, 6.94), 0.9, 180,
+    360); s.line("arch_l4", (-2.22, 6.94), (-2.22, 8.6)); model.extrude("arch", "arch_sk", distance=2.6, op="cut", body="housing");
+    model.box("top_l", 0.7, 0.7, 0.6, at=(-2.92, -0.35, 8.04), centered=False, op="cut", body="housing"); model.box("top_r",
+    0.7, 0.7, 0.6, at=(-0.42, -0.35, 8.04), centered=False, op="cut", body="housing"). Use exactly these numbers; no other
+    features. Volume should be 42.8769 mm3, one solid, with 14 CYLINDER and 39 PLANE faces; read them from the build.'
+- prompt: 'Add the small contact as a separate solid body "contact_b": on a construction plane from "XY" at offset 3.54, its
+    closed outline of lines and arcs (arcs radius 0.1 centred at (-0.29, -0.25) and (0.21, -0.25), arcs radius 0.3 centred
+    at (0.21, -0.25) and (-0.29, -0.25); outline X -0.59 to 0.51, Y -0.55 to 0.25), extruded 3 (Z 3.54 to 6.54), op="new",
+    body="contact_b": model.plane("c1_pl", on="XY", offset=3.54); with model.sketch("c1_sk", on="c1_pl") as s:; s.line("k_0_l1",
+    (-0.59, 0.25), (-0.59, -0.25)); s.line("k_0_l2", (-0.39, 0.25), (-0.59, 0.25)); s.line("k_0_l3", (-0.39, -0.25), (-0.39,
+    0.25)); s.arc("k_0_a4", (-0.29, -0.25), 0.1, 180, 270); s.line("k_0_l5", (0.21, -0.35), (-0.29, -0.35)); s.arc("k_0_a6",
+    (0.21, -0.25), 0.1, -90, 0); s.line("k_0_l7", (0.51, -0.25), (0.31, -0.25)); s.arc("k_0_a8", (0.21, -0.25), 0.3, -90,
+    0); s.line("k_0_l9", (-0.29, -0.55), (0.21, -0.55)); s.arc("k_0_a10", (-0.29, -0.25), 0.3, 180, 270); model.extrude("contact_b",
+    "c1_sk", distance=3, op="new", body="contact_b"). Use exactly these numbers; no other features. Volume should be 43.8539
+    mm3, 2 solids, with 18 CYLINDER and 47 PLANE faces; read them from the build.'
+- prompt: 'Add the large contact as a separate solid body "contact_a". First its strip: on a construction plane from "XY"
+    at offset 3.04, the closed outline of lines and arcs given below (note the Y coordinates are offset by about -0.000115,
+    e.g. 0.5498849616 and -0.4191150384; use them exactly), extruded 5 (Z 3.04 to 8.04), op="new", body="contact_a". Then
+    shape the ends of its two legs: on a construction plane from "YZ" at offset -3.09 (sketch x = world Y, sketch y = world
+    Z), the closed profile of arcs radius 0.055 and lines given below, extruded 0.2 toward +X with op="cut", body="contact_a";
+    and the same profile on a construction plane from "YZ" at offset 0.31, extruded 0.2 toward +X, cut, body="contact_a".
+    Then add the folded hook from Z 3.54 to 6.54, joined to contact_a: on a construction plane from "XY" at offset 3.54, the
+    closed outline of lines and arcs given below (the strip outline plus the hook on the -Y side reaching X -1.99 and Y -0.5491150384),
+    extruded 3, op="join", body="contact_a": model.plane("c0_pl", on="XY", offset=3.04); with model.sketch("c0_sk", on="c0_pl")
+    as s:; s.arc("k_0_a1", (-2.79, 0.2498849616), 0.3, 90, 180); s.line("k_0_l2", (0.21, 0.5498849616), (-2.79, 0.5498849616));
+    s.arc("k_0_a3", (0.21, 0.2498849616), 0.3, -0.0006589011, 90); s.line("k_0_l4", (0.51, -0.4191150384), (0.51, 0.2498815116));
+    s.line("k_0_l5", (0.31, -0.4191150384), (0.51, -0.4191150384)); s.line("k_0_l6", (0.31, 0.2498849616), (0.31, -0.4191150384));
+    s.arc("k_0_a7", (0.21, 0.2498849616), 0.1, 0, 90); s.line("k_0_l8", (-2.79, 0.3498849616), (0.21, 0.3498849616)); s.arc("k_0_a9",
+    (-2.79, 0.2498849616), 0.1, 90, 180); s.line("k_0_l10", (-2.89, -0.4191150384), (-2.89, 0.2498849616)); s.line("k_0_l11",
+    (-3.09, -0.4191150384), (-2.89, -0.4191150384)); s.line("k_0_l12", (-3.09, 0.2498849616), (-3.09, -0.4191150384)); model.extrude("contact_a",
+    "c0_sk", distance=5, op="new", body="contact_a"); model.plane("tip_l_pl", on="YZ", offset=-3.09); with model.sketch("tip_l_sk",
+    on="tip_l_pl") as s:; s.arc("tip_l_a1", (-0.2491150384, 3.395), 0.055, -90, 0); s.line("tip_l_l2", (-0.1941150384, 3.395),
+    (-0.1941150384, 3.485)); s.arc("tip_l_a3", (-0.2491150384, 3.485), 0.055, 0, 90); s.line("tip_l_l4", (-0.2491150384, 3.54),
+    (-0.2491150384, 6.54)); s.arc("tip_l_a5", (-0.2491150384, 6.595), 0.055, -90, 0); s.line("tip_l_l6", (-0.1941150384, 6.595),
+    (-0.1941150384, 6.685)); s.arc("tip_l_a7", (-0.2491150384, 6.685), 0.055, 0, 90); s.line("tip_l_l8", (-0.2491150384, 6.74),
+    (-0.6, 6.74)); s.line("tip_l_l9", (-0.6, 6.74), (-0.6, 3.34)); s.line("tip_l_l10", (-0.6, 3.34), (-0.2491150384, 3.34));
+    model.extrude("tip_l", "tip_l_sk", distance=0.2, op="cut", body="contact_a"); model.plane("tip_r_pl", on="YZ", offset=0.31);
+    with model.sketch("tip_r_sk", on="tip_r_pl") as s:; s.arc("tip_r_a1", (-0.2491150384, 3.395), 0.055, -90, 0); s.line("tip_r_l2",
+    (-0.1941150384, 3.395), (-0.1941150384, 3.485)); s.arc("tip_r_a3", (-0.2491150384, 3.485), 0.055, 0, 90); s.line("tip_r_l4",
+    (-0.2491150384, 3.54), (-0.2491150384, 6.54)); s.arc("tip_r_a5", (-0.2491150384, 6.595), 0.055, -90, 0); s.line("tip_r_l6",
+    (-0.1941150384, 6.595), (-0.1941150384, 6.685)); s.arc("tip_r_a7", (-0.2491150384, 6.685), 0.055, 0, 90); s.line("tip_r_l8",
+    (-0.2491150384, 6.74), (-0.6, 6.74)); s.line("tip_r_l9", (-0.6, 6.74), (-0.6, 3.34)); s.line("tip_r_l10", (-0.6, 3.34),
+    (-0.2491150384, 3.34)); model.extrude("tip_r", "tip_r_sk", distance=0.2, op="cut", body="contact_a"); model.plane("hook_pl",
+    on="XY", offset=3.54); with model.sketch("hook_sk", on="hook_pl") as s:; s.arc("k_0_a1", (-2.79, 0.2498849616), 0.3, 90,
+    180); s.line("k_0_l2", (0.21, 0.5498849616), (-2.79, 0.5498849616)); s.arc("k_0_a3", (0.21, 0.2498849616), 0.3, -0.0006589011,
+    90); s.line("k_0_l4", (0.51, -0.2491150384), (0.51, 0.2498815116)); s.line("k_0_l5", (0.31, -0.2491150384), (0.51, -0.2491150384));
+    s.line("k_0_l6", (0.31, 0.2498849616), (0.31, -0.2491150384)); s.arc("k_0_a7", (0.21, 0.2498849616), 0.1, 0, 90); s.line("k_0_l8",
+    (-2.79, 0.3498849616), (0.21, 0.3498849616)); s.arc("k_0_a9", (-2.79, 0.2498849616), 0.1, 90, 180); s.line("k_0_l10",
+    (-2.89, -0.2491150384), (-2.89, 0.2498849616)); s.arc("k_0_a11", (-2.79, -0.2491150384), 0.1, 180, 270); s.line("k_0_l12",
+    (-2.29, -0.3491150384), (-2.79, -0.3491150384)); s.arc("k_0_a13", (-2.29, -0.2491150384), 0.1, -90, 0); s.line("k_0_l14",
+    (-2.19, 0.2508849616), (-2.19, -0.2491150384)); s.line("k_0_l15", (-1.99, 0.2508849616), (-2.19, 0.2508849616)); s.line("k_0_l16",
+    (-1.99, -0.2491150384), (-1.99, 0.2508849616)); s.arc("k_0_a17", (-2.29, -0.2491150384), 0.3, -90, 0); s.line("k_0_l18",
+    (-2.79, -0.5491150384), (-2.29, -0.5491150384)); s.arc("k_0_a19", (-2.79, -0.2491150384), 0.3, 180, 270); s.line("k_0_l20",
+    (-3.09, 0.2498849616), (-3.09, -0.2491150384)); model.extrude("hook", "hook_sk", distance=3, op="join", body="contact_a").
+    Use exactly these numbers; no other features. Volume should be 49.5582 mm3, 3 solids, with 34 CYLINDER and 75 PLANE faces;
+    read them from the build.'
+checks:
+- id: replica
+  kind: replica
+  rel_tol: 0.0001
+  abs_len: 0.001
+  hausdorff: 0.001
+timeline_sent:
+  note: the prompts first sent live (with corrections), in order; steps above fold the corrections in
+  prompts:
+  - 'Start a new part and replace the placeholder completely. Build a 2.54 mm jumper cap as 3 separate solid bodies, in world
+    coordinates (mm); every body is its own op="new" body with the body name given, never combined with another body. s.arc
+    takes centre, radius, start angle, end angle in degrees, counter-clockwise, and each line or arc is its own call. Use
+    exactly these numbers; no other features. First the housing "housing": on a construction plane from "XY" at offset 2.54,
+    the outer rounded rectangle outline: lines and arcs radius 0.27 centred at (0.92, 0.98), (0.92, -0.98), (-3.54, -0.98),
+    (-3.54, 0.98), outer extent X -3.81 to 1.19, Y -1.25 to 1.25, extruded 6 (to Z 8.54). Then cut the inner cavity: a box
+    3.7 x 1.1 x 5.5 with its lowest corner at (-3.17, -0.55, 2.54) (X -3.17 to 0.53, Y -0.55 to 0.55, Z 2.54 to 8.04), cut
+    from housing: from steve import Model; model = Model(); model.plane("h_pl", on="XY", offset=2.54); with model.sketch("h_sk",
+    on="h_pl") as s:; s.arc("h_a1", (0.92, 0.98), 0.27, 0, 90); s.line("h_l2", (1.19, -0.98), (1.19, 0.98)); s.arc("h_a3",
+    (0.92, -0.98), 0.27, -90, 0); s.line("h_l4", (-3.54, -1.25), (0.92, -1.25)); s.arc("h_a5", (-3.54, -0.98), 0.27, 180,
+    270); s.line("h_l6", (-3.81, 0.98), (-3.81, -0.98)); s.arc("h_a7", (-3.54, 0.98), 0.27, 90, 180); s.line("h_l8", (0.92,
+    1.25), (-3.54, 1.25)); model.extrude("housing", "h_sk", distance=6, op="new", body="housing"); model.box("cav", 3.7, 1.1,
+    5.5, at=(-3.17, -0.55, 2.54), centered=False, op="cut", body="housing") and result = model.result(). Use exactly these
+    numbers; no other features. Volume should be 52.2395 mm3, one solid, bounds X -3.8100 to 1.1900, Y -1.2500 to 1.2500,
+    Z 2.5400 to 8.5400, with 4 CYLINDER and 11 PLANE faces; read them from the build.'
+  - 'Continue the housing "housing". The outer groove from Z 6.54 to 7.54: on a construction plane from "XY" at offset 6.54,
+    sketch an outer rectangle (-5, -3) (3, -3) (3, 3) (-5, 3), and inside it as a hole the inset outline: X -3.59 to 1.01,
+    Y -1.05 to 1.05, corner arcs radius 0.05 centred at (-3.54, 1), (0.96, 1), (0.96, -1), (-3.54, -1); extrude 1 with op="cut",
+    body="housing" (the area between the outer rectangle and the hole is removed). Then the arch opening: on a construction
+    plane from "XZ" at offset -1.3 ("XZ" extrudes toward -Y), the profile lines (-2.22, 8.6) (-0.42, 8.6), (-0.42, 8.6) (-0.42,
+    6.94), arc centre (-1.32, 6.94) radius 0.9 from 180 to 360 degrees, line (-2.22, 6.94) (-2.22, 8.6), extruded 2.6 with
+    op="cut", body="housing". Then two top notches from Z 8.04 to 8.6: boxes 0.7 x 0.7 x 0.6 with lowest corners at (-2.92,
+    -0.35, 8.04) and (-0.42, -0.35, 8.04), cut from housing: model.plane("g_pl", on="XY", offset=6.54); with model.sketch("g_sk",
+    on="g_pl") as s:; s.polyline("g_out", [(-5, -3), (3, -3), (3, 3), (-5, 3)], closed=True); s.line("g_l1", (-3.59, -1),
+    (-3.59, 1)); s.arc("g_a2", (-3.54, 1), 0.05, 90, 180); s.line("g_l3", (0.96, 1.05), (-3.54, 1.05)); s.arc("g_a4", (0.96,
+    1), 0.05, 0, 90); s.line("g_l5", (1.01, -1), (1.01, 1)); s.arc("g_a6", (0.96, -1), 0.05, -90, 0); s.line("g_l7", (-3.54,
+    -1.05), (0.96, -1.05)); s.arc("g_a8", (-3.54, -1), 0.05, 180, 270); model.extrude("groove", "g_sk", distance=1, op="cut",
+    body="housing"); model.plane("arch_pl", on="XZ", offset=-1.3); with model.sketch("arch_sk", on="arch_pl") as s:; s.line("arch_l1",
+    (-2.22, 8.6), (-0.42, 8.6)); s.line("arch_l2", (-0.42, 8.6), (-0.42, 6.94)); s.arc("arch_a3", (-1.32, 6.94), 0.9, 180,
+    360); s.line("arch_l4", (-2.22, 6.94), (-2.22, 8.6)); model.extrude("arch", "arch_sk", distance=2.6, op="cut", body="housing");
+    model.box("top_l", 0.7, 0.7, 0.6, at=(-2.92, -0.35, 8.04), centered=False, op="cut", body="housing"); model.box("top_r",
+    0.7, 0.7, 0.6, at=(-0.42, -0.35, 8.04), centered=False, op="cut", body="housing"). Use exactly these numbers; no other
+    features. Volume should be 42.8769 mm3, one solid, with 14 CYLINDER and 39 PLANE faces; read them from the build.'
+  - 'Add the small contact as a separate solid body "contact_b": on a construction plane from "XY" at offset 3.54, its closed
+    outline of lines and arcs (arcs radius 0.1 centred at (-0.29, -0.25) and (0.21, -0.25), arcs radius 0.3 centred at (0.21,
+    -0.25) and (-0.29, -0.25); outline X -0.59 to 0.51, Y -0.55 to 0.25), extruded 3 (Z 3.54 to 6.54), op="new", body="contact_b":
+    model.plane("c1_pl", on="XY", offset=3.54); with model.sketch("c1_sk", on="c1_pl") as s:; s.line("k_0_l1", (-0.59, 0.25),
+    (-0.59, -0.25)); s.line("k_0_l2", (-0.39, 0.25), (-0.59, 0.25)); s.line("k_0_l3", (-0.39, -0.25), (-0.39, 0.25)); s.arc("k_0_a4",
+    (-0.29, -0.25), 0.1, 180, 270); s.line("k_0_l5", (0.21, -0.35), (-0.29, -0.35)); s.arc("k_0_a6", (0.21, -0.25), 0.1, -90,
+    0); s.line("k_0_l7", (0.51, -0.25), (0.31, -0.25)); s.arc("k_0_a8", (0.21, -0.25), 0.3, -90, 0); s.line("k_0_l9", (-0.29,
+    -0.55), (0.21, -0.55)); s.arc("k_0_a10", (-0.29, -0.25), 0.3, 180, 270); model.extrude("contact_b", "c1_sk", distance=3,
+    op="new", body="contact_b"). Use exactly these numbers; no other features. Volume should be 43.8539 mm3, 2 solids, with
+    18 CYLINDER and 47 PLANE faces; read them from the build.'
+  - 'Add the large contact as a separate solid body "contact_a". First its strip: on a construction plane from "XY" at offset
+    3.04, the closed outline of lines and arcs given below (note the Y coordinates are offset by about -0.000115, e.g. 0.5498849616
+    and -0.4191150384; use them exactly), extruded 5 (Z 3.04 to 8.04), op="new", body="contact_a". Then shape the ends of
+    its two legs: on a construction plane from "YZ" at offset -3.09 (sketch x = world Y, sketch y = world Z), the closed profile
+    of arcs radius 0.055 and lines given below, extruded 0.2 toward +X with op="cut", body="contact_a"; and the same profile
+    on a construction plane from "YZ" at offset 0.31, extruded 0.2 toward +X, cut, body="contact_a". Then add the folded hook
+    from Z 3.54 to 6.54, joined to contact_a: on a construction plane from "XY" at offset 3.54, the closed outline of lines
+    and arcs given below (the strip outline plus the hook on the -Y side reaching X -1.99 and Y -0.5491150384), extruded 3,
+    op="join", body="contact_a": model.plane("c0_pl", on="XY", offset=3.04); with model.sketch("c0_sk", on="c0_pl") as s:;
+    s.arc("k_0_a1", (-2.79, 0.2498849616), 0.3, 90, 180); s.line("k_0_l2", (0.21, 0.5498849616), (-2.79, 0.5498849616)); s.arc("k_0_a3",
+    (0.21, 0.2498849616), 0.3, -0.0006589011, 90); s.line("k_0_l4", (0.51, -0.4191150384), (0.51, 0.2498815116)); s.line("k_0_l5",
+    (0.31, -0.4191150384), (0.51, -0.4191150384)); s.line("k_0_l6", (0.31, 0.2498849616), (0.31, -0.4191150384)); s.arc("k_0_a7",
+    (0.21, 0.2498849616), 0.1, 0, 90); s.line("k_0_l8", (-2.79, 0.3498849616), (0.21, 0.3498849616)); s.arc("k_0_a9", (-2.79,
+    0.2498849616), 0.1, 90, 180); s.line("k_0_l10", (-2.89, -0.4191150384), (-2.89, 0.2498849616)); s.line("k_0_l11", (-3.09,
+    -0.4191150384), (-2.89, -0.4191150384)); s.line("k_0_l12", (-3.09, 0.2498849616), (-3.09, -0.4191150384)); model.extrude("contact_a",
+    "c0_sk", distance=5, op="new", body="contact_a"); model.plane("tip_l_pl", on="YZ", offset=-3.09); with model.sketch("tip_l_sk",
+    on="tip_l_pl") as s:; s.arc("tip_l_a1", (-0.2491150384, 3.395), 0.055, -90, 0); s.line("tip_l_l2", (-0.1941150384, 3.395),
+    (-0.1941150384, 3.485)); s.arc("tip_l_a3", (-0.2491150384, 3.485), 0.055, 0, 90); s.line("tip_l_l4", (-0.2491150384, 3.54),
+    (-0.2491150384, 6.54)); s.arc("tip_l_a5", (-0.2491150384, 6.595), 0.055, -90, 0); s.line("tip_l_l6", (-0.1941150384, 6.595),
+    (-0.1941150384, 6.685)); s.arc("tip_l_a7", (-0.2491150384, 6.685), 0.055, 0, 90); s.line("tip_l_l8", (-0.2491150384, 6.74),
+    (-0.6, 6.74)); s.line("tip_l_l9", (-0.6, 6.74), (-0.6, 3.34)); s.line("tip_l_l10", (-0.6, 3.34), (-0.2491150384, 3.34));
+    model.extrude("tip_l", "tip_l_sk", distance=0.2, op="cut", body="contact_a"); model.plane("tip_r_pl", on="YZ", offset=0.31);
+    with model.sketch("tip_r_sk", on="tip_r_pl") as s:; s.arc("tip_r_a1", (-0.2491150384, 3.395), 0.055, -90, 0); s.line("tip_r_l2",
+    (-0.1941150384, 3.395), (-0.1941150384, 3.485)); s.arc("tip_r_a3", (-0.2491150384, 3.485), 0.055, 0, 90); s.line("tip_r_l4",
+    (-0.2491150384, 3.54), (-0.2491150384, 6.54)); s.arc("tip_r_a5", (-0.2491150384, 6.595), 0.055, -90, 0); s.line("tip_r_l6",
+    (-0.1941150384, 6.595), (-0.1941150384, 6.685)); s.arc("tip_r_a7", (-0.2491150384, 6.685), 0.055, 0, 90); s.line("tip_r_l8",
+    (-0.2491150384, 6.74), (-0.6, 6.74)); s.line("tip_r_l9", (-0.6, 6.74), (-0.6, 3.34)); s.line("tip_r_l10", (-0.6, 3.34),
+    (-0.2491150384, 3.34)); model.extrude("tip_r", "tip_r_sk", distance=0.2, op="cut", body="contact_a"); model.plane("hook_pl",
+    on="XY", offset=3.54); with model.sketch("hook_sk", on="hook_pl") as s:; s.arc("k_0_a1", (-2.79, 0.2498849616), 0.3, 90,
+    180); s.line("k_0_l2", (0.21, 0.5498849616), (-2.79, 0.5498849616)); s.arc("k_0_a3", (0.21, 0.2498849616), 0.3, -0.0006589011,
+    90); s.line("k_0_l4", (0.51, -0.2491150384), (0.51, 0.2498815116)); s.line("k_0_l5", (0.31, -0.2491150384), (0.51, -0.2491150384));
+    s.line("k_0_l6", (0.31, 0.2498849616), (0.31, -0.2491150384)); s.arc("k_0_a7", (0.21, 0.2498849616), 0.1, 0, 90); s.line("k_0_l8",
+    (-2.79, 0.3498849616), (0.21, 0.3498849616)); s.arc("k_0_a9", (-2.79, 0.2498849616), 0.1, 90, 180); s.line("k_0_l10",
+    (-2.89, -0.2491150384), (-2.89, 0.2498849616)); s.arc("k_0_a11", (-2.79, -0.2491150384), 0.1, 180, 270); s.line("k_0_l12",
+    (-2.29, -0.3491150384), (-2.79, -0.3491150384)); s.arc("k_0_a13", (-2.29, -0.2491150384), 0.1, -90, 0); s.line("k_0_l14",
+    (-2.19, 0.2508849616), (-2.19, -0.2491150384)); s.line("k_0_l15", (-1.99, 0.2508849616), (-2.19, 0.2508849616)); s.line("k_0_l16",
+    (-1.99, -0.2491150384), (-1.99, 0.2508849616)); s.arc("k_0_a17", (-2.29, -0.2491150384), 0.3, -90, 0); s.line("k_0_l18",
+    (-2.79, -0.5491150384), (-2.29, -0.5491150384)); s.arc("k_0_a19", (-2.79, -0.2491150384), 0.3, 180, 270); s.line("k_0_l20",
+    (-3.09, 0.2498849616), (-3.09, -0.2491150384)); model.extrude("hook", "hook_sk", distance=3, op="join", body="contact_a").
+    Use exactly these numbers; no other features. Volume should be 49.5582 mm3, 3 solids, with 34 CYLINDER and 75 PLANE faces;
+    read them from the build.'
+  - The three bodies housing, contact_b and contact_a are correct; do not change them. Step 1 also added two extra bodies,
+    pin1 and pin2 (two thin 0.64 x 0.64 x 0.001 boxes at Z 0), which are not part of the jumper cap. Suppress those two features
+    by adding suppressed=True to the model.box("pin1", ...) and model.box("pin2", ...) calls, and change nothing else. Afterwards
+    the model should have 3 solids, volume 49.5582 mm3. Then result = model.result().

@@ -139,6 +139,7 @@ Only the STEP geometry was used; no FCStd or other feature-tree files were opene
 | 133_yellow_gearmotor_l.step (sha256 fe7343ace714992975bc9c34d6944295a9d80f0cf627771c5ce108a13d54360c) | Electrical Parts/Motors/DC motor/Yellow_gearmotor/L_shape/Yellow_gearmotor_L.step | hasecilu (original upload 2022-08-03; later Charles Fox) | 2026-12-14 |
 | 134_sata_data_connector.step (sha256 905a21f4af3a6cd1bc99bcb326c8fc3b7169e06d63c5960e0e77b492dcba36e1) | Electronics Parts/Connectors/SATA-connectors/sata-data.step | MrFreez (original upload 2015-02-03; later moved or renamed by WladIMirG, berserkdesign, hasecilu) | 2026-12-14 |
 | 135_7_segment_display.step (sha256 4613974608759633c218efa3165986fe9cefe86c613b3ca769684b6af051895d) | x | x | 2026-12-14 |
+| 136_jumper_cap_2_54mm.step (sha256 bb784de2f598260c9a84e5f87bfc8ece06671bab5c5212f8480495b8003f76a0) | Electronics Parts/Jumpers/jumper-cap-2.54mm.step | obijuan (original upload 2016-06-22; later moved or renamed by WladIMirG, berserkdesign, hasecilu) | 2026-12-14 |
 
 Author = the account that first committed that STEP file to FreeCAD-library (GitHub commit history). Where the part's directory README names a different creator (the cement mixer truck parts, models 67-81: Martijn Cramer), both are credited.
 
