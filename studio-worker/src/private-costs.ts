@@ -21,6 +21,7 @@
 import { FROM, domainAllowed, accountIdFor, normalizeEmail, randomCode, scopeHas, store, type Person } from "./auth";
 import { cadJson, type LibraryCadEnv } from "./library-cad";
 import { docAccess, type Caller, type DocAccess } from "./confidential";
+const shareEnv = (env: LibraryCadEnv) => env as unknown as ShareEnv;
 import { folderTree, roleOf, scopeFor, type ShareEnv } from "./shares";
 
 type Json = Record<string, unknown>;
@@ -355,6 +356,42 @@ export async function handleAgentCosts(request: Request, env: LibraryCadEnv, acc
   if (action === "access-audit") return json(await auditView(env, acc, 200));
   if (reads) return json(await grantsView(env, id, acc));
   return rest[0] === "revoke" ? doRevoke(env, caller, id, acc, body, via) : doGrant(env, caller, id, acc, body, via);
+}
+
+// ---- Library audit trail (web app): GET /studio/library-audit/<library folder>, Confidential Owner only ----
+// The same library-wide trail as /studio/costs/<doc>/audit, reachable without opening a document.
+// ?check=1 answers only whether the caller is this library's Confidential Owner (so the app can show or hide the entry).
+export const STUDIO_LIBRARY_AUDIT = /^\/studio\/library-audit\/([^/]+)$/;
+
+export async function handleStudioLibraryAudit(request: Request, env: LibraryCadEnv, person: Person): Promise<Response> {
+  const url = new URL(request.url);
+  const m = STUDIO_LIBRARY_AUDIT.exec(url.pathname);
+  if (!m) return notFound();
+  if (request.method !== "GET") return err(405, "method_not_allowed", "Use GET.");
+  const folderId = decodeURIComponent(m[1]!);
+  if (!UUID.test(folderId)) return notFound();
+  const t = await folderTree(shareEnv(env));
+  const a = await scopeFor(shareEnv(env), { id: person.id, email: person.email, name: "" });
+  // Someone the project was shared with can't see the library folder: the check still answers "not the Confidential
+  // Owner" (so the app just keeps the button hidden); the trail itself stays refused.
+  const seesFolder = !!roleOf("f", folderId, a, t);
+  if (!seesFolder && url.searchParams.get("check") === "1") return json({ is_confidential_owner: false });
+  if (!seesFolder) return notFound();
+  let lib: string | null = null;
+  for (let at: string | null = folderId, n = 0; at && n < 18; n++) {
+    if (t.folderLibrary?.has(at)) lib = at;
+    at = t.folderParent.get(at) ?? null;
+  }
+  if (!lib) return costPrivate();
+  const key = "f:" + lib;
+  const co = await store(env).confOwner(key);
+  const isCO = !!co && co.account_id === person.id;
+  if (url.searchParams.get("check") === "1") return json({ is_confidential_owner: isCO });
+  if (!isCO) return costPrivate();
+  const limit = Math.min(Math.max(Number(url.searchParams.get("limit") ?? "200") || 200, 1), 500);
+  const rows = await store(env).confAudit(key, limit);
+  return json({ library: { name: t.folderName.get(lib) ?? "Library", kind: "library_folder" }, entries: rows.map((r) => ({ at: new Date(r.at).toISOString(), action: r.action, actor: r.actor_email ?? "CAD SI (automatic)", target: r.target_email, document_id: r.document_id,
+    ...(r.old_class || r.new_class ? { old_class: r.old_class, new_class: r.new_class } : {}), detail: r.detail ? JSON.parse(r.detail) : null, via: r.via })), note: "Append-only. No amounts." });
 }
 
 // ---- Operator recovery (not MCP, not any session) ----

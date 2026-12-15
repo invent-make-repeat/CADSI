@@ -136,6 +136,11 @@ export async function handleAgentLibrary(request: Request, env: LibraryCadEnv, p
   if (isAgentFeedbackPath(path)) return handleAgentFeedback(request, env, accountId, tokenId, scope);
   // Geometry summary and Grok test runs (src/agent-assistant.ts). Grok's tools call this API in-process with the same token.
   if (isAssistantPath(path)) { const a = auth; return handleAgentAssistant(request, env as unknown as AssistantEnv, a, (req) => handleAgentLibrary(req, baseEnv, a)); }
+  // MCP tool share_project (src/project-share.ts): a Product or Design the token's account owns, plus every linked document.
+  if (path.startsWith(AGENT_PREFIX + "/library/project-share/")) {
+    const { handleProjectShareTool } = await import("./project-share");
+    return handleProjectShareTool(request, env as unknown as Parameters<typeof handleProjectShareTool>[1], accountId, scope, tokenId, decodeURIComponent(path.slice((AGENT_PREFIX + "/library/project-share/").length)));
+  }
   if (path === DOCUMENTS || path.startsWith(DOCUMENTS + "/")) return handleAgentDocuments(request, env, accountId, path, tokenId, scope);
   if (path === AGENT_PREFIX + "/library/links/resolve") return handleAgentLinks(request, env, accountId);
   if (path === AGENT_PREFIX + "/library/absorb") return handleAgentAbsorb(request, env, accountId, tokenId);

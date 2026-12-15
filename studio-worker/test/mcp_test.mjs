@@ -263,7 +263,7 @@ const tool = async (w, name, args, opts) => {
   r = await mcp(w, "ping", {}); assert.deepEqual(r.json.result, {});
   r = await mcp(w, "tools/list", {});
   const names = r.json.result.tools.map((t) => t.name);
-  for (const n of ["whoami", "list_library_files", "read_library_file", "write_library_file", "absorb_source_folder", "list_documents", "list_folders", "get_document", "read_document_source", "create_document", "update_document_source", "update_linked_pins", "rename_document", "move_document", "resolve_links", "list_document_docs", "read_document_doc", "write_document_docs", "list_page_docs", "get_page_doc", "read_page_doc_file", "create_page_doc", "update_page_doc", "list_comments", "add_comment", "resolve_comment"]) assert.ok(names.includes(n), n);
+  for (const n of ["whoami", "list_library_files", "read_library_file", "write_library_file", "absorb_source_folder", "list_documents", "list_folders", "get_document", "read_document_source", "create_document", "update_document_source", "update_linked_pins", "rename_document", "move_document", "create_folder", "resolve_links", "list_document_docs", "read_document_doc", "write_document_docs", "list_page_docs", "get_page_doc", "read_page_doc_file", "create_page_doc", "update_page_doc", "list_comments", "add_comment", "resolve_comment"]) assert.ok(names.includes(n), n);
   for (const t of r.json.result.tools) { assert.ok(t.description.length > 20, t.name); assert.equal(t.inputSchema.type, "object", t.name); assert.ok(t.annotations, t.name); }
   assert.equal(r.json.result.tools.find((t) => t.name === "update_document_source").inputSchema.required.includes("expected_revision"), true);
   const pinsTool = r.json.result.tools.find((t) => t.name === "update_linked_pins");
@@ -352,9 +352,10 @@ const tool = async (w, name, args, opts) => {
   assert.equal(r.status, 413, "MCP body cap");
   r = await mcp(w, "tools/list", {});
   const names = r.json.result.tools.map((t) => t.name).join(" ");
-  assert.ok(!/export|download|step|mesh|stl|share|trash|delete|restore/i.test(names), "no export, download, share, delete or Trash tools");
+  // share_project (owner-approved 2026-12-13) shares live documents inside CAD SI; it takes nothing off the server.
+  assert.ok(!/export|download|step|mesh|stl|share|trash|delete|restore/i.test(names.replace("share_project", "")), "no export, download, share, delete or Trash tools (besides share_project)");
   for (const t of MCP.TOOLS) {
-    const args = { document_id: D.rail, page_id: "p", path: "a/b.md", folder: "f", name: "n", code: "c", text: "t", files: [], expected_revision: 1, classification: "internal", pins: "latest", density_kg_m3: 1000, body: "b", comment_id: "c", email: "person@example.invalid", prompt: "p", feedback_id: "11111111-1111-4111-8111-111111111111" };
+    const args = { document_id: D.rail, page_id: "p", path: "a/b.md", folder: "f", name: "n", code: "c", text: "t", files: [], expected_revision: 1, classification: "internal", pins: "latest", density_kg_m3: 1000, body: "b", comment_id: "c", email: "person@example.invalid", prompt: "p", feedback_id: "11111111-1111-4111-8111-111111111111", product_id: D.rail, emails: ["person@example.invalid"], role: "reviewer" };
     if (t.name === "set_document_class") delete args.page_id;
     const c = t.call(args);
     assert.ok(typeof c === "object" && (c.path.startsWith("/api/v1/agent/library") || c.path.startsWith("/api/v1/agent/feedback") || c.path === "/api/v1/agent/token"), t.name + " stays on the agent API");

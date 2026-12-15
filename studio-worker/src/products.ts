@@ -114,10 +114,12 @@ export async function productFolderGuard(env: PagesEnv, method: string, path: st
 async function roleFor(env: PagesEnv, person: Person, p: ProductRow, ctx: { a?: Scope; t?: Tree }): Promise<Role | null> {
   if (p.account_id === person.id) return "owner";
   ctx.a ??= await scopeFor(env, person);
-  if (!ctx.a.shares.size) return null;
+  const item = ctx.a.items?.get(p.id) ?? null;   // a project share of this Product
+  if (!ctx.a.shares.size) return item;
   ctx.t ??= await folderTree(env);
   const role = roleOf("f", p.folder_id, ctx.a, ctx.t);
-  return role === "owner" ? "editor" : role;
+  const folder = role === "owner" ? "editor" : role;
+  return folder === "editor" || item === "editor" ? "editor" : folder ?? item;
 }
 
 async function view(env: PagesEnv, p: ProductRow, role: Role) {

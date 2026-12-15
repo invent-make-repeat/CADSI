@@ -20,7 +20,7 @@ const better = (a: Role | null, b: Role | null): Role | null => (!a ? b : !b ? a
 export const canChange = (role: Role | null) => role === "owner" || role === "editor";
 
 export interface ShareEnv extends AuthEnv { CAD: DurableObjectNamespace }
-export interface Scope { me: string; workspaceOwner: boolean; owners: Map<string, string>; shares: Map<string, Role>; reviewerAnywhere: boolean }
+export interface Scope { me: string; workspaceOwner: boolean; owners: Map<string, string>; shares: Map<string, Role>; reviewerAnywhere: boolean; items?: Map<string, Role> }
 export interface Tree { folderParent: Map<string, string | null>; folderName: Map<string, string>; docFolder: Map<string, string | null>; folderLibrary?: Set<string> }
 
 const SHARE_MAX = 50;
@@ -33,11 +33,13 @@ export async function scopeFor(env: ShareEnv, person: Person): Promise<Scope> {
     owners: new Map(raw.owners.map(([kind, id, acct]) => [`${kind}:${id}`, acct])),
     shares: new Map(raw.shares.map(([id, role]) => [id, (role === "editor" ? "editor" : "reviewer") as Role])),
     reviewerAnywhere: raw.reviewerAnywhere,
+    // Project share (src/project-share.ts): items shared one by one (a document, a Product or a page doc).
+    items: new Map((raw.items ?? []).map(([id, role]) => [id, (role === "editor" ? "editor" : "reviewer") as Role])),
   };
 }
 
 /** The workspace owner, and nothing anywhere is owned by anyone else or shared with them: everything is theirs. */
-export const unrestricted = (a: Scope) => a.workspaceOwner && a.shares.size === 0 && [...a.owners.values()].every((o) => o === a.me);
+export const unrestricted = (a: Scope) => a.workspaceOwner && a.shares.size === 0 && !a.items?.size && [...a.owners.values()].every((o) => o === a.me);
 
 async function cadList<T>(env: ShareEnv, path: string): Promise<T | null> {
   const stub = env.CAD.getByName("studio") as unknown as { fetch(request: Request): Promise<Response> };
@@ -73,6 +75,7 @@ export function roleOf(kind: "f" | "d", id: string, a: Scope, t: Tree): Role | n
   if (kind === "d") {
     const owner = a.owners.get(`d:${id}`);
     if (owner) { if (owner === a.me) return "owner"; ownedChain = true; }
+    best = a.items?.get(id) ?? null;   // a project share of this one document
   }
   let at: string | null = kind === "d" ? t.docFolder.get(id) ?? null : id;
   for (let n = 0; at && n < 18; n++) {

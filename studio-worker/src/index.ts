@@ -9,13 +9,15 @@ import { handleMcp, isMcpPath } from "./mcp";
 import { handleMcpOAuth, isMcpOAuthPath } from "./mcp-oauth";
 import { COMMENT_PATH, withCommentScope, withWho } from "./comments-who";
 import { personAuthor, undoRefused, withAuthor } from "./doc-author";
-import { STUDIO_COSTS, handleRecovery, handleStudioCosts } from "./private-costs";
+import { STUDIO_COSTS, STUDIO_LIBRARY_AUDIT, handleRecovery, handleStudioCosts, handleStudioLibraryAudit } from "./private-costs";
 import { handleStudioFeedback, isStudioFeedbackPath } from "./feedback";
 import { STUDIO_CHECKS, handleStudioChecks } from "./checks";
 import { handleOwnerSettings, isOwnerPath } from "./owner-settings";
 import { ownerOnlyCadRoute } from "./owner-routes";
 import { handleOwnership, isOwnershipPath, type TransferEnv } from "./owner-transfer";
 import { publicGuard, sweepGrants } from "./confidential";
+import { PROJECT_SHARE_WEB, handleProjectShareWeb } from "./project-share";
+type ProjectShareEnv = Parameters<typeof handleProjectShareWeb>[1];
 import type { LibraryCadEnv } from "./library-cad";
 type ShareEnvChecks = Parameters<typeof handleStudioChecks>[1];
 export { AuthStore } from "./auth";
@@ -164,6 +166,7 @@ export class CadContainer extends DurableObject<Env> {
         out.set("x-cadsi-stored", result.skipped ? "partial" : "yes");
       } catch (e) {
         this.log("sync-failed", String(e));
+        this.noteSyncFailure(e);
         out.set("x-cadsi-stored", "no");
       }
       await this.ctx.storage.setAlarm(Date.now() + SYNC_AFTER_MS);
@@ -187,7 +190,7 @@ export class CadContainer extends DurableObject<Env> {
         await this.sync();
         try { await this.refreshBundle(); } catch (e) { this.log("bundle-failed", String(e).slice(0, 300)); }
       }
-    } catch (e) { this.log("alarm-sync-failed", String(e)); }
+    } catch (e) { this.log("alarm-sync-failed", String(e)); this.noteSyncFailure(e); }
   }
 
   // Container up and answering /health.
@@ -225,6 +228,7 @@ export class CadContainer extends DurableObject<Env> {
     const run = async () => {
       const status = await (await this.port().fetch("http://container/__cadsi/status")).json<{ started: boolean }>();
       if (status.started) return;
+      this.catalogKeep = undefined;   // decide afresh on every restore
       const rows = this.ctx.storage.sql.exec<{ path: string; sha256: string; size: number }>("SELECT path, sha256, size FROM files").toArray();
       const t0 = Date.now();
       // 1. One request: the bundle (a cache of the same files). Only paths whose checksum matches this list are accepted.
@@ -275,6 +279,8 @@ export class CadContainer extends DurableObject<Env> {
     const { files } = await staged.json<{ files: Record<string, string> }>();
     const wanted: Record<string, string> = {};
     for (const row of rows) if (files[row.path] === row.sha256) wanted[row.path] = row.sha256;
+    this.catalogKeep = undefined;   // decide afresh on every restore
+    if (wanted["catalog.json"] && (await this.catalogRestoreSafe(wanted["catalog.json"])) !== null) delete wanted["catalog.json"];
     const committed = await this.port().fetch("http://container/__cadsi/bundle-commit", {
       method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ files: wanted, cache: true }),
     });
@@ -302,6 +308,15 @@ export class CadContainer extends DurableObject<Env> {
           if (failed !== undefined) return;
           const object = await this.env.DATA.get(PREFIX + row.path);
           if (!object) throw new Error(`R2 is missing a saved file (${row.path}); not starting`);
+          if (row.path === "catalog.json") {
+            const keep = await this.catalogRestoreSafe(row.sha256);
+            if (keep !== null) {
+              // Write the container's own catalog back to itself: unchanged, but counted as restored so the start check passes.
+              const w = await this.port().fetch(`http://container/__cadsi/file?path=catalog.json&sha256=${keep.sha256}`, { method: "PUT", body: keep.bytes, headers: { "content-type": "application/octet-stream" } });
+              if (!w.ok) throw new Error(`restore catalog.json (kept the container's copy): ${w.status}`);
+              continue;
+            }
+          }
           const r = await this.port().fetch(`http://container/__cadsi/file?path=${encodeURIComponent(row.path)}&sha256=${row.sha256}`, {
             method: "PUT", body: await object.arrayBuffer(), headers: { "content-type": "application/octet-stream" },
           });
@@ -365,15 +380,30 @@ export class CadContainer extends DurableObject<Env> {
     const r = await this.port().fetch("http://container/__cadsi/manifest");
     if (!r.ok) throw new Error(`manifest ${r.status}`);
     const manifest = await r.json<{ files: Record<string, [string, number]>; skipped: { path: string; size: number }[] }>();
-    if (!manifest.files["catalog.json"]) throw new Error("no catalog in the container; refusing to sync");
+    // catalog.json can be larger than the container's per-file list limit (32 MiB), so it is then reported under
+    // "skipped" instead of "files". It is the catalog: fetch it directly and store it like any other file.
+    const catalogSkipped = !manifest.files["catalog.json"] && manifest.skipped.some((s) => s.path === "catalog.json");
+    if (!manifest.files["catalog.json"] && !catalogSkipped) throw new Error("no catalog in the container; refusing to sync");
     const known = new Map(this.ctx.storage.sql.exec<{ path: string; sha256: string }>("SELECT path, sha256 FROM files").toArray().map((x) => [x.path, x.sha256]));
     let put = 0, deleted = 0;
-    for (const [path, [sha256, size]] of Object.entries(manifest.files)) {
+    const entries: [string, string | null][] = Object.entries(manifest.files).map(([path, [sha256]]) => [path, sha256] as [string, string | null]);
+    if (catalogSkipped) entries.unshift(["catalog.json", null]);   // no listed checksum: hash what is read
+    for (const [path, listed] of entries) {
+      if (listed !== null && known.get(path) === listed) continue;
+      // The file can change between the manifest and the read (a build finishing, a save). Store the bytes that were
+      // read with their own checksum, and read again if they still differ from the listed checksum.
+      let bytes: ArrayBuffer | null = null, sha256 = "";
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const file = await this.port().fetch(`http://container/__cadsi/file?path=${encodeURIComponent(path)}`);
+        if (!file.ok) { if (file.status === 404) { bytes = null; break; } throw new Error(`read ${path}: ${file.status}`); }
+        bytes = await file.arrayBuffer();
+        sha256 = [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))].map((b) => b.toString(16).padStart(2, "0")).join("");
+        if (listed === null || sha256 === listed) break;
+      }
+      if (bytes === null) continue;
       if (known.get(path) === sha256) continue;
-      const file = await this.port().fetch(`http://container/__cadsi/file?path=${encodeURIComponent(path)}`);
-      if (!file.ok) { if (file.status === 404) continue; throw new Error(`read ${path}: ${file.status}`); }
-      await this.env.DATA.put(PREFIX + path, await file.arrayBuffer(), { sha256 });
-      this.ctx.storage.sql.exec("INSERT INTO files (path, sha256, size, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(path) DO UPDATE SET sha256 = excluded.sha256, size = excluded.size, updated_at = excluded.updated_at", path, sha256, size, Date.now());
+      await this.env.DATA.put(PREFIX + path, bytes, { sha256 });
+      this.ctx.storage.sql.exec("INSERT INTO files (path, sha256, size, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(path) DO UPDATE SET sha256 = excluded.sha256, size = excluded.size, updated_at = excluded.updated_at", path, sha256, bytes.byteLength, Date.now());
       put++;
     }
     for (const path of known.keys()) {
@@ -383,7 +413,42 @@ export class CadContainer extends DurableObject<Env> {
       deleted++;
     }
     if (put || deleted || manifest.skipped.length) this.log("synced", { put, deleted, skipped: manifest.skipped });
+    this.setMeta("sync_ok_at", String(Date.now()));
+    this.setMeta("sync_failed_at", "");
     return { put, deleted, skipped: manifest.skipped.length };
+  }
+
+  private noteSyncFailure(e: unknown) {
+    try {
+      if (!this.meta("sync_failed_at")) this.setMeta("sync_failed_at", String(Date.now()));
+      this.setMeta("sync_failed_reason", String(e).replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/g, "<email>").slice(0, 200));
+    } catch { /* status only */ }
+  }
+
+  /** Before the CAD server starts: if the fresh container already holds a catalog.json (its disk was not wiped) whose
+   *  content differs from the saved one, keep the container's copy instead of writing the saved one over it, and log it. */
+  private catalogKeep?: { sha256: string; bytes: ArrayBuffer } | null;
+  private async catalogRestoreSafe(savedSha: string): Promise<{ sha256: string; bytes: ArrayBuffer } | null> {
+    if (this.catalogKeep !== undefined) return this.catalogKeep;
+    this.catalogKeep = null;
+    try {
+      const have = await this.port().fetch("http://container/__cadsi/file?path=catalog.json");
+      if (!have.ok) { await have.body?.cancel(); return null; }
+      const bytes = await have.arrayBuffer();
+      const sha = [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))].map((b) => b.toString(16).padStart(2, "0")).join("");
+      if (sha === savedSha) return null;
+      this.catalogKeep = { sha256: sha, bytes };
+      this.log("restore-kept-container-catalog", { reason: "the container already had a different catalog.json; the saved copy was not written over it" });
+      this.setMeta("restore_kept_catalog_at", String(Date.now()));
+      return this.catalogKeep;
+    } catch { return null; }
+  }
+
+  /** Owner-only storage health for the app's warning banner: whether the last copy to R2 failed. No file contents. */
+  async syncHealth(): Promise<{ ok: boolean; failed_since: string | null; last_saved: string | null; reason: string | null; restore_kept_catalog_at: string | null }> {
+    const failed = Number(this.meta("sync_failed_at") || 0), ok = Number(this.meta("sync_ok_at") || 0), kept = Number(this.meta("restore_kept_catalog_at") || 0);
+    const bad = failed > 0 && failed >= ok;
+    return { ok: !bad, failed_since: bad ? new Date(failed).toISOString() : null, last_saved: ok ? new Date(ok).toISOString() : null, reason: bad ? (this.meta("sync_failed_reason") ?? null) : null, restore_kept_catalog_at: kept ? new Date(kept).toISOString() : null };
   }
 
   // What is stored, for the signed-in owner (no file contents).
@@ -544,6 +609,14 @@ export default {
     if (isOwnLibraryPath(url.pathname)) return handleOwnLibrary(request, env, person?.id ?? null);
     // Page docs for the signed-in person (src/pages.ts): list, open (a view address), Trash / restore their own.
     if (isStudioPagesPath(url.pathname)) return handleStudioPages(request, env as unknown as PagesEnv, person!);
+    // Project share (src/project-share.ts): a Product or Design with every document it links, shared in one action.
+    // Never gives confidential cost access; Public only with an explicit confirm. Then the usual grant sweep.
+    if (PROJECT_SHARE_WEB.test(url.pathname)) {
+      if (!person) return unsigned();
+      const res = await handleProjectShareWeb(request, env as unknown as ProjectShareEnv, ctx, person);
+      if (method === "POST" && res.ok) await sweepGrants(env as unknown as LibraryCadEnv);
+      return res;
+    }
     // Products (src/products.ts): the top-level object of a library; list, create, open (its docs), change, Trash.
     if (isStudioProductsPath(url.pathname)) return handleStudioProducts(request, env as unknown as PagesEnv, person!);
     // Feedback (src/feedback.ts): bug reports and enhancement suggestions; the workspace owner approves or declines. Worker + AuthStore only.
@@ -562,8 +635,14 @@ export default {
     }
     // Private costs (src/private-costs.ts): Worker + AuthStore only; the CAD server never sees a cost.
     if (STUDIO_COSTS.test(url.pathname)) return handleStudioCosts(request, env as unknown as LibraryCadEnv, person!);
+    if (STUDIO_LIBRARY_AUDIT.test(url.pathname)) return person ? handleStudioLibraryAudit(request, env as unknown as LibraryCadEnv, person) : unsigned();
     // Post-sign-in app-start wait (needs the CAD SI session, so the code screen never starts CAD): GET never starts the container (a poll or a listing cannot surprise-wake CAD).
     // POST starts it if needed, same-origin only, and returns immediately; the hosted app waits until it is ready.
+    // Owner-only: whether the CAD server's files are being saved to R2 (the app shows a warning banner when not).
+    if (url.pathname === "/studio/storage-health" && (method === "GET" || method === "HEAD")) {
+      if (!person || (await store(env).workspaceOwnerId()) !== person.id) return Response.json({ detail: { code: "owner_only", message: "Only the workspace owner can see this." } }, { status: 403, headers: { "cache-control": "no-store" } });
+      return Response.json(await env.CAD.getByName("studio").syncHealth(), { headers: { "cache-control": "no-store" } });
+    }
     if (url.pathname === "/studio/ready") {
       if (method === "GET" || method === "HEAD") {
         const status = await env.CAD.getByName("studio").cadReadyStatus();

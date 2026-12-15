@@ -943,14 +943,37 @@ export class AuthStore extends DurableObject {
   }
   /** Everything the Worker needs to decide what one person may see and change: explicit owners (cad_owner and the
    *  agent-library records), the folders shared with this person's email, and whether the account predates folder share. */
-  async shareAccess(accountId: string, email: string): Promise<{ workspaceOwner: boolean; owners: [string, string, string][]; shares: [string, string][]; reviewerAnywhere: boolean }> {
+  async shareAccess(accountId: string, email: string): Promise<{ workspaceOwner: boolean; owners: [string, string, string][]; shares: [string, string][]; items?: [string, string][]; reviewerAnywhere: boolean }> {
     const sql = this.ctx.storage.sql;
     const owners: [string, string, string][] = [];
     for (const r of sql.exec<{ kind: string; item_id: string; account_id: string }>("SELECT kind, item_id, account_id FROM cad_owner")) owners.push([r.kind, r.item_id, r.account_id]);
     for (const r of sql.exec<{ folder_id: string; account_id: string }>("SELECT folder_id, account_id FROM library_cad_folder")) owners.push(["f", r.folder_id, r.account_id]);
     for (const r of sql.exec<{ document_id: string; account_id: string }>("SELECT document_id, account_id FROM library_cad WHERE document_id IS NOT NULL UNION SELECT document_id, account_id FROM library_cad_retired UNION SELECT document_id, account_id FROM library_cad_docs")) owners.push(["d", r.document_id, r.account_id]);
     const shares = sql.exec<{ folder_id: string; role: string }>("SELECT folder_id, role FROM folder_shares WHERE email = ?", email).toArray().map((r) => [r.folder_id, r.role] as [string, string]);
-    return { workspaceOwner: this.workspaceOwner() === accountId, owners, shares, reviewerAnywhere: shares.some(([, role]) => role === "reviewer") };
+    this.itemSharesTable();
+    const items = sql.exec<{ item_id: string; role: string }>("SELECT item_id, role FROM item_shares WHERE email = ?", email).toArray().map((r) => [r.item_id, r.role] as [string, string]);
+    return { workspaceOwner: this.workspaceOwner() === accountId, owners, shares, items, reviewerAnywhere: shares.some(([, role]) => role === "reviewer") || items.some(([, role]) => role === "reviewer") };
+  }
+  // ---- Project share (src/project-share.ts): one row per item (document, Product or page doc) and person. ----
+  private itemSharesTable() {
+    const sql = this.ctx.storage.sql;
+    sql.exec("CREATE TABLE IF NOT EXISTS item_shares (item_id TEXT NOT NULL, email TEXT NOT NULL, role TEXT NOT NULL, added_by TEXT NOT NULL, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY (item_id, email))");
+    sql.exec("CREATE INDEX IF NOT EXISTS item_shares_email ON item_shares (email)");
+  }
+  async itemShareList(itemId: string): Promise<{ email: string; role: string }[]> {
+    this.itemSharesTable();
+    return this.ctx.storage.sql.exec<{ email: string; role: string }>("SELECT email, role FROM item_shares WHERE item_id = ? ORDER BY created_at, email", itemId).toArray().map((r) => ({ email: r.email, role: r.role }));
+  }
+  /** Adds (or sets the role of) each person on each item. Never removes anyone; never touches folder shares or cost grants. */
+  async itemShareAdd(itemIds: string[], by: string, members: { email: string; role: string }[]): Promise<{ added: string[] }> {
+    this.itemSharesTable();
+    const sql = this.ctx.storage.sql, now = Date.now(), added = new Set<string>();
+    for (const id of itemIds) for (const m of members) {
+      const had = sql.exec<{ role: string }>("SELECT role FROM item_shares WHERE item_id = ? AND email = ?", id, m.email).toArray()[0];
+      if (!had) { sql.exec("INSERT INTO item_shares (item_id, email, role, added_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)", id, m.email, m.role, by, now, now); added.add(m.email); }
+      else if (had.role !== m.role) sql.exec("UPDATE item_shares SET role = ?, updated_at = ? WHERE item_id = ? AND email = ?", m.role, now, id, m.email);
+    }
+    return { added: [...added] };
   }
   /** Records the owner of a folder or document, unless it already has one. */
   async setCadOwner(kind: "f" | "d", itemId: string, accountId: string): Promise<void> {
@@ -1060,6 +1083,8 @@ export class AuthStore extends DurableObject {
   async pageDoc(accountId: string, id: string) { return this.pageRow("account_id = ? AND id = ?", accountId, id)[0] ?? null; }
   /** Present page docs of OTHER accounts nested in a folder (folder share decides who may see them). */
   async pageDocsInFolders(accountId: string) { return this.pageRow("account_id != ? AND folder_id IS NOT NULL AND state = 'present' ORDER BY name, id", accountId); }
+  /** Present page docs of OTHER accounts, wherever they sit (folder share or project share decides who may see them). */
+  async pageDocsOthers(accountId: string) { return this.pageRow("account_id != ? AND state = 'present' ORDER BY name, id", accountId); }
   async pageDocAny(id: string) { return this.pageRow("id = ?", id)[0] ?? null; }
   async pageRevision(docId: string, revision: number) {
     const r = this.ctx.storage.sql.exec<{ revision: number; created_at: number; message: string; files: number; bytes: number; entry: string; nav: string | null; redirects: string | null }>(
@@ -1256,6 +1281,14 @@ export class AuthStore extends DurableObject {
   private confAuditRow(e: { libraryKey: string; documentId: string | null; actor: string; actorEmail: string | null; action: string; targetEmail?: string | null; oldClass?: string | null; newClass?: string | null; detail?: unknown; via: string }) {
     this.ctx.storage.sql.exec("INSERT INTO conf_audit (at, library_key, document_id, actor_account, actor_email, action, target_email, old_class, new_class, detail, via) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
       Date.now(), e.libraryKey, e.documentId, e.actor, e.actorEmail, e.action, e.targetEmail ?? null, e.oldClass ?? null, e.newClass ?? null, e.detail == null ? null : JSON.stringify(e.detail).slice(0, 4000), e.via);
+  }
+  /** An item a project share (app opt-in, confirmed) made Public. */
+  async confAuditPublic(e: { libraryKey: string; documentId: string; actor: string; actorEmail: string | null; detail: unknown }): Promise<void> {
+    this.confAuditRow({ libraryKey: e.libraryKey, documentId: e.documentId, actor: e.actor, actorEmail: e.actorEmail, action: "project_share_made_public", oldClass: null, newClass: "public", detail: e.detail, via: "project share (CAD SI app, confirmed)" });
+  }
+  /** A project share made through the MCP tool share_project: who shared which item with whom, as what role. */
+  async confAuditShare(e: { libraryKey: string; documentId: string; actor: string; actorEmail: string | null; targetEmail: string; detail: unknown; via: string }): Promise<void> {
+    this.confAuditRow({ libraryKey: e.libraryKey, documentId: e.documentId, actor: e.actor, actorEmail: e.actorEmail, action: "project_shared", targetEmail: e.targetEmail, detail: e.detail, via: e.via });
   }
   /** A class change to or from Public on a document that holds confidential data (what the warning listed; never amounts). */
   async confAuditClass(e: { libraryKey: string; documentId: string; actor: string; actorEmail: string | null; oldClass: string | null; newClass: string; listed: unknown; via: string }): Promise<void> {

@@ -18,6 +18,8 @@ import { COMMENT_TOOLS } from "./mcp-comments";
 import { COST_TOOLS } from "./mcp-costs";
 import { FEEDBACK_TOOLS } from "./mcp-feedback";
 import { CHECK_TOOLS } from "./mcp-checks";
+import { SHARE_TOOLS } from "./mcp-share";
+import { FOLDER_TOOLS } from "./mcp-folders";
 
 export const MCP_PATH = "/mcp";
 export const isMcpPath = (p: string) => p === MCP_PATH || p === MCP_PATH + "/";
@@ -162,6 +164,8 @@ export const TOOLS: Tool[] = [
   ...COST_TOOLS,
   ...FEEDBACK_TOOLS,
   ...CHECK_TOOLS,
+  ...SHARE_TOOLS,
+  ...FOLDER_TOOLS,
 ];
 
 const INSTRUCTIONS = "CAD SI Studio (cadsi.studio): work on one CAD SI library with the bearer token its owner gave you. "

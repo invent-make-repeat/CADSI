@@ -143,3 +143,8 @@ export async function publicGuard(env: LibraryCadEnv, person: { id: string; emai
   return Response.json({ detail: { code: "public_warning", message: "Making this Public exposes confidential data to anyone who can open it. Data that is exposed can't be recalled later, even if you change the class back. Costs still never go on drawings or exports.",
     exposed: listed.map((x) => x.what), confirm_token: token } }, { status: 409, headers: { "cache-control": "no-store" } });
 }
+
+/** Which of these documents hold cost records (ids only, never an amount): for project share's Public-with-costs skip. */
+export async function documentsWithCosts(env: LibraryCadEnv, ids: string[]): Promise<string[]> {
+  return ids.length ? store(env).costHeld(ids) : [];
+}

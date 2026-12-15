@@ -546,7 +546,8 @@ async function fullFlow(w, cookie) {
   assert.equal(r.status, 200); assert.equal(toolData(r).token_id, "agt_a");
   assert.equal((await mcp(w, TOK_B, "tools/call", { name: "read_document_source", arguments: { document_id: D.rail } })).json.result.isError, true);
   const tools = (await mcp(w, TOK_A, "tools/list")).json.result.tools.map((t) => t.name).join(" ");
-  assert.ok(!/export|download|step|mesh|share|trash|delete|restore/i.test(tools), "no export tools for OAuth or agent tokens");
+  // share_project (owner-approved 2026-12-13) shares live documents inside CAD SI; it takes nothing off the server.
+  assert.ok(!/export|download|step|mesh|share|trash|delete|restore/i.test(tools.replace("share_project", "")), "no export tools for OAuth or agent tokens (besides share_project)");
   const cookie = await session(w, EMAIL_A);
   const { tokens } = await fullFlow(w, cookie);
   const tools2 = (await mcp(w, tokens.access_token, "tools/list")).json.result.tools.map((t) => t.name).join(" ");

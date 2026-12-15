@@ -279,6 +279,11 @@ export async function handleAgentDocuments(request: Request, env: LibraryCadEnv,
   const id = parts[0]!;
   if (!UUID.test(id)) return notYours();
   const action = parts[1];
+  if (action === "project-share" && parts.length === 2) {   // Project share (src/project-share.ts): this document and every document it links
+    if (!(await owned(env, accountId, id))) return notYours();
+    const { handleProjectShareAgent } = await import("./project-share");
+    return handleProjectShareAgent(request, env as unknown as Parameters<typeof handleProjectShareAgent>[1], accountId, scope, id);
+  }
   if (action === "docs") return handleDocumentDocs(request, env, accountId, id, parts.slice(2).join("/"));
   if (action !== undefined && AGENT_COST_ACTIONS.includes(action)) {   // Private costs (src/private-costs.ts): scopes + confidential access
     if (!(await owned(env, accountId, id))) return notYours();

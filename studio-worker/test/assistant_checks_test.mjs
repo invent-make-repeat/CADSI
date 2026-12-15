@@ -103,4 +103,22 @@ const ok = (n) => { passed++; console.log("ok -", n); };
   assert.ok(JSON.stringify(sg).length <= 8000); assert.equal(sg.faces_total, 500); assert.equal(sg.volume, 5); assert.deepEqual(C.shrinkGeometry({ a: 1 }, 100), { a: 1 });
   ok("context control: older tool output and build code shrink, recent messages stay, long geometry is cut with totals");
 }
+{
+  const t = C.targetsOf("Build it. The total volume is 1144.871 mm3 and the overall size 21 x 3.73 x 52.3 mm.");
+  assert.equal(t.volume, 1144.871); assert.deepEqual(t.size, [3.73, 21, 52.3]);
+  assert.equal(C.targetsOf("make a box 10 x 10 x 10").volume, null);
+  assert.equal(C.targetMisses(t, { volume: 1145.9013, size: [21, 3.73 + 0.42, 52.3] }).length, 2);
+  assert.equal(C.targetMisses({ volume: 1144.871, size: null }, { volume: 1144.95 }).length, 0);
+  const chk = C.buildCheck({ volume: 100, solids: 1 }, { volume: 82, solids: 1 }, "x", "x", { change: true, flip: false }, { volume: 100, size: null });
+  assert.equal(chk.target_misses.length, 1); assert.ok(chk.unresolved.some((w) => w.includes("100 mm3")));
+  ok("stated targets: a volume or overall size the build misses is an unresolved build_check warning");
+}
+{
+  const prev = "from steve import Model\nmodel = Model()\nmodel.box('a', 1, 1, 1)\nresult = model.result()\n";
+  const r1 = C.restoreResultLine("from steve import Model\nmodel = Model()\nmodel.box('a', 1, 1, 1)\n", prev);
+  assert.equal(r1.restored, true); assert.ok(/\nresult = model\.result\(\)\n$/.test(r1.code));
+  assert.equal(C.restoreResultLine(prev, prev).restored, false);
+  assert.equal(C.restoreResultLine("x = 1\n", prev).restored, false);
+  ok("a dropped final result = model.result() line is restored");
+}
 console.log(passed + " passed");

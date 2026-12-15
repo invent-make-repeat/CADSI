@@ -55,6 +55,16 @@ export function scanCalls(code: string): Call[] {
 }
 
 /** A valid id (lowercase letters, digits, underscores, starting with a letter) for one the engine would refuse: "hole_-1" -> "hole_neg1", "-3" -> "f_neg3", "Top" -> "top". */
+/** A long in-turn edit sometimes loses the closing "result = model.result()" line: put it back when the previous source had it
+ *  (or the code builds a Model and assigns no result). Returns the code and whether it was restored. */
+export function restoreResultLine(code: string, prevCode: string | null): { code: string; restored: boolean } {
+  const has = (c: string) => /^result\s*=/m.test(c);
+  if (has(code)) return { code, restored: false };
+  const m = /^(\w+)\s*=\s*(?:steve\.)?Model\(/m.exec(code);
+  if (!m || !(prevCode ? has(prevCode) : true)) return { code, restored: false };
+  return { code: code.replace(/\s*$/, "") + "\nresult = " + m[1] + ".result()\n", restored: true };
+}
+
 export function normalizeId(id: string): string {
   let s = id.toLowerCase().replace(/[\u2212\u2013\u2014]/g, "-").replace(/-(?=\d)/g, "neg").replace(/[^a-z0-9_]+/g, "_").replace(/_+/g, "_").replace(/^_+|_+$/g, "");
   if (!s) s = "feature";
@@ -140,12 +150,38 @@ export interface BuildCheck {
   solids: { before: number | null; after: number | null };
   volume: { before: number | null; after: number | null; change_pct: number | null };
   size: { before: number[] | null; after: number[] | null };
-  dropped_features: string[]; extrude_sign_flips: string[]; no_effect: string[];
+  dropped_features: string[]; extrude_sign_flips: string[]; no_effect: string[]; target_misses: string[];
   warnings: string[];            // everything worth telling the user
   unresolved: string[];          // problems the final reply must not hide (it is told once, then they are added to the reply)
 }
 
-export function buildCheck(prev: Json | null, next: Json, prevCode: string | null, newCode: string, intent: { change: boolean; flip: boolean }): BuildCheck {
+/** Targets the user stated in the request: a total volume ("volume 1144.87 mm3") and an overall size ("overall size 21 x 3.7 x 52.3"). */
+export interface Targets { volume: number | null; size: number[] | null }
+const NUM = "(-?\\d+(?:[.,]\\d+)?)";
+export function targetsOf(prompt: string): Targets {
+  const p = String(prompt || "");
+  const v = new RegExp("\\bvolume\\b[^\\d\\n]{0,40}?" + NUM + "\\s*(?:mm\\s*(?:3|\\^\\s*3|\\u00b3)|cubic\\s+mm|mm3)", "i").exec(p);
+  const s = new RegExp("\\b(?:overall\\s+size|bounding\\s+box|overall\\s+dimensions?)\\b[^\\d\\n]{0,20}?" + NUM + "\\s*(?:mm)?\\s*[x\\u00d7]\\s*" + NUM + "\\s*(?:mm)?\\s*[x\\u00d7]\\s*" + NUM, "i").exec(p);
+  const n = (t: string | undefined) => Number(String(t).replace(",", "."));
+  return { volume: v ? n(v[1]) : null, size: s ? [n(s[1]), n(s[2]), n(s[3])].sort((x, y) => x - y) : null };
+}
+/** How far the build is from the stated targets; empty when it meets them (volume within 0.01%, sizes within 0.01 mm). */
+export function targetMisses(t: Targets, next: Json): string[] {
+  const out: string[] = [];
+  const v1 = num(next.volume);
+  if (t.volume !== null && t.volume > 0 && v1 !== null) {
+    const off = ((v1 - t.volume) / t.volume) * 100;
+    if (Math.abs(off) > 0.01) out.push("The request states a total volume of " + t.volume + " mm3 but the build is " + round(v1, 4) + " mm3 (" + (off > 0 ? "+" : "") + round(off, 3) + "%). Find the body or feature that is off (a wrong size, depth, or a cut that goes only partway) and fix it, or say plainly that the volume does not match.");
+  }
+  const sz = sizeOf(next);
+  if (t.size && sz && sz.length === 3) {
+    const got = [...sz].sort((x, y) => x - y);
+    if (got.some((g, i) => Math.abs(g - t.size![i]!) > 0.01)) out.push("The request states an overall size of " + t.size.join(" x ") + " mm but the build is " + got.map((g) => round(g, 4)).join(" x ") + " mm. Fix it, or say plainly that the size does not match.");
+  }
+  return out;
+}
+
+export function buildCheck(prev: Json | null, next: Json, prevCode: string | null, newCode: string, intent: { change: boolean; flip: boolean }, targets?: Targets): BuildCheck {
   const v0 = num(prev?.volume), v1 = num(next.volume), s0 = solidsOf(prev), s1 = solidsOf(next);
   const warnings: string[] = [], unresolved: string[] = [];
   const pct = v0 !== null && v1 !== null && v0 !== 0 ? round(((v1 - v0) / Math.abs(v0)) * 100, 4) : null;
@@ -170,8 +206,10 @@ export function buildCheck(prev: Json | null, next: Json, prevCode: string | nul
   const added = scanCalls(newCode).filter((c) => !prevIds.has(c.id) && SOLID_METHODS.has(c.method) && !/\bsuppressed\s*=\s*True/.test(c.args)).map((c) => c.id);
   const noEffect = v0 !== null && v1 !== null && added.length && Math.abs(v1 - v0) <= Math.max(1e-6, Math.abs(v0) * 1e-9) ? added : [];
   if (noEffect.length) { const w = "Feature(s) " + noEffect.join(", ") + " were added but the volume did not change, so they did nothing (a cut on the wrong side or in empty space, a join inside the body)."; warnings.push(w); unresolved.push(w); }
+  const misses = targets ? targetMisses(targets, next) : [];
+  for (const w of misses) { warnings.push(w); unresolved.push(w); }
   return { solids: { before: s0, after: s1 }, volume: { before: v0, after: v1, change_pct: pct }, size: { before: sizeOf(prev), after: sizeOf(next) },
-    dropped_features: dropped, extrude_sign_flips: flips, no_effect: noEffect, warnings, unresolved };
+    dropped_features: dropped, extrude_sign_flips: flips, no_effect: noEffect, target_misses: misses, warnings, unresolved };
 }
 
 // ---------- context control ----------
