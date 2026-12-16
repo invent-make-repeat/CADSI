@@ -10,9 +10,13 @@ import styles from '@/review/FolderShare.module.css';
  * action, with people by email as Reviewers or Editors (the same roles as folder share). The list of documents is shown
  * before anything changes; items you don't own are skipped and listed. Confidential cost access is never part of it (that
  * stays on each document's own grant). Making documents Public is off unless chosen, and then needs an explicit confirm.
+ * "People with access" lists who the project is already shared with (owner only): change a person's role on every item,
+ * or remove them from the whole project. Each change is audited; neither ever gives cost access.
  */
 type Role = 'reviewer' | 'editor';
-interface Item { type: 'product' | 'document' | 'page'; id: string; name: string; kind: string | null; public?: boolean; reason?: string }
+interface Item { type: 'product' | 'document' | 'page'; id: string; name: string; kind: string | null; public?: boolean; reason?: string; note?: string }
+interface Person { email: string; role: Role | 'mixed'; items: number; reviewer: number; editor: number }
+interface People { items: number; people: Person[] }
 interface Preview { documents: Item[]; will_share: Item[]; skipped: Item[]; will_become_public: Item[]; not_made_public: Item[]; already_public: Item[] }
 interface Result { shared: Item[]; skipped: Item[]; made_public: Item[]; not_made_public: Item[]; invited: number }
 const SAME_ORIGIN: RequestInit = { credentials: 'same-origin', cache: 'no-store' };
@@ -41,6 +45,23 @@ export default function ProjectShareDialog({ product, onClose }: { product: Prod
   const [saving, setSaving] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
   const input = useRef<HTMLInputElement>(null);
+  const [people, setPeople] = useState<People | null>(null);
+  const [peopleProblem, setPeopleProblem] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [confirmRemove, setConfirmRemove] = useState<string | null>(null);
+
+  const loadPeople = () => call<People>(base + '/people', 'GET').then(setPeople).catch((error: Error) => setPeopleProblem(error.message));
+  useEffect(() => { void loadPeople(); }, [base]); // eslint-disable-line react-hooks/exhaustive-deps
+  const changeRole = async (who: string, next: Role) => {
+    setBusy(who); setPeopleProblem(null);
+    try { const done = await call<People & { changed: number }>(base + '/people', 'PUT', { email: who, role: next }); setPeople(done); toast('success', 'Role changed', who + ' is now ' + (next === 'editor' ? 'an Editor' : 'a Reviewer') + ' on ' + done.changed + ' item' + (done.changed === 1 ? '' : 's') + '.'); }
+    catch (error) { setPeopleProblem((error as Error).message); } finally { setBusy(null); }
+  };
+  const remove = async (who: string) => {
+    setBusy(who); setPeopleProblem(null);
+    try { const done = await call<People & { removed: number }>(base + '/people', 'DELETE', { email: who }); setPeople(done); setConfirmRemove(null); toast('success', 'Removed from the project', who + ' no longer has the ' + done.removed + ' item' + (done.removed === 1 ? '' : 's') + ' of this project.'); }
+    catch (error) { setPeopleProblem((error as Error).message); } finally { setBusy(null); }
+  };
 
   useEffect(() => {
     let live = true;
@@ -67,13 +88,14 @@ export default function ProjectShareDialog({ product, onClose }: { product: Prod
       if (makePublic) { body.make_public = true; if (confirmPublic) body.confirm_public = true; }
       const done = await call<Result>(base, 'POST', body);
       setResult(done);
+      void loadPeople();
       toast('success', 'Project shared', done.shared.length + ' item' + (done.shared.length === 1 ? '' : 's') + ' shared' + (done.skipped.length ? ', ' + done.skipped.length + ' skipped' : '') + (done.made_public.length ? ', ' + done.made_public.length + ' made Public' : '') + '.');
     } catch (error) { setProblem((error as Error).message); } finally { setSaving(false); }
   };
 
   const list = (items: Item[], why = false) => (
     <ul className={styles.projectList}>
-      {items.map((item) => <li key={item.type + item.id} data-item-id={item.id}><span className={styles.projectKind}>{label(item)}</span> <span className={styles.who} title={item.name}>{item.name}</span>{item.public && <span className={styles.badge}>Public</span>}{why && item.reason && <small className={styles.projectWhy}>{item.reason}</small>}</li>)}
+      {items.map((item) => <li key={item.type + item.id} data-item-id={item.id}><span className={styles.projectKind}>{label(item)}</span> <span className={styles.who} title={item.name}>{item.name}</span>{item.public && <span className={styles.badge}>Public</span>}{item.note && <small className={styles.projectWhy}>{item.note}</small>}{why && item.reason && <small className={styles.projectWhy}>{item.reason}</small>}</li>)}
     </ul>
   );
 
@@ -98,6 +120,28 @@ export default function ProjectShareDialog({ product, onClose }: { product: Prod
         </div>
       ) : (
         <>
+          <h4 className={styles.projectHead}>People with access{people ? ' (' + people.people.length + ')' : ''}</h4>
+          {!people ? (peopleProblem ? null : <Spinner />) : people.people.length === 0 ? <p className={styles.note} data-testid="project-people-empty">Not shared with anyone yet.</p> : (
+            <ul className={styles.projectList} aria-label="People with access" data-testid="project-people">
+              {people.people.map((p) => (
+                <li key={p.email} data-person={p.email}>
+                  <span className={styles.who} title={p.email}>{p.email}</span>
+                  {p.role === 'mixed' && <span className={styles.badge} title={p.editor + ' as Editor, ' + p.reviewer + ' as Reviewer'}>Mixed</span>}
+                  <Select value={p.role === 'mixed' ? 'reviewer' : p.role} onChange={(next) => { void changeRole(p.email, next); }} ariaLabel={'Role for ' + p.email} disabled={busy !== null}
+                    options={[{ value: 'reviewer', label: 'Reviewer' }, { value: 'editor', label: 'Editor' }]} />
+                  {confirmRemove === p.email ? (
+                    <>
+                      <Button size="sm" variant="danger" onClick={() => { void remove(p.email); }} disabled={busy !== null} aria-label={'Confirm removing ' + p.email}>{busy === p.email ? 'Removing…' : 'Remove from project'}</Button>
+                      <Button size="sm" onClick={() => setConfirmRemove(null)} disabled={busy !== null}>Keep</Button>
+                    </>
+                  ) : <Button size="sm" icon={<UserMinus />} aria-label={'Remove ' + p.email + ' from the project'} onClick={() => setConfirmRemove(p.email)} disabled={busy !== null}>Remove</Button>}
+                  <small className={styles.projectWhy}>{p.items} of {people.items} item{people.items === 1 ? '' : 's'}{confirmRemove === p.email ? ' · Removes them from every item of this project. Their confidential cost access on documents they can no longer open ends too.' : ''}</small>
+                </li>
+              ))}
+            </ul>
+          )}
+          {peopleProblem && <p role="alert" className={styles.problem} data-testid="project-people-problem">{peopleProblem}</p>}
+          <h4 className={styles.projectHead}>Add people</h4>
           <form className={styles.add} onSubmit={(event) => { event.preventDefault(); add(); }}>
             <input ref={input} type="email" inputMode="email" autoComplete="off" placeholder="Email address" aria-label="Email address to share the project with" value={email} onChange={(event) => { setEmail(event.target.value); setProblem(null); }} />
             <Select value={role} onChange={setRole} ariaLabel="Role" options={[{ value: 'reviewer', label: 'Reviewer' }, { value: 'editor', label: 'Editor' }]} />

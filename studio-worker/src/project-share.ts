@@ -19,7 +19,7 @@
 import { FROM, domainAllowed, normalizeEmail, store, type Person } from "./auth";
 import type { LibraryCadEnv } from "./library-cad";
 import { cadClassOf, setCadClass } from "./doc-class";
-import { documentsWithCosts, libraryOf, publicExposure } from "./confidential";
+import { documentsWithCosts, libraryOf, publicExposure, sweepGrants } from "./confidential";
 import { folderTree, roleOf, scopeFor, treeChanged, type Role, type Scope, type ShareEnv, type Tree } from "./shares";
 
 export const PROJECT_SHARE_WEB = /^\/studio\/(products|documents)\/([^/]+)\/project-share$/;
@@ -34,7 +34,7 @@ const COST_KEY = /cost|confidential|grant|price|amount/i;
 
 type Env = ShareEnv & LibraryCadEnv;
 export type ItemType = "product" | "document" | "page";
-export interface Item { type: ItemType; id: string; name: string; kind: string | null; can_share: boolean; reason?: string; public?: boolean; has_cost?: boolean; depth: number }
+export interface Item { type: ItemType; id: string; name: string; kind: string | null; can_share: boolean; reason?: string; note?: string; public?: boolean; has_cost?: boolean; depth: number; owned?: boolean }
 
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { "cache-control": "no-store" } });
 const err = (status: number, code: string, message: string, extra: Record<string, unknown> = {}) => json({ detail: { code, message, ...extra } }, status);
@@ -72,7 +72,7 @@ export async function expandProject(env: Env, person: Person, root: { type: "pro
     seen.add(id);
     const role = docRole(id), meta = index.get(id);
     if (!role || !meta) { items.push({ type: "document", id, name: "A linked document you can't open", kind: null, can_share: false, reason: "You can't open it, so it can't be shared from here.", depth }); return false; }
-    items.push({ type: "document", id, name: meta.name, kind: meta.kind, can_share: role === "owner", ...(role === "owner" ? {} : { reason: "You " + (role === "editor" ? "edit" : "review") + " it but don't own it; only its owner can share it." }), depth });
+    items.push({ type: "document", id, name: meta.name, kind: meta.kind, can_share: role === "owner", owned: role === "owner", ...(role === "owner" ? {} : { reason: "You " + (role === "editor" ? "edit" : "review") + " it but don't own it; only its owner can share it." }), depth });
     return true;
   };
   const walk = async (id: string, depth: number) => {
@@ -89,7 +89,7 @@ export async function expandProject(env: Env, person: Person, root: { type: "pro
     let pRole: Role | null = p.account_id === person.id ? "owner" : null;
     if (!pRole) { const f = roleOf("f", p.folder_id, a, t); pRole = f ? (f === "owner" ? "editor" : f) : a.items?.get(p.id) ?? null; }
     if (!pRole) return null;
-    items.push({ type: "product", id: p.id, name: p.name, kind: "product", can_share: p.account_id === person.id, ...(p.account_id === person.id ? {} : { reason: "Only the Product's owner can share it." }), depth: 0 });
+    items.push({ type: "product", id: p.id, name: p.name, kind: "product", can_share: p.account_id === person.id, owned: p.account_id === person.id, ...(p.account_id === person.id ? {} : { reason: "Only the Product's owner can share it." }), depth: 0 });
     seen.add(p.id);
     for (const d of p.design_ids) if (pushDoc(d.id, 1)) await walk(d.id, 1);
     for (const pid of p.docs_ids) {
@@ -98,12 +98,19 @@ export async function expandProject(env: Env, person: Person, root: { type: "pro
       const pg = (await store(env).pageDocAny(pid)) as PageRow | null;
       if (!pg || pg.state !== "present") continue;
       const mine = pg.account_id === person.id;
-      items.push({ type: "page", id: pg.id, name: pg.name, kind: "page_doc", can_share: mine, ...(mine ? {} : { reason: "Only the page doc's owner can share it." }), depth: 1 });
+      items.push({ type: "page", id: pg.id, name: pg.name, kind: "page_doc", can_share: mine, owned: mine, ...(mine ? {} : { reason: "Only the page doc's owner can share it." }), depth: 1 });
     }
   } else {
     if (!UUID.test(root.id) || !docRole(root.id) || !index.has(root.id)) return null;
     pushDoc(root.id, 0);
     await walk(root.id, 0);
+    // A Design shared on its own also brings the Product that holds it, when the caller owns that Product, so the people
+    // it is shared with see the project in File › Products. Only the Product itself: its other Designs are not added.
+    const holders = ((await store(env).productsAll()) as ProductRow[]).filter((p) => p.state === "present" && p.account_id === person.id && !seen.has(p.id) && p.design_ids.some((d) => d.id === root.id));
+    for (const p of holders) {
+      seen.add(p.id);
+      items.splice(1, 0, { type: "product", id: p.id, name: p.name, kind: "product", can_share: true, owned: true, note: "Included: the Product that holds this design, so people see it in File › Products.", depth: 1 });
+    }
   }
   // Class and cost facts for the CAD documents that can be shared (labels only; never an amount).
   const shareable = items.filter((i) => i.type === "document" && i.can_share);
@@ -167,7 +174,7 @@ export async function readRequest(body: Record<string, unknown> | null, me: Pers
   return { members, makePublic: body.make_public === true, confirm: body.confirm_public === true, notify: body.notify !== false, dryRun: tool && body.dry_run !== false };
 }
 
-const view = (i: Item) => ({ type: i.type, id: i.id, name: i.name, kind: i.kind, ...(i.public !== undefined ? { public: i.public } : {}), ...(i.reason ? { reason: i.reason } : {}) });
+const view = (i: Item) => ({ type: i.type, id: i.id, name: i.name, kind: i.kind, ...(i.public !== undefined ? { public: i.public } : {}), ...(i.reason ? { reason: i.reason } : {}), ...(i.note ? { note: i.note } : {}) });
 
 export function publicWarning(plan: Plan) {
   const n = plan.becomePublic.length;
@@ -324,4 +331,86 @@ export async function handleProjectShareTool(request: Request, env: Env, account
   const email = (await store(env).accountEmail(accountId)) ?? "";
   const name = (await store(env).accountName(accountId)) ?? "A CAD SI user";
   return projectShare(request, env, null, { id: accountId, email, name }, { type: isProduct ? "product" : "document", id }, "tool", actor);
+}
+
+// ---- Project grants: who has a project share, change a person's role, remove a person (owner only, web app). ----
+// /studio/products/<id>/project-share/people and /studio/documents/<id>/project-share/people (session checked by index.ts).
+// GET lists the people with a project share on any item of the project the owner owns. PUT {"email", "role"} sets that
+// person's role on every such item they already have (it adds nobody). DELETE {"email"} removes them from all of those
+// items. Every change is audited (conf_audit project_share_role_changed / project_unshared, one per item). Confidential
+// cost access is never given here: a body asking for it is refused. After a change the role sweep runs (as after a folder
+// share change), so a removed person's cost grants on documents they can no longer open end (access_revoked_role_lost).
+export const PROJECT_GRANTS_WEB = /^\/studio\/(products|documents)\/([^/]+)\/project-share\/people$/;
+const GRANT_KEYS = new Set(["email", "role"]);
+
+export interface ProjectPerson { email: string; role: "reviewer" | "editor" | "mixed"; items: number; reviewer: number; editor: number }
+
+/** Everyone with a project share on the items the owner owns in this project, sorted by email. */
+export async function projectPeople(env: Env, owned: Item[]): Promise<ProjectPerson[]> {
+  const by = new Map<string, { reviewer: number; editor: number }>();
+  for (const i of owned) for (const m of await store(env).itemShareList(i.id)) {
+    const e = by.get(m.email) ?? { reviewer: 0, editor: 0 };
+    if (m.role === "editor") e.editor++; else e.reviewer++;
+    by.set(m.email, e);
+  }
+  return [...by.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([email, n]) => ({
+    email, role: n.editor && n.reviewer ? "mixed" : n.editor ? "editor" : "reviewer", items: n.editor + n.reviewer, reviewer: n.reviewer, editor: n.editor,
+  }));
+}
+
+async function auditGrantChange(env: Env, person: Person, root: Item, owned: Item[], email: string, changes: { item_id: string; from: string }[], action: "project_share_role_changed" | "project_unshared", role: string | null): Promise<number> {
+  const tr = await folderTree(env), a = await scopeFor(env, person), ws = await store(env).workspaceOwnerId();
+  const byId = new Map(owned.map((i) => [i.id, i]));
+  const anchorDoc = owned.find((x) => x.type === "document")?.id ?? null;
+  let n = 0;
+  for (const c of changes) {
+    const i = byId.get(c.item_id);
+    if (!i) continue;
+    const anchor = i.type === "document" ? i.id : anchorDoc;
+    const lib = anchor ? libraryOf(anchor, a, tr, ws) : null;
+    await store(env).confAuditShare({ libraryKey: lib?.key ?? "a:" + person.id, documentId: i.id, actor: person.id, actorEmail: person.email, targetEmail: email, action,
+      detail: { source: "app", from: c.from, ...(role ? { role } : {}), item_type: i.type, item_name: i.name, root: { type: root.type, id: root.id, name: root.name }, changed: changes.length },
+      via: action === "project_unshared" ? "project grants: remove (CAD SI app)" : "project grants: role change (CAD SI app)" });
+    n++;
+  }
+  return n;
+}
+
+export async function handleProjectGrantsWeb(request: Request, env: Env, person: Person): Promise<Response> {
+  const url = new URL(request.url);
+  const method = request.method;
+  if (method !== "GET" && request.headers.get("origin") !== url.origin) return err(403, "cross_site", "Cross-site request refused.");
+  if (method !== "GET" && method !== "PUT" && method !== "DELETE") return err(405, "method_not_allowed", "Use GET (list), PUT (change a role) or DELETE (remove a person).");
+  const m = PROJECT_GRANTS_WEB.exec(url.pathname)!;
+  const root = { type: m[1] === "products" ? "product" as const : "document" as const, id: decodeURIComponent(m[2]!) };
+  const expanded = await expandProject(env, person, root);
+  if (!expanded) return err(404, "not_found", root.type === "product" ? "No such Product." : "Document not found.");
+  if (!expanded.root.owned) return err(403, "not_owner", "Only the owner can see or change who this project is shared with. Nothing was changed.");
+  const owned = expanded.items.filter((i) => i.owned);
+  const listBody = async () => ({ root: view(expanded.root), items: owned.length, people: await projectPeople(env, owned), cost_access: "never part of a project share" });
+  if (method === "GET") return json(await listBody());
+  const body = await readJson(request) ?? (method === "DELETE" && url.searchParams.get("email") ? { email: url.searchParams.get("email") } : null);
+  if (!body) return err(400, "invalid_request", "Send a JSON object.");
+  if (Object.keys(body).some((k) => COST_KEY.test(k))) return err(422, "cost_access_not_here", "A project share never gives confidential cost access. That stays on each document's own confidential access grant. Nothing was changed.");
+  const unknown = Object.keys(body).filter((k) => !GRANT_KEYS.has(k) || (method === "DELETE" && k === "role"));
+  if (unknown.length) return err(400, "invalid_request", "Unknown field: " + unknown[0]!.slice(0, 40) + ". Nothing was changed.");
+  const email = normalizeEmail(body.email);
+  if (!email) return err(400, "invalid_request", "Enter a valid email address. Nothing was changed.");
+  const ids = owned.map((i) => i.id);
+  const people = await projectPeople(env, owned);
+  if (!people.some((p) => p.email === email)) return err(404, "not_shared", "This project isn't shared with that address. Nothing was changed.");
+  if (method === "PUT") {
+    if (body.role !== "reviewer" && body.role !== "editor") return err(400, "invalid_request", "Choose Reviewer or Editor. Nothing was changed.");
+    const changed = await store(env).itemShareSetRole(ids, email, body.role);
+    treeChanged();
+    const audited = await auditGrantChange(env, person, expanded.root, owned, email, changed, "project_share_role_changed", body.role);
+    const ended = await sweepGrants(env);
+    return json({ ...(await listBody()), email, role: body.role, changed: changed.length, audited, cost_grants_ended: ended, cost_access: "unchanged: a role change never gives confidential cost access" });
+  }
+  const removed = await store(env).itemShareRemove(ids, email);
+  treeChanged();
+  const audited = await auditGrantChange(env, person, expanded.root, owned, email, removed, "project_unshared", null);
+  // Same as a folder share change: any confidential cost grant whose holder has no role left on its document ends here.
+  const ended = await sweepGrants(env);
+  return json({ ...(await listBody()), email, removed: removed.length, audited, cost_grants_ended: ended, cost_access: "never given; grants on documents they can no longer open ended" });
 }

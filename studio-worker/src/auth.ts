@@ -975,6 +975,28 @@ export class AuthStore extends DurableObject {
     }
     return { added: [...added] };
   }
+  /** Project grants (src/project-share.ts): sets the role of a person who already has a share on these items; adds nobody.
+   *  Returns the items whose role changed (with the old role). Never touches folder shares or cost grants. */
+  async itemShareSetRole(itemIds: string[], email: string, role: string): Promise<{ item_id: string; from: string }[]> {
+    this.itemSharesTable();
+    const sql = this.ctx.storage.sql, now = Date.now(), changed: { item_id: string; from: string }[] = [];
+    for (const id of itemIds) {
+      const had = sql.exec<{ role: string }>("SELECT role FROM item_shares WHERE item_id = ? AND email = ?", id, email).toArray()[0];
+      if (had && had.role !== role) { sql.exec("UPDATE item_shares SET role = ?, updated_at = ? WHERE item_id = ? AND email = ?", role, now, id, email); changed.push({ item_id: id, from: had.role }); }
+    }
+    return changed;
+  }
+  /** Project grants: removes a person's share on these items. Returns the items removed (with the role they had). Cost
+   *  grants are left to the role sweep (confidential.ts sweepGrants), which revokes any whose holder has no role left. */
+  async itemShareRemove(itemIds: string[], email: string): Promise<{ item_id: string; from: string }[]> {
+    this.itemSharesTable();
+    const sql = this.ctx.storage.sql, removed: { item_id: string; from: string }[] = [];
+    for (const id of itemIds) {
+      const had = sql.exec<{ role: string }>("SELECT role FROM item_shares WHERE item_id = ? AND email = ?", id, email).toArray()[0];
+      if (had) { sql.exec("DELETE FROM item_shares WHERE item_id = ? AND email = ?", id, email); removed.push({ item_id: id, from: had.role }); }
+    }
+    return removed;
+  }
   /** Records the owner of a folder or document, unless it already has one. */
   async setCadOwner(kind: "f" | "d", itemId: string, accountId: string): Promise<void> {
     this.ctx.storage.sql.exec("INSERT INTO cad_owner (kind, item_id, account_id, created_at) VALUES (?, ?, ?, ?) ON CONFLICT(kind, item_id) DO NOTHING", kind, itemId, accountId, Date.now());
@@ -1287,8 +1309,8 @@ export class AuthStore extends DurableObject {
     this.confAuditRow({ libraryKey: e.libraryKey, documentId: e.documentId, actor: e.actor, actorEmail: e.actorEmail, action: "project_share_made_public", oldClass: null, newClass: "public", detail: e.detail, via: "project share (CAD SI app, confirmed)" });
   }
   /** A project share made through the MCP tool share_project: who shared which item with whom, as what role. */
-  async confAuditShare(e: { libraryKey: string; documentId: string; actor: string; actorEmail: string | null; targetEmail: string; detail: unknown; via: string }): Promise<void> {
-    this.confAuditRow({ libraryKey: e.libraryKey, documentId: e.documentId, actor: e.actor, actorEmail: e.actorEmail, action: "project_shared", targetEmail: e.targetEmail, detail: e.detail, via: e.via });
+  async confAuditShare(e: { libraryKey: string; documentId: string; actor: string; actorEmail: string | null; targetEmail: string; detail: unknown; via: string; action?: "project_shared" | "project_share_role_changed" | "project_unshared" }): Promise<void> {
+    this.confAuditRow({ libraryKey: e.libraryKey, documentId: e.documentId, actor: e.actor, actorEmail: e.actorEmail, action: e.action ?? "project_shared", targetEmail: e.targetEmail, detail: e.detail, via: e.via });
   }
   /** A class change to or from Public on a document that holds confidential data (what the warning listed; never amounts). */
   async confAuditClass(e: { libraryKey: string; documentId: string; actor: string; actorEmail: string | null; oldClass: string | null; newClass: string; listed: unknown; via: string }): Promise<void> {

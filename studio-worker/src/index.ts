@@ -16,7 +16,8 @@ import { handleOwnerSettings, isOwnerPath } from "./owner-settings";
 import { ownerOnlyCadRoute } from "./owner-routes";
 import { handleOwnership, isOwnershipPath, type TransferEnv } from "./owner-transfer";
 import { publicGuard, sweepGrants } from "./confidential";
-import { PROJECT_SHARE_WEB, handleProjectShareWeb } from "./project-share";
+import { allFiles } from "./file-list";
+import { PROJECT_GRANTS_WEB, PROJECT_SHARE_WEB, handleProjectGrantsWeb, handleProjectShareWeb } from "./project-share";
 type ProjectShareEnv = Parameters<typeof handleProjectShareWeb>[1];
 import type { LibraryCadEnv } from "./library-cad";
 type ShareEnvChecks = Parameters<typeof handleStudioChecks>[1];
@@ -611,6 +612,12 @@ export default {
     if (isStudioPagesPath(url.pathname)) return handleStudioPages(request, env as unknown as PagesEnv, person!);
     // Project share (src/project-share.ts): a Product or Design with every document it links, shared in one action.
     // Never gives confidential cost access; Public only with an explicit confirm. Then the usual grant sweep.
+    // Project grants (src/project-share.ts): the owner lists, re-roles or removes the people a project is shared with.
+    // Audited; never gives cost access; the role sweep runs inside (a removed person's cost grants end).
+    if (PROJECT_GRANTS_WEB.test(url.pathname)) {
+      if (!person) return unsigned();
+      return handleProjectGrantsWeb(request, env as unknown as ProjectShareEnv, person);
+    }
     if (PROJECT_SHARE_WEB.test(url.pathname)) {
       if (!person) return unsigned();
       const res = await handleProjectShareWeb(request, env as unknown as ProjectShareEnv, ctx, person);
@@ -818,7 +825,10 @@ async function scopedCad(request: Request, env: Env, person: Person, url: URL, h
     if (guard instanceof Response) return guard;
     classAudit = guard;
   }
-  const response = await env.CAD.getByName("studio").fetch(new Request(new URL(path + url.search, "https://cadsi.internal"), { method, headers, body }));
+  // File › Open (src/file-list.ts): the full file list, paged from /v1/documents, not just the CAD server's newest 100.
+  const response = method === "GET" && path === "/v1/files"
+    ? await allFiles((p) => env.CAD.getByName("studio").fetch(new Request(new URL(p, "https://cadsi.internal"), { method: "GET", headers })), url.searchParams)
+    : await env.CAD.getByName("studio").fetch(new Request(new URL(path + url.search, "https://cadsi.internal"), { method, headers, body }));
   // Design docs pages shown in the app's docs view: add the Download PDF print helper and the docs-place helper, and
   // sandbox the page (no same-origin), so the docs frame never needs allow-same-origin. Only HTML pages that were served.
   if (method === "GET" && isDocsSiteHtml(path)) {

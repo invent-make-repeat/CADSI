@@ -185,4 +185,88 @@ const roleFor = async (w, who, docId) => SH.roleOf("d", docId, await SH.scopeFor
   assert.ok(ar.length > 0 && ar.every((x) => JSON.parse(x.detail).source === "agent"));
   ok("the agent route writes the same entries, tagged source agent");
 }
+// A Design-rooted share (agent API / MCP share_project) also brings the Product that holds it, when the caller owns it.
+{
+  const w = await world();
+  await w.s.cadDocNote(w.P.owner.id, D.design, { name: "Pod", kind: "design" }); // the token's own document, as share_project requires
+  const agentPrev = await PS.handleProjectShareTool(new Request("https://cadsi.studio/x", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ members: [{ email: E.guest, role: "reviewer" }] }) }), w.env, w.P.owner.id, "libraries:write", "mcp", D.design);
+  const pj = await agentPrev.json();
+  assert.equal(agentPrev.status, 200, JSON.stringify(pj));
+  assert.equal(pj.dry_run, true);
+  const prod = pj.shared.find((i) => i.id === w.prd);
+  assert.ok(prod && prod.type === "product" && /Product that holds this design/.test(prod.note), JSON.stringify(pj.shared));
+  const gp = await call(w, "owner", "GET", "documents/" + D.design);
+  assert.equal(gp.json.root.id, D.design, "the Design stays the root");
+  assert.ok(gp.json.will_share.some((i) => i.id === w.prd && i.type === "product"));
+  ok("a Design-rooted preview (and share_project dry run) lists the Product that holds it");
+  const ag = await PS.handleProjectShareAgent(new Request("https://cadsi.studio/x", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ members: [{ email: E.guest, role: "reviewer" }] }) }), w.env, w.P.owner.id, "libraries:write", D.design);
+  const aj = await ag.json();
+  assert.equal(ag.status, 200, JSON.stringify(aj));
+  const ga = await SH.scopeFor(w.env, w.P.guest);
+  assert.equal(ga.items.get(w.prd), "reviewer", "the recipient now has the Product");
+  assert.equal(await roleFor(w, "guest", D.design), "reviewer");
+  assert.ok(w.db.prepare("SELECT COUNT(*) AS n FROM conf_audit WHERE action = 'project_shared' AND document_id = ?").get(w.prd).n === 1, "Product share audited");
+  ok("a Design-rooted agent share gives the recipient the Product too, audited");
+  // Not the caller's Product: never added. The other account roots a share at its own design inside the owner's Product.
+  const w2 = await world();
+  w2.db.prepare("UPDATE products SET account_id = ? WHERE id = ?").run(w2.P.other.id, w2.prd);
+  const g2 = await call(w2, "owner", "GET", "documents/" + D.design);
+  assert.ok(!g2.json.documents.some((i) => i.id === w2.prd), "a Product the caller doesn't own is not included");
+  ok("a Product the caller doesn't own is never pulled into a Design-rooted share");
+}
+
+// Project grants: the owner lists, re-roles and removes people; audited; owner only; cost access never given.
+{
+  const w = await world();
+  const g = (who, method, body, rootPath = "products/" + w.prd, origin = "https://cadsi.studio") => PS.handleProjectGrantsWeb(new Request("https://cadsi.studio/studio/" + rootPath + "/project-share/people",
+    { method, headers: { origin, ...(body ? { "content-type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined }), w.env, w.P[who]).then(async (res) => ({ status: res.status, json: await res.json() }));
+  const empty = await g("owner", "GET");
+  assert.equal(empty.status, 200); assert.deepEqual(empty.json.people, []);
+  const s = await call(w, "owner", "POST", "products/" + w.prd, { members: [{ email: E.guest, role: "reviewer" }, { email: E.other, role: "editor" }] });
+  assert.equal(s.status, 200);
+  const n = s.json.shared.length;
+  const list = await g("owner", "GET");
+  assert.deepEqual(list.json.people.map((p) => [p.email, p.role, p.items]), [[E.guest, "reviewer", n], [E.other, "editor", n]]);
+  assert.equal(list.json.items, n + 1, "owned items include the Public Rail it skipped");
+  ok("the owner sees who the project is shared with and each person's role");
+  for (const who of ["guest", "other"]) {
+    assert.equal((await g(who, "GET")).status, 403);
+    assert.equal((await g(who, "DELETE", { email: E.guest })).status, 403);
+  }
+  assert.equal((await g("owner", "DELETE", { email: E.guest }, undefined, "https://evil.example.invalid")).status, 403);
+  ok("only the owner can list or change the project's people (and never cross-site)");
+  const costAsk = await g("owner", "PUT", { email: E.guest, role: "editor", cost_access: true });
+  assert.equal(costAsk.status, 422); assert.equal(costAsk.json.detail.code, "cost_access_not_here");
+  assert.equal((await g("owner", "PUT", { email: "nobody@example.invalid", role: "editor" })).status, 404);
+  assert.equal((await g("owner", "PUT", { email: E.guest, role: "owner" })).status, 400);
+  assert.equal(await roleFor(w, "guest", D.design), "reviewer", "refused changes changed nothing");
+  ok("cost access, unknown people and bad roles are refused with nothing changed");
+  const up = await g("owner", "PUT", { email: E.guest, role: "editor" });
+  assert.equal(up.status, 200, JSON.stringify(up.json));
+  assert.equal(up.json.changed, n);
+  for (const d of [D.design, D.a, D.b, D.sub]) assert.equal(await roleFor(w, "guest", d), "editor");
+  assert.equal(w.db.prepare("SELECT COUNT(*) AS n FROM conf_grants").get().n, 0, "a role change never grants cost access");
+  const rc = w.db.prepare("SELECT * FROM conf_audit WHERE action = 'project_share_role_changed'").all();
+  assert.equal(rc.length, n);
+  assert.ok(rc.every((x) => x.target_email === E.guest && x.actor_email === E.owner && JSON.parse(x.detail).from === "reviewer" && JSON.parse(x.detail).role === "editor"));
+  ok("a role change applies to every item of the project and is audited per item");
+  // Guest holds a confidential cost grant on Pod; removing them from the project ends it (the role sweep), and audits.
+  w.db.prepare("INSERT INTO conf_grants (id, library_key, document_id, email, account_id, note, granted_by, granted_at) VALUES ('g1', 'f:lib', ?, ?, ?, NULL, ?, 1)").run(D.design, E.guest, w.P.guest.id, w.P.owner.id);
+  const rm = await g("owner", "DELETE", { email: E.guest });
+  assert.equal(rm.status, 200, JSON.stringify(rm.json));
+  assert.equal(rm.json.removed, n);
+  assert.equal(rm.json.cost_grants_ended, 1);
+  for (const d of [D.design, D.a, D.b, D.sub]) assert.equal(await roleFor(w, "guest", d), null);
+  assert.equal((await SH.scopeFor(w.env, w.P.guest)).items.get(w.prd), undefined, "the Product share is gone too");
+  assert.ok(w.db.prepare("SELECT revoked_at FROM conf_grants WHERE id = 'g1'").get().revoked_at, "their cost grant ended");
+  assert.equal(await roleFor(w, "other", D.design), "editor", "other people are untouched");
+  assert.equal(w.db.prepare("SELECT COUNT(*) AS n FROM conf_audit WHERE action = 'project_unshared' AND target_email = ?").get(E.guest).n, n);
+  assert.deepEqual(rm.json.people.map((p) => p.email), [E.other]);
+  ok("removing a person takes them off every item, ends their cost grants there, and is audited per item");
+  assert.equal((await g("owner", "DELETE", { email: E.guest })).status, 404, "already removed");
+  const viaDoc = await g("owner", "GET", null, "documents/" + D.design);
+  assert.equal(viaDoc.status, 200); assert.deepEqual(viaDoc.json.people.map((p) => p.email), [E.other]);
+  ok("a Design-rooted project lists its people the same way");
+}
 origLog(passed + " passed");
+

@@ -20,6 +20,8 @@ export const ACTION_WORDS: Record<string, string> = {
   class_left_public: 'changed a model from Public',
   project_shared: 'shared the project with',
   project_share_made_public: 'made an item Public through a project share',
+  project_share_role_changed: 'changed the project role of',
+  project_unshared: 'removed project access for',
 };
 
 const AMOUNT_KEY = /amount|cost|price|total|currency|money|usd|eur/i;
@@ -40,7 +42,9 @@ export function auditLine(e: AuditEntry): string {
   if (e.target) parts[parts.length - 1] += ` ${e.target}`;
   const bits: string[] = [];
   const role = str(d.role);
-  if (role) bits.push(`role ${role}`);
+  const from = str(d.from);
+  if (role) bits.push(from && from !== role ? `role ${from} → ${role}` : `role ${role}`);
+  else if (from && e.action === 'project_unshared') bits.push(`was ${from}`);
   const item = str(d.item_name);
   const root = d.root && typeof d.root === 'object' ? str((d.root as Record<string, unknown>).name) : null;
   if (item) bits.push(`item ${item}`);
